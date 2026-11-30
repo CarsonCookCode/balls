@@ -323,7 +323,7 @@ BEHAVE.cowboy={
         else gone=true;
         m.events.push({k:'fx',n:'dust',x:q.x,y:q.y,num:2,i:f.i});
       }
-      if(!gone)for(const s of es)if(distPS(q.x,q.y,s[0],s[1],s[2],s[3])<5||(s[4]&&dhyp(q.x-s[2],q.y-s[3])<s[4]+4)){gone=true;m.events.push({k:'parry',x:q.x,y:q.y});break}
+      if(!gone)for(const s of es)if(distPS(q.x,q.y,s[0],s[1],s[2],s[3])<5||(s[4]&&distPS(q.x,q.y,s[7],s[8],s[9],s[10])<s[4]+4)){gone=true;m.events.push({k:'parry',x:q.x,y:q.y});break}
       if(!gone&&!e.gone&&dhyp(q.x-e.x,q.y-e.y)<e.r+3){
         gone=true;
         m.events.push({k:'fx',n:'sparks',x:q.x,y:q.y,num:2+3*q.pow,col:'#ffe2a0',dir:datan2(q.vy,q.vx),spread:.9,lo:90,hi:160+70*q.pow,i:f.i});

@@ -342,13 +342,18 @@ void main(){
       im.onload=()=>{try{
         const sh=mk(im.width,im.height),c=sh.getContext('2d');c.drawImage(im,0,0);c.globalCompositeOperation='source-in';c.fillStyle='#000';c.fillRect(0,0,sh.width,sh.height);
         const pic=mk(im.width,im.height);pic.getContext('2d').drawImage(im,0,0);             // kept decoded (Build 87): no pause to decode it mid-fight
+        // the same picture stained green, for the end of a poisoned weapon (Build 90; see drawHeld)
+        const ven=mk(im.width,im.height),vc=ven.getContext('2d');vc.drawImage(im,0,0);vc.globalCompositeOperation='source-atop';vc.fillStyle='rgba(104,186,58,.5)';vc.fillRect(0,0,ven.width,ven.height);T.ven=ven;
         T.img=pic;T.sh=sh;T.ready=true}catch(e){}};
       im.src='art/weapons/'+name+'-'+WV+'.webp';
     }catch(e){}
     return null;
   }
   // a weapon set into the side of the ball at (x,y): an = the way it points, len = the arm's reach beyond the ball
-  function drawHeld(g,x,y,r,T,an,len,alpha){
+  // coat: how much of its outer end is dipped in poison, as a share of its length (0 or nothing = none). The user was
+  // shown a dot on the tip (what it was), the end dipped, the whole weapon green and bubbles: "Make it A but slightly
+  // more subtle." A was the end dipped; it is a little shorter and paler than the sample.
+  function drawHeld(g,x,y,r,T,an,len,alpha,coat){
     const c=Math.cos(an),s=Math.sin(an),k=(len+r*.1)/RP,fw=T.fw*k,fh=T.fh*k,gx=BACK*RP*k,hx=x+c*r*.9,hy=y+s*r*.9,lift=r*.5;
     // the two frames lit for the directions either side of this one, and how far between them it is
     const fp=((an/TAU*FRAMES)%FRAMES+FRAMES)%FRAMES,row=Math.floor(fp)%FRAMES,row2=(row+1)%FRAMES,ft=fp-Math.floor(fp);
@@ -360,10 +365,15 @@ void main(){
     g.beginPath();g.rect(x-400,y-400,800,800);g.arc(x,y,r*.955,0,TAU,true);g.clip('evenodd');
     g.globalAlpha=alpha;g.translate(hx,hy);g.rotate(an);g.drawImage(T.img,0,row*T.fh,T.fw,T.fh,-gx,-fh/2,fw,fh);
     if(ft>.03){g.globalAlpha=alpha*ft;g.drawImage(T.img,0,row2*T.fh,T.fw,T.fh,-gx,-fh/2,fw,fh)}
+    if(coat>0&&T.ven){
+      const sx=Math.max(0,Math.round(RP*(1+BACK)-coat*RP)),sw=T.fw-sx;
+      g.globalAlpha=alpha;g.drawImage(T.ven,sx,row*T.fh,sw,T.fh,-gx+sx*k,-fh/2,sw*k,fh);
+      if(ft>.03){g.globalAlpha=alpha*ft;g.drawImage(T.ven,sx,row2*T.fh,sw,T.fh,-gx+sx*k,-fh/2,sw*k,fh)}
+    }
     g.restore();
   }
   // a loose part at an arm's tip (tx,ty): its string from the ball's rim if it has one, its shadow, then itself
-  function drawLoose(g,x,y,r,T,an,tx,ty,alpha){
+  function drawLoose(g,x,y,r,T,an,tx,ty,alpha,coat){
     const L=T.loose,w=L.r*1.2,lift=r*.5;
     g.save();g.globalAlpha=alpha;g.imageSmoothingEnabled=true;try{g.imageSmoothingQuality='high'}catch(e){}
     if(L.string){
@@ -373,6 +383,7 @@ void main(){
     }
     g.globalAlpha=alpha*.4;g.drawImage(T.sh,tx-w-KDX*lift,ty-w-KDY*lift,2*w,2*w);
     g.globalAlpha=alpha;g.drawImage(T.img,tx-w,ty-w,2*w,2*w);
+    if(coat>0&&T.ven)g.drawImage(T.ven,tx-w,ty-w,2*w,2*w);
     g.restore();
   }
   // the health plaque: a small slab of the same stone as the buttons. Returns false until its picture has arrived.

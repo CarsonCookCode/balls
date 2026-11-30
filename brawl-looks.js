@@ -691,7 +691,7 @@ function drawFighter(f,isYou){
     if(A.extra||!L.arm){turned(f,an);steelBlade(r,A.l,A.extra?1.9:2.3);g.restore()}
     else L.arm(f,A,x+c*r,y+s*r,x2,y2,an);
     resetInk(alpha);
-    if(f.poison){g.fillStyle='#8be05a';g.strokeStyle=EDGE;g.lineWidth=.45;disc(x2,y2,1.5);g.fill();g.stroke()}
+    if(f.poison&&!STONE){g.fillStyle='#8be05a';g.strokeStyle=EDGE;g.lineWidth=.45;disc(x2,y2,1.5);g.fill();g.stroke()}   // only where there are no pictures
   }
   const gunPic=STONE&&!PORTRAIT&&f.key==='blaster'?ART.strip(ART.GUN):null;
   if(gunPic)held.push([gunPic,f.aim,15,0,0]);
@@ -722,9 +722,11 @@ function drawFighter(f,isYou){
   }
   resetInk(alpha);
   for(const H of held){
-    if(H[0].loose)ART.drawLoose(g,x,y,r,H[0],H[1],H[3],H[4],alpha);else ART.drawHeld(g,x,y,r,H[0],H[1],H[2],alpha);
+    // a poisoned weapon has its outer end dipped in green (Build 90; until then a green dot sat on its tip, which the
+    // user called weird). The gun is not a blade and has none.
+    const coat=f.poison&&H[3]?.36:0;
+    if(H[0].loose)ART.drawLoose(g,x,y,r,H[0],H[1],H[3],H[4],alpha,coat);else ART.drawHeld(g,x,y,r,H[0],H[1],H[2],alpha,coat);
     resetInk(alpha);
-    if(f.poison&&H[3]){g.fillStyle='#8be05a';g.strokeStyle=EDGE;g.lineWidth=.45;disc(H[3],H[4],1.5);g.fill();g.stroke()}
   }
   if(hit){g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=Math.max(.8,r*.06);disc(x,y,r+.8);g.stroke();if(LIVE){FX.glow(g,x,y,r*1.6,'#fff2c4',Math.min(.42,f.flash*3.5));resetInk(alpha)}}
 

@@ -327,7 +327,7 @@ BEHAVE.crystal={
   guard(f,src,dmg,m){
     const S=f.s;
     if(S.busy||!src||src===f)return 1;
-    let L=2;for(const a of src.arms)L=Math.max(L,a.l+(a.head||0));
+    let L=2;for(const a of src.arms)L=Math.max(L,a.l+(a.hs?0:a.head||0));
     if(gap(src,f)<=f.r+src.r+L+8)return 1;
     S.busy=true;
     m.hurt(src,dmg/Math.max(1,src.dmgMul)*Math.min(.9,FIGHTERS.crystal.dmg/15*(.4+.08*f.sig)*f.dmgMul),f);   // a share of the hit, never more than nine tenths; a stronger rival does not feed it more

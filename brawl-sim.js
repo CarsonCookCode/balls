@@ -58,10 +58,22 @@ const KICK=235,KICK_KEEP=.93,KICK_MAX=430;
 // rival's surface. The user: "sometimes a sword or weapon does like through the player or just too far into the player
 // before it registers a hit I want it to always stop right when it hits so it's maintains the realism". See strike().
 const WEAPON_HALF=2.5;
+// Some weapons have a thick end. "head" on an arm is that end's half-thickness, and "hs" says where it is, as shares of
+// the arm's length: [along, across, along, across], the two ends of the line down its middle (along from the ball's
+// rim, across to the side). With no hs it is a ball centred on the tip, which is right for a ball on a string or a
+// juggled ball. Until Build 90 every head was that ball, from when the Ogre swung a ball on a chain; but its picture is
+// a club about 4 each side, and it struck anything within 9 of its tip, in the air beside and beyond the wood. The
+// user: "The ogres mace hitbox feels off." The Blacksmith's hammer and the Crab's pincers were wrong the same way.
+// Each hs below was measured from the weapon's picture (art/weapons). What hits must be what is drawn: if a picture
+// changes, change its shape too; and anything that makes a weapon bigger must lengthen the arm (the picture is drawn
+// to the arm's length), never only the head.
+//   Ogre's club       thick over its outer two fifths, ending at the tip      head 4.5  hs [.62,0,.868,0]
+//   Blacksmith's hammer  a block across the end of the handle, 27 wide        head 3.8  hs [.873,-.327,.873,.327]
+//   Crab's pincer     a broad claw the whole length of the arm                head 5.2  hs [.33,-.04,.66,-.04] (it sits a little to one side)
 // dmg is the class's one damage dial: everything the class does scales from it, so the balance test can tune a single number.
 const FIGHTERS={
   blade:  {name:'Knight',     color:'#ff6a4d',hp:100,speed:170,spin:5.0,dmg:25.16,  cd:.35,arms:[{a:0,l:36}],desc:'A long sword that never stops spinning.',sig:['Greatsword','A longer sword that hits harder']},
-  mace:   {name:'Ogre',       color:'#ffb23e',hp:100,speed:150,spin:3.2,dmg:31.47,  cd:.6, arms:[{a:0,l:34,head:9}],desc:'Slow and heavy. One hit really hurts.',sig:['Wrecking ball','A bigger, heavier mace head']},
+  mace:   {name:'Ogre',       color:'#ffb23e',hp:100,speed:150,spin:3.2,dmg:38.54,  cd:.6, arms:[{a:0,l:34,head:4.5,hs:[.62,0,.868,0]}],desc:'Slow and heavy. One hit really hurts.',sig:['Great club','A bigger, heavier club']},
   spikes: {name:'Urchin',     color:'#7ddc5a',hp:100,speed:215,spin:0,  dmg:17.21,  cd:.3, arms:[],desc:'No weapon. Its whole body hurts to touch.',sig:['Longer spines','Its touch hurts 30% more']},
   blaster:{name:'Gunner',     color:'#38c6ff',hp:100,speed:160,spin:0,  dmg:11.31, cd:1,  arms:[],desc:'Fires a shot at its rival, again and again.',sig:['Rapid fire','Shoots 30% faster']},
   leech:  {name:'Vampire',    color:'#c77dff',hp:100,speed:180,spin:6.5,dmg:29.23,  cd:.3, arms:[{a:0,l:20}],heal:.7,desc:'Short fangs. Heals with every bite.',sig:['Deep bite','Heals more with every bite']},
@@ -234,13 +246,16 @@ function segX(p,q){
   const d1=o(q[0],q[1],q[2],q[3],p[0],p[1]),d2=o(q[0],q[1],q[2],q[3],p[2],p[3]),d3=o(p[0],p[1],p[2],p[3],q[0],q[1]),d4=o(p[0],p[1],p[2],p[3],q[2],q[3]);
   return ((d1>0)!==(d2>0))&&((d3>0)!==(d4>0));
 }
-// each arm as [x1,y1,x2,y2,headRadius,damage,isExtraBlade]
+const TIP=[1,0,1,0];
+// each arm as [x1,y1,x2,y2,head,damage,isExtraBlade,hx1,hy1,hx2,hy2]: head is the half-width of its thick end (0 for
+// most) and hx1..hy2 the line down the middle of that end
 function segs(f){
   const out=[];
   if(f.gone)return out;
   for(const a of f.arms){
     const an=f.ang*a.rate+a.a,c=dcos(an),s=dsin(an);
-    out.push([f.x+c*f.r,f.y+s*f.r,f.x+c*(f.r+a.l),f.y+s*(f.r+a.l),a.head,a.dmg,a.extra]);
+    const H=a.hs||TIP,l=a.l,u1=f.r+l*H[0],w1=l*H[1],u2=f.r+l*H[2],w2=l*H[3];
+    out.push([f.x+c*f.r,f.y+s*f.r,f.x+c*(f.r+l),f.y+s*(f.r+l),a.head,a.dmg,a.extra,f.x+c*u1-s*w1,f.y+s*u1+c*w1,f.x+c*u2-s*w2,f.y+s*u2+c*w2]);
   }
   return out;
 }
@@ -449,9 +464,9 @@ function createMatch(A,B,seed){
     // and colour, and its own upgrade counting as the rival's own. Two Mimics have nothing to copy and stay as they are.
     const other=i?A:B,key=b0.key==='mimic'&&other.key!=='mimic'&&FIGHTERS[other.key]?other.key:b0.key,b=key===b0.key?b0:Object.assign({},b0,{key});
     const D=FIGHTERS[key],P=b.p||{},sig=P.sig||0,a=rnd()*6.283,spd=effSpd(b),sp=D.speed*spd,hp=effHp(b),reach=1+.3*(P.reach||0);
-    const arms=D.arms.map(o=>({a:o.a,l:o.l*reach,head:o.head||0,dmg:D.dmg*(o.d||1),extra:0,rate:o.rate||1}));
+    const arms=D.arms.map(o=>({a:o.a,l:o.l*reach,head:(o.head||0)*(o.hs?reach:1),hs:o.hs||null,dmg:D.dmg*(o.d||1),extra:0,rate:o.rate||1}));
     if(key==='blade')for(const o of arms){o.l*=1+.4*sig;o.dmg*=1+.12*sig}
-    if(key==='mace')for(const o of arms){o.head+=3*sig;o.dmg*=1+.2*sig}
+    if(key==='mace')for(const o of arms){o.l*=1+.1*sig;o.head*=1+.1*sig;o.dmg*=1+.2*sig}
     if(key==='twin')for(let k=0;k<sig;k++)arms.push({a:[Math.PI/2,Math.PI*1.5,Math.PI/4][k],l:24*reach,head:0,dmg:D.dmg,extra:0,rate:1});
     const slots=key==='twin'?[2.2,5.3,.9]:D.arms.length===1?[Math.PI,Math.PI/2,Math.PI*1.5]:D.arms.length===2?[Math.PI/2,Math.PI*1.5,Math.PI/4]:[0,Math.PI,Math.PI/2];
     for(let k=0;k<(P.blade||0)&&k<3;k++)arms.push({a:slots[k],l:28*reach,head:0,dmg:10,extra:1,rate:1});
@@ -531,7 +546,10 @@ function createMatch(A,B,seed){
   function depth(s,A,v,t){
     const an=s.ang*A.rate+A.a+t,c=dcos(an),sn=dsin(an),x2=s.x+c*(s.r+A.l),y2=s.y+sn*(s.r+A.l);
     let p=v.r+WEAPON_HALF-distPS(v.x,v.y,s.x+c*s.r,s.y+sn*s.r,x2,y2);
-    if(A.head){const q=v.r+A.head-dhyp(v.x-x2,v.y-y2);if(q>p)p=q}
+    if(A.head){
+      const H=A.hs||TIP,l=A.l,u1=s.r+l*H[0],w1=l*H[1],u2=s.r+l*H[2],w2=l*H[3];
+      const q=v.r+A.head-distPS(v.x,v.y,s.x+c*u1-sn*w1,s.y+sn*u1+c*w1,s.x+c*u2-sn*w2,s.y+sn*u2+c*w2);if(q>p)p=q;
+    }
     return p;
   }
   // s's weapons against v's body. A weapon is solid: the moment one reaches the body it is turned back to rest exactly
@@ -650,7 +668,7 @@ function createMatch(A,B,seed){
     const sa=segs(a),sb=segs(b);
     if(a.pcd<=0&&b.pcd<=0){
       clash:for(const p of sa)for(const q of sb){
-        const touch=segX(p,q)||(p[4]&&distPS(p[2],p[3],q[0],q[1],q[2],q[3])<p[4])||(q[4]&&distPS(q[2],q[3],p[0],p[1],p[2],p[3])<q[4]);
+        const touch=segX(p,q)||(p[4]&&(distPS(p[7],p[8],q[0],q[1],q[2],q[3])<p[4]||distPS(p[9],p[10],q[0],q[1],q[2],q[3])<p[4]))||(q[4]&&(distPS(q[7],q[8],p[0],p[1],p[2],p[3])<q[4]||distPS(q[9],q[10],p[0],p[1],p[2],p[3])<q[4]));
         if(touch){
           a.dir*=-1;b.dir*=-1;a.pcd=b.pcd=.25;events.push({k:'parry',x:(p[2]+q[2])/2,y:(p[3]+q[3])/2});
           const cx=b.x-a.x,cy=b.y-a.y,cd=Math.sqrt(cx*cx+cy*cy)||1;
@@ -666,7 +684,7 @@ function createMatch(A,B,seed){
       q.x+=q.vx*DT;q.y+=q.vy*DT;
       let gone=q.x<0||q.x>AW||q.y<0||q.y>AW;
       if(gone)events.push({k:'ping',x:Math.min(AW,Math.max(0,q.x)),y:Math.min(AW,Math.max(0,q.y)),i:q.own});
-      if(!gone)for(const g of es)if(distPS(q.x,q.y,g[0],g[1],g[2],g[3])<5||(g[4]&&dhyp(q.x-g[2],q.y-g[3])<g[4]+4)){gone=true;events.push({k:'parry',x:q.x,y:q.y});break}
+      if(!gone)for(const g of es)if(distPS(q.x,q.y,g[0],g[1],g[2],g[3])<5||(g[4]&&distPS(q.x,q.y,g[7],g[8],g[9],g[10])<g[4]+4)){gone=true;events.push({k:'parry',x:q.x,y:q.y});break}
       if(!gone)for(const u of minions)if(u.own!==q.own&&dhyp(q.x-u.x,q.y-u.y)<u.r+4){gone=true;u.hp-=q.d;break}
       if(!gone&&!e.gone&&dhyp(q.x-e.x,q.y-e.y)<e.r+4){gone=true;atX=q.x;atY=q.y;hurt(e,q.d*F[q.own].dmgMul*rage,F[q.own]);atX=null}
       if(gone)bullets.splice(i,1);

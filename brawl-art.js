@@ -324,9 +324,31 @@ void main(){
   // behind the grip.
   const STRIPS={sword2:[194,102],sword1:[194,84],axe2:[194,176],bat:[194,52],dagger:[194,68],knife:[194,68],scythe:[194,254],cutlass:[194,92],tentacle:[194,124],spear:[194,32],wrench:[194,74],crystal:[194,186],hammer:[194,156],rifle:[194,226],clock:[194,40],pincer:[194,116],yoyo:[96,96],ballr:[96,96],ballb:[96,96],
     katana:[194,52],staff:[194,114],axe:[194,144],trident:[194,136],raygun:[194,208],cleaver:[194,104],cane:[194,108],arrow:[194,76],bow:[194,122],boomerang:[194,130]};         // the last ten: Build 91, drawn by brawl-parts.js
+  // PARTS (Build 92): the rest of what fighters carry and wear, drawn by brawl-parts.js. These are small and many, so
+  // each says its own scale and they are fetched only for a fight that needs them (USES), never all at the start:
+  //   name:[frame width, frame height, pixels to one model unit, where the model's origin is across the frame, frames]
+  // A picture with one frame is for a thing that never turns (it is lit for one direction only).
+  const PARTS={
+    stick:[124,28,110,4.4,8],rod:[146,58,130,9.1,8],float:[56,84,44,27.28,1],railgun:[160,60,140,12.6,8],pod:[44,72,60,21.6,1],bowl:[72,72,64,35.84,8],
+    drone:[88,88,40,44,8],horn:[114,102,90,18,8],leg:[94,52,80,9.6,8],sleg:[94,56,80,9.6,8],spike:[48,40,44,1.76,8],spine:[44,14,40,1.6,8],
+    thorn:[44,32,40,1.6,8],plate:[44,70,110,-88,8],bumper:[54,128,60,-18,8],tail:[106,50,90,5.4,8],wing:[56,104,48,2.4,8],snake:[110,54,90,5.4,8],
+    frogleg:[76,50,56,34.72,8],stalk:[76,34,64,2.56,8],casket:[70,64,56,34.72,1],post:[94,94,40,46.4,1],postcap:[52,52,40,25.6,1],ice:[88,88,36,43.92,8],
+    cap:[82,98,36,40.32,1],saw:[172,82,140,23.8,8],saw2:[172,82,140,23.8,8],die1:[56,56,44,27.28,1],die2:[56,56,44,27.28,1],die3:[56,56,44,27.28,1],
+    die4:[56,56,44,27.28,1],die5:[56,56,44,27.28,1],die6:[56,56,44,27.28,1],shield:[110,107,96,57.6,1],flask0:[68,45,60,36,8],flask1:[68,45,60,36,8],
+    flask2:[68,45,60,36,8],pie:[73,69,64,38.4,1],mine:[64,76,56,33.6,1],revolver:[96,85,84,8.4,8],duckling:[64,41,56,33.6,8],missile:[73,31,64,38.4,8],
+    glove:[59,45,52,31.2,8]
+  };
+  Object.assign(STRIPS,PARTS);
   // the pictures a class's own drawing uses (brawl-parts.js), so they can be fetched before its fight starts
-  const USES={archer:['bow','arrow'],hunter:['boomerang'],wizard:['staff'],samurai:['katana'],viking:['axe'],gladiator:['trident'],
-    plague:['cane'],laser:['raygun'],chef:['cleaver']};
+  const USES={
+    archer:['bow','arrow'],hunter:['boomerang'],wizard:['staff'],samurai:['katana'],viking:['axe'],gladiator:['trident'],
+    plague:['cane'],laser:['raygun'],chef:['cleaver','pie'],drum:['stick'],cowboy:['revolver'],fisher:['rod','float'],
+    chainsaw:['saw','saw2'],spartan:['shield'],railgun:['railgun'],mech:['pod','missile'],alchemist:['flask0','flask1','flask2'],bowler:['bowl'],
+    dice:['die1','die2','die3','die4','die5','die6'],drone:['drone'],duck:['duckling'],miner:['mine'],jester:['casket'],mime:['glove'],
+    bull:['horn'],crab:['leg'],spider:['sleg'],spikes:['spike'],cactus:['spine'],bramble:['thorn'],
+    turtle:['plate'],smith:['plate'],roomba:['bumper'],cat:['tail'],moth:['wing'],medusa:['snake'],
+    frog:['frogleg'],snail:['stalk'],bumper:['post','postcap'],glacier:['ice'],mushroom:['cap']
+  };
   const uses=key=>USES[key]||[];
   const RP=170,BACK=.1,FRAMES=8;
   // loose parts: drawn at the arm's tip, r arena units in radius; string = a string runs to it from the ball
@@ -341,18 +363,35 @@ void main(){
   function strip(name){
     if(!name||!STRIPS[name])return null;
     let T=strips[name];if(T)return T.ready?T:null;
-    T=strips[name]={ready:false,fw:STRIPS[name][0],fh:STRIPS[name][1],loose:LOOSE[name]||null};
+    const Q=STRIPS[name];
+    T=strips[name]={ready:false,fw:Q[0],fh:Q[1],rp:Q[2]||RP,ox:Q[3]===undefined?BACK*RP:Q[3],n:Q[4]||FRAMES,loose:LOOSE[name]||null,ven:null,tints:null};
     try{
       const im=new Image();
       im.onload=()=>{try{
         const sh=mk(im.width,im.height),c=sh.getContext('2d');c.drawImage(im,0,0);c.globalCompositeOperation='source-in';c.fillStyle='#000';c.fillRect(0,0,sh.width,sh.height);
         const pic=mk(im.width,im.height);pic.getContext('2d').drawImage(im,0,0);             // kept decoded (Build 87): no pause to decode it mid-fight
-        // the same picture stained green, for the end of a poisoned weapon (Build 90; see drawHeld)
-        const ven=mk(im.width,im.height),vc=ven.getContext('2d');vc.drawImage(im,0,0);vc.globalCompositeOperation='source-atop';vc.fillStyle='rgba(104,186,58,.5)';vc.fillRect(0,0,ven.width,ven.height);T.ven=ven;
         T.img=pic;T.sh=sh;T.ready=true}catch(e){}};
       im.src='art/weapons/'+name+'-'+WV+'.webp';
     }catch(e){}
     return null;
+  }
+  // the same picture stained green, for the end of a poisoned weapon (Build 90; see drawHeld). Made the first time it
+  // is needed (Build 92): most fights have no poison, and every stained copy is as large as its picture.
+  function venOf(T){
+    if(T.ven)return T.ven;
+    try{const ven=mk(T.img.width,T.img.height),vc=ven.getContext('2d');vc.drawImage(T.img,0,0);vc.globalCompositeOperation='source-atop';vc.fillStyle='rgba(104,186,58,.5)';vc.fillRect(0,0,ven.width,ven.height);T.ven=ven}catch(e){}
+    return T.ven;
+  }
+  // a picture baked pale, coloured for one fighter (a tail or a leg in its own paint). A few are kept per picture.
+  function tintOf(T,col){
+    if(!T.tints)T.tints={};
+    let c=T.tints[col];if(c)return c;
+    try{
+      const ks=Object.keys(T.tints);if(ks.length>5)delete T.tints[ks[0]];
+      c=mk(T.img.width,T.img.height);const q=c.getContext('2d');q.drawImage(T.img,0,0);q.globalCompositeOperation='multiply';q.fillStyle=col;q.fillRect(0,0,c.width,c.height);
+      q.globalCompositeOperation='destination-in';q.drawImage(T.img,0,0);T.tints[col]=c;
+    }catch(e){return T.img}
+    return c;
   }
   // a weapon set into the side of the ball at (x,y): an = the way it points, len = the arm's reach beyond the ball
   // coat: how much of its outer end is dipped in poison, as a share of its length (0 or nothing = none). The user was
@@ -370,26 +409,37 @@ void main(){
     g.beginPath();g.rect(x-400,y-400,800,800);g.arc(x,y,r*.955,0,TAU,true);g.clip('evenodd');
     g.globalAlpha=alpha;g.translate(hx,hy);g.rotate(an);g.drawImage(T.img,0,row*T.fh,T.fw,T.fh,-gx,-fh/2,fw,fh);
     if(ft>.03){g.globalAlpha=alpha*ft;g.drawImage(T.img,0,row2*T.fh,T.fw,T.fh,-gx,-fh/2,fw,fh)}
-    if(coat>0&&T.ven){
+    const V=coat>0?venOf(T):null;
+    if(V){
       const sx=Math.max(0,Math.round(RP*(1+BACK)-coat*RP)),sw=T.fw-sx;
-      g.globalAlpha=alpha;g.drawImage(T.ven,sx,row*T.fh,sw,T.fh,-gx+sx*k,-fh/2,sw*k,fh);
-      if(ft>.03){g.globalAlpha=alpha*ft;g.drawImage(T.ven,sx,row2*T.fh,sw,T.fh,-gx+sx*k,-fh/2,sw*k,fh)}
+      g.globalAlpha=alpha;g.drawImage(V,sx,row*T.fh,sw,T.fh,-gx+sx*k,-fh/2,sw*k,fh);
+      if(ft>.03){g.globalAlpha=alpha*ft;g.drawImage(V,sx,row2*T.fh,sw,T.fh,-gx+sx*k,-fh/2,sw*k,fh)}
     }
     g.restore();
   }
-  // a weapon lying free of the ball (thrown, or carried beside it), for brawl-parts.js: (x,y) is its held end, or its
-  // middle with o.mid; len is its whole length; o.upto draws only that share of it from the held end (a sheathed blade,
-  // an arrow's tail); o.ball keeps its shadow off that fighter's ball
+  // a picture placed anywhere, for brawl-parts.js: (x,y) is where its model's origin goes (a weapon's held end; its
+  // middle with o.mid), an the way it points, len the arena length of one model unit (a weapon's whole length).
+  //   o.upto  draw only that share of it from the origin (a sheathed blade, an arrow's tail)
+  //   o.ball  keep its shadow off that fighter's ball;  o.cut  also cut the picture itself off where it enters that ball
+  //   o.flip  mirrored across its length (the other horn, the other wing), lit as a mirrored thing would be
+  //   o.wide  stretched across its length by this much (a wing that beats)
+  //   o.tint  coloured with this (the picture was baked pale);  o.snap  no blending between frames (many small things)
+  //   o.lift  how far its shadow falls (5);  o.flat  no shadow at all (it lies on the ball)
+  const LAMP2=2*Math.atan2(KDY,KDX);
   function drawAt(g,T,x,y,an,len,alpha,o){
     o=o||{};
-    const k=len/RP,fh=T.fh*k,gx=(o.mid?BACK+.5:BACK)*RP*k,lift=5,sw=o.upto?Math.min(T.fw,Math.round((BACK+o.upto)*RP)):T.fw,dw=sw*k;
-    const fp=((an/TAU*FRAMES)%FRAMES+FRAMES)%FRAMES,row=Math.floor(fp)%FRAMES,row2=(row+1)%FRAMES,ft=fp-Math.floor(fp);
+    const N=T.n,k=len/T.rp,fh=T.fh*k*(o.wide||1),gx=o.mid?(BACK+.5)*RP*k:T.ox*k,lift=o.lift===undefined?5:o.lift,sw=o.upto?Math.min(T.fw,Math.round(T.ox+o.upto*T.rp)):T.fw,dw=sw*k;
+    const la=o.flip?LAMP2-an:an,fp=N>1?((la/TAU*N)%N+N)%N:0,row=Math.floor(fp)%N,row2=(row+1)%N,ft=N>1&&!o.snap?fp-Math.floor(fp):0,sy=o.flip?-1:1;
+    const img=o.tint?tintOf(T,o.tint):T.img,B=o.cut||o.ball;
     g.save();g.imageSmoothingEnabled=true;try{g.imageSmoothingQuality='high'}catch(e){}
-    g.save();
-    if(o.ball){g.beginPath();g.rect(x-400,y-400,800,800);g.arc(o.ball.x,o.ball.y,o.ball.r*1.01,0,TAU,true);g.clip('evenodd')}
-    g.globalAlpha=alpha*.4;g.translate(x-KDX*lift,y-KDY*lift);g.rotate(an);g.drawImage(T.sh,0,row*T.fh,sw,T.fh,-gx,-fh/2,dw,fh);g.restore();
-    g.translate(x,y);g.rotate(an);g.globalAlpha=alpha;g.drawImage(T.img,0,row*T.fh,sw,T.fh,-gx,-fh/2,dw,fh);
-    if(ft>.03){g.globalAlpha=alpha*ft;g.drawImage(T.img,0,row2*T.fh,sw,T.fh,-gx,-fh/2,dw,fh)}
+    if(!o.flat){
+      g.save();
+      if(B){g.beginPath();g.rect(x-400,y-400,800,800);g.arc(B.x,B.y,B.r*1.01,0,TAU,true);g.clip('evenodd')}
+      g.globalAlpha=alpha*.4;g.translate(x-KDX*lift,y-KDY*lift);g.rotate(an);g.scale(1,sy);g.drawImage(T.sh,0,row*T.fh,sw,T.fh,-gx,-fh/2,dw,fh);g.restore();
+    }
+    if(o.cut){g.beginPath();g.rect(x-400,y-400,800,800);g.arc(o.cut.x,o.cut.y,o.cut.r*.955,0,TAU,true);g.clip('evenodd')}
+    g.translate(x,y);g.rotate(an);g.scale(1,sy);g.globalAlpha=alpha;g.drawImage(img,0,row*T.fh,sw,T.fh,-gx,-fh/2,dw,fh);
+    if(ft>.03){g.globalAlpha=alpha*ft;g.drawImage(img,0,row2*T.fh,sw,T.fh,-gx,-fh/2,dw,fh)}
     g.restore();
   }
   // a loose part at an arm's tip (tx,ty): its string from the ball's rim if it has one, its shadow, then itself
@@ -403,7 +453,7 @@ void main(){
     }
     g.globalAlpha=alpha*.4;g.drawImage(T.sh,tx-w-KDX*lift,ty-w-KDY*lift,2*w,2*w);
     g.globalAlpha=alpha;g.drawImage(T.img,tx-w,ty-w,2*w,2*w);
-    if(coat>0&&T.ven)g.drawImage(T.ven,tx-w,ty-w,2*w,2*w);
+    if(coat>0&&venOf(T))g.drawImage(T.ven,tx-w,ty-w,2*w,2*w);
     g.restore();
   }
   // the health plaque: a small slab of the same stone as the buttons. Returns false until its picture has arrived.
@@ -420,7 +470,7 @@ void main(){
   try{
     setTimeout(()=>{try{fields();stone(128)}catch(e){}},500);
     setTimeout(()=>{try{stone(224);roller()}catch(e){}},1400);
-    setTimeout(()=>{plaque({save(){},restore(){},fillRect(){},drawImage(){}},0,0,1,1);for(const k of Object.keys(STRIPS))strip(k)},2200);
+    setTimeout(()=>{plaque({save(){},restore(){},fillRect(){},drawImage(){}},0,0,1,1);for(const k of Object.keys(STRIPS))if(!PARTS[k])strip(k)},2200);
   }catch(e){}
   return {ok:true,ball,rolling,pictureOf,size,drawBall,strip,drawHeld,drawLoose,drawAt,uses,pick,plaque,HELD,EXTRA:'sword1',GUN:'rifle'};
 })();

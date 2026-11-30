@@ -432,4 +432,62 @@
     if(Math.hypot(e.x-S.cx,e.y-S.cy)<=R+e.r*.3)for(let n=FX.due(f.i,'p7sr',12,dt);n>0;n--){const a=Math.random()*TAU;FX.sparks(e.x+C(a)*e.r,e.y+S_(a)*e.r,1,'#f4deaa',{dir:a+1.5708,spread:.6,lo:50,hi:130,life:.22,size:1})}
     if(S.wear>.02)for(let n=FX.due(f.i,'p7sw',1+4*S.wear,dt);n>0;n--)FX.sparks(e.x+r1()*e.r*1.4,e.y+e.r*.4,1,'#ecd29a',{dir:1.5708,spread:.6,lo:10,hi:40,life:.4,size:.9,grav:120});
   });
+
+  // ----- Tide: a real wave (Build 97) -----
+  // The user: "Make the wave from the tide look like a realistic wave, also remove those rotating curved lines around
+  // it". The wave was a blue band that faded backward with a row of white dots along its front. It is now a picture of
+  // a breaking wave seen from above, made once from layered noise (as the fire is): an uneven front of thick white
+  // foam, a dark hollow of deep water just behind it, lighter and darker water after that thinning to nothing, and
+  // foam torn into lace that trails off behind the crest. Three pictures a moment apart are shown in turn so the foam
+  // works. It lies exactly where the rules' wave is (its front is the line that carries the fighters). The two arcs
+  // that turned round the Tide itself are removed, and so are the ring it gave off as it sent the wave, the ring where
+  // the rival struck the wall, and the pale bar along the wall the wave left from (circles and lines the user has asked
+  // to be rid of everywhere).
+  mute('tide',{'fx:wave':1,'fx:line':1});
+  set('tide','back',function(){});
+  if(LOOKS.tide&&typeof AW==='number'){
+    const PXU=2.5,DEEP=104,TW=Math.round(AW*PXU),TH=Math.round(DEEP*PXU),NF=3,TEX=[];
+    let job=null,failed=false;
+    const h3=(x,y,z)=>{let h=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(z,1440662683);h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296};
+    const lp=(a,b,t)=>a+(b-a)*t;
+    const vn=(x,y,z)=>{
+      const xi=Math.floor(x),yi=Math.floor(y),zi=Math.floor(z),xf=x-xi,yf=y-yi,zf=z-zi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),w=zf*zf*(3-2*zf);
+      return lp(lp(lp(h3(xi,yi,zi),h3(xi+1,yi,zi),u),lp(h3(xi,yi+1,zi),h3(xi+1,yi+1,zi),u),v),lp(lp(h3(xi,yi,zi+1),h3(xi+1,yi,zi+1),u),lp(h3(xi,yi+1,zi+1),h3(xi+1,yi+1,zi+1),u),v),w);
+    };
+    function work(){                                       // a slice of the next picture each call, so no frame waits for a whole one
+      if(failed||(TEX.length>=NF&&!job))return;
+      try{
+        if(!job){const cv=document.createElement('canvas');cv.width=TW;cv.height=TH;const c=cv.getContext('2d');job={cv,c,im:c.createImageData(TW,TH),y:0,z:TEX.length*.38}}
+        const d=job.im.data,z=job.z,end=Math.min(TH,job.y+24);
+        for(let py=job.y;py<end;py++)for(let px=0;px<TW;px++){
+          const u=px/PXU,v=py/PXU,edge=2+13*vn(u*.022,3.3,z)+4.5*vn(u*.085,9.1,z*2),dd=v-edge;       // dd: how far behind the front
+          if(dd<0)continue;
+          const f=Math.max(0,1-dd/44),tail=Math.max(0,1-dd/(DEEP-22));
+          const rid=Math.abs(2*(vn(u*.11,v*.11,z)*.65+vn(u*.27,v*.27,z+5)*.35)-1),sp=vn(u*.7,v*.7,z+11);
+          let r,gg,b,a;
+          if(dd<2.4+3.6*vn(u*.16,1.7,z)||rid<f*f*.4||(f>.25&&sp>1.08-f*.3)){      // foam: the crest, the lace behind it, flecks
+            const k=dd<4?1:.75+.25*f;r=236+14*k;gg=246+6*k;b=255;a=dd<5?.97:.55+.4*f;
+          }else{                                                                // water
+            const s=vn(u*.045,v*.03,z+2)*.6+vn(u*.13,v*.1,z+8)*.4,trough=Math.max(0,1-Math.abs(dd-9)/8);
+            const L=Math.max(0,Math.min(1,s*1.2-.1-trough*.45));
+            r=16+66*L;gg=84+88*L;b=146+72*L;a=.82*Math.pow(tail,1.1);
+          }
+          const o=(py*TW+px)*4;d[o]=r;d[o+1]=gg;d[o+2]=b;d[o+3]=a*255;
+        }
+        job.y=end;
+        if(end>=TH){job.c.putImageData(job.im,0,0);TEX.push(job.cv);job=null}
+      }catch(err){failed=true}
+    }
+    const wasUnder=LOOKS.tide.under,SEQ=[0,1,2,1];
+    set('tide','under',function(f,m){
+      if(TEX.length<NF&&typeof document!=='undefined'){work();work()}
+      const w=f.s.w;if(!w)return;
+      if(!TEX.length)return wasUnder?wasUnder.call(this,f,m):undefined;
+      const horiz=w.dir<2,fwd=w.dir%2===0,front=fwd?w.p:AW-w.p,T=TEX[Math.min(TEX.length-1,SEQ[Math.floor(now()*11)%4])],a=g.globalAlpha;
+      g.save();
+      if(horiz)g.transform(0,1,fwd?-1:1,0,front,0);else g.transform(1,0,0,fwd?-1:1,0,front);
+      g.imageSmoothingEnabled=true;g.drawImage(T,0,0,TW,TH,0,-11,AW,DEEP);        // -11: the front wanders 2 to 20 into the picture, so its middle lies on the rules' line
+      g.restore();g.globalAlpha=a;
+    });
+  }
 })();

@@ -94,7 +94,7 @@ const FIGHTERS={
   snow:   {name:'Snowball',   color:'#dff3ff',hp:100,speed:190,spin:0,  dmg:10.77,   cd:.5, arms:[],desc:'Grows with every bounce: bigger, slower, harder hitting.',sig:['Avalanche','Grows faster']},
   tesla:  {name:'Tesla',      color:'#7fe7ff',hp:100,speed:165,spin:0,  dmg:6.37,   cd:.45,arms:[],desc:'Arcs lightning to the rival whenever they get close.',sig:['High voltage','Lightning reaches further']},
   magnet: {name:'Magnet',     color:'#e2526f',hp:100,speed:160,spin:0,  dmg:25.66,  cd:1.4,arms:[],desc:'Drags the rival in, then blasts them away.',sig:['Stronger field','A bigger, harder blast, more often']},
-  mirror: {name:'Duplicator', color:'#a9b8d9',hp:100,speed:175,spin:0,  dmg:12.79,   cd:.5, arms:[],desc:'Splits in two when it is hit, sharing out its health. A double that lasts brings its share back.',sig:['Multiply','One more double, sooner; doubles are tougher and hit harder']},
+  mirror: {name:'Duplicator', color:'#a9b8d9',hp:100,speed:175,spin:0,  dmg:12.46,   cd:.5, arms:[],desc:'Every few seconds it prints a double of itself, sharing out its health. A double that lasts brings its share back.',sig:['Multiply','One more double, sooner; doubles are tougher and hit harder']},
   spider: {name:'Spider',     color:'#8a6bd1',hp:100,speed:195,spin:0,  dmg:9.19,   cd:.5, arms:[],desc:'Strings webs between walls that slow whoever crosses.',sig:['More silk','More webs at once']},
   necro:  {name:'Necromancer',color:'#6fd3a0',hp:100,speed:160,spin:4.6,dmg:9.22,  cd:.45,arms:[{a:0,l:30,head:2.6,hs:[.96,-.47,.96,.61]}],desc:'Every wound it deals raises a minion.',sig:['Horde','More minions, tougher and quicker']},
   painter:{name:'Painter',    color:'#ff7fd0',hp:100,speed:200,spin:0,  dmg:2.7, cd:.25,arms:[],desc:'Paints the floor. Its paint heals it and hurts the rival.',sig:['Wide brush','Paints a wider stripe']},
@@ -398,16 +398,19 @@ const BEHAVE={
       }
     }},
   mirror:{
-    init(f){f.s.cd=0},
-    tick(f){if(f.s.cd>0)f.s.cd-=DT},
-    hurt(f,src,dmg,m){
-      if(f.s.cd>0||f.hp<=0||mine(f,m,'copy')>=2+f.sig)return;
+    // Until Build 94 it split when it was hit, and the double was smaller. The user: "Duplicator should print an exact
+    // copy of himself and it shouldn't happen when they're hit it should be like self triggered." So it now makes a
+    // double by itself on a timer (the first two seconds in, then every 3.2, sooner with its own upgrade), whether or
+    // not anything has touched it, and the double is its own size. No burst of glass: it is a print, not a break.
+    init(f){f.s.cd=2},
+    tick(f,e,m){
+      if(f.s.cd>0){f.s.cd-=DT;return}
+      if(f.hp<=0||mine(f,m,'copy')>=2+f.sig)return;
       const give=f.hp*.3;                                 // the double's share of the health it has left
       if(give<2)return;
-      f.s.cd=1.6/(1+.25*f.sig);f.hp-=give;
-      m.events.push({k:'fx',n:'shatter',x:f.x,y:f.y,num:8,col:'#e6eeff',r:f.r,i:f.i});
-      m.events.push({k:'text',x:f.x,y:f.y-f.r,txt:'Split',col:'#e6eeff',i:f.i});
-      m.spawn(f,f.x,f.y,{kind:'copy',r:f.r*.85,hp:give*(1+.6*f.sig),dmg:FIGHTERS.mirror.dmg*(1+.5*f.sig),sp:f.speed,home:0,life:7+f.sig,wear:0,back:1});
+      f.s.cd=3.2/(1+.25*f.sig);f.hp-=give;
+      m.events.push({k:'text',x:f.x,y:f.y-f.r,txt:'Copy',col:'#e6eeff',i:f.i});
+      m.spawn(f,f.x,f.y,{kind:'copy',r:f.r,hp:give*(1+.6*f.sig),dmg:FIGHTERS.mirror.dmg*(1+.5*f.sig),sp:f.speed,home:0,life:7+f.sig,wear:0,back:1});
     },
     touch:()=>FIGHTERS.mirror.dmg},
   spider:{

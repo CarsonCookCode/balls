@@ -659,6 +659,14 @@ const MINION_LOOKS={
     g.strokeStyle=q.col;g.lineWidth=.6;g.globalAlpha=.8;disc(x,y,r*1.18);g.stroke();g.globalAlpha=1;
   },
 };
+// A plain shot: a hot ball with a short streak. A global function so a later drawing file can replace it (Build 94).
+function drawShot(q,match){
+  const col=match.f[q.own]?match.f[q.own].col:'#ffcf7a',big=q.heavy?1.35:1;
+  g.strokeStyle=col;g.globalAlpha=.6;g.lineWidth=2.2*big;g.beginPath();g.moveTo(q.x-q.vx*.04,q.y-q.vy*.04);g.lineTo(q.x,q.y);g.stroke();
+  g.strokeStyle='#fff1c9';g.globalAlpha=.7;g.lineWidth=.9*big;g.beginPath();g.moveTo(q.x-q.vx*.026,q.y-q.vy*.026);g.lineTo(q.x,q.y);g.stroke();
+  if(LIVE)FX.glow(g,q.x,q.y,10*big,col,.85);else{g.globalAlpha=.35;g.fillStyle='#ffb347';disc(q.x,q.y,5.2);g.fill()}
+  g.globalAlpha=1;g.fillStyle='#fff1c9';g.strokeStyle=EDGE;g.lineWidth=.45;disc(q.x,q.y,2.8*big);g.fill();g.stroke();
+}
 function drawMinion(q,t){
   const fn=MINION_LOOKS[q.kind];
   if(q.lead&&LIVE)FX.glow(g,q.x,q.y,q.r*2.4,GOLD_HI,.45);
@@ -733,12 +741,20 @@ function drawFighter(f,isYou){
   // conditions. In the arena the effects engine draws slow, frozen and shield since Build 88 (stateFront in
   // brawl-fx.js: ice spikes, a casing of ice, steel arcs); those thin rings are what they were before, kept for where
   // there is no engine. Poison is drawn here everywhere: Build 88 replaced it with ooze and the user asked for it back
-  // ("For the poison I like the old bubbles we had"), so do not change this ring and its bubbles.
+  // ("For the poison I like the old bubbles we had"). Build 94: the ring is gone and the bubbles are real ones. The user,
+  // from the effects page: "When someone's poisoned I don't like that green circle on them, I might like the newer
+  // poison bubbles actually maybe more realistic." The newer bubbles are the ones the page showed rising from potions
+  // and mushrooms: clear green, a thin bright skin, a glint, no dark outline. Eight of them rise from all over the
+  // ball, each at its own pace, swelling a little and gone at the top (a pop). Do not bring the ring back.
   const MARKS=!LIVE;
   if(f.poisonT>0){
-    g.strokeStyle='rgba(139,224,90,.95)';g.lineWidth=Math.max(.7,r*.06);disc(x,y,r*.83);g.stroke();
-    g.fillStyle='#9be86a';g.strokeStyle=EDGE;g.lineWidth=.35;
-    for(let k=0;k<3;k++){const u=(NOW*.9+k*.37)%1,a=-1.1+k*.8;g.globalAlpha=alpha*(1-u);disc(x+Math.cos(a)*r*.9+Math.sin(NOW*4+k)*1.2,y+Math.sin(a)*r*.9-u*r*.7,1.1+k*.35);g.fill();g.stroke()}
+    for(let k=0;k<8;k++){
+      const pace=.5+.11*((k*5)%7),u=(NOW*pace+k*.371)%1,a=k*2.399+f.i,sx=x+Math.cos(a)*r*(.4+.55*((k*3)%5)/4),sy=y+Math.sin(a)*r*.6+r*.3;
+      const bx=sx+Math.sin(NOW*3.1+k*1.7)*1.3,by=sy-u*r*1.25,br=(1.7+.75*((k*2)%3))*r/22*(.55+.5*u),fade=u>.86?(1-u)/.14:Math.min(1,u*8);
+      g.globalAlpha=alpha*fade*.42;g.fillStyle='#7fd84e';disc(bx,by,br);g.fill();
+      g.globalAlpha=alpha*fade*.95;g.strokeStyle='#b9f582';g.lineWidth=.5;disc(bx,by,br);g.stroke();
+      g.globalAlpha=alpha*fade*.9;g.fillStyle='#ffffff';disc(bx-br*.36,by-br*.36,br*.2);g.fill();
+    }
     g.globalAlpha=alpha;
   }
   if(MARKS&&f.slowT>0){g.strokeStyle='rgba(160,215,255,.9)';g.lineWidth=1.1;g.setLineDash(DASH_SLOW);g.lineDashOffset=NOW*7;disc(x,y,r+2.4);g.stroke();g.setLineDash(NODASH);g.lineDashOffset=0}
@@ -1032,14 +1048,7 @@ function drawArena(c,match,you,fx){
     for(const q of match.minions)drawMinion(q,match.t);
     drawFighter(match.f[0],you===0);drawFighter(match.f[1],you===1);
     resetInk(1);
-    // shots: a hot ball with a short streak
-    for(const q of match.bullets){
-      const col=match.f[q.own]?match.f[q.own].col:'#ffcf7a',big=q.heavy?1.35:1;
-      g.strokeStyle=col;g.globalAlpha=.6;g.lineWidth=2.2*big;g.beginPath();g.moveTo(q.x-q.vx*.04,q.y-q.vy*.04);g.lineTo(q.x,q.y);g.stroke();
-      g.strokeStyle='#fff1c9';g.globalAlpha=.7;g.lineWidth=.9*big;g.beginPath();g.moveTo(q.x-q.vx*.026,q.y-q.vy*.026);g.lineTo(q.x,q.y);g.stroke();
-      if(LIVE)FX.glow(g,q.x,q.y,10*big,col,.85);else{g.globalAlpha=.35;g.fillStyle='#ffb347';disc(q.x,q.y,5.2);g.fill()}
-      g.globalAlpha=1;g.fillStyle='#fff1c9';g.strokeStyle=EDGE;g.lineWidth=.45;disc(q.x,q.y,2.8*big);g.fill();g.stroke();
-    }
+    for(const q of match.bullets){drawShot(q,match);resetInk(1)}
     for(const r of fx.rings){
       const q=1-r.life/r.max,rr=Math.max(1,r.r0+(r.r1-r.r0)*q);
       g.globalAlpha=(1-q)*.9;g.strokeStyle=r.col;g.lineWidth=r.w*.8;disc(r.x,r.y,rr);g.stroke();

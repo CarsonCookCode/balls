@@ -350,6 +350,11 @@ void main(){
     frog:['frogleg'],snail:['stalk'],bumper:['post','postcap'],glacier:['ice'],mushroom:['cap']
   };
   const uses=key=>USES[key]||[];
+  // Other drawing files (brawl-parts2.js and later) add pictures of their own without editing the tables above:
+  //   ART.register('name',[frame width, frame height, pixels to one model unit, origin across the frame, frames])
+  //   ART.use('classkey',['name',...])     so the pictures are fetched before that class's fight
+  function register(name,meta){if(name&&meta&&!STRIPS[name])STRIPS[name]=meta}
+  function use(key,names){const A=USES[key]||(USES[key]=[]);for(const n of names||[])if(A.indexOf(n)<0)A.push(n)}
   const RP=170,BACK=.1,FRAMES=8;
   // loose parts: drawn at the arm's tip, r arena units in radius; string = a string runs to it from the ball
   const LOOSE={yoyo:{r:6.6,string:true},ballr:{r:5.2},ballb:{r:5.2}};
@@ -472,5 +477,5 @@ void main(){
     setTimeout(()=>{try{stone(224);roller()}catch(e){}},1400);
     setTimeout(()=>{plaque({save(){},restore(){},fillRect(){},drawImage(){}},0,0,1,1);for(const k of Object.keys(STRIPS))if(!PARTS[k])strip(k)},2200);
   }catch(e){}
-  return {ok:true,ball,rolling,pictureOf,size,drawBall,strip,drawHeld,drawLoose,drawAt,uses,pick,plaque,HELD,EXTRA:'sword1',GUN:'rifle'};
+  return {ok:true,ball,rolling,pictureOf,size,drawBall,strip,drawHeld,drawLoose,drawAt,uses,register,use,pick,plaque,HELD,EXTRA:'sword1',GUN:'rifle'};
 })();

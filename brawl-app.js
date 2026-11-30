@@ -1,5 +1,5 @@
 // ---------- Page ----------
-const BUILD='Build 93';   // bump on every deploy so the phone shows which version is loaded
+const BUILD='Build 94';   // bump on every deploy so the phone shows which version is loaded
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -319,7 +319,7 @@ function onEvents(ev){
     else if(e.k==='freeze'){say(e.x,e.y,'Frozen','#9fe0ff',true);sfx('shatter',.9)}
     else if(e.k==='spawn'){sfx('pop',.6)}
     else if(e.k==='pop'){if(!(match&&e.i>=0&&match.f[e.i].key==='archer'))sfx('tick',.5)}
-    else if(e.k==='text'){say(e.x,e.y,String(e.txt),e.col||col,e.big)}
+    else if(e.k==='text'){const MU=match&&e.i>=0&&FX.mute?FX.mute[match.f[e.i].key]:null;if(!(MU&&MU.text))say(e.x,e.y,String(e.txt),e.col||col,e.big)}   // a class's words can be switched off (FX.mute)
     else if(e.k==='ko'){shake=9;if(e.draw)say(AW/2,AW/2+20,'Double knockout','#ffd447',true);else sfx('ko',1)}
   }
   ev.length=0;

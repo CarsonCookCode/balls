@@ -54,7 +54,7 @@
       bolt(mid[0],mid[1],mid[0]+Math.cos(a)*l,mid[1]+Math.sin(a)*l,3,8,.1);
     }
     else if(k==='freeze')say(e.x,e.y,'Frozen','#9fe0ff',true);
-    else if(k==='text')say(e.x,e.y,String(e.txt),e.col||'#fff4c2',e.big);
+    else if(k==='text'){const MU=e.i>=0&&FX.mute?FX.mute[m.f[e.i].key]:null;if(!(MU&&MU.text))say(e.x,e.y,String(e.txt),e.col||'#fff4c2',e.big)}
     else if(k==='ko')shake=9;
     else if(k==='boom'&&FX.all)shake=Math.max(shake,4);
     else if(k==='blast'&&FX.all)shake=Math.max(shake,3);

@@ -53,6 +53,19 @@ const FX=(()=>{
   // Nothing glows any more (the user's rules for the stone look: no glows, gloss, soft light or smooth gradients).
   // Drawing code elsewhere still calls FX.glow; it draws nothing.
   function glow(){}
+  // The one soft light left: round the stars of a win (see cheer in ambient). Nothing else may use it.
+  const LIGHTS={};
+  function lightOf(col){
+    let s=LIGHTS[col];if(s!==undefined)return s;
+    s=null;
+    try{
+      const cv=document.createElement('canvas');cv.width=cv.height=64;
+      const c=cv.getContext('2d'),gr=c.createRadialGradient(32,32,0,32,32,32),v=rgbOf(col),m=v.map(x=>Math.round(x+(255-x)*.6));
+      gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.16,'rgba('+m+',.9)');gr.addColorStop(.42,'rgba('+v+',.38)');gr.addColorStop(.72,'rgba('+v+',.1)');gr.addColorStop(1,'rgba('+v+',0)');
+      c.fillStyle=gr;c.fillRect(0,0,64,64);s=cv;
+    }catch(err){s=null}
+    return LIGHTS[col]=s;
+  }
 
   // ----- making particles -----
   const cnt=n=>{n*=q*rate;const k=n|0;return k+(R()<n-k?1:0)};
@@ -77,8 +90,11 @@ const FX=(()=>{
   const stars=(x,y,n,col,o)=>fan('star',1,1,x,y,n,col,o,{lo:14,hi:80,life:.55,size:3.4,drag:3,grav:0});
   const flakes=(x,y,n,col,o)=>fan('flake',1,1,x,y,n,col||ICE,o,{lo:6,hi:34,life:.8,size:2.1,drag:1.4,grav:26,vr:3});
   const wisps=(x,y,n,col,o)=>fan('wisp',1,1,x,y,n,col,o,{lo:4,hi:22,life:.9,size:4.5,drag:.8,grav:-14,grow:3});
-  const dust=(x,y,n,col,o)=>fan('puff',0,0,x,y,n,col||'#b9a98c',o,{lo:8,hi:46,life:.5,size:4.2,drag:3.4,grav:-5,grow:9});
-  const smoke=(x,y,n,col,o)=>fan('puff',0,1,x,y,n,col||'#4a433c',o,{lo:6,hi:30,life:.8,size:5,drag:1.6,grav:-22,grow:8});
+  // No dust and no smoke anywhere (Build 94). The user, of the round puffs Build 92 gave explosions, shockwaves,
+  // bumps and many classes: "I don't like the smoke or dust clouds whatever those are. Like a few things have that and
+  // they would look better without it." The names stay because classes ask for them; they draw nothing. Do not bring
+  // puffs back under another name.
+  const dust=()=>{},smoke=()=>{};
   const shards=(x,y,n,col,o)=>fan('shard',0,1,x,y,n,col,o,{lo:50,hi:190,life:.5,size:2.5,drag:2.4,grav:150,vr:16});
   const bubbles=(x,y,n,col,o)=>fan('bubble',0,1,x,y,n,col||VENOM,o,{lo:2,hi:10,life:.75,size:1.4,drag:.4,grav:-30,grow:.9});
   const plus=(x,y,n,col,o)=>fan('plus',0,1,x,y,n,col||'#8be07a',o,{lo:2,hi:12,life:.85,size:2.3,drag:.5,grav:-30});
@@ -92,9 +108,65 @@ const FX=(()=>{
   function line(x,y,x2,y2,col,w,life){const p=put('line',1,1,x,y,0,0,life||.18,w||1.4,col||'#ffffff');if(p){p.x2=x2;p.y2=y2}}
   // a gun's muzzle: a white wedge for a few frames
   function muzzle(x,y,dir,len){const p=put('muzzle',1,1,x,y,0,0,.09,len||12,'#fff6dc');if(p)p.rot=dir}
-  // a ball of fire: four flat jagged layers (dark red, orange, yellow, pale) that swell at once and burn away from the middle
-  const FLAME=['#b92a18','#f0662a','#ffd257','#fff6dc'];
-  function fireball(x,y,r,cols,life){const p=put('fball',1,1,x,y,0,0,life||.42,r,'#ffffff');if(p)p.cols=cols||FLAME}
+  // FIRE (Build 94). Build 92's explosion was four flat jagged stars, one inside the other. The user: "The explosion
+  // looks a bit unrealistic could be more realistic and nice looking, more fitting. Goes for everywhere it's used."
+  // So fire is now a short film of a real-looking fireball, made once when the page loads: a turbulent ball (layered
+  // noise that streams outward as it grows) coloured by how hot each spot is, from pale yellow at the heart through
+  // orange to dark red at the cooling edge, which tears into holes and burns out. Edges are crisp and nothing glows.
+  // Every explosion and every flame anywhere plays this film at its own size and turn (a tint for coloured ones).
+  const FN=18,FS=104,TINTS={};let FIRE=null,fireCtx=null,fireN=0;
+  const h3=(x,y,z)=>{let h=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(z,1440662683);h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296};
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  function vnoise(x,y,z){
+    const xi=Math.floor(x),yi=Math.floor(y),zi=Math.floor(z),xf=x-xi,yf=y-yi,zf=z-zi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),w=zf*zf*(3-2*zf);
+    return lerp(lerp(lerp(h3(xi,yi,zi),h3(xi+1,yi,zi),u),lerp(h3(xi,yi+1,zi),h3(xi+1,yi+1,zi),u),v),
+                lerp(lerp(h3(xi,yi,zi+1),h3(xi+1,yi,zi+1),u),lerp(h3(xi,yi+1,zi+1),h3(xi+1,yi+1,zi+1),u),v),w);
+  }
+  const fbm=(x,y,z)=>vnoise(x,y,z)*.5+vnoise(x*2.03,y*2.03,z*1.7+7)*.27+vnoise(x*4.1,y*4.1,z*2.9+13)*.15+vnoise(x*8.3,y*8.3,z*4+29)*.08;
+  const RAMP=[[0,62,18,12],[.14,146,34,15],[.32,222,78,20],[.52,255,146,28],[.74,255,212,84],[.95,255,246,214]];
+  function fireFrame(){                                    // makes the next frame of the film; called once a frame until all are made
+    try{
+      if(!fireCtx){FIRE=document.createElement('canvas');FIRE.width=FN*FS;FIRE.height=FS;fireCtx=FIRE.getContext('2d')}
+      const i=fireN,t=i/(FN-1),im=fireCtx.createImageData(FS,FS),d=im.data;
+      const R0=.26+.74*(1-Math.pow(1-t,2.4)),cool=Math.pow(1-t,1.15),sc=2.3/(.55+t*.9),hole=(t-.3)*1.45;
+      for(let y=0;y<FS;y++)for(let x=0;x<FS;x++){
+        const dx=(x+.5)/FS*2-1,dy=(y+.5)/FS*2-1,rho=Math.hypot(dx,dy);
+        if(rho>1)continue;
+        const n=fbm(dx*sc+11,dy*sc+5,t*1.6),edge=R0*(.58+.66*n);
+        if(rho>=edge)continue;
+        const n2=fbm(dx*sc*1.8+40,dy*sc*1.8+17,t*2.4+3);
+        if(n2<hole)continue;
+        const heat=(1-Math.pow(rho/edge,1.7))*cool*1.3+(n2-.5)*.4-t*.12;
+        let k=0;while(k<RAMP.length-2&&heat>RAMP[k+1][0])k++;
+        const A=RAMP[k],B=RAMP[k+1],q=Math.max(0,Math.min(1,(heat-A[0])/(B[0]-A[0]))),o=(y*FS+x)*4;
+        d[o]=A[1]+(B[1]-A[1])*q;d[o+1]=A[2]+(B[2]-A[2])*q;d[o+2]=A[3]+(B[3]-A[3])*q;d[o+3]=255;
+      }
+      fireCtx.putImageData(im,i*FS,0);fireN++;
+    }catch(err){fireN=FN+1;FIRE=null}                      // no canvas to make it on (the tests): fire is simply not drawn
+  }
+  function fireOf(tint){
+    if(fireN!==FN||!FIRE)return null;
+    if(!tint)return FIRE;
+    let T=TINTS[tint];
+    if(T===undefined){
+      T=null;
+      try{T=document.createElement('canvas');T.width=FIRE.width;T.height=FIRE.height;const c=T.getContext('2d');c.drawImage(FIRE,0,0);c.globalCompositeOperation='source-atop';c.globalAlpha=.6;c.fillStyle=tint;c.fillRect(0,0,T.width,T.height)}catch(err){T=null}
+      TINTS[tint]=T;
+    }
+    return T;
+  }
+  // One frame of the film for a class's own drawing (the Comet's trail and tail): ph 0 = just lit, 1 = burnt out.
+  // It works in the game too, not only where FX.all is set. It answers false until the film has been made.
+  let fireWant=false;
+  function flame(g,x,y,r,ph,rot,tint){
+    fireWant=true;
+    const F=fireOf(tint||null);if(!F)return false;
+    const fi=Math.max(0,Math.min(FN-1,Math.floor(ph*FN)));
+    g.save();g.translate(x,y);if(rot)g.rotate(rot);g.drawImage(F,fi*FS,0,FS,FS,-r,-r,r*2,r*2);g.restore();
+    return true;
+  }
+  // r is how far the fire reaches; tint is a colour for fire that is not fire-coloured (or nothing)
+  function fireball(x,y,r,tint,life){const p=put('fball',1,1,x,y,0,0,life||.5,r,'#ffffff');if(p)p.cols=typeof tint==='string'?tint:null}
   // rays standing out from a point or a fighter (fol = 0 or 1): thin flat wedges, every other one pale
   function rays(x,y,r0,r1,n,col,life,fol){const p=put('rays',1,1,x,y,0,0,life||.6,r1,col||GOLDC);if(p){p.x2=r0;p.y2=n||10;p.fol=fol===0||fol===1?fol:-1}}
   // lights that fly to a fighter (to = 0 or 1) or to a point (to = -2, with tx,ty) and vanish on arrival
@@ -142,15 +214,12 @@ const FX=(()=>{
   // All in the stone look (Build 92): flat colours, hard edges, light is white, nothing glows.
   function explode(x,y,r,col){
     r=r||34;
-    const c=col&&col!=='#ffb347'?tone(col):'#ffffff',cols=c==='#ffffff'?FLAME:[mix(c,'#000000',.45),c,mix(c,'#ffffff',.55),'#fff6dc'];
-    smoke(x,y,r*.2,['#6f6a63','#57534e','#827c73'],{jit:r*.9,lo:8,hi:34,size:r*.17+2,life:1.15});      // put first: it is under the fire and shows as the fire burns away
-    fireball(x,y,r*.95,cols,.38+r*.002);
-    wave(x,y,r*.4,r*1.45,.3,'#ffffff',1.8);
-    sparks(x,y,r*.35,'#ffffff',{lo:110,hi:340,life:.3,size:1.3});
-    embers(x,y,r*.16,cols[2],{lo:20,hi:90,jit:r*.5,life:.6});
-    chips(x,y,Math.round(3+r*.12),GREYC,120,1);
-    scorch(x,y,r*.8,null,5);
-  }
+    const c=col&&col!=='#ffb347'?tone(col):'#ffffff',tint=c==='#ffffff'?null:c;
+    scorch(x,y,r*.8,null,5);                               // the burn it leaves, under everything
+    fireball(x,y,r*1.3,tint,.5+r*.003);
+    sparks(x,y,r*.4,tint||'#ffe9a8',{lo:130,hi:380,life:.28,size:1.2});
+    embers(x,y,r*.5,tint,{lo:50,hi:210,jit:r*.3,life:.7,grav:0,drag:2.4,size:1.3});      // burning bits thrown clear
+    chips(x,y,Math.round(3+r*.12),GREYC,130,1);  }
   function frost(x,y,r,n){
     n=n||10;r=r||24;
     shards(x,y,n*.8,['#f1f9ff','#9ccbe8'],{lo:50,hi:150,size:2.6,grav:60,jit:r*.6});flakes(x,y,n*.6,ICE,{jit:r});
@@ -158,16 +227,15 @@ const FX=(()=>{
   }
   function fire(x,y,n,col){
     n=n||8;
-    embers(x,y,n,col||'#ff8a3a',{jit:8});embers(x,y,n*.4,'#ffd257',{jit:6,lo:10,hi:40});smoke(x,y,n*.12,'#4a4541',{size:3});
+    const c=col?tone(col):'#ffffff',tint=c==='#ffffff'||c==='#ff8a3a'?null:c;
+    for(let k=Math.max(1,Math.round(n/4));k>0;k--)fireball(x+(R()-.5)*9,y+(R()-.5)*9,5+R()*4,tint,.34+R()*.14);      // small flames, the same fire as an explosion
+    embers(x,y,n*.6,tint,{jit:8,size:1.1});
   }
   function splash(x,y,n,col){
     n=n||8;
     drops(x,y,n,col,{dir:-1.57,spread:2.6,lo:50,hi:150});wave(x,y,2,13,.24,col,1.4);
   }
-  function poof(x,y,r,col){
-    r=r||16;
-    dust(x,y,5,col||'#cfc8b8',{lo:14,hi:50,jit:r*.6,size:3.2});
-  }
+  function poof(){}                                        // was a burst of dust: gone with the rest (see dust above)
   function shatter(x,y,n,col,r){
     shards(x,y,n||10,col,{lo:70,hi:230});sparks(x,y,(n||10)*.4,'#ffffff',{lo:60,hi:180,life:.2,size:1});glint(x,y,Math.min(8,(r||16)*.4),.1);
   }
@@ -190,6 +258,10 @@ const FX=(()=>{
     if(!m)return;
     if(m!==lastM){lastM=m;reset(false)}
     const k=e.k,own=e.i>=0?m.f[e.i]:null,col=own?own.col:'#fff4c2';
+    // A class can have one of its effects left out: FX.mute.jugger={ring:1,'fx:wave':1}. Set by the drawing files
+    // (brawl-parts2.js and later) when the user asks for an effect of a class to go; text:1 also hides its words.
+    const MU=own&&api.mute[own.key];
+    if(MU&&k!=='hit'&&k!=='ko'&&k!=='wall'&&(MU[k]||(k==='fx'&&MU['fx:'+e.n])))return;
     if(k==='hit'){
       const v=own;if(!v)return;
       hitFx(e,v,m);                                          // the weapon hit of Build 87, unchanged
@@ -206,7 +278,7 @@ const FX=(()=>{
         glint(cx,cy,13,.24);wave(cx,cy,5,30,.26,W1,1.8);sparks(cx,cy,10,W1,{dir:out,spread:2.6,lo:120,hi:320,life:.26,size:1.4});
       }
       const vp=v.p||{},sp=s&&s.p||{};
-      if(vp.armor)sparks(cx,cy,2+vp.armor,STEEL,{dir:out,spread:1.6,lo:90,hi:220,life:.2,size:1});
+      if(vp.armor)sparks(cx,cy,.6+.5*vp.armor,STEEL,{dir:out,spread:1.6,lo:90,hi:200,life:.16,size:.9});
       if(vp.glass)shards(cx,cy,3,'#d8f4ff',{dir:out,spread:2.4,size:2});
       if(sp.heavyhit){dust(v.x,v.y,4,null,{jit:v.r});wave(v.x,v.y,v.r,v.r+12,.24,'#d9cdb4',1.6)}
     }
@@ -224,6 +296,7 @@ const FX=(()=>{
     else if(k==='parry'){glint(e.x,e.y,6.5,.11);sparks(e.x,e.y,8,W1,{lo:90,hi:260,life:.22,size:1.1})}
     else if(k==='bump'){
       const a=m.f[0],b=m.f[1],th=Math.atan2(b.y-a.y,b.x-a.x);
+      if(Math.hypot(e.x-a.x,e.y-a.y)<a.r*.6||Math.hypot(e.x-b.x,e.y-b.y)<b.r*.6)return;      // not two balls meeting: the Drummer's beat borrows this event for its sound, at its own middle
       for(let s=-1;s<2;s+=2)sparks(e.x,e.y,4,W1,{dir:th+s*1.5708,spread:.9,lo:70,hi:190,life:.2,size:1.2});
       dust(e.x,e.y,4,'#b3ac9d',{lo:14,hi:50,size:3});
     }
@@ -240,7 +313,7 @@ const FX=(()=>{
       else if(d>own.r*.6){a=Math.atan2(e.y-own.y,e.x-own.x);x=e.x;y=e.y}
       muzzle(x,y,a,13);smoke(x,y,1,'#8a857c',{dir:a,spread:.8,lo:10,hi:30,size:2.4,life:.4});
     }
-    else if(k==='mine'){wave(e.x,e.y,9,3,.22,W1,1.4)}
+    else if(k==='mine'){glint(e.x,e.y,3,.08)}
     else if(k==='boom'){explode(e.x,e.y,34);kick(4)}
     else if(k==='zap'){zapEnd(e.x2,e.y2)}
     else if(k==='fade'){
@@ -254,8 +327,7 @@ const FX=(()=>{
       wave(e.x,e.y,r*.4,r+12,.3,W1,1.8);
     }
     else if(k==='pull'){
-      wave(e.x,e.y,96,18,.9,W1,1.6);wave(e.x,e.y,66,12,.7,W1,1.1);
-      for(let i=cnt(14);i>0;i--){const a=R()*TAU,d=60+R()*50,p=put('seek',1,1,e.x+Math.cos(a)*d,e.y+Math.sin(a)*d,-Math.sin(a)*50,Math.cos(a)*50,1.05,1.3,W1);if(p){p.to=own&&Math.hypot(e.x-own.x,e.y-own.y)<own.r?own.i:-2;p.x2=e.x;p.y2=e.y;p.grow=90}}
+      for(let i=cnt(22);i>0;i--){const a=R()*TAU,d=60+R()*50,p=put('seek',1,1,e.x+Math.cos(a)*d,e.y+Math.sin(a)*d,-Math.sin(a)*50,Math.cos(a)*50,1.05,1.3,W1);if(p){p.to=own&&Math.hypot(e.x-own.x,e.y-own.y)<own.r?own.i:-2;p.x2=e.x;p.y2=e.y;p.grow=90}}
     }
     else if(k==='blast'){
       const r=e.r||60;
@@ -265,9 +337,9 @@ const FX=(()=>{
       kick(3);
     }
     else if(k==='freeze'){frost(e.x,e.y,(own?own.r:22)+10,12)}
-    else if(k==='spawn'){dust(e.x,e.y,3,'#cfc8b8',{lo:10,hi:36,size:2.6,jit:5});wave(e.x,e.y,2,11,.22,W1,1.2)}
+    else if(k==='spawn'){glint(e.x,e.y,4,.1)}
     else if(k==='pop'){shards(e.x,e.y,3,'#a8a59c',{lo:40,hi:120,size:1.8});dust(e.x,e.y,1.5,null,{lo:6,hi:24,size:2.6})}
-    else if(k==='ring'){wave(e.x,e.y,e.r0||6,e.r||40,e.life||.3,e.col||W1,e.w||3)}
+    else if(k==='ring'){}                                   // a class marking how far something reaches with a circle: not drawn (the user: "also don't make them just circles either, goes for anything and everything")
     else if(k==='burst'){
       const n=e.n||10,c=e.col||W1;
       sparks(e.x,e.y,n,c,{lo:60,hi:210,life:.3});
@@ -277,7 +349,7 @@ const FX=(()=>{
       if(!own)return;
       const win=m.f[1-own.i];
       breakApart(own,col,win,e.x,e.y,m);                      // Build 85, unchanged: it bursts into chunks
-      if(win&&win.hp>0)cheer={i:win.i,t:1.6};                 // the win
+      if(win&&win.hp>0)cheer={i:win.i,t:1.5};                 // the win
     }
     else if(k==='proc')proc(e,m);
     else if(k==='fx'){const fn=RECIPES[e.n];if(fn)fn(e,own,col,m)}
@@ -307,20 +379,19 @@ const FX=(()=>{
       case 'plating':{const p=rim(f,to);sparks(p[0],p[1],4,STEEL,{dir:to,spread:1.4,lo:100,hi:240,life:.2,size:1});stars(p[0],p[1],1,STEEL,{lo:0,hi:6,life:.2,size:3.4});break}
       case 'brace':word(f.i,'brace',f.x,f.y,'Braced',STEEL);wave(f.x,f.y,f.r+12,f.r+2,.26,STEEL,3.4);sparks(f.x,f.y,6,STEEL,{lo:80,hi:200,jit:f.r});break;
       case 'rebound':wave(f.x,f.y,f.r+3,f.r+10,.3,'#9fc6ff',1.6);break;
-      case 'clutch':{const p=rim(f,to);sparks(p[0],p[1],5,STEEL,{dir:to,spread:1.6,lo:90,hi:220,life:.22});wave(f.x,f.y,f.r+2,f.r+9,.22,STEEL,1.8);break}
+      case 'clutch':{const p=rim(f,to);sparks(p[0],p[1],2.5,STEEL,{dir:to,spread:1.6,lo:80,hi:190,life:.18,size:1});break}
       case 'barrier':{const p=rim(f,to,1.25);
-        if(e.n>0){wave(f.x,f.y,f.r+7,f.r+13,.26,GOLDC,1.6);sparks(p[0],p[1],4,GOLDC,{dir:to,spread:1.8,lo:60,hi:170,life:.22});flash(p[0],p[1],10,GOLDC,.12)}
-        else{shatter(f.x,f.y,14,GOLDC,f.r*1.6);wave(f.x,f.y,f.r+7,f.r+30,.4,GOLDC,2.6)}break}
+        if(e.n>0)sparks(p[0],p[1],2.5,GOLDC,{dir:to,spread:1.8,lo:60,hi:150,life:.18,size:1});
+        else shards(f.x,f.y,6,GOLDC,{lo:60,hi:170,size:1.8,jit:f.r});break}
       case 'static':zapEnd(o.x,o.y);sparks(f.x,f.y,4,'#bff4ff',{lo:50,hi:150,life:.2,jit:f.r});break;
       case 'icyskin':frost(o.x,o.y,o.r,6);break;
       case 'mending':plus(f.x,f.y,3,'#8be07a',{jit:f.r});stars(x,y,3,'#b5ecae',{lo:10,hi:50});flash(x,y,10,'#7ddc5a',.16);break;
       case 'siphon':seek(o.x,o.y,f.i,4,'#ff6f91');line(o.x,o.y,f.x,f.y,'#ff6f91',1.4,.22);break;
       case 'adrenaline':word(f.i,'adrenaline',f.x,f.y,'Adrenaline','#ffd447',true,6);flash(f.x,f.y,f.r*2.4,'#ffd447',.24);wave(f.x,f.y,f.r,f.r*2.4,.4,'#ffd447',3,.25);sparks(f.x,f.y,14,'#ffd447',{lo:90,hi:260});break;
-      case 'partingshot':word(f.i,'partingshot',f.x,f.y,'Parting shot','#ff6a5a',true);explode(f.x,f.y,60,'#ff5a4a');wave(f.x,f.y,10,110,.6,'#ff5a4a',2);
-        line(f.x,f.y,o.x,o.y,'#ffb0a0',3,.26);kick(5);break;
+      case 'partingshot':word(f.i,'partingshot',f.x,f.y,'Parting shot','#ff6a5a',true);explode(f.x,f.y,54);kick(4);break;
       case 'lunge':{word(f.i,'lunge',f.x,f.y,'Lunge','#ffb347',false,2);wave(f.x,f.y,f.r*1.6,f.r*.7,.26,'#ffb347',2.4);flash(f.x,f.y,f.r*1.8,'#ffb347',.18);
         for(let s=0;s<5;s++){const off=(R()-.5)*f.r*1.8,bx=f.x-Math.cos(to)*(f.r+4)+Math.cos(to+1.57)*off,by=f.y-Math.sin(to)*(f.r+4)+Math.sin(to+1.57)*off,l=14+R()*20;line(bx,by,bx-Math.cos(to)*l,by-Math.sin(to)*l,'#ffd9a0',1.2,.26)}break}
-      case 'keepaway':poof(f.x,f.y,f.r,'#dfe8f5');wave(f.x,f.y,f.r+4,f.r+12,.3,'#cfe1ff',1.8);break;
+      case 'keepaway':{const p=rim(f,to+3.14);sparks(p[0],p[1],3,'#d9e4f2',{dir:to,spread:1,lo:60,hi:140,life:.16,size:.9});break}
       case 'shoulder':{const cx=(f.x+o.x)/2,cy=(f.y+o.y)/2;flash(cx,cy,18,'#ffb347',.14);wave(cx,cy,4,30,.28,'#ffb347',3,.3);sparks(cx,cy,9,'#ffd27a',{dir:to,spread:2,lo:90,hi:260});dust(cx,cy,3);kick(2);break}
       case 'nova':stars(f.x,f.y,10,f.col,{lo:90,hi:240,life:.45});wave(f.x,f.y,f.r,84,.5,'#ffffff',1.2);kick(3);break;
       case 'concuss':stars(o.x,o.y-o.r,6,'#ffe66b',{lo:20,hi:70,jit:o.r,life:.7});wave(o.x,o.y,o.r*.6,o.r+12,.3,'#ffe66b',2.2);break;
@@ -365,7 +436,7 @@ const FX=(()=>{
       if(p.blitz&&m.t<6)for(n=due(i,'bz',24,dt);n>0;n--)sparks(f.x+bx*r*.6+(R()-.5)*r,f.y+by*r*.6+(R()-.5)*r,1,R()<.5?'#ffb347':'#ffe27a',{dir:Math.atan2(by,bx),spread:.9,lo:20,hi:90,life:.3});
       if(p.slowburn){const st=Math.min(10,Math.floor(m.t/2));for(n=due(i,'sb',1.3*st,dt);n>0;n--){const c=around();embers(c[0],c[1],1,'#ff8a3a')}}
       if(p.momentum&&f.speed>180)for(n=due(i,'mo',Math.min(22,(f.speed-170)*.22),dt);n>0;n--)streak(f,bx,by,'#ffffff');
-      if(p.faster)for(n=due(i,'fa',2.5*p.faster,dt);n>0;n--)streak(f,bx,by,'#fff1cf');
+      if(p.faster&&sp>60)for(n=due(i,'fa',.9*p.faster,dt);n>0;n--){const off=(R()-.5)*r*1.5,x=f.x+bx*r*.7-by*off,y=f.y+by*r*.7+bx*off,l=4+R()*5;line(x,y,x+bx*l,y+by*l,'#a9a69c',.6,.12)}
       if(p.adrenaline&&u.adr){for(n=due(i,'ad',16,dt);n>0;n--){const c=around();sparks(c[0],c[1],1,'#ffd447',{lo:30,hi:110,life:.22})}for(n=due(i,'ad2',6,dt);n>0;n--)streak(f,bx,by,'#ffd447')}
       if(p.lunge&&m.t<(u.lgH||0))for(n=due(i,'lg',30,dt);n>0;n--)embers(f.x+bx*r*.5+(R()-.5)*r*1.2,f.y+by*r*.5+(R()-.5)*r*1.2,1,R()<.4?'#ffe27a':'#ff8a3a',{life:.4,lo:4,hi:30});
       if(p.ricochet&&m.t<(u.rcT||0))for(n=due(i,'rc',26,dt);n>0;n--)sparks(f.x+(R()-.5)*r*1.4,f.y+(R()-.5)*r*1.4,1,'#7fe7ff',{lo:10,hi:60,life:.26,size:1});
@@ -381,8 +452,14 @@ const FX=(()=>{
     }
     if(cheer&&m.f[cheer.i]){
       cheer.t-=dt;const w=m.f[cheer.i];
-      for(let n=due(cheer.i,'ch',20,dt);n>0;n--){const a=R()*TAU;stars(w.x+Math.cos(a)*w.r*1.6,w.y+Math.sin(a)*w.r*1.6,1,R()<.6?GOLDC:'#ffffff',{lo:10,hi:50,grav:-50,life:.8,size:5})}
-      for(let n=due(cheer.i,'cf',34,dt);n>0;n--)confetti(w.x+(R()-.5)*w.r*2,w.y-w.r,1,['#ffd76a','#f3ead6','#ffffff','#c9a45c'],{dir:-1.57,spread:1.9,lo:90,hi:240,size:2.8});
+      // The win is as it was before Build 84. Build 92 made it gold and white only, without the stars' light; the
+      // user: "I think I like the old victory celebration stuff that happens." So: stars of gold and of the winner's
+      // own colour rising round it, each with its soft light, and confetti of six colours thrown up from it.
+      for(let n=due(cheer.i,'ch',26,dt);n>0;n--){
+        const a=R()*TAU,b=R()*TAU,sp=20+R()*60,p=put('gstar',1,1,w.x+Math.cos(a)*w.r*1.4,w.y+Math.sin(a)*w.r*1.4,Math.cos(b)*sp,Math.sin(b)*sp,.8*(.6+.7*R()),3.4*(.7+.6*R()),GOLDC);
+        if(p){p.col=R()<.6?GOLDC:w.col;p.drag=3;p.g=-60}
+      }
+      for(let n=due(cheer.i,'cf',14,dt);n>0;n--)confetti(w.x+(R()-.5)*w.r*2,w.y-w.r,1,null,{dir:-1.57,spread:1.8,lo:80,hi:220});
       if(cheer.t<=0)cheer=null;
     }
   }
@@ -746,6 +823,7 @@ const FX=(()=>{
   function update(dt){
     clock+=dt;
     moveRubble(dt);moveWall(dt);moveHits(dt);
+    if((api.all||fireWant)&&fireN<FN&&typeof document!=='undefined')fireFrame();
     slowDt+=(dt-slowDt)*.05;                               // a slow phone gets fewer particles rather than a slower game
     q=api.calm?.3:slowDt>.03?.45:slowDt>.022?.7:1;
     for(let i=P.length-1;i>=0;i--){
@@ -787,10 +865,9 @@ const FX=(()=>{
           g.beginPath();g.moveTo(x,y);g.lineTo(x-p.vx/sp*l,y-p.vy/sp*l);g.stroke();
           break}
         case 'seek':g.globalAlpha=Math.min(1,t*2.5);g.fillStyle=p.col;dia(g,x,y,s*.9,s*.9);break;
-        case 'ember':{                                       // a small flame-coloured lozenge with a pale heart while it is young
-          const w=s*(.45+.55*t),xx=x+Math.sin(clock*6+p.tw)*1.2;
-          g.globalAlpha=Math.min(1,t*2.2);g.fillStyle=p.col;dia(g,xx,y,w,w*1.25);
-          if(t>.45){g.fillStyle='#ffe9a8';dia(g,xx,y,w*.45,w*.56)}
+        case 'ember':{                                       // a burning bit: a small hard square, pale when new, its colour, then dark as it cools
+          const w=Math.max(.45,s*(.4+.3*t));
+          g.globalAlpha=Math.min(1,t*3);g.fillStyle=t>.62?mix(p.col,'#fff3c0',.7):t>.3?p.col:mix(p.col,'#000000',.45);g.fillRect(x-w/2,y-w/2,w,w);
           break}
         case 'wisp':{                                        // a thin curl
           const w=Math.sin(clock*3+p.tw)*s*.5,h=s*1.1;
@@ -841,19 +918,16 @@ const FX=(()=>{
           const Q=[pt(0,L),pt(.38,L*.42),pt(.8,L*.62),pt(1.6,1.5),pt(-1.6,1.5),pt(-.8,L*.62),pt(-.38,L*.42)];
           g.globalAlpha=1;g.fillStyle=p.col;g.beginPath();g.moveTo(Q[0][0],Q[0][1]);for(let k=1;k<Q.length;k++)g.lineTo(Q[k][0],Q[k][1]);g.closePath();g.fill();
           break}
-        case 'fball':{
-          const u=1-t,grow=1-Math.pow(1-Math.min(1,u/.16),3),C=p.cols,N=11;
-          g.globalAlpha=1;
-          for(let k=0;k<4;k++){
-            const left=1-u/(1-k*.2);if(left<=0)continue;
-            const R0=s*(1-k*.25)*grow*Math.sqrt(left);
-            g.fillStyle=C[k];g.beginPath();
-            for(let j=0;j<N*2;j++){
-              const a=p.tw+k*.5+j*Math.PI/N,rr=R0*(j%2?.64:1+.22*Math.sin(j*2.7+p.tw*3+k)),px=x+Math.cos(a)*rr,py=y+Math.sin(a)*rr;
-              if(j)g.lineTo(px,py);else g.moveTo(px,py);
-            }
-            g.closePath();g.fill();
-          }
+        case 'fball':{                                       // one frame of the film of fire, at this fire's size and turn
+          const F=fireOf(p.cols);if(!F)break;
+          const fi=Math.min(FN-1,Math.floor((1-t)*FN));
+          g.globalAlpha=1;g.save();g.translate(x,y);g.rotate(p.tw);g.drawImage(F,fi*FS,0,FS,FS,-s,-s,s*2,s*2);g.restore();
+          break}
+        case 'gstar':{                                       // the win's stars: white, with the soft coloured light they had before Build 84
+          const a=Math.min(1,t*2.2),r=s*(.6+.4*Math.sin(clock*15+p.tw))*Math.min(1,(1-t)*7+.2);
+          g.globalAlpha=a;g.fillStyle='#ffffff';star4(g,x,y,r);
+          const sp=lightOf(p.col);
+          if(sp){g.globalCompositeOperation='lighter';g.globalAlpha=a*.85;g.drawImage(sp,x-r*1.5,y-r*1.5,r*3,r*3);g.globalCompositeOperation='source-over'}
           break}
         case 'rays':{
           const u=1-t,ext=u<.25?u/.25:1,n=p.y2|0,r0=p.x2;
@@ -903,20 +977,19 @@ const FX=(()=>{
         g.fillStyle='#b9d77a';tri(g,bx-s*w,by+c*w,bx,by,tx,ty);g.fillStyle='#7da548';tri(g,bx+s*w,by-c*w,bx,by,tx,ty);
       }
     }
-    if(p.armor){                                            // rivets on the rim
-      g.fillStyle='#aab3be';
-      const N=4+2*p.armor;
-      for(let k=0;k<N;k++){const a=k/N*TAU+.6;g.beginPath();g.arc(x+Math.cos(a)*r*.955,y+Math.sin(a)*r*.955,Math.max(.8,r*.05),0,TAU);g.fill()}
-    }
-    if(u.bar>0){                                            // the barrier: one gold ring that thins as it is spent
-      const k=Math.min(1,u.bar/40);
-      g.globalAlpha=alpha*(.5+.45*k);g.strokeStyle='#e0b94e';g.lineWidth=.8+1*k;g.beginPath();g.arc(x,y,r+6.5,0,TAU);g.stroke();
+    // Quieter since Build 94 (the user: "Don't like clutch, should be more subtle. Same with barrier. Same with keep
+    // away. Same with armor. Same with faster."), and nothing dotted ("Don't like any dotted area of effect type things").
+    if(p.armor){                                            // a few small dull rivets on the rim
+      g.fillStyle='#8e96a0';g.globalAlpha=alpha*.85;
+      const N=2+p.armor;
+      for(let k=0;k<N;k++){const a=k/N*TAU+.6;g.beginPath();g.arc(x+Math.cos(a)*r*.955,y+Math.sin(a)*r*.955,Math.max(.55,r*.032),0,TAU);g.fill()}
       g.globalAlpha=alpha;
     }
-    const shell=(col,rr,dash,off)=>{g.strokeStyle=col;g.lineWidth=1.1;g.setLineDash(dash);g.lineDashOffset=off;g.beginPath();g.arc(x,y,rr,0,TAU);g.stroke();g.setLineDash([]);g.lineDashOffset=0};
-    if(p.clutch&&f.hp<f.max*.3)shell('#aab3be',r+3.6,[5,3],-clock*14);
-    if(p.keepaway&&t<(u.kaG||0))shell('#d9e4f2',r+5.4,[2,3],clock*20);
-    if(p.rebound&&t<(u.rbT||0)){g.globalAlpha=alpha*Math.min(1,((u.rbT||0)-t)*4);shell('#d9e4f2',r+2.4,[],0);g.globalAlpha=alpha}
+    const shell=(col,rr,w)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.arc(x,y,rr,0,TAU);g.stroke()};
+    if(u.bar>0){const k=Math.min(1,u.bar/40);g.globalAlpha=alpha*(.2+.28*k);shell('#e0b94e',r+4.5,.6+.4*k);g.globalAlpha=alpha}      // the barrier: a faint gold line that thins as it is spent
+    if(p.clutch&&f.hp<f.max*.3){g.globalAlpha=alpha*.32;shell('#aab3be',r+2.4,.7);g.globalAlpha=alpha}
+    if(p.keepaway&&t<(u.kaG||0)){g.globalAlpha=alpha*.3;shell('#d9e4f2',r+3.4,.7);g.globalAlpha=alpha}
+    if(p.rebound&&t<(u.rbT||0)){g.globalAlpha=alpha*.6*Math.min(1,((u.rbT||0)-t)*4);shell('#d9e4f2',r+2.4,.9);g.globalAlpha=alpha}
     if(p.combo&&u.cb>0&&t-(u.cbT||0)<2){                    // one pip per stacked hit
       g.fillStyle=GOLDC;
       for(let k=0;k<u.cb;k++){const a=clock*3+k/u.cb*TAU;g.beginPath();g.arc(x+Math.cos(a)*(r+4.5),y+Math.sin(a)*(r+4.5),1.4,0,TAU);g.fill()}
@@ -926,14 +999,11 @@ const FX=(()=>{
       for(let k=0;k<eu.su;k++){const a=1+k*1.05,c=Math.cos(a),s=Math.sin(a);g.moveTo(x+c*r,y+s*r);g.lineTo(x+c*r*.72-s*r*.1,y+s*r*.72+c*r*.1);g.lineTo(x+c*r*.5+s*r*.08,y+s*r*.5-c*r*.08)}
       g.stroke();
     }
-    if(ep.decay&&t>6){g.globalAlpha=alpha*.75;shell('#b48cff',r*.9,[1.5,4],clock*6);g.globalAlpha=alpha}
-    if(ep.siphon&&!e.gone&&Math.hypot(e.x-x,e.y-y)<r+e.r+40){   // the drain: a thin dashed thread to the rival
-      g.strokeStyle='#d8324a';g.globalAlpha=alpha*.8;g.lineWidth=.9;g.setLineDash([3,4]);g.lineDashOffset=clock*30;
-      g.beginPath();g.moveTo(x,y);g.lineTo(e.x,e.y);g.stroke();g.setLineDash([]);g.lineDashOffset=0;g.globalAlpha=alpha;
+    // (decay shows only as its wisps; the dotted ring it had is gone)
+    if(ep.siphon&&!e.gone&&Math.hypot(e.x-x,e.y-y)<r+e.r+40){   // the drain: a thin plain thread to the rival
+      g.strokeStyle='#d8324a';g.globalAlpha=alpha*.45;g.lineWidth=.7;g.beginPath();g.moveTo(x,y);g.lineTo(e.x,e.y);g.stroke();g.globalAlpha=alpha;
     }
-    if(f.revives>0){                                        // a second life waits: a small halo
-      g.strokeStyle=GOLDC;g.lineWidth=1;g.globalAlpha=alpha*.95;g.beginPath();g.ellipse(x,y-r-2.2,r*.42,r*.13,0,0,TAU);g.stroke();g.globalAlpha=alpha;
-    }
+    // There is no halo over a fighter that holds a second life (the user: "Don't want to see a halo for second life").
     stateFront(g,f,m,alpha);
   }
 
@@ -998,11 +1068,12 @@ const FX=(()=>{
   }
   const PRIMS={sparks,embers,stars,flakes,wisps,dust,smoke,shards,bubbles,plus,drops,leaves,confetti,flash,glint,slash,line,seek,wave,scorch,squash:none,
     explode,frost,fire,splash,poof,shatter,holy,dark,zapEnd,muzzle,fireball,rays,chips};
-  api.all=false;
+  api.all=false;api.mute={};
   const route=(a,b)=>function(){return (api.all?a:b).apply(null,arguments)};
   for(const k in PRIMS)api[k]=route(PRIMS[k],none);
   Object.assign(api,{reset,update,floor,top,back:stateBack,glow,screenFlash:none,sq:()=>null,RECIPES,
     on:route(on,liveOn),ambient:route(ambient,stateAmbient),front:route(front,stateFront),due:route(due,()=>0)});
+  api.flame=flame;
   api.wallHits=WH;                                       // brawl-looks.js draws these
   Object.defineProperty(api,'off',{get:()=>!api.all});   // the page asks .off before shaking the arena for a heavy hit or a blast
   Object.defineProperties(api,{count:{get:()=>P.length},quality:{get:()=>q},clock:{get:()=>clock},rate:{get:()=>rate,set:v=>{rate=v}}});

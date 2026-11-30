@@ -1045,18 +1045,14 @@ const FX=(()=>{
     tele:(e,f,c)=>{const cc=e.col||c,r=e.r||22;flash(e.x,e.y,r*2,cc,.2);wave(e.x,e.y,r*1.4,r*.3,.26,cc,2.4);wave(e.x,e.y,4,r*1.6,.34,'#ffffff',1.2);stars(e.x,e.y,5,cc,{jit:r,grav:-50})},
   };
 
-  // WHAT IS ON WHERE (Build 92).
-  // Build 84 switched every effect off: the user, while the fighters and weapons were being remade in stone, "just
-  // pause that for now and remove all effects from the live site". They then came back one at a time, each when the
-  // user asked for it: the knockout (Build 85, breakApart), the wall lighting up white (Builds 85 and 86, wallHit), the
-  // weapon hit (Build 87, hitFx) and the states on a fighter (Builds 88 and 89, stateBack, stateFront, stateAmbient,
-  // shieldBreak). THE LIVE GAME SHOWS THOSE AND NOTHING ELSE.
-  // Build 92: the user, "For the effects, create them all and then give me a page where I can watch short clips of
-  // each effect independently and then I can give feedback for you to change." So every other effect is now remade in
-  // the same stone look (flat colours, hard edges, white light, nothing that glows; the old soft, glowing versions are
-  // gone from this file and are in the history before Build 92), and all of them run only where FX.all is true. The
-  // review page effects.html sets it; the game does not. When the user approves an effect, move it to the live side
-  // (liveOn below) rather than setting FX.all in the game, unless they approve the whole set.
+  // WHAT IS ON WHERE.
+  // Build 84 switched every effect off ("just pause that for now and remove all effects from the live site") while the
+  // fighters were remade in stone. They came back one at a time as the user asked: the knockout (85), the wall lighting
+  // up white (85, 86), the weapon hit (87), the states on a fighter (88, 89). Build 92 remade every other effect in the
+  // stone look and showed them only on a review page (effects.html), where FX.all was set; Build 94 changed them to the
+  // user's review of that page. Build 95: the user, "Put everything into the live site if it isn't already". So FX.all
+  // is now true everywhere and the game shows every effect. liveOn (the four approved before) is kept only as what
+  // FX.all=false means, for a quick way to see the game without the rest.
   const none=()=>{};
   function liveOn(e,m){
     if(!m)return;if(m!==lastM){lastM=m;reset(false)}
@@ -1068,7 +1064,7 @@ const FX=(()=>{
   }
   const PRIMS={sparks,embers,stars,flakes,wisps,dust,smoke,shards,bubbles,plus,drops,leaves,confetti,flash,glint,slash,line,seek,wave,scorch,squash:none,
     explode,frost,fire,splash,poof,shatter,holy,dark,zapEnd,muzzle,fireball,rays,chips};
-  api.all=false;api.mute={};
+  api.all=true;api.mute={};
   const route=(a,b)=>function(){return (api.all?a:b).apply(null,arguments)};
   for(const k in PRIMS)api[k]=route(PRIMS[k],none);
   Object.assign(api,{reset,update,floor,top,back:stateBack,glow,screenFlash:none,sq:()=>null,RECIPES,

@@ -296,4 +296,22 @@
       g.fillStyle=q;g.beginPath();g.arc(f.x,f.y,R,0,TAU);g.fill();
     }catch(e){if(was)was.call(this,f,m)}
   });
+
+  // ----- Engineer: a real turret (Build 95) -----
+  // The user: "Engineer needs better more realistic turrets it puts down." Until now a turret was a drawn dot with three
+  // lines for legs and one for a barrel (Build 93 tried a model, which was a small busy blob, and kept the drawing).
+  // This one was made for the game to read at fight size: a base that stays put (a steel tripod on rubber feet under a
+  // six-sided deck with the Engineer's orange ring) and a head that turns to the rival (an orange armoured housing,
+  // twin barrels with muzzle brakes, an ammunition box, a red sight). It is drawn a little larger than the rules' reach so it can be read (the muzzles are 12 from its middle, the rules' shot starts at 9.5).
+  // The old gold arc that showed how long it had left is gone with the other circles; a turret that is
+  // nearly worn out still spits sparks.
+  if(HAVE&&ART.register){ART.register('tbase',[128,128,60,63.6,1]);ART.register('thead',[114,72,60,38.4,8]);ART.use('engineer',['tbase','thead'])}
+  if(typeof p5turret==='function'){
+    const was=p5turret;
+    p5turret=function(x,y,an,left){
+      if(!ready('tbase','thead'))return was(x,y,an,left);
+      loose('tbase',x,y,0,10,{lift:1.4});                  // 10 to a model unit: the deck is 6 across each way (the rules knock it at 7), the feet stand out to 10
+      loose('thead',x,y,an,10,{lift:3});
+    };
+  }
 })();

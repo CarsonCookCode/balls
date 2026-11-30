@@ -1,5 +1,5 @@
 // ---------- Page ----------
-const BUILD='Build 94';   // bump on every deploy so the phone shows which version is loaded
+const BUILD='Build 95';   // bump on every deploy so the phone shows which version is loaded
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -295,7 +295,7 @@ function onEvents(ev){
     FX.on(e,match);
     if(e.k==='hit'){
       say(e.x,e.y,'-'+Math.max(1,Math.round(e.dmg))+(e.crit?'!':''),e.crit?'#ffd447':'#ff5a4f',e.crit);
-      if(!FX.off&&(e.dmg>=18||e.crit))shake=Math.max(shake,Math.min(4,e.dmg*.09+(e.crit?1:0)));
+      // (no shake for a hit, however heavy: the user approved the hit as the review page showed it, which had none)
       hitSound(e);
     }else if(e.k==='heal'){say(e.x,e.y,'+'+Math.max(1,Math.round(e.dmg)),'#7ddc5a')}
     else if(e.k==='block'){say(e.x,e.y,'Blocked','#bcd4ff');sfx('block',.8)}

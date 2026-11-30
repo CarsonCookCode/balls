@@ -2,9 +2,9 @@
 //
 // The user: "For the effects, create them all and then give me a page where I can watch short clips of each effect
 // independently and then I can give feedback for you to change." Each clip here is the real game drawing a real or a
-// staged moment on a loop, so what is judged on the phone is exactly what the game would show. The clips under "In the
-// game now" run with the effects the live game already has (FX.all off); every other clip switches on the full set
-// (FX.all), which the game itself does not do yet. A clip shows one effect on its own by passing only that effect's
+// staged moment on a loop, so what is judged on the phone is exactly what the game shows. Since Build 95 the game
+// itself shows every effect ("Put everything into the live site if it isn't already"), so every clip runs with the
+// full set. A clip shows one effect on its own by passing only that effect's
 // events to the effects engine (`only`), or by staging two still fighters and sending the event on a timer (`stage`).
 // Names are what the user will quote back, so keep them plain and unique.
 (function(){
@@ -69,7 +69,7 @@
   const CLIPS=[];
   const add=(group,name,o)=>{o.group=group;o.name=name;CLIPS.push(o)};
 
-  const NOW='In the game now',NEW='New';
+  const NOW='General',NEW='General';
   add(NOW,'Knockout',{live:1,only:['hit','wall','ko'],init:q=>{q.f[1].hp=q.f[1].max*.1}});
   add(NOW,'Weapon hit',{live:1,only:['hit'],hold:BOTH});
   add(NOW,'Wall bounce',{live:1,only:['wall'],hold:BOTH});
@@ -129,7 +129,7 @@
     return b;
   }
   function start(C){
-    clip=C;FX.all=!C.live;
+    clip=C;FX.all=true;
     seed=(seed*7+13)%99991;
     m=createMatch(build(C.a||'blade',C.ua),build(C.b||'mace',C.ub),seed+1);
     for(const f of m.f)f.label='';

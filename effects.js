@@ -101,13 +101,14 @@
 
   // upgrades: the fighter on the left has taken it (as many times as it allows, up to three)
   const PROCS=['thorns','poison','frost','ambush','laststand','execute','combo','patient','riposte','ricochet','giantkill','sunder','decay','dodge','plating','brace','rebound','clutch','barrier','static','icyskin','mending','siphon','adrenaline','partingshot','lunge','keepaway','shoulder','nova','concuss','wild','bloodpact','blitz','momentum'];
-  const QUIET=['armor','regen','slowburn','faster','sharper','glass','heavyhit','revive','vampire'];
+  const QUIET=['armor','regen','slowburn','faster','sharper','glass','heavyhit','revive','vampire','hornet'];
   const HOLD={laststand:{0:.3,1:1},clutch:{0:.25,1:1},adrenaline:{0:.3,1:1},execute:{0:1,1:.2},regen:{0:.6,1:1}};
   for(const id of PROCS.concat(QUIET)){
     if(typeof UPGRADES==='undefined'||!UPGRADES[id])continue;
     const o={ua:[id],only:['hit','proc:'+id],hold:HOLD[id]||BOTH};
     if(PROCS.indexOf(id)>=0){o.proc=id}
     if(id==='vampire')o.only=['hit','heal'];
+    if(id==='hornet')o.only=['hit','spawn','pop'];
     if(id==='blitz')o.dur=6;
     if(id==='revive'){o.every=3;o.first=1.5;o.fire=q=>[{k:'revive',i:0,x:q.f[0].x,y:q.f[0].y}]}
     add('Upgrades',UPGRADES[id].name,o);

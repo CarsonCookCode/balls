@@ -189,6 +189,11 @@
       ART.drawAt(g,ART.strip(S_(t*46+q.x)>0?'bee':'bee2'),q.x,q.y,Math.atan2(q.vy,q.vx),q.r*2.9,a,{lift:6,snap:true});
       resetInk(a);
     };
+    // The Hornet upgrade's hornet is the same insect. brawl-boons.js pointed it at the bee's drawing before this file
+    // replaced that, so it kept the old drawn one (the user, Build 95: "The bee from the upgrade still needs to be
+    // updated."). Any fighter can take the upgrade, so its two pictures are fetched at the start, not per class.
+    MINION_LOOKS.hornet=MINION_LOOKS.bee;
+    if(HAVE){ART.strip('bee');ART.strip('bee2')}
     // a small ball of the fighters' own painted stone
     const PROXY=typeof WeakMap!=='undefined'?new WeakMap():null;
     const ballAt=(q,key,col,rolls)=>{

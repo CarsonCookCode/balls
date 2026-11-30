@@ -931,7 +931,7 @@ function warmFighters(m){
   if(!m||typeof ART==='undefined'||!ART||!ART.ok)return;
   for(const f of m.f){
     const D=FIGHTERS[f.key];
-    try{ART.rolling(f,f.col||D.color,ART.size(f.r*2*PX),f.x,f.y,f.r);for(const A of f.arms)ART.strip(ART.pick(f,A))}catch(e){}
+    try{ART.rolling(f,f.col||D.color,ART.size(f.r*2*PX),f.x,f.y,f.r);for(const A of f.arms)ART.strip(ART.pick(f,A));for(const n of ART.uses(f.key))ART.strip(n)}catch(e){}
   }
 }
 // draws the wall around the arena's 0..AW square; hot = sudden death, when its inner edge glows

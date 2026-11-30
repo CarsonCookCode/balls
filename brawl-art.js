@@ -322,7 +322,12 @@ void main(){
   // ---- weapons ----
   // name -> [width, height] of its picture. Every picture was made at 170 pixels of reach, with a tenth of that
   // behind the grip.
-  const STRIPS={sword2:[194,102],sword1:[194,84],axe2:[194,176],bat:[194,52],dagger:[194,68],knife:[194,68],scythe:[194,254],cutlass:[194,92],tentacle:[194,124],spear:[194,32],wrench:[194,74],crystal:[194,186],hammer:[194,156],rifle:[194,226],clock:[194,40],pincer:[194,116],yoyo:[96,96],ballr:[96,96],ballb:[96,96]};
+  const STRIPS={sword2:[194,102],sword1:[194,84],axe2:[194,176],bat:[194,52],dagger:[194,68],knife:[194,68],scythe:[194,254],cutlass:[194,92],tentacle:[194,124],spear:[194,32],wrench:[194,74],crystal:[194,186],hammer:[194,156],rifle:[194,226],clock:[194,40],pincer:[194,116],yoyo:[96,96],ballr:[96,96],ballb:[96,96],
+    katana:[194,52],staff:[194,114],axe:[194,144],trident:[194,136],raygun:[194,208],cleaver:[194,104],cane:[194,108],arrow:[194,76],bow:[194,122],boomerang:[194,130]};         // the last ten: Build 91, drawn by brawl-parts.js
+  // the pictures a class's own drawing uses (brawl-parts.js), so they can be fetched before its fight starts
+  const USES={archer:['bow','arrow'],hunter:['boomerang'],wizard:['staff'],samurai:['katana'],viking:['axe'],gladiator:['trident'],
+    plague:['cane'],laser:['raygun'],chef:['cleaver']};
+  const uses=key=>USES[key]||[];
   const RP=170,BACK=.1,FRAMES=8;
   // loose parts: drawn at the arm's tip, r arena units in radius; string = a string runs to it from the ball
   const LOOSE={yoyo:{r:6.6,string:true},ballr:{r:5.2},ballb:{r:5.2}};
@@ -372,6 +377,21 @@ void main(){
     }
     g.restore();
   }
+  // a weapon lying free of the ball (thrown, or carried beside it), for brawl-parts.js: (x,y) is its held end, or its
+  // middle with o.mid; len is its whole length; o.upto draws only that share of it from the held end (a sheathed blade,
+  // an arrow's tail); o.ball keeps its shadow off that fighter's ball
+  function drawAt(g,T,x,y,an,len,alpha,o){
+    o=o||{};
+    const k=len/RP,fh=T.fh*k,gx=(o.mid?BACK+.5:BACK)*RP*k,lift=5,sw=o.upto?Math.min(T.fw,Math.round((BACK+o.upto)*RP)):T.fw,dw=sw*k;
+    const fp=((an/TAU*FRAMES)%FRAMES+FRAMES)%FRAMES,row=Math.floor(fp)%FRAMES,row2=(row+1)%FRAMES,ft=fp-Math.floor(fp);
+    g.save();g.imageSmoothingEnabled=true;try{g.imageSmoothingQuality='high'}catch(e){}
+    g.save();
+    if(o.ball){g.beginPath();g.rect(x-400,y-400,800,800);g.arc(o.ball.x,o.ball.y,o.ball.r*1.01,0,TAU,true);g.clip('evenodd')}
+    g.globalAlpha=alpha*.4;g.translate(x-KDX*lift,y-KDY*lift);g.rotate(an);g.drawImage(T.sh,0,row*T.fh,sw,T.fh,-gx,-fh/2,dw,fh);g.restore();
+    g.translate(x,y);g.rotate(an);g.globalAlpha=alpha;g.drawImage(T.img,0,row*T.fh,sw,T.fh,-gx,-fh/2,dw,fh);
+    if(ft>.03){g.globalAlpha=alpha*ft;g.drawImage(T.img,0,row2*T.fh,sw,T.fh,-gx,-fh/2,dw,fh)}
+    g.restore();
+  }
   // a loose part at an arm's tip (tx,ty): its string from the ball's rim if it has one, its shadow, then itself
   function drawLoose(g,x,y,r,T,an,tx,ty,alpha,coat){
     const L=T.loose,w=L.r*1.2,lift=r*.5;
@@ -402,5 +422,5 @@ void main(){
     setTimeout(()=>{try{stone(224);roller()}catch(e){}},1400);
     setTimeout(()=>{plaque({save(){},restore(){},fillRect(){},drawImage(){}},0,0,1,1);for(const k of Object.keys(STRIPS))strip(k)},2200);
   }catch(e){}
-  return {ok:true,ball,rolling,pictureOf,size,drawBall,strip,drawHeld,drawLoose,pick,plaque,HELD,EXTRA:'sword1',GUN:'rifle'};
+  return {ok:true,ball,rolling,pictureOf,size,drawBall,strip,drawHeld,drawLoose,drawAt,uses,pick,plaque,HELD,EXTRA:'sword1',GUN:'rifle'};
 })();

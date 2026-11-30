@@ -1,6 +1,7 @@
 // Duel King effects: everything short-lived and showy that the arena draws on top of the simulation.
-// Glowing sparks, embers, dust, shards, stars, shockwaves, scorch marks, squash on impact, and the auras
-// that show a fighter's conditions and upgrades. Nothing here feeds back into the simulation: it listens to the match's
+// Streaks, embers, dust, splinters, glints, thin rings, fire, soot, chips of stone, and the marks that show a fighter's
+// conditions and upgrades, all in the stone look (Build 92): flat colours, hard edges, white light, nothing that glows.
+// The live game shows only the effects the user has approved; the rest run where FX.all is set (see WHAT IS ON WHERE). Nothing here feeds back into the simulation: it listens to the match's
 // events and reads the fighters' state, and it uses Math.random freely because a different sparkle changes no result.
 //
 // How the other files use it:
@@ -33,48 +34,31 @@ const FX=(()=>{
     }
     return RGB[col]=v;
   }
-  const SPR=new Map();
-  // a soft round sprite: `hot` ones have a white core and are drawn additively (light), the others are plain puffs (dust, smoke)
-  function sprite(col,hot){
-    const key=(hot?'h':'s')+col;
-    let s=SPR.get(key);
-    if(s!==undefined)return s;
-    s=null;
-    if(typeof document!=='undefined'){
-      try{
-        if(SPR.size>220)SPR.clear();
-        const cv=document.createElement('canvas');cv.width=cv.height=64;
-        const c=cv.getContext('2d'),gr=c.createRadialGradient(32,32,0,32,32,32),v=rgbOf(col),m=v.map(x=>Math.round(x+(255-x)*.6));
-        if(hot){
-          gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.16,'rgba('+m+',.9)');
-          gr.addColorStop(.42,'rgba('+v+',.38)');gr.addColorStop(.72,'rgba('+v+',.1)');gr.addColorStop(1,'rgba('+v+',0)');
-        }else{
-          gr.addColorStop(0,'rgba('+v+',.85)');gr.addColorStop(.55,'rgba('+v+',.4)');gr.addColorStop(1,'rgba('+v+',0)');
-        }
-        c.fillStyle=gr;c.fillRect(0,0,64,64);s=cv;
-      }catch(e){s=null}
-    }
-    SPR.set(key,s);return s;
+  const MIX={};
+  function mix(col,to,k){
+    const key=col+to+k;let v=MIX[key];if(v)return v;
+    const a=rgbOf(col),b=rgbOf(to);
+    return MIX[key]='rgb('+Math.round(a[0]+(b[0]-a[0])*k)+','+Math.round(a[1]+(b[1]-a[1])*k)+','+Math.round(a[2]+(b[2]-a[2])*k)+')';
   }
-  function blit(g,col,hot,x,y,r,a){
-    if(!(a>.004)||!(r>.05))return;
-    const s=sprite(col,hot);
-    g.globalAlpha=a>1?1:a;
-    if(s)g.drawImage(s,x-r,y-r,r*2,r*2);
-    else{g.fillStyle=col;g.globalAlpha=Math.min(1,a)*.35;g.beginPath();g.arc(x,y,r*.6,0,TAU);g.fill()}
-  }
-  // a glow any drawing code can use (it switches to additive light and back)
-  function glow(g,x,y,r,col,a){
-    const was=g.globalCompositeOperation,al=g.globalAlpha;
-    g.globalCompositeOperation='lighter';blit(g,col,true,x,y,r,a===undefined?.6:a);
-    g.globalCompositeOperation=was;g.globalAlpha=al;
-  }
+  // An effect is never tinted with a fighter's own colour (the user, of the wall's light: "it should just be white"):
+  // a class or an upgrade that asks for "its colour" gets white. The Painter is the exception, because its paint IS
+  // its colour (the stain on the floor is drawn with it too).
+  const tone=col=>{
+    if(typeof col!=='string')return '#ffffff';
+    if(lastM){const f=lastM.f;for(let i=0;i<2;i++)if(f[i]&&col===f[i].col)return f[i].key==='painter'?col:'#ffffff'}
+    return col;
+  };
+  const flameOf=col=>{if(Array.isArray(col))return col;col=tone(col);return col==='#ffffff'?'#ff9a3a':col};
+  const solid=()=>typeof ART!=='undefined'&&!!ART&&!!ART.ok&&typeof document!=='undefined';
+  // Nothing glows any more (the user's rules for the stone look: no glows, gloss, soft light or smooth gradients).
+  // Drawing code elsewhere still calls FX.glow; it draws nothing.
+  function glow(){}
 
   // ----- making particles -----
   const cnt=n=>{n*=q*rate;const k=n|0;return k+(R()<n-k?1:0)};
   function put(k,add,L,x,y,vx,vy,life,s,col){
     if(P.length>=MAXP)return null;
-    const p={k,add,L,x,y,vx,vy,life,max:life,s,col,drag:0,g:0,rot:R()*TAU,vr:0,grow:0,tw:R()*TAU,to:-9,x2:0,y2:0};
+    const p={k,add,L,x,y,vx,vy,life,max:life,s,col:tone(col),drag:0,g:0,rot:R()*TAU,vr:0,grow:0,tw:R()*TAU,to:-9,x2:0,y2:0,fol:-1};
     P.push(p);return p;
   }
   function fan(kind,add,L,x,y,n,col,o,d){
@@ -89,7 +73,7 @@ const FX=(()=>{
     }
   }
   const sparks=(x,y,n,col,o)=>fan('spark',1,1,x,y,n,col,o,{lo:60,hi:210,life:.3,size:1.25,drag:3.2,grav:0});
-  const embers=(x,y,n,col,o)=>fan('ember',1,1,x,y,n,col,o,{lo:4,hi:26,life:.75,size:1.5,drag:.6,grav:-46});
+  const embers=(x,y,n,col,o)=>fan('ember',1,1,x,y,n,flameOf(col),o,{lo:4,hi:26,life:.75,size:1.5,drag:.6,grav:-46});
   const stars=(x,y,n,col,o)=>fan('star',1,1,x,y,n,col,o,{lo:14,hi:80,life:.55,size:3.4,drag:3,grav:0});
   const flakes=(x,y,n,col,o)=>fan('flake',1,1,x,y,n,col||ICE,o,{lo:6,hi:34,life:.8,size:2.1,drag:1.4,grav:26,vr:3});
   const wisps=(x,y,n,col,o)=>fan('wisp',1,1,x,y,n,col,o,{lo:4,hi:22,life:.9,size:4.5,drag:.8,grav:-14,grow:3});
@@ -101,9 +85,18 @@ const FX=(()=>{
   const drops=(x,y,n,col,o)=>fan('drop',0,1,x,y,n,col,o,{lo:25,hi:110,life:.5,size:1.5,drag:1.2,grav:230});
   const leaves=(x,y,n,col,o)=>fan('leaf',0,1,x,y,n,col||'#7fbf55',o,{lo:20,hi:90,life:.8,size:2.6,drag:2.2,grav:40,vr:9});
   const confetti=(x,y,n,col,o)=>fan('conf',0,1,x,y,n,col||['#ffd447','#ff6b6b','#6bd6ff','#9be86a','#f3ead6','#c99bff'],o,{lo:60,hi:210,life:1.1,size:2.2,drag:2.2,grav:150,vr:10});
-  function flash(x,y,r,col,life){const p=put('flash',1,1,x,y,0,0,life||.14,r,col||HOT);return p}
+  // Light is a white four-pointed glint, the one a weapon's hit makes; "flash" is kept as the name classes ask for.
+  function glint(x,y,r,life){return put('glint',1,1,x,y,0,0,life||.1,r||5,'#ffffff')}
+  function flash(x,y,r,col,life){return glint(x,y,Math.min(13,2.5+(r||10)*.36),Math.max(.09,(life||.14)*.75))}
   function slash(x,y,dir,len,col,life){const p=put('slash',1,1,x,y,0,0,life||.17,len,col||'#ffffff');if(p)p.rot=dir}
   function line(x,y,x2,y2,col,w,life){const p=put('line',1,1,x,y,0,0,life||.18,w||1.4,col||'#ffffff');if(p){p.x2=x2;p.y2=y2}}
+  // a gun's muzzle: a white wedge for a few frames
+  function muzzle(x,y,dir,len){const p=put('muzzle',1,1,x,y,0,0,.09,len||12,'#fff6dc');if(p)p.rot=dir}
+  // a ball of fire: four flat jagged layers (dark red, orange, yellow, pale) that swell at once and burn away from the middle
+  const FLAME=['#b92a18','#f0662a','#ffd257','#fff6dc'];
+  function fireball(x,y,r,cols,life){const p=put('fball',1,1,x,y,0,0,life||.42,r,'#ffffff');if(p)p.cols=cols||FLAME}
+  // rays standing out from a point or a fighter (fol = 0 or 1): thin flat wedges, every other one pale
+  function rays(x,y,r0,r1,n,col,life,fol){const p=put('rays',1,1,x,y,0,0,life||.6,r1,col||GOLDC);if(p){p.x2=r0;p.y2=n||10;p.fol=fol===0||fol===1?fol:-1}}
   // lights that fly to a fighter (to = 0 or 1) or to a point (to = -2, with tx,ty) and vanish on arrival
   function seek(x,y,to,n,col,tx,ty,o){
     o=o||{};
@@ -112,8 +105,25 @@ const FX=(()=>{
       if(!p)break;p.to=to;p.x2=tx||0;p.y2=ty||0;p.grow=120+R()*120;
     }
   }
-  function wave(x,y,r0,r1,life,col,w,fill){if(W.length<70)W.push({x,y,r0,r1,life,max:life,col:col||'#ffffff',w:w||2,fill:fill||0})}
-  function scorch(x,y,r,col,life){if(DEC.length<26)DEC.push({x,y,r,col:col||'#000000',life:life||4,max:life||4})}
+  function wave(x,y,r0,r1,life,col,w,fill){if(W.length<70)W.push({x,y,r0,r1,life,max:life,col:tone(col||'#ffffff'),w:w||2})}
+  // a burn on the floor: the same dotted soot a knockout leaves, fading after a few seconds
+  const SOOTS={};
+  function scorch(x,y,r,col,life){
+    if(!solid()||DEC.length>=14)return;
+    try{
+      const b=Math.max(10,Math.round((r||20)/5)*5),A=SOOTS[b]||(SOOTS[b]=[]);
+      if(A.length<3)A.push(sootPic(b));
+      DEC.push({x:Math.round(x),y:Math.round(y),r:b,pic:A[(R()*A.length)|0],life:life||4,max:life||4});
+    }catch(err){}
+  }
+  // loose chips of stone (or ice, or steel): the same solid, lit chips a weapon knocks off, which land and fade
+  function chips(x,y,n,paint,sp,size){
+    if(!solid()||!lastM||RUB.length>120)return;
+    try{
+      if(rubOf!==lastM){RUB.length=0;SOOT.length=0;rubOf=lastM}
+      for(let i=0;i<n;i++){const a=R()*TAU;RUB.push(piece(TET,x,y,4+R()*10,(1+R()*1.3)*(size||1),paint,1,a,(sp||90)*(.4+R()),60+R()*170,0,0,.5+R()*.5))}
+    }catch(err){}
+  }
   function squash(i,th,k){if(api.calm||!(i===0||i===1))return;const s=SQ[i];if(s.t<.05&&s.k>k)return;s.t=0;s.k=Math.min(.2,k);s.th=th}
   function due(i,tag,perSec,dt){
     const A=ACC[i]||(ACC[i]={});
@@ -129,169 +139,145 @@ const FX=(()=>{
   const rim=(f,a,k)=>[f.x+Math.cos(a)*f.r*(k||1),f.y+Math.sin(a)*f.r*(k||1)];
 
   // ----- big set pieces, shared by events and by classes -----
+  // All in the stone look (Build 92): flat colours, hard edges, light is white, nothing glows.
   function explode(x,y,r,col){
-    r=r||34;col=col||'#ffb347';
-    flash(x,y,r*1.5,HOT,.16);flash(x,y,r*.9,col,.26);
-    wave(x,y,4,r,.32,col,3.4,.5);wave(x,y,2,r*1.35,.42,'#ffffff',1.4);
-    sparks(x,y,r*.55,col,{lo:90,hi:330,life:.42,size:1.5,grav:160});sparks(x,y,r*.2,HOT,{lo:60,hi:200,life:.3});
-    embers(x,y,r*.22,col,{lo:10,hi:60,jit:r*.5});smoke(x,y,r*.14,null,{jit:r*.4});
-    scorch(x,y,r*.72);
+    r=r||34;
+    const c=col&&col!=='#ffb347'?tone(col):'#ffffff',cols=c==='#ffffff'?FLAME:[mix(c,'#000000',.45),c,mix(c,'#ffffff',.55),'#fff6dc'];
+    smoke(x,y,r*.2,['#6f6a63','#57534e','#827c73'],{jit:r*.9,lo:8,hi:34,size:r*.17+2,life:1.15});      // put first: it is under the fire and shows as the fire burns away
+    fireball(x,y,r*.95,cols,.38+r*.002);
+    wave(x,y,r*.4,r*1.45,.3,'#ffffff',1.8);
+    sparks(x,y,r*.35,'#ffffff',{lo:110,hi:340,life:.3,size:1.3});
+    embers(x,y,r*.16,cols[2],{lo:20,hi:90,jit:r*.5,life:.6});
+    chips(x,y,Math.round(3+r*.12),GREYC,120,1);
+    scorch(x,y,r*.8,null,5);
   }
   function frost(x,y,r,n){
     n=n||10;r=r||24;
-    flash(x,y,r*.9,'#bfe9ff',.16);wave(x,y,r*1.1,r*.45,.3,'#9fe0ff',2.4);
-    flakes(x,y,n,ICE,{jit:r});shards(x,y,n*.5,ICE,{lo:40,hi:130,size:2.2,grav:90});
+    shards(x,y,n*.8,['#f1f9ff','#9ccbe8'],{lo:50,hi:150,size:2.6,grav:60,jit:r*.6});flakes(x,y,n*.6,ICE,{jit:r});
+    wave(x,y,r*.5,r*1.2,.26,'#cfeaf8',1.6);
   }
   function fire(x,y,n,col){
-    n=n||8;col=col||'#ff8a3a';
-    embers(x,y,n,col,{jit:8});sparks(x,y,n*.5,'#ffd27a',{lo:30,hi:120,life:.3,grav:-60});smoke(x,y,n*.15);
+    n=n||8;
+    embers(x,y,n,col||'#ff8a3a',{jit:8});embers(x,y,n*.4,'#ffd257',{jit:6,lo:10,hi:40});smoke(x,y,n*.12,'#4a4541',{size:3});
   }
   function splash(x,y,n,col){
     n=n||8;
-    drops(x,y,n,col,{dir:-1.57,spread:2.6,lo:50,hi:150});wave(x,y,2,14,.26,col,1.6);
+    drops(x,y,n,col,{dir:-1.57,spread:2.6,lo:50,hi:150});wave(x,y,2,13,.24,col,1.4);
   }
   function poof(x,y,r,col){
     r=r||16;
-    dust(x,y,6,col,{lo:20,hi:70,jit:r*.5});wave(x,y,r*.4,r*1.3,.26,col||'#e9dcc2',1.4);
+    dust(x,y,5,col||'#cfc8b8',{lo:14,hi:50,jit:r*.6,size:3.2});
   }
   function shatter(x,y,n,col,r){
-    flash(x,y,(r||16)*1.1,col,.14);shards(x,y,n||10,col,{lo:70,hi:230});sparks(x,y,(n||10)*.5,'#ffffff',{lo:60,hi:180,life:.22});
+    shards(x,y,n||10,col,{lo:70,hi:230});sparks(x,y,(n||10)*.4,'#ffffff',{lo:60,hi:180,life:.2,size:1});glint(x,y,Math.min(8,(r||16)*.4),.1);
   }
   function holy(x,y,r,col){
     col=col||GOLDC;r=r||30;
-    flash(x,y,r,col,.22);wave(x,y,4,r*1.2,.4,col,2.6,.3);stars(x,y,8,col,{lo:20,hi:90,grav:-40,life:.7});
+    rays(x,y,r*.3,r*1.05,8,col,.45);stars(x,y,6,col,{lo:20,hi:80,grav:-40,life:.7});
   }
   function dark(x,y,r,col){
     col=col||'#b48cff';r=r||26;
-    wave(x,y,r*1.3,r*.3,.34,col,2.2);wisps(x,y,7,col,{jit:r});
+    wave(x,y,r*1.3,r*.3,.34,col,1.6);wisps(x,y,7,col,{jit:r});
   }
   function zapEnd(x,y,col){
-    col=col||'#bff4ff';
-    flash(x,y,11,col,.12);sparks(x,y,7,col,{lo:70,hi:230,life:.2,size:1});
+    glint(x,y,6,.1);sparks(x,y,6,col||'#ffffff',{lo:70,hi:230,life:.18,size:1});
   }
 
   // ----- what each simulation event looks like -----
+  const GUNS={blaster:1,pirate:1,cowboy:1,mech:1,railgun:1,engineer:1,drone:1};      // only a gun has a muzzle flash; a bow, a thrown axe or a tongue has none
+  const W1='#ffffff';
   function on(e,m){
     if(!m)return;
     if(m!==lastM){lastM=m;reset(false)}
     const k=e.k,own=e.i>=0?m.f[e.i]:null,col=own?own.col:'#fff4c2';
     if(k==='hit'){
-      const v=own,s=v?m.f[1-v.i]:null;if(!v)return;
-      const big=Math.min(1,e.dmg/30),sc=s?s.col:HOT;
-      let ix=e.x,iy=e.y,dir=R()*TAU,spread=TAU;
-      if(e.ax!==undefined&&!e.ind){
-        const dx=e.ax-e.x,dy=e.ay-e.y,d=Math.hypot(dx,dy)||1;
-        ix=e.x+dx/d*v.r*.8;iy=e.y+dy/d*v.r*.8;dir=Math.atan2(dy,dx);spread=2.3;
+      const v=own;if(!v)return;
+      hitFx(e,v,m);                                          // the weapon hit of Build 87, unchanged
+      if(e.ind||v.gone)return;
+      const s=m.f[1-v.i];
+      let cx=e.cx,cy=e.cy,far=false;
+      if(cx===undefined){
+        const ax=e.ax===undefined?(s?s.x:e.x+1):e.ax,ay=e.ay===undefined?(s?s.y:e.y):e.ay,d=Math.hypot(ax-e.x,ay-e.y)||1;
+        cx=e.x+(ax-e.x)/d*v.r;cy=e.y+(ay-e.y)/d*v.r;far=!s||s.gone||d>v.r+s.r+8;
       }
-      if(e.ind){sparks(ix,iy,3,sc,{lo:40,hi:120,life:.24});flash(ix,iy,7,sc,.1);return}
-      flash(ix,iy,9+15*big+(e.crit?10:0),HOT,.13);
-      sparks(ix,iy,8+13*big,sc,{dir,spread,lo:80,hi:200+180*big,life:.28+.22*big,size:1.3+.5*big});
-      sparks(ix,iy,3+5*big,'#ffffff',{dir,spread:spread*.7,lo:60,hi:170,life:.2,size:1});
-      if(big>.3)embers(ix,iy,2+4*big,sc,{lo:10,hi:50,life:.5});
-      if(e.dmg>=7)shards(ix,iy,1+3*big,v.col,{dir,spread:2.6,lo:50,hi:160,size:2+big});
-      if(big>.45||e.crit)wave(ix,iy,4,18+28*big,.26,sc,2+big);
-      if(s&&s.arms&&s.arms.length&&e.dmg>=4)slash(ix,iy,dir+3.1416,v.r*(.8+.5*big),'#ffffff',.16);
-      if(e.crit){
-        stars(ix,iy,7,GOLDC,{lo:40,hi:150,life:.6,size:4.4});wave(ix,iy,6,50,.34,GOLDC,3,.25);
-        slash(ix,iy,dir+3.1416,v.r*1.5,GOLDC,.22);flash(ix,iy,30,GOLDC,.2);
+      const out=Math.atan2(cy-e.y,cx-e.x);
+      if(far){glint(cx,cy,5.5,.12);sparks(cx,cy,5,W1,{dir:out,spread:2.2,lo:60,hi:170,life:.2,size:1.1});try{chips(cx,cy,2,paintOf(v,v.col),80,v.r/24)}catch(err){}}      // hurt from afar: a small glint where it struck
+      if(e.crit){                                            // a critical hit: a big glint that lingers, a thin ring, more streaks
+        glint(cx,cy,13,.24);wave(cx,cy,5,30,.26,W1,1.8);sparks(cx,cy,10,W1,{dir:out,spread:2.6,lo:120,hi:320,life:.26,size:1.4});
       }
       const vp=v.p||{},sp=s&&s.p||{};
-      if(vp.armor)sparks(ix,iy,2+vp.armor,STEEL,{dir,spread:1.6,lo:90,hi:220,life:.2,size:1});
-      if(vp.glass)shards(ix,iy,3,'#d8f4ff',{dir,spread:2.4,size:2});
-      if(sp.heavyhit){wave(v.x,v.y,v.r,v.r+16,.28,'#d9b98a',2.6);dust(v.x,v.y,3,null,{jit:v.r});kick(1.5+big)}
-      if(sp.sharper&&e.dmg>=6)slash(ix,iy,dir+3.1416+.5,v.r*.9,'#ffe6b0',.14);
-      squash(v.i,dir,.05+.11*big+(e.crit?.04:0));
+      if(vp.armor)sparks(cx,cy,2+vp.armor,STEEL,{dir:out,spread:1.6,lo:90,hi:220,life:.2,size:1});
+      if(vp.glass)shards(cx,cy,3,'#d8f4ff',{dir:out,spread:2.4,size:2});
+      if(sp.heavyhit){dust(v.x,v.y,4,null,{jit:v.r});wave(v.x,v.y,v.r,v.r+12,.24,'#d9cdb4',1.6)}
     }
     else if(k==='heal'){
-      plus(e.x,e.y,2+Math.min(4,e.dmg/3),'#8be07a',{jit:own?own.r*1.2:16});
-      flash(e.x,e.y,(own?own.r:20)*1.2,'#7ddc5a',.22);
-      if(e.fx!==undefined&&own)seek(e.fx,e.fy,own.i,2+Math.min(5,e.dmg/2),BLOOD);
+      const r=own?own.r:16;
+      plus(e.x,e.y,3+Math.min(4,e.dmg/3),'#7ddc5a',{jit:r*1.5,size:3});
+      if(e.fx!==undefined&&own)seek(e.fx,e.fy,own.i,2+Math.min(4,e.dmg/2),'#d8324a');
     }
-    else if(k==='block'){
-      const r=own?own.r:22;
-      flash(e.x,e.y,r*1.9,'#cfe1ff',.18);wave(e.x,e.y,r+5,r+22,.34,'#bcd4ff',3,.3);wave(e.x,e.y,r+5,r+10,.2,'#ffffff',1.2);
-      shards(e.x,e.y,9,'#cfe1ff',{lo:90,hi:220,jit:r});stars(e.x,e.y,4,'#eaf2ff',{jit:r});
-    }
+    else if(k==='block'){shieldBreak(e,own,m)}              // Build 89, unchanged: the steel arcs break into chips
     else if(k==='revive'){
       const r=own?own.r:22;
-      flash(e.x,e.y,r*3.2,GOLDC,.4);wave(e.x,e.y,r*2.6,r*.6,.3,GOLDC,2.4);wave(e.x,e.y,r*.6,r*3,.55,GOLDC,3.4,.3);wave(e.x,e.y,r*.4,r*4.2,.75,'#ffffff',1.4);
-      stars(e.x,e.y,16,GOLDC,{lo:20,hi:120,grav:-70,life:.95,jit:r});embers(e.x,e.y,18,GOLDC,{jit:r*1.6,lo:10,hi:60,life:1});
-      sparks(e.x,e.y,22,GOLDC,{lo:80,hi:260,life:.5});kick(4);
+      rays(e.x,e.y,r*1.05,r*2.3,12,GOLDC,.85,own?own.i:-1);wave(e.x,e.y,r*.6,r*2.6,.5,GOLDC,2.2);
+      stars(e.x,e.y,10,GOLDC,{lo:20,hi:90,grav:-70,life:.9,jit:r});kick(3);
     }
-    else if(k==='parry'){
-      flash(e.x,e.y,13,'#fff6d8',.11);stars(e.x,e.y,1,'#ffffff',{lo:0,hi:4,life:.2,size:7});
-      sparks(e.x,e.y,8,'#ffe2a0',{lo:90,hi:260,life:.3,grav:200});
-    }
+    else if(k==='parry'){glint(e.x,e.y,6.5,.11);sparks(e.x,e.y,8,W1,{lo:90,hi:260,life:.22,size:1.1})}
     else if(k==='bump'){
-      sparks(e.x,e.y,6,'#fff1cf',{lo:50,hi:150,life:.22,size:1});wave(e.x,e.y,3,15,.2,'#fff1cf',1.4);flash(e.x,e.y,7,'#fff1cf',.1);
-      const a=m.f[0],b=m.f[1],th=Math.atan2(b.y-a.y,b.x-a.x);squash(0,th,.07);squash(1,th,.07);
+      const a=m.f[0],b=m.f[1],th=Math.atan2(b.y-a.y,b.x-a.x);
+      for(let s=-1;s<2;s+=2)sparks(e.x,e.y,4,W1,{dir:th+s*1.5708,spread:.9,lo:70,hi:190,life:.2,size:1.2});
+      dust(e.x,e.y,4,'#b3ac9d',{lo:14,hi:50,size:3});
     }
-    else if(k==='wall'){
-      if(!own)return;
-      wallHit(e,own);
-      const sp=Math.min(2.2,Math.hypot(own.vx,own.vy)/170),big=own.r/24,al=Math.atan2(e.ny,e.nx);
-      // dust rolls out along the wall both ways, chips fly back into the arena
-      dust(e.x,e.y,2.2*big*sp,null,{dir:al+1.5708,spread:.5,lo:30,hi:80*sp});dust(e.x,e.y,2.2*big*sp,null,{dir:al-1.5708,spread:.5,lo:30,hi:80*sp});
-      sparks(e.x+e.nx*2,e.y+e.ny*2,3+3.5*sp*big,'#ffe2a0',{dir:al,spread:2.4,lo:50,hi:130+90*sp,life:.28,size:1.1});
-      sparks(e.x+e.nx*2,e.y+e.ny*2,1+2*sp,own.col,{dir:al,spread:2.2,lo:40,hi:160,life:.3});
-      wave(e.x,e.y,2,8+6*big*sp,.2,'#ffe2a0',1.2);
-      const p=put('line',1,1,e.x+e.nx-e.ny*own.r*.7,e.y+e.ny+e.nx*own.r*.7,0,0,.14,1.5,'#ffd9a0');if(p){p.x2=e.x+e.nx+e.ny*own.r*.7;p.y2=e.y+e.ny-e.nx*own.r*.7}
-      squash(own.i,al,.07+.05*Math.min(1.5,sp));
-    }
-    else if(k==='ping'){sparks(e.x,e.y,3,col,{lo:40,hi:130,life:.2,size:1});flash(e.x,e.y,6,col,.1)}
+    else if(k==='wall'){if(own)wallHit(e,own)}              // Builds 85 and 86, unchanged: the wall lights up white
+    else if(k==='ping'){glint(e.x,e.y,3,.08)}
     else if(k==='shot'){
-      if(!own)return;
-      if(e.quiet)return;
-      if(Math.hypot(e.x-own.x,e.y-own.y)>own.r*.6){flash(e.x,e.y,8,HOT,.09);flash(e.x,e.y,6,col,.14);sparks(e.x,e.y,3,col,{lo:60,hi:160,life:.16});return}
-      const a=own.aim||0,x=own.x+Math.cos(a)*own.r,y=own.y+Math.sin(a)*own.r;
-      flash(x,y,10,HOT,.09);flash(x,y,7,col,.14);sparks(x,y,5,col,{dir:a,spread:.8,lo:130,hi:300,life:.16});
-      smoke(x,y,.6,'#6b6258',{lo:4,hi:14});
+      if(!own||e.quiet||!GUNS[own.key])return;
+      const d=Math.hypot(e.x-own.x,e.y-own.y);
+      if(d>own.r+46){glint(e.x,e.y,4,.08);return}            // fired by something it set down
+      // the flash belongs at the gun's mouth, which is where the shot it has just fired is
+      let b=null;for(let j=m.bullets.length-1;j>=0;j--)if(m.bullets[j].own===own.i){b=m.bullets[j];break}
+      let a=own.aim||0,x=own.x+Math.cos(a)*(own.r+1),y=own.y+Math.sin(a)*(own.r+1);
+      if(b&&Math.hypot(b.x-own.x,b.y-own.y)<own.r+60&&(b.vx||b.vy)){a=Math.atan2(b.vy,b.vx);x=b.x;y=b.y}
+      else if(d>own.r*.6){a=Math.atan2(e.y-own.y,e.x-own.x);x=e.x;y=e.y}
+      muzzle(x,y,a,13);smoke(x,y,1,'#8a857c',{dir:a,spread:.8,lo:10,hi:30,size:2.4,life:.4});
     }
-    else if(k==='mine'){wave(e.x,e.y,9,3,.22,col,1.6);sparks(e.x,e.y,3,col,{lo:20,hi:70,life:.2,size:1})}
-    else if(k==='boom'){explode(e.x,e.y,34,'#ffb347')}
-    else if(k==='zap'){zapEnd(e.x2,e.y2);flash(e.x,e.y,9,'#bff4ff',.1)}
-    else if(k==='fade'){wave(e.x,e.y,(own?own.r:20)+8,5,.36,col,2.2);wisps(e.x,e.y,9,col,{jit:own?own.r*1.4:20});dust(e.x,e.y,3,'#cfc7e6',{jit:14})}
+    else if(k==='mine'){wave(e.x,e.y,9,3,.22,W1,1.4)}
+    else if(k==='boom'){explode(e.x,e.y,34);kick(4)}
+    else if(k==='zap'){zapEnd(e.x2,e.y2)}
+    else if(k==='fade'){
+      const r=own?own.r:20;
+      for(let j=0;j<8;j++){const a=j/8*TAU+R()*.4;dust(e.x+Math.cos(a)*r*.8,e.y+Math.sin(a)*r*.8,1,'#cfcbc2',{dir:a,spread:.5,lo:12,hi:40,size:3.4,life:.55})}
+      wave(e.x,e.y,r+6,4,.3,W1,1.6);
+    }
     else if(k==='appear'){
       const r=own?own.r:22;
-      flash(e.x,e.y,r*2.3,col,.2);wave(e.x,e.y,6,r+24,.32,col,3,.3);sparks(e.x,e.y,14,col,{lo:70,hi:230,life:.32});stars(e.x,e.y,4,'#ffffff',{jit:r});
+      for(let j=0;j<7;j++){const a=j/7*TAU+R()*.4;dust(e.x+Math.cos(a)*r*.6,e.y+Math.sin(a)*r*.6,1,'#cfcbc2',{dir:a,spread:.5,lo:30,hi:70,size:3,life:.45})}
+      wave(e.x,e.y,r*.4,r+12,.3,W1,1.8);
     }
     else if(k==='pull'){
-      wave(e.x,e.y,96,18,1,col,2.2);wave(e.x,e.y,70,14,.8,'#ffffff',1);
-      for(let i=cnt(18);i>0;i--){const a=R()*TAU,d=60+R()*50,p=put('seek',1,1,e.x+Math.cos(a)*d,e.y+Math.sin(a)*d,-Math.sin(a)*50,Math.cos(a)*50,1.05,1.5,col);if(p){p.to=own&&Math.hypot(e.x-own.x,e.y-own.y)<own.r?own.i:-2;p.x2=e.x;p.y2=e.y;p.grow=90}}
+      wave(e.x,e.y,96,18,.9,W1,1.6);wave(e.x,e.y,66,12,.7,W1,1.1);
+      for(let i=cnt(14);i>0;i--){const a=R()*TAU,d=60+R()*50,p=put('seek',1,1,e.x+Math.cos(a)*d,e.y+Math.sin(a)*d,-Math.sin(a)*50,Math.cos(a)*50,1.05,1.3,W1);if(p){p.to=own&&Math.hypot(e.x-own.x,e.y-own.y)<own.r?own.i:-2;p.x2=e.x;p.y2=e.y;p.grow=90}}
     }
     else if(k==='blast'){
       const r=e.r||60;
-      flash(e.x,e.y,r*.9,col,.2);flash(e.x,e.y,r*.5,HOT,.14);
-      wave(e.x,e.y,8,r,.34,col,4,.4);wave(e.x,e.y,4,r*1.12,.44,'#ffffff',1.4);
-      sparks(e.x,e.y,18,col,{lo:r*2.2,hi:r*4.2,life:.3,size:1.5});dust(e.x,e.y,7,null,{lo:r*1.4,hi:r*2.4,life:.5});
+      wave(e.x,e.y,8,r,.3,W1,3.2);wave(e.x,e.y,4,r*.8,.36,W1,1.2);
+      sparks(e.x,e.y,14,W1,{lo:r*2.2,hi:r*4,life:.24,size:1.3});
+      for(let j=0;j<8;j++){const a=j/8*TAU+R()*.5;dust(e.x+Math.cos(a)*r*.35,e.y+Math.sin(a)*r*.35,1,null,{dir:a,spread:.4,lo:r*1.2,hi:r*2.2,size:3.6,life:.5})}
+      kick(3);
     }
-    else if(k==='freeze'){const r=own?own.r:22;frost(e.x,e.y,r+14,12);wave(e.x,e.y,r+26,r,.4,'#9fe0ff',3)}
-    else if(k==='spawn'){wave(e.x,e.y,2,13,.26,col,1.8,.4);sparks(e.x,e.y,5,col,{lo:30,hi:110,life:.26});stars(e.x,e.y,2,'#ffffff',{lo:6,hi:30,size:2.6})}
-    else if(k==='pop'){sparks(e.x,e.y,5,col,{lo:40,hi:130,life:.22});shards(e.x,e.y,3,col,{lo:40,hi:120,size:1.8});dust(e.x,e.y,1.5,null,{lo:6,hi:24})}
-    else if(k==='ring'){wave(e.x,e.y,e.r0||6,e.r||40,e.life||.3,e.col||col,e.w||3,e.fill||0)}
+    else if(k==='freeze'){frost(e.x,e.y,(own?own.r:22)+10,12)}
+    else if(k==='spawn'){dust(e.x,e.y,3,'#cfc8b8',{lo:10,hi:36,size:2.6,jit:5});wave(e.x,e.y,2,11,.22,W1,1.2)}
+    else if(k==='pop'){shards(e.x,e.y,3,'#a8a59c',{lo:40,hi:120,size:1.8});dust(e.x,e.y,1.5,null,{lo:6,hi:24,size:2.6})}
+    else if(k==='ring'){wave(e.x,e.y,e.r0||6,e.r||40,e.life||.3,e.col||W1,e.w||3)}
     else if(k==='burst'){
-      const n=e.n||10,c=e.col||col;
-      sparks(e.x,e.y,n,c,{lo:60,hi:210,life:.32});sparks(e.x,e.y,n*.3,'#ffffff',{lo:40,hi:120,life:.2,size:1});
-      if(n>=8){flash(e.x,e.y,10+n*.6,c,.14);stars(e.x,e.y,n*.2,c,{lo:10,hi:60})}
+      const n=e.n||10,c=e.col||W1;
+      sparks(e.x,e.y,n,c,{lo:60,hi:210,life:.3});
+      if(n>=8)glint(e.x,e.y,Math.min(9,4+n*.3),.1);
     }
     else if(k==='ko'){
       if(!own)return;
-      const r=own.r,win=m.f[1-own.i];
-      if(breakApart(own,col,win,e.x,e.y,m)){                    // it bursts into chunks: dust and chips of stone, no light
-        dust(e.x,e.y,12,null,{jit:r,lo:14,hi:70});smoke(e.x,e.y,5,null,{jit:r});
-        shards(e.x,e.y,16,'#8d8b86',{lo:70,hi:260,life:.7,size:1.6,jit:r});shards(e.x,e.y,8,col,{lo:60,hi:220,life:.6,size:1.4,jit:r});
-        wave(e.x,e.y,r*.7,r*2.6,.4,'#b9b4a8',1.6);
-        if(win&&win.hp>0)cheer={i:win.i,t:1.5};
-        return;
-      }
-      flash(e.x,e.y,r*3.6,'#ffffff',.2);flash(e.x,e.y,r*3.4,col,.55);
-      wave(e.x,e.y,r*.5,r*3.4,.5,col,5,.45);wave(e.x,e.y,r*.4,r*5,.75,'#ffffff',2);wave(e.x,e.y,r*.3,r*7,1,GOLDC,1.4);
-      shards(e.x,e.y,20,col,{lo:90,hi:330,life:.9,size:3.4,jit:r});shards(e.x,e.y,14,'#c9a45c',{lo:90,hi:300,life:.9,size:2.8,jit:r});
-      sparks(e.x,e.y,36,GOLDC,{lo:120,hi:420,life:.6,size:1.6,grav:120});sparks(e.x,e.y,14,'#ffffff',{lo:90,hi:300,life:.4});
-      embers(e.x,e.y,16,col,{jit:r*2,lo:10,hi:70,life:1.1});smoke(e.x,e.y,6,null,{jit:r});
-      scorch(e.x,e.y,r*1.5,'#000000',6);
-      if(!api.calm){screen=.38;screenCol='255,246,220'}
-      if(win&&win.hp>0)cheer={i:win.i,t:1.5};
+      const win=m.f[1-own.i];
+      breakApart(own,col,win,e.x,e.y,m);                      // Build 85, unchanged: it bursts into chunks
+      if(win&&win.hp>0)cheer={i:win.i,t:1.6};                 // the win
     }
     else if(k==='proc')proc(e,m);
     else if(k==='fx'){const fn=RECIPES[e.n];if(fn)fn(e,own,col,m)}
@@ -347,17 +333,18 @@ const FX=(()=>{
 
   // ----- continuous effects, from the state of the fight -----
   function ambient(m,dt){
-    if(!m||api.calm)return;
-    if(m!==lastM){lastM=m;reset(false)}
+    if(!m)return;
+    stateAmbient(m,dt);
+    if(api.calm)return;
     const sudden=typeof SUDDEN==='number'&&m.t>SUDDEN&&!m.over,A=typeof AW==='number'?AW:360;
     if(!entered){                                           // the fighters arrive with a flourish
       entered=true;
-      if(m.t<1.5)for(const f of m.f){wave(f.x,f.y,f.r*2.6,f.r,.36,f.col,2.4);wave(f.x,f.y,f.r*.6,f.r*2.1,.46,'#ffffff',1.2);sparks(f.x,f.y,10,f.col,{lo:60,hi:190,life:.36});stars(f.x,f.y,4,GOLDC,{jit:f.r*1.6});dust(f.x,f.y+f.r*.6,4,null,{jit:f.r})}
+      if(m.t<1.5)for(const f of m.f)dust(f.x,f.y+f.r*.5,5,null,{jit:f.r*1.3,lo:10,hi:40});       // they land in a little dust
     }
     if(sudden&&!sdOn){                                      // the moment the arena turns on both of them
       sdOn=true;const c=A/2;
       if(api.say)api.say(c,c+26,'Sudden death','#ff6a4a',true);
-      wave(c,c,10,A*.75,.8,'#ff4a2a',4,.2);wave(c,c,6,A*.5,.6,'#ffb347',2);kick(4);
+      wave(c,c,10,A*.75,.8,'#ff4a2a',3);kick(4);
       for(const f of m.f)embers(f.x,f.y,10,'#ff5a2a',{jit:f.r*2});
     }
     if(sudden){for(let n=due(0,'sd',9,dt);n>0;n--){const side=(R()*4)|0,t=R()*A;embers(side===0?t:side===1?t:side===2?3:A-3,side===0?A-3:side===1?3:t,1,'#ff5a2a',{life:1.1,lo:6,hi:30})}}
@@ -370,9 +357,7 @@ const FX=(()=>{
       const sp=Math.hypot(f.vx,f.vy)||1,bx=-f.vx/sp,by=-f.vy/sp;      // "behind" the fighter
       const around=()=>{const a=R()*TAU;return rim(f,a,.75+R()*.4)};
       let n;
-      if(f.poisonT>0){for(n=due(i,'po',9,dt);n>0;n--){const c=around();bubbles(c[0],c[1],1,VENOM)}for(n=due(i,'pd',2.5,dt);n>0;n--)drops(f.x+(R()-.5)*r,f.y+r*.6,1,VENOM,{dir:1.57,spread:.6,lo:10,hi:40})}
-      if(f.slowT>0)for(n=due(i,'sl',8,dt);n>0;n--){const c=around();flakes(c[0],c[1],1,ICE)}
-      if(f.stunT>0)for(n=due(i,'st',5,dt);n>0;n--){const c=around();stars(c[0],c[1],1,ICE,{lo:2,hi:14,size:2.6,life:.4})}
+      // (poisoned, slowed and frozen are drawn on the fighter itself: brawl-looks.js and stateFront)
       if(f.regen>0&&f.hp<f.max-.5)for(n=due(i,'rg',1.2+f.regen*.35,dt);n>0;n--){const c=around();plus(c[0],c[1],1,'#8be07a')}
       if(f.last&&f.hp<f.max*.4)for(n=due(i,'ls',13,dt);n>0;n--){const c=around();embers(c[0],c[1],1,'#ff5a3a')}
       if(f.ambush>0)for(n=due(i,'am',6,dt);n>0;n--){const c=around();wisps(c[0],c[1],1,'#a67cff',{life:.6})}
@@ -396,12 +381,10 @@ const FX=(()=>{
     }
     if(cheer&&m.f[cheer.i]){
       cheer.t-=dt;const w=m.f[cheer.i];
-      for(let n=due(cheer.i,'ch',26,dt);n>0;n--){const a=R()*TAU;stars(w.x+Math.cos(a)*w.r*1.4,w.y+Math.sin(a)*w.r*1.4,1,R()<.6?GOLDC:w.col,{lo:20,hi:80,grav:-60,life:.8})}
-      for(let n=due(cheer.i,'cf',14,dt);n>0;n--)confetti(w.x+(R()-.5)*w.r*2,w.y-w.r,1,null,{dir:-1.57,spread:1.8,lo:80,hi:220});
+      for(let n=due(cheer.i,'ch',20,dt);n>0;n--){const a=R()*TAU;stars(w.x+Math.cos(a)*w.r*1.6,w.y+Math.sin(a)*w.r*1.6,1,R()<.6?GOLDC:'#ffffff',{lo:10,hi:50,grav:-50,life:.8,size:5})}
+      for(let n=due(cheer.i,'cf',34,dt);n>0;n--)confetti(w.x+(R()-.5)*w.r*2,w.y-w.r,1,['#ffd76a','#f3ead6','#ffffff','#c9a45c'],{dir:-1.57,spread:1.9,lo:90,hi:240,size:2.8});
       if(cheer.t<=0)cheer=null;
     }
-    // shots leave a glowing wake
-    for(const b of m.bullets){if(due(b.own,'bl',16,dt)){const o=m.f[b.own],p=put('ember',1,1,b.x,b.y,(R()-.5)*14,(R()-.5)*14,.28,1.5,o?o.col:GOLDC);if(p){p.g=0;p.drag=2}}}
   }
   function streak(f,bx,by,col){
     const off=(R()-.5)*f.r*1.7,x=f.x+bx*f.r*.6-by*off,y=f.y+by*f.r*.6+bx*off,l=10+R()*16;
@@ -419,7 +402,7 @@ const FX=(()=>{
   // lamp (hard, no glow), it throws a shadow that moves away from it as it rises, and it looks a little larger when high.
   // One side of a chunk is the fighter's paint (the ball's skin), the rest the bare stone inside; both carry a grain. Small chips fly with them and fade; a soot mark
   // stays on the floor; the fighter's weapons are thrown clear. The sample's burst of light and rings are left out (all
-  // light effects are off, see EFFECTS_OFF below).
+  // light effects of the old look are gone).
   // Needs brawl-art.js; without it nothing is drawn here (the tests take that path).
   const RUB=[],SOOT=[];let rubOf=null;                // the pieces and marks, and the fight they belong to: a new fight sweeps them away
   const LKL=Math.hypot(.5,.6,.62),LK=[-.5/LKL,-.6/LKL,.62/LKL],LKH=Math.hypot(LK[0],LK[1]),SHX=-LK[0]/LKH,SHY=-LK[1]/LKH;   // the lamp of brawl-art.js, and which way shadows fall
@@ -757,12 +740,12 @@ const FX=(()=>{
   // ----- per-frame bookkeeping -----
   function reset(soft){
     if(!soft){P.length=0;W.length=0;DEC.length=0;RUB.length=0;SOOT.length=0;WH.length=0;SPK.length=0;for(const S of STS)S.stun=false}
-    SQ[0].t=SQ[1].t=9;ACC[0]={};ACC[1]={};cheer=null;entered=false;sdOn=false;
+    ACC[0]={};ACC[1]={};cheer=null;entered=false;sdOn=false;
     for(const k in SAID)delete SAID[k];
   }
   function update(dt){
     clock+=dt;
-    moveRubble(dt);moveWall(dt);
+    moveRubble(dt);moveWall(dt);moveHits(dt);
     slowDt+=(dt-slowDt)*.05;                               // a slow phone gets fewer particles rather than a slower game
     q=api.calm?.3:slowDt>.03?.45:slowDt>.022?.7:1;
     for(let i=P.length-1;i>=0;i--){
@@ -783,181 +766,175 @@ const FX=(()=>{
     }
     for(let i=W.length-1;i>=0;i--){W[i].life-=dt;if(W[i].life<=0)W.splice(i,1)}
     for(let i=DEC.length-1;i>=0;i--){DEC[i].life-=dt;if(DEC[i].life<=0)DEC.splice(i,1)}
-    for(const s of SQ)s.t+=dt;
-    if(screen>0)screen=Math.max(0,screen-dt*2.4);
-  }
-  // squash along the direction of the knock: {k,th} or null
-  function sq(i){
-    const s=SQ[i];if(!s||s.t>.3||!s.k)return null;
-    const k=s.k*Math.exp(-s.t*13)*Math.cos(s.t*34);
-    return Math.abs(k)<.004?null:{k,th:s.th};
   }
 
-  // ----- drawing -----
+  // ----- drawing: flat colours and hard edges, like the stone and its chips. Nothing is drawn as light on light, -----
+  // ----- nothing has a soft edge, and no shape carries a dark outline. -----
+  const dia=(g,x,y,w,h)=>{g.beginPath();g.moveTo(x,y-h);g.lineTo(x+w,y);g.lineTo(x,y+h);g.lineTo(x-w,y);g.closePath();g.fill()};
+  const star4=(g,x,y,r)=>{const w=r*.17;g.beginPath();g.moveTo(x,y-r);g.lineTo(x+w,y-w);g.lineTo(x+r,y);g.lineTo(x+w,y+w);g.lineTo(x,y+r);g.lineTo(x-w,y+w);g.lineTo(x-r,y);g.lineTo(x-w,y-w);g.closePath();g.fill()};
   function drawParts(g,layer){
-    const n=P.length;
-    let any=false;
+    const n=P.length;if(!n)return;
+    g.globalCompositeOperation='source-over';g.lineCap='round';g.lineJoin='round';
     for(let i=0;i<n;i++){
       const p=P[i];
       if(p.L!==layer)continue;
-      if(p.add){any=true;continue}
-      const t=p.life/p.max,a=t<.35?t/.35:1,x=p.x,y=p.y,s=p.s;
+      const t=p.life/p.max,s=p.s;let x=p.x,y=p.y;
+      if(p.fol>=0&&lastM&&lastM.f[p.fol]){x=lastM.f[p.fol].x;y=lastM.f[p.fol].y}
       switch(p.k){
-        case 'puff':blit(g,p.col,false,x,y,s,a*.5*Math.min(1,(1-t)*8+.3));break;
-        case 'shard':{
-          const c=Math.cos(p.rot),sn=Math.sin(p.rot);
-          g.globalAlpha=a;g.fillStyle=p.col;g.strokeStyle=EDGEC;g.lineWidth=.4;
-          g.beginPath();g.moveTo(x+c*s,y+sn*s);g.lineTo(x-sn*s*.55-c*s*.5,y+c*s*.55-sn*s*.5);g.lineTo(x+sn*s*.5-c*s*.7,y-c*s*.5-sn*s*.7);g.closePath();g.fill();g.stroke();
+        case 'spark':{                                       // a short hard streak
+          const sp=Math.hypot(p.vx,p.vy)||1,l=Math.min(11,sp*.034)+.5;
+          g.globalAlpha=Math.min(1,t*1.6);g.strokeStyle=p.col;g.lineWidth=Math.max(.35,s*(.3+.45*t));
+          g.beginPath();g.moveTo(x,y);g.lineTo(x-p.vx/sp*l,y-p.vy/sp*l);g.stroke();
           break}
-        case 'bubble':
-          g.globalAlpha=a*.85;g.strokeStyle=p.col;g.lineWidth=.5;g.beginPath();g.arc(x+Math.sin(clock*5+p.tw)*1.2,y,s,0,TAU);g.stroke();
+        case 'seek':g.globalAlpha=Math.min(1,t*2.5);g.fillStyle=p.col;dia(g,x,y,s*.9,s*.9);break;
+        case 'ember':{                                       // a small flame-coloured lozenge with a pale heart while it is young
+          const w=s*(.45+.55*t),xx=x+Math.sin(clock*6+p.tw)*1.2;
+          g.globalAlpha=Math.min(1,t*2.2);g.fillStyle=p.col;dia(g,xx,y,w,w*1.25);
+          if(t>.45){g.fillStyle='#ffe9a8';dia(g,xx,y,w*.45,w*.56)}
+          break}
+        case 'wisp':{                                        // a thin curl
+          const w=Math.sin(clock*3+p.tw)*s*.5,h=s*1.1;
+          g.globalAlpha=Math.min(1,t*2)*Math.min(1,(1-t)*5)*.75;g.strokeStyle=p.col;g.lineWidth=Math.max(.5,s*.2);
+          g.beginPath();g.moveTo(x-w,y+h*.5);g.quadraticCurveTo(x+w*2,y,x-w*.5,y-h*.5);g.stroke();
+          break}
+        case 'star':g.globalAlpha=Math.min(1,t*2.2);g.fillStyle=p.col;star4(g,x,y,s*(.6+.4*Math.sin(clock*15+p.tw))*Math.min(1,(1-t)*7+.2));break;
+        case 'glint':g.globalAlpha=Math.min(1,t*1.6);g.fillStyle=p.col;star4(g,x,y,s*(.45+.55*t));break;
+        case 'flake':{
+          g.globalAlpha=Math.min(1,t*2)*.95;g.strokeStyle=p.col;g.lineWidth=.55;g.beginPath();
+          for(let k=0;k<3;k++){const an=p.rot+k*1.0472,c=Math.cos(an)*s,sn=Math.sin(an)*s;g.moveTo(x-c,y-sn);g.lineTo(x+c,y+sn)}
+          g.stroke();
+          break}
+        case 'puff':{                                        // a flat round puff: it swells at once, holds, then shrinks away to nothing
+          const u=1-t,k=(u<.2?.5+2.5*u:1)*(t<.6?t/.6:1);
+          g.globalAlpha=.8;g.fillStyle=p.col;g.beginPath();g.arc(x,y,Math.max(.15,s*k),0,TAU);g.fill();
+          break}
+        case 'shard':{                                       // a flat splinter, one face in shade
+          const c=Math.cos(p.rot),sn=Math.sin(p.rot),ax=x+c*s,ay=y+sn*s,cx=x+sn*s*.5-c*s*.7,cy=y-c*s*.5-sn*s*.7;
+          g.globalAlpha=t<.35?t/.35:1;g.fillStyle=p.col;
+          g.beginPath();g.moveTo(ax,ay);g.lineTo(x-sn*s*.55-c*s*.5,y+c*s*.55-sn*s*.5);g.lineTo(cx,cy);g.closePath();g.fill();
+          g.fillStyle='rgba(0,0,0,.26)';g.beginPath();g.moveTo(ax,ay);g.lineTo(x-c*s*.6,y-sn*s*.6);g.lineTo(cx,cy);g.closePath();g.fill();
+          break}
+        case 'bubble':{
+          const a=t<.35?t/.35:1,xx=x+Math.sin(clock*5+p.tw)*1.2;
+          g.globalAlpha=a*.85;g.strokeStyle=p.col;g.lineWidth=.5;g.beginPath();g.arc(xx,y,s,0,TAU);g.stroke();
           g.globalAlpha=a*.3;g.fillStyle=p.col;g.fill();
-          g.globalAlpha=a*.9;g.fillStyle='#ffffff';g.beginPath();g.arc(x+Math.sin(clock*5+p.tw)*1.2-s*.35,y-s*.35,s*.22,0,TAU);g.fill();
-          break;
+          g.globalAlpha=a*.9;g.fillStyle='#ffffff';g.beginPath();g.arc(xx-s*.35,y-s*.35,s*.22,0,TAU);g.fill();
+          break}
         case 'plus':{
           const w=s*.34,k=Math.min(1,(1-t)*6);
-          g.globalAlpha=a;g.fillStyle=EDGEC;g.fillRect(x-s*k-.45,y-w-.45,s*2*k+.9,w*2+.9);g.fillRect(x-w-.45,y-s*k-.45,w*2+.9,s*2*k+.9);
-          g.fillStyle=p.col;g.fillRect(x-s*k,y-w,s*2*k,w*2);g.fillRect(x-w,y-s*k,w*2,s*2*k);
+          g.globalAlpha=t<.35?t/.35:1;g.fillStyle=p.col;g.fillRect(x-s*k,y-w,s*2*k,w*2);g.fillRect(x-w,y-s*k,w*2,s*2*k);
           break}
         case 'drop':{
           const sp=Math.hypot(p.vx,p.vy)||1,l=Math.min(3,sp*.012)*s;
-          g.globalAlpha=a;g.strokeStyle=p.col;g.lineWidth=s*1.3;g.beginPath();g.moveTo(x,y);g.lineTo(x-p.vx/sp*l,y-p.vy/sp*l);g.stroke();
+          g.globalAlpha=t<.35?t/.35:1;g.strokeStyle=p.col;g.lineWidth=s*1.3;g.beginPath();g.moveTo(x,y);g.lineTo(x-p.vx/sp*l,y-p.vy/sp*l);g.stroke();
           break}
-        case 'leaf':g.globalAlpha=a;g.fillStyle=p.col;g.strokeStyle=EDGEC;g.lineWidth=.35;g.beginPath();g.ellipse(x,y,s,s*.45,p.rot,0,TAU);g.fill();g.stroke();break;
-        case 'conf':g.globalAlpha=a;g.fillStyle=p.col;g.beginPath();g.ellipse(x,y,s,Math.max(.25,Math.abs(Math.cos(clock*11+p.tw))*s*.6),p.rot,0,TAU);g.fill();break;
+        case 'leaf':g.globalAlpha=t<.35?t/.35:1;g.fillStyle=p.col;g.beginPath();g.ellipse(x,y,s,s*.45,p.rot,0,TAU);g.fill();break;
+        case 'conf':g.globalAlpha=t<.35?t/.35:1;g.fillStyle=p.col;g.beginPath();g.ellipse(x,y,s,Math.max(.25,Math.abs(Math.cos(clock*11+p.tw))*s*.6),p.rot,0,TAU);g.fill();break;
+        case 'slash':{
+          const c=Math.cos(p.rot),sn=Math.sin(p.rot),L=s*(1.25-.35*t),px=-sn*L,py=c*L;
+          g.globalAlpha=t*.9;g.fillStyle=p.col;
+          g.beginPath();g.moveTo(x+px,y+py);g.quadraticCurveTo(x+c*L*.62,y+sn*L*.62,x-px,y-py);g.quadraticCurveTo(x+c*L*.2,y+sn*L*.2,x+px,y+py);g.fill();
+          break}
+        case 'line':g.globalAlpha=t*.9;g.strokeStyle=p.col;g.lineWidth=Math.max(.4,s*(.4+.6*t));g.beginPath();g.moveTo(x,y);g.lineTo(p.x2,p.y2);g.stroke();break;
+        case 'muzzle':{
+          const L=s*(.55+.45*t),a=p.rot,pt=(da,d)=>[x+Math.cos(a+da)*d,y+Math.sin(a+da)*d];
+          const Q=[pt(0,L),pt(.38,L*.42),pt(.8,L*.62),pt(1.6,1.5),pt(-1.6,1.5),pt(-.8,L*.62),pt(-.38,L*.42)];
+          g.globalAlpha=1;g.fillStyle=p.col;g.beginPath();g.moveTo(Q[0][0],Q[0][1]);for(let k=1;k<Q.length;k++)g.lineTo(Q[k][0],Q[k][1]);g.closePath();g.fill();
+          break}
+        case 'fball':{
+          const u=1-t,grow=1-Math.pow(1-Math.min(1,u/.16),3),C=p.cols,N=11;
+          g.globalAlpha=1;
+          for(let k=0;k<4;k++){
+            const left=1-u/(1-k*.2);if(left<=0)continue;
+            const R0=s*(1-k*.25)*grow*Math.sqrt(left);
+            g.fillStyle=C[k];g.beginPath();
+            for(let j=0;j<N*2;j++){
+              const a=p.tw+k*.5+j*Math.PI/N,rr=R0*(j%2?.64:1+.22*Math.sin(j*2.7+p.tw*3+k)),px=x+Math.cos(a)*rr,py=y+Math.sin(a)*rr;
+              if(j)g.lineTo(px,py);else g.moveTo(px,py);
+            }
+            g.closePath();g.fill();
+          }
+          break}
+        case 'rays':{
+          const u=1-t,ext=u<.25?u/.25:1,n=p.y2|0,r0=p.x2;
+          g.globalAlpha=t<.35?t/.35:1;
+          for(let k=0;k<n;k++){
+            const a=p.tw+k/n*TAU+u*.5,len=r0+(s-r0)*ext*(k%2?.62:1),w=.075;
+            g.fillStyle=k%2?'#fff6dc':p.col;
+            g.beginPath();g.moveTo(x+Math.cos(a-w)*r0,y+Math.sin(a-w)*r0);g.lineTo(x+Math.cos(a+w)*r0,y+Math.sin(a+w)*r0);g.lineTo(x+Math.cos(a)*len,y+Math.sin(a)*len);g.closePath();g.fill();
+          }
+          break}
       }
     }
     g.globalAlpha=1;
-    if(!any)return;
-    g.globalCompositeOperation='lighter';
-    for(let i=0;i<n;i++){
-      const p=P[i];
-      if(p.L!==layer||!p.add)continue;
-      const t=p.life/p.max,x=p.x,y=p.y,s=p.s;
-      switch(p.k){
-        case 'spark':case 'seek':{
-          const a=Math.min(1,t*1.7),sp=Math.hypot(p.vx,p.vy)||1,l=Math.min(p.k==='seek'?16:13,sp*.04);
-          g.globalAlpha=a;g.strokeStyle=p.col;g.lineWidth=s*(.45+.55*a);g.beginPath();g.moveTo(x,y);g.lineTo(x-p.vx/sp*l,y-p.vy/sp*l);g.stroke();
-          blit(g,p.col,true,x,y,s*(p.k==='seek'?3.4:2.6),a*.9);
-          break}
-        case 'ember':blit(g,p.col,true,x+Math.sin(clock*6+p.tw)*1.4,y,s*2.3*(.5+.5*t),Math.min(1,t*2)*(.65+.35*Math.sin(clock*31+p.tw)));break;
-        case 'wisp':blit(g,p.col,true,x+Math.sin(clock*3+p.tw)*3,y,s,Math.min(1,t*2)*Math.min(1,(1-t)*5)*.5);break;
-        case 'star':{
-          const a=Math.min(1,t*2.2),r=s*(.6+.4*Math.sin(clock*15+p.tw))*Math.min(1,(1-t)*7+.2),w=r*.16;
-          g.globalAlpha=a;g.fillStyle='#ffffff';
-          g.beginPath();g.moveTo(x,y-r);g.lineTo(x+w,y-w);g.lineTo(x+r,y);g.lineTo(x+w,y+w);g.lineTo(x,y+r);g.lineTo(x-w,y+w);g.lineTo(x-r,y);g.lineTo(x-w,y-w);g.closePath();g.fill();
-          blit(g,p.col,true,x,y,r*1.5,a*.85);
-          break}
-        case 'flake':{
-          const a=Math.min(1,t*2);
-          g.globalAlpha=a*.9;g.strokeStyle=p.col;g.lineWidth=.55;g.beginPath();
-          for(let k=0;k<3;k++){const an=p.rot+k*1.0472,c=Math.cos(an)*s,sn=Math.sin(an)*s;g.moveTo(x-c,y-sn);g.lineTo(x+c,y+sn)}
-          g.stroke();blit(g,p.col,true,x,y,s*1.6,a*.35);
-          break}
-        case 'flash':blit(g,p.col,true,x,y,s*(1.25-.35*t),t*t*.95);break;
-        case 'slash':{
-          const c=Math.cos(p.rot),sn=Math.sin(p.rot),L=s*(1.25-.35*t),px=-sn*L,py=c*L;
-          g.globalAlpha=t*.95;g.fillStyle=p.col;
-          g.beginPath();g.moveTo(x+px,y+py);g.quadraticCurveTo(x+c*L*.62,y+sn*L*.62,x-px,y-py);g.quadraticCurveTo(x+c*L*.2,y+sn*L*.2,x+px,y+py);g.fill();
-          break}
-        case 'line':{
-          g.globalAlpha=t*.8;g.strokeStyle=p.col;g.lineWidth=s*(.4+.6*t);g.beginPath();g.moveTo(x,y);g.lineTo(p.x2,p.y2);g.stroke();
-          break}
-      }
-    }
-    g.globalCompositeOperation='source-over';g.globalAlpha=1;
   }
-  function drawWaves(g){
+  function drawWaves(g){                                     // a ring is one thin hard line that widens and fades
     if(!W.length)return;
-    g.globalCompositeOperation='lighter';
+    g.globalCompositeOperation='source-over';
     for(const w of W){
-      const t=1-w.life/w.max,e=1-(1-t)*(1-t)*(1-t),r=Math.max(.5,w.r0+(w.r1-w.r0)*e),a=(1-t)*(1-t*.4);
-      if(w.fill){g.globalAlpha=w.fill*(1-t)*(1-t)*(1-t);g.fillStyle=w.col;g.beginPath();g.arc(w.x,w.y,r,0,TAU);g.fill()}
-      g.beginPath();g.arc(w.x,w.y,r,0,TAU);
-      g.strokeStyle=w.col;g.globalAlpha=a*.3;g.lineWidth=w.w*2.6*(1-t*.5);g.stroke();
-      g.globalAlpha=a*.9;g.lineWidth=w.w*(1-t*.6);g.stroke();
-      g.strokeStyle='#ffffff';g.globalAlpha=a*.55;g.lineWidth=Math.max(.35,w.w*.3*(1-t));g.stroke();
+      const t=1-w.life/w.max,e=1-(1-t)*(1-t)*(1-t),r=Math.max(.5,w.r0+(w.r1-w.r0)*e);
+      g.globalAlpha=(1-t)*.9;g.strokeStyle=w.col;g.lineWidth=Math.max(.5,w.w*.55*(1-t*.6));g.beginPath();g.arc(w.x,w.y,r,0,TAU);g.stroke();
     }
-    g.globalCompositeOperation='source-over';g.globalAlpha=1;
+    g.globalAlpha=1;
   }
   // on the flagstones, under everything in play
   function floor(g,m){
-    for(const d of DEC){const t=d.life/d.max;blit(g,d.col,false,d.x,d.y,d.r,Math.min(1,t*1.6)*.5)}
-    g.globalAlpha=1;
+    if(DEC.length){
+      const sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;
+      for(const d of DEC){g.globalAlpha=Math.min(1,d.life/d.max*3);g.drawImage(d.pic,d.x-d.r,d.y-d.r,d.r*2,d.r*2)}
+      g.imageSmoothingEnabled=sm;g.globalAlpha=1;
+    }
     if((RUB.length||SOOT.length)&&m!==rubOf){RUB.length=0;SOOT.length=0}
     drawRubble(g);
     drawParts(g,0);
   }
   // over the fighters and shots
-  function top(g,m){drawWaves(g);drawParts(g,1);drawFlying(g)}
-  function screenFlash(g,w){if(screen>0){g.globalAlpha=1;g.fillStyle='rgba('+screenCol+','+(screen*.55).toFixed(3)+')';g.fillRect(0,0,w,w)}}
+  function top(g,m){drawWaves(g);drawParts(g,1);drawFlying(g);drawHits(g)}
 
-  // behind a fighter's medallion and weapons: the light it stands in, and the arcs its blades leave
-  function back(g,f,m,alpha){
-    if(!m||f.gone||!(f.hp>0))return;
-    const p=f.p||{},u=f.u||{},r=f.r,x=f.x,y=f.y,t=m.t,pulse=.5+.5*Math.sin(clock*7+f.i*2);
-    g.globalCompositeOperation='lighter';
-    if(f.last&&f.hp<f.max*.4)blit(g,'#ff4a3a',true,x,y,r*(2.1+.15*pulse),.5+.2*pulse);
-    if(p.blitz&&t<6)blit(g,'#ffa53a',true,x,y,r*2,.45*Math.min(1,(6-t)*1.5));
-    if(p.slowburn){const st=Math.min(10,Math.floor(t/2));if(st)blit(g,'#ff7a2a',true,x,y,r*(1.5+st*.06),.05*st)}
-    if(p.adrenaline&&u.adr)blit(g,'#ffd447',true,x,y,r*(2+.2*pulse),.45+.2*pulse);
-    if(p.riposte&&t<(u.rpT||0))blit(g,'#ff4a6a',true,x,y,r*2,.4+.25*pulse);
-    if(p.patient&&t-(u.ptT===undefined?-9:u.ptT)>=2.5)blit(g,'#ffffff',true,x,y,r*(1.9+.2*pulse),.28+.16*pulse);
-    if(p.lunge&&t<(u.lgH||0))blit(g,'#ff9a3a',true,x,y,r*2.1,.5);
-    if(p.ricochet&&t<(u.rcT||0))blit(g,'#5fdcff',true,x,y,r*1.9,.45);
-    if(f.poisonT>0)blit(g,VENOM,true,x,y,r*1.8,.22+.1*pulse);
-    if(f.ambush>0)blit(g,'#8a5cff',true,x,y,r*1.9,.22+.1*pulse);
-    if(f.revives>0)blit(g,GOLDC,true,x,y-r*1.05,r*.9,.3+.12*pulse);
-    // There is no trail behind a moving weapon. Until Build 70 each arm drew a pale crescent over where it had just been
-    // ("blade arcs"); with the weapons now real-looking objects the user asked: "Remove the effect that happens on weapons
-    // when it's moving in a certain direction", and, asked which effect: "I meant the swing trail." Do not bring it back.
-    g.globalCompositeOperation='source-over';g.globalAlpha=alpha;
-  }
-  // over a fighter's medallion: shells, stacks and marks
+  // over a fighter's medallion: what its upgrades have put on it, then its states
   function front(g,f,m,alpha){
     if(!m||f.gone||!(f.hp>0))return;
     const e=m.f[1-f.i],p=f.p||{},u=f.u||{},ep=e.p||{},eu=e.u||{},r=f.r,x=f.x,y=f.y,t=m.t;
-    g.setLineDash([]);
-    if(p.thorns){                                           // thorns bristle from the rim
-      g.fillStyle='#b9d77a';g.strokeStyle=EDGEC;g.lineWidth=.35;g.lineJoin='round';
-      const N=6+3*p.thorns;g.beginPath();
-      for(let k=0;k<N;k++){const a=k/N*TAU+.2,c=Math.cos(a),s=Math.sin(a),l=2.2+.7*p.thorns,w=1.1;g.moveTo(x+c*(r-.4)-s*w,y+s*(r-.4)+c*w);g.lineTo(x+c*(r+l),y+s*(r+l));g.lineTo(x+c*(r-.4)+s*w,y+s*(r-.4)-c*w);g.closePath()}
-      g.fill();g.stroke();
+    g.setLineDash([]);g.globalCompositeOperation='source-over';g.globalAlpha=alpha;
+    if(p.thorns){                                           // thorns bristle from the rim: two-tone, like the ice spikes
+      const N=6+3*p.thorns,l=2.2+.7*p.thorns,w=1.15;
+      for(let k=0;k<N;k++){
+        const a=k/N*TAU+.2,c=Math.cos(a),s=Math.sin(a),bx=x+c*(r-.4),by=y+s*(r-.4),tx=x+c*(r+l),ty=y+s*(r+l);
+        g.fillStyle='#b9d77a';tri(g,bx-s*w,by+c*w,bx,by,tx,ty);g.fillStyle='#7da548';tri(g,bx+s*w,by-c*w,bx,by,tx,ty);
+      }
     }
-    if(p.armor){                                            // rivets on the ring
-      g.fillStyle=STEEL;g.strokeStyle=EDGEC;g.lineWidth=.3;
+    if(p.armor){                                            // rivets on the rim
+      g.fillStyle='#aab3be';
       const N=4+2*p.armor;
-      for(let k=0;k<N;k++){const a=k/N*TAU+.6;g.beginPath();g.arc(x+Math.cos(a)*r*.955,y+Math.sin(a)*r*.955,Math.max(.8,r*.05),0,TAU);g.fill();g.stroke()}
+      for(let k=0;k<N;k++){const a=k/N*TAU+.6;g.beginPath();g.arc(x+Math.cos(a)*r*.955,y+Math.sin(a)*r*.955,Math.max(.8,r*.05),0,TAU);g.fill()}
     }
-    if(u.bar>0){                                            // the barrier: a gold dome that thins as it is spent
+    if(u.bar>0){                                            // the barrier: one gold ring that thins as it is spent
       const k=Math.min(1,u.bar/40);
-      g.globalAlpha=alpha*(.1+.1*k);g.fillStyle=GOLDC;g.beginPath();g.arc(x,y,r+7,0,TAU);g.fill();
-      g.globalAlpha=alpha*(.5+.4*k);g.strokeStyle=GOLDC;g.lineWidth=1.1+.9*k;g.stroke();
-      g.globalAlpha=alpha*.8;g.strokeStyle='#fff6d8';g.lineWidth=.5;g.beginPath();g.arc(x,y,r+7,-2.3+Math.sin(clock*2)*.3,-1.2+Math.sin(clock*2)*.3);g.stroke();
+      g.globalAlpha=alpha*(.5+.45*k);g.strokeStyle='#e0b94e';g.lineWidth=.8+1*k;g.beginPath();g.arc(x,y,r+6.5,0,TAU);g.stroke();
       g.globalAlpha=alpha;
     }
-    const shell=(col,rr,dash,off)=>{g.strokeStyle=col;g.lineWidth=1.3;g.setLineDash(dash);g.lineDashOffset=off;g.beginPath();g.arc(x,y,rr,0,TAU);g.stroke();g.setLineDash([]);g.lineDashOffset=0};
-    if(p.clutch&&f.hp<f.max*.3)shell('rgba(207,216,230,.9)',r+3.6,[5,3],-clock*14);
-    if(p.keepaway&&t<(u.kaG||0))shell('rgba(207,225,255,.9)',r+5.4,[2,3],clock*20);
-    if(p.rebound&&t<(u.rbT||0)){g.globalAlpha=alpha*Math.min(1,((u.rbT||0)-t)*4);shell('rgba(159,198,255,.95)',r+2.4,[],0);g.globalAlpha=alpha}
+    const shell=(col,rr,dash,off)=>{g.strokeStyle=col;g.lineWidth=1.1;g.setLineDash(dash);g.lineDashOffset=off;g.beginPath();g.arc(x,y,rr,0,TAU);g.stroke();g.setLineDash([]);g.lineDashOffset=0};
+    if(p.clutch&&f.hp<f.max*.3)shell('#aab3be',r+3.6,[5,3],-clock*14);
+    if(p.keepaway&&t<(u.kaG||0))shell('#d9e4f2',r+5.4,[2,3],clock*20);
+    if(p.rebound&&t<(u.rbT||0)){g.globalAlpha=alpha*Math.min(1,((u.rbT||0)-t)*4);shell('#d9e4f2',r+2.4,[],0);g.globalAlpha=alpha}
     if(p.combo&&u.cb>0&&t-(u.cbT||0)<2){                    // one pip per stacked hit
-      g.fillStyle=GOLDC;g.strokeStyle=EDGEC;g.lineWidth=.35;
-      for(let k=0;k<u.cb;k++){const a=clock*3+k/u.cb*TAU;g.beginPath();g.arc(x+Math.cos(a)*(r+4.5),y+Math.sin(a)*(r+4.5),1.5,0,TAU);g.fill();g.stroke()}
+      g.fillStyle=GOLDC;
+      for(let k=0;k<u.cb;k++){const a=clock*3+k/u.cb*TAU;g.beginPath();g.arc(x+Math.cos(a)*(r+4.5),y+Math.sin(a)*(r+4.5),1.4,0,TAU);g.fill()}
     }
     if(ep.sunder&&eu.su>0){                                 // cracks the rival has sundered into this fighter
-      g.strokeStyle='#ffb36b';g.lineWidth=.9;g.lineCap='round';g.beginPath();
+      g.strokeStyle='#26221f';g.lineWidth=.9;g.lineCap='round';g.lineJoin='round';g.beginPath();
       for(let k=0;k<eu.su;k++){const a=1+k*1.05,c=Math.cos(a),s=Math.sin(a);g.moveTo(x+c*r,y+s*r);g.lineTo(x+c*r*.72-s*r*.1,y+s*r*.72+c*r*.1);g.lineTo(x+c*r*.5+s*r*.08,y+s*r*.5-c*r*.08)}
       g.stroke();
     }
-    if(ep.decay&&t>6){g.globalAlpha=alpha*(.5+.2*Math.sin(clock*4));shell('rgba(180,140,255,.9)',r*.9,[1.5,4],clock*6);g.globalAlpha=alpha}
-    if(ep.siphon&&!e.gone&&Math.hypot(e.x-x,e.y-y)<r+e.r+40){   // the drain: a thin thread to the rival
-      g.globalCompositeOperation='lighter';g.strokeStyle='#ff6f91';g.globalAlpha=alpha*.55;g.lineWidth=1;g.setLineDash([3,4]);g.lineDashOffset=clock*30;
-      g.beginPath();g.moveTo(x,y);g.lineTo(e.x,e.y);g.stroke();g.setLineDash([]);g.lineDashOffset=0;g.globalCompositeOperation='source-over';g.globalAlpha=alpha;
+    if(ep.decay&&t>6){g.globalAlpha=alpha*.75;shell('#b48cff',r*.9,[1.5,4],clock*6);g.globalAlpha=alpha}
+    if(ep.siphon&&!e.gone&&Math.hypot(e.x-x,e.y-y)<r+e.r+40){   // the drain: a thin dashed thread to the rival
+      g.strokeStyle='#d8324a';g.globalAlpha=alpha*.8;g.lineWidth=.9;g.setLineDash([3,4]);g.lineDashOffset=clock*30;
+      g.beginPath();g.moveTo(x,y);g.lineTo(e.x,e.y);g.stroke();g.setLineDash([]);g.lineDashOffset=0;g.globalAlpha=alpha;
     }
     if(f.revives>0){                                        // a second life waits: a small halo
-      g.strokeStyle=GOLDC;g.lineWidth=1;g.globalAlpha=alpha*.95;g.beginPath();g.ellipse(x,y-r-2.2,r*.42,r*.13,0,0,TAU);g.stroke();
-      g.strokeStyle='#fff6d8';g.lineWidth=.4;g.stroke();g.globalAlpha=alpha;
+      g.strokeStyle=GOLDC;g.lineWidth=1;g.globalAlpha=alpha*.95;g.beginPath();g.ellipse(x,y-r-2.2,r*.42,r*.13,0,0,TAU);g.stroke();g.globalAlpha=alpha;
     }
+    stateFront(g,f,m,alpha);
   }
 
   // ----- effects a class or an upgrade can ask for by name: {k:'fx',n:<name>,x,y,...} -----
@@ -984,7 +961,7 @@ const FX=(()=>{
     beam:(e,f,c)=>{line(e.x,e.y,e.x2,e.y2,e.col||c,e.w||4,e.life||.24);line(e.x,e.y,e.x2,e.y2,'#ffffff',(e.w||4)*.35,e.life||.24);flash(e.x2,e.y2,(e.w||4)*3,e.col||c,.16)},
     seek:(e,f,c)=>seek(e.x,e.y,e.to===undefined?-2:e.to,e.num||5,e.col||c,e.x2,e.y2),
     scorch:(e)=>scorch(e.x,e.y,e.r||20,e.col,e.life),
-    squash:(e)=>squash(e.i,e.dir||0,e.r||.1),
+    squash:()=>{},                                        // stone does not squash
     shake:(e)=>kick(e.r||3),
     explode:(e,f,c)=>{explode(e.x,e.y,e.r||34,e.col||'#ffb347');kick(Math.min(5,(e.r||34)*.1))},
     frost:(e)=>frost(e.x,e.y,e.r||24,e.num||10),
@@ -998,38 +975,36 @@ const FX=(()=>{
     tele:(e,f,c)=>{const cc=e.col||c,r=e.r||22;flash(e.x,e.y,r*2,cc,.2);wave(e.x,e.y,r*1.4,r*.3,.26,cc,2.4);wave(e.x,e.y,4,r*1.6,.34,'#ffffff',1.2);stars(e.x,e.y,5,cc,{jit:r,grav:-50})},
   };
 
-  Object.assign(api,{on,update,ambient,reset,floor,top,back,front,sq,screenFlash,glow,due,
-    sparks,embers,stars,flakes,wisps,dust,smoke,shards,bubbles,plus,drops,leaves,confetti,flash,slash,line,seek,wave,scorch,squash,
-    explode,frost,fire,splash,poof,shatter,holy,dark,zapEnd,RECIPES});
-  // EFFECTS ARE OFF (Build 84). The user, shown a sample of toned-down effects while the fighters and weapons were being
-  // remade: "just pause that for now and remove all effects from the live site". Until they are redesigned to suit the
-  // stone look, nothing in this file is drawn except the pieces a fallen fighter breaks into (which the user asked for
-  // in Build 82): no sparks, rings, flashes, glows, auras, shells, confetti, scorch marks, squash or screen flash.
-  // Everything above is kept as it was; set EFFECTS_OFF to false to bring it all back as it looked in Build 83.
-  // Since then the user has asked for effects one at a time, and each is switched on here by name: the knockout
-  // (Build 85: "I want it more like that", the Crypt sample's burst of chunks, with the arena's shake) and the wall
-  // lighting up white where a fighter bounces off it (Builds 85 and 86), the weapon hit (Build 87: hitFx) and the states on a fighter
-  // (Build 88: stateBack, stateFront, stateAmbient). Add the next one the same way; do not turn the rest back on.
-  const EFFECTS_OFF=true;
-  if(EFFECTS_OFF){
-    const none=()=>{};
-    for(const k of Object.keys(api))if(typeof api[k]==="function")api[k]=none;
-    api.due=()=>0;api.sq=()=>null;                       // (RECIPES stays: the tests check every effect a class names still exists)
-    api.on=(e,m)=>{
-      if(!m)return;if(m!==lastM){lastM=m;reset(false)}
-      const own=e.i>=0?m.f[e.i]:null;if(!own)return;
-      if(e.k==="ko")breakApart(own,own.col,m.f[1-own.i],e.x,e.y,m);
-      else if(e.k==="wall")wallHit(e,own);
-      else if(e.k==="hit")hitFx(e,own,m);
-      else if(e.k==="block")shieldBreak(e,own,m);
-    };
-    api.ambient=stateAmbient;api.back=stateBack;api.front=stateFront;
-    api.reset=reset;
-    api.update=dt=>{clock+=dt;moveRubble(dt);moveWall(dt);moveHits(dt);P.length=0;W.length=0;DEC.length=0;screen=0};
-    api.floor=(g,m)=>{if((RUB.length||SOOT.length)&&m!==rubOf){RUB.length=0;SOOT.length=0}drawRubble(g)};
-    api.top=g=>{drawFlying(g);drawHits(g)};
+  // WHAT IS ON WHERE (Build 92).
+  // Build 84 switched every effect off: the user, while the fighters and weapons were being remade in stone, "just
+  // pause that for now and remove all effects from the live site". They then came back one at a time, each when the
+  // user asked for it: the knockout (Build 85, breakApart), the wall lighting up white (Builds 85 and 86, wallHit), the
+  // weapon hit (Build 87, hitFx) and the states on a fighter (Builds 88 and 89, stateBack, stateFront, stateAmbient,
+  // shieldBreak). THE LIVE GAME SHOWS THOSE AND NOTHING ELSE.
+  // Build 92: the user, "For the effects, create them all and then give me a page where I can watch short clips of
+  // each effect independently and then I can give feedback for you to change." So every other effect is now remade in
+  // the same stone look (flat colours, hard edges, white light, nothing that glows; the old soft, glowing versions are
+  // gone from this file and are in the history before Build 92), and all of them run only where FX.all is true. The
+  // review page effects.html sets it; the game does not. When the user approves an effect, move it to the live side
+  // (liveOn below) rather than setting FX.all in the game, unless they approve the whole set.
+  const none=()=>{};
+  function liveOn(e,m){
+    if(!m)return;if(m!==lastM){lastM=m;reset(false)}
+    const own=e.i>=0?m.f[e.i]:null;if(!own)return;
+    if(e.k==='ko')breakApart(own,own.col,m.f[1-own.i],e.x,e.y,m);
+    else if(e.k==='wall')wallHit(e,own);
+    else if(e.k==='hit')hitFx(e,own,m);
+    else if(e.k==='block')shieldBreak(e,own,m);
   }
-  api.off=EFFECTS_OFF;api.wallHits=WH;                 // the page asks .off before shaking the arena; brawl-looks.js draws .wallHits
+  const PRIMS={sparks,embers,stars,flakes,wisps,dust,smoke,shards,bubbles,plus,drops,leaves,confetti,flash,glint,slash,line,seek,wave,scorch,squash:none,
+    explode,frost,fire,splash,poof,shatter,holy,dark,zapEnd,muzzle,fireball,rays,chips};
+  api.all=false;
+  const route=(a,b)=>function(){return (api.all?a:b).apply(null,arguments)};
+  for(const k in PRIMS)api[k]=route(PRIMS[k],none);
+  Object.assign(api,{reset,update,floor,top,back:stateBack,glow,screenFlash:none,sq:()=>null,RECIPES,
+    on:route(on,liveOn),ambient:route(ambient,stateAmbient),front:route(front,stateFront),due:route(due,()=>0)});
+  api.wallHits=WH;                                       // brawl-looks.js draws these
+  Object.defineProperty(api,'off',{get:()=>!api.all});   // the page asks .off before shaking the arena for a heavy hit or a blast
   Object.defineProperties(api,{count:{get:()=>P.length},quality:{get:()=>q},clock:{get:()=>clock},rate:{get:()=>rate,set:v=>{rate=v}}});
   return api;
 })();

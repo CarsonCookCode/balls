@@ -1,5 +1,5 @@
 // Effects smoke test: fights through the real page code with the effects engine running (events, continuous effects,
-// drawing) against a canvas stand-in that throws on anything a real canvas does not have or on a non-finite number.
+// drawing; with FX.all set, so the effects the game does not show yet are covered too) against a canvas stand-in that throws on anything a real canvas does not have or on a non-finite number.
 // Usage: node fxsmoke.js [--keys duck,cat,...] [--fights 4]
 // Each chosen class fights as itself plain, with its signature maxed, and with every upgrade it can take, against a few rivals.
 const fs = require('fs'), vm = require('vm');
@@ -32,6 +32,7 @@ const ctx = { document: { getElementById: id => els[id] || (els[id] = el(id)), a
   navigator: {}, location: { hash: '', href: 'x' }, Math, console, setTimeout: () => 0, JSON, Set, Map, Number, String, Array, Object, Date: FakeDate };
 vm.createContext(ctx);
 vm.runInContext(script + `;
+FX.all=true;      // every effect, including those only the review page (effects.html) shows so far
 this.__fight=(ka,kb,mode,seed)=>{
   const A=makeBuild(ka,seed%3,seed%3),B=makeBuild(kb,(seed+1)%3,(seed+2)%3);
   if(mode===1)for(let n=0;n<3;n++)if(canTake(A,'sig'))addUpgrade(A,'sig');

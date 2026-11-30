@@ -38,14 +38,21 @@ function dpow(a,n){let r=1;for(let i=0;i<n;i++)r*=a;return r}        // whole, n
 // The pace of a fight. HP_SCALE multiplies every fighter's health (a class's `hp` of 100 is 140 in the arena), so fights
 // last long enough for each fighter's trick to show more than once.
 const HP_SCALE=1.4;
-// How a fight moves (Build 87). The user: "I want the balls physics to be a bit more reactive like when they hit each
-// other with weapons and how they move around I want it to be a bit more responsive and dramatic and interesting
-// dynamics". A fighter still cruises at its own steady speed (vx, vy: every class's mechanic is written round that), and
-// on top of it carries a KICK (kx, ky): a burst of extra speed from a hit, a clash of weapons or a bump, which dies away
-// in under half a second (it keeps KICK_KEEP of itself each step). A weapon hit bats its victim away along the swing and
-// rocks the attacker back; clashing weapons throw both fighters apart; two bodies spring off each other; a fighter
-// thrown into a wall bounces off it. A bigger body is moved less. KICK is the push of an ordinary hit, in arena units a
-// second: it carries a Medium fighter about KICK/4 units (the arena is 260 across).
+// How a fight moves. Build 87 added a burst of speed from a hit on top of the steady cruise, with the cruise turned at
+// once as before; the user: "All their movement should be like physics, it feels like the balls getting hit movement
+// doesn't mesh with the current movement". So since Build 88 a fighter has ONE velocity and everything that happens to
+// it is an impulse on that velocity, as with a real ball:
+//   - a weapon hit pushes its victim along the swing and away, and pushes the attacker back (less);
+//   - two bodies collide as two masses do: the heavier one is turned less, and they part a little faster than they met;
+//   - clashing weapons push both fighters apart; anything that calls m.knock pushes its victim away;
+//   - after a push the fighter travels in a straight line the way the push sent it, and its speed eases back to its own
+//     cruising speed (it has a motor: left alone it always returns to that speed, so it speeds up again after being
+//     slowed and slows down after being flung).
+// A body's mass is its radius over 22 (a Medium is 1). KICK is the speed an ordinary hit gives a Medium fighter.
+// How it is kept: the velocity is the sum of the cruise (vx, vy: always at the fighter's own speed, which is what every
+// class's mechanic reads and steers) and the kick (kx, ky: whatever is over or under that speed). push() adds an
+// impulse to the sum and splits it again so the cruise points the way the fighter is really going; each step the kick
+// keeps KICK_KEEP of itself. Never add to vx, vy to throw a fighter: call m.push, m.shove or m.knock.
 const KICK=235,KICK_KEEP=.93,KICK_MAX=430;
 // A weapon is this thick each side of its line (its picture is about that wide), and it is SOLID: it stops on the
 // rival's surface. The user: "sometimes a sword or weapon does like through the player or just too far into the player
@@ -53,14 +60,14 @@ const KICK=235,KICK_KEEP=.93,KICK_MAX=430;
 const WEAPON_HALF=2.5;
 // dmg is the class's one damage dial: everything the class does scales from it, so the balance test can tune a single number.
 const FIGHTERS={
-  blade:  {name:'Knight',     color:'#ff6a4d',hp:100,speed:170,spin:5.0,dmg:27.88,  cd:.35,arms:[{a:0,l:36}],desc:'A long sword that never stops spinning.',sig:['Greatsword','A longer sword that hits harder']},
+  blade:  {name:'Knight',     color:'#ff6a4d',hp:100,speed:170,spin:5.0,dmg:25.16,  cd:.35,arms:[{a:0,l:36}],desc:'A long sword that never stops spinning.',sig:['Greatsword','A longer sword that hits harder']},
   mace:   {name:'Ogre',       color:'#ffb23e',hp:100,speed:150,spin:3.2,dmg:31.47,  cd:.6, arms:[{a:0,l:34,head:9}],desc:'Slow and heavy. One hit really hurts.',sig:['Wrecking ball','A bigger, heavier mace head']},
   spikes: {name:'Urchin',     color:'#7ddc5a',hp:100,speed:215,spin:0,  dmg:17.21,  cd:.3, arms:[],desc:'No weapon. Its whole body hurts to touch.',sig:['Longer spines','Its touch hurts 30% more']},
   blaster:{name:'Gunner',     color:'#38c6ff',hp:100,speed:160,spin:0,  dmg:11.31, cd:1,  arms:[],desc:'Fires a shot at its rival, again and again.',sig:['Rapid fire','Shoots 30% faster']},
   leech:  {name:'Vampire',    color:'#c77dff',hp:100,speed:180,spin:6.5,dmg:29.23,  cd:.3, arms:[{a:0,l:20}],heal:.7,desc:'Short fangs. Heals with every bite.',sig:['Deep bite','Heals more with every bite']},
   miner:  {name:'Sapper',     color:'#ffd447',hp:100,speed:175,spin:0,  dmg:20.3,cd:2,  arms:[],desc:'Leaves mines behind for rivals to hit.',sig:['Minefield','More mines, bigger blasts']},
   twin:   {name:'Ninja',      color:'#ff6ac1',hp:100,speed:170,spin:6.0,dmg:15.45,cd:.22,arms:[{a:0,l:24},{a:Math.PI,l:24}],desc:'Two short blades, twice the spin.',sig:['Another blade','One more blade in the whirl']},
-  fury:   {name:'Berserker',  color:'#2fd6b5',hp:100,speed:170,spin:4.5,dmg:23.23,  cd:.35,arms:[{a:0,l:30}],rage:17,desc:'Hits harder the closer it is to losing.',sig:['Blood rage','Its rage builds 40% higher']},
+  fury:   {name:'Berserker',  color:'#2fd6b5',hp:100,speed:170,spin:4.5,dmg:20.99,  cd:.35,arms:[{a:0,l:30}],rage:17,desc:'Hits harder the closer it is to losing.',sig:['Blood rage','Its rage builds 40% higher']},
   comet:  {name:'Comet',      color:'#ff9d2e',hp:100,speed:215,spin:0,  dmg:6.71,   cd:.3, arms:[],desc:'Leaves a burning trail that hurts to cross.',sig:['Long tail','The trail burns for longer']},
   bramble:{name:'Bramble',    color:'#4fbf5b',hp:100,speed:185,spin:0,  dmg:10.86,  cd:.7, arms:[],desc:'Every wall it touches grows thorns.',sig:['Overgrowth','More thorns, and longer ones']},
   bees:   {name:'Beekeeper',  color:'#f2c230',hp:100,speed:160,spin:0,  dmg:7.14,   cd:1.0,arms:[],desc:'Releases bees that chase the rival.',sig:['Angry swarm','Faster bees that each sting once more']},
@@ -69,10 +76,10 @@ const FIGHTERS={
   tesla:  {name:'Tesla',      color:'#7fe7ff',hp:100,speed:165,spin:0,  dmg:6.37,   cd:.45,arms:[],desc:'Arcs lightning to the rival whenever they get close.',sig:['High voltage','Lightning reaches further']},
   magnet: {name:'Magnet',     color:'#e2526f',hp:100,speed:160,spin:0,  dmg:25.66,  cd:1.4,arms:[],desc:'Drags the rival in, then blasts them away.',sig:['Stronger field','A bigger, harder blast, more often']},
   mirror: {name:'Duplicator', color:'#a9b8d9',hp:100,speed:175,spin:0,  dmg:12.79,   cd:.5, arms:[],desc:'Splits in two when it is hit, sharing out its health. A double that lasts brings its share back.',sig:['Multiply','One more double, sooner; doubles are tougher and hit harder']},
-  spider: {name:'Spider',     color:'#8a6bd1',hp:100,speed:195,spin:0,  dmg:8.84,   cd:.5, arms:[],desc:'Strings webs between walls that slow whoever crosses.',sig:['More silk','More webs at once']},
+  spider: {name:'Spider',     color:'#8a6bd1',hp:100,speed:195,spin:0,  dmg:9.19,   cd:.5, arms:[],desc:'Strings webs between walls that slow whoever crosses.',sig:['More silk','More webs at once']},
   necro:  {name:'Necromancer',color:'#6fd3a0',hp:100,speed:160,spin:4.6,dmg:11.41,  cd:.45,arms:[{a:0,l:30}],desc:'Every wound it deals raises a minion.',sig:['Horde','More minions, tougher and quicker']},
   painter:{name:'Painter',    color:'#ff7fd0',hp:100,speed:200,spin:0,  dmg:2.7, cd:.25,arms:[],desc:'Paints the floor. Its paint heals it and hurts the rival.',sig:['Wide brush','Paints a wider stripe']},
-  clock:  {name:'Clockmaker', color:'#d9b36c',hp:100,speed:160,spin:4.2,dmg:21.34,  cd:.4, arms:[{a:0,l:34},{a:Math.PI,l:20,d:.6,rate:.4}],desc:'Freezes the rival for a moment every few seconds.',sig:['Slow time','Longer freezes, more often']},
+  clock:  {name:'Clockmaker', color:'#d9b36c',hp:100,speed:160,spin:4.2,dmg:20.1,  cd:.4, arms:[{a:0,l:34},{a:Math.PI,l:20,d:.6,rate:.4}],desc:'Freezes the rival for a moment every few seconds.',sig:['Slow time','Longer freezes, more often']},
 };
 const ROSTER=Object.keys(FIGHTERS);
 // The second tap when making a fighter. Until Build 71 it was Tough, Strong or Quick: a plain 35% on one number. The user:
@@ -433,7 +440,7 @@ const BEHAVE={
 function createMatch(A,B,seed){
   const rnd=mulberry32(seed),bullets=[],minions=[],events=[],paint=new Int8Array(GP*GP).fill(-1);
   const F=[mk(A,0),mk(B,1)];
-  const m={f:F,bullets,minions,events,paint,t:0,over:false,winner:-1,draw:false,step,rnd,hurt,knock,shove,renorm,shoot,spawn};
+  const m={f:F,bullets,minions,events,paint,t:0,over:false,winner:-1,draw:false,step,rnd,hurt,knock,shove,push,renorm,shoot,spawn};
   let atX=null,atY=0;                                    // where on the victim the hit now being dealt lands (a weapon's or a shot's), for the page
   for(const f of F){const H=BEHAVE[f.key];if(H&&H.init)H.init(f,m);for(const h of f.uh)if(h[0].init)h[0].init(f,h[1],m)}
   for(const f of F)if(f.was){events.push({k:'fx',n:'poof',x:f.x,y:f.y,r:f.r*1.5,i:f.i});events.push({k:'text',x:f.x,y:f.y-f.r,txt:'Copied',col:'#ffce78',i:f.i})}
@@ -461,18 +468,20 @@ function createMatch(A,B,seed){
     if(sp<1){const a=rnd()*6.283;f.vx=dcos(a)*f.speed;f.vy=dsin(a)*f.speed}
     else{f.vx*=f.speed/sp;f.vy*=f.speed/sp}
   }
-  // turns v away from s and throws it that way; k scales the throw (1 = an ordinary hit, 0 = turn it only)
-  function knock(v,s,k){
-    const dx=v.x-s.x,dy=v.y-s.y,d=Math.sqrt(dx*dx+dy*dy)||1;
-    v.vx+=dx/d*v.speed*.9;v.vy+=dy/d*v.speed*.9;renorm(v);
-    if(k!==0)shove(v,dx/d,dy/d,KICK*(k===undefined?1:k));
-  }
-  // adds a kick of p along (nx,ny); a bigger body is moved less, and no kick grows without limit
-  function shove(f,nx,ny,p){
-    p*=22/f.r;
-    f.kx+=nx*p;f.ky+=ny*p;
+  // an impulse on f: (jx, jy) is added to its velocity
+  function push(f,jx,jy){
+    const X=f.vx+f.kx+jx,Y=f.vy+f.ky+jy,s=Math.sqrt(X*X+Y*Y);
+    if(s>1){f.vx=X/s*f.speed;f.vy=Y/s*f.speed}           // it now cruises the way it is going
+    f.kx=X-f.vx;f.ky=Y-f.vy;
     const q=Math.sqrt(f.kx*f.kx+f.ky*f.ky);
     if(q>KICK_MAX){f.kx*=KICK_MAX/q;f.ky*=KICK_MAX/q}
+  }
+  // a push of p along (nx, ny), as a Medium fighter would feel it: a heavier body is moved less
+  function shove(f,nx,ny,p){p*=22/f.r;push(f,nx*p,ny*p)}
+  // throws v away from s; k scales it (1 = an ordinary knock, strong enough to turn a fighter coming straight in)
+  function knock(v,s,k){
+    const dx=v.x-s.x,dy=v.y-s.y,d=Math.sqrt(dx*dx+dy*dy)||1;
+    shove(v,dx/d,dy/d,KICK*1.3*(k===undefined?1:k));
   }
   function spawn(f,x,y,o){
     const a=rnd()*6.283;
@@ -556,9 +565,8 @@ function createMatch(A,B,seed){
       atX=v.x+qx/qd*v.r;atY=v.y+qy/qd*v.r;
       hurt(v,dmg*s.dmgMul*rage,s);
       atX=null;
-      knock(v,s,.5*heavy);                                // thrown clear of the attacker...
-      shove(v,-qx/qd,-qy/qd,KICK*.6*heavy);               // ...and batted along the swing
-      shove(s,-dx/d,-dy/d,KICK*.3*heavy);                 // the attacker rocks back
+      shove(v,dx/d*.85-qx/qd*.6,dy/d*.85-qy/qd*.6,KICK*heavy);   // thrown clear of the attacker and along the swing
+      shove(s,-dx/d,-dy/d,KICK*.3*heavy);                 // the attacker is pushed back
     }
   }
   function shoot(f,d){
@@ -579,13 +587,13 @@ function createMatch(A,B,seed){
       else{
         const sl=(f.slowT>0?.6:1)*(H&&H.fast?H.fast(f):1);
         f.x+=(f.vx*sl+f.kx)*DT;f.y+=(f.vy*sl+f.ky)*DT;
-        // hx, hy: it ran into a wall under its own steam (this is what a class's or an upgrade's bounce answers to);
-        // sx, sy: it was thrown into one, which only bounces it (and shows on the wall)
+        // hx, hy: it ran into a wall the way it was going (this is what a class's or an upgrade's bounce answers to);
+        // sx, sy: it was carried into one while steering another way, which only bounces it (and shows on the wall)
         let hx=0,hy=0,sx=0,sy=0;
-        if(f.x<f.r){f.x=f.r;if(f.vx<0)hx=1;else if(f.kx<-60)sx=1;f.vx=Math.abs(f.vx);if(f.kx<0)f.kx*=-.75}
-        else if(f.x>AW-f.r){f.x=AW-f.r;if(f.vx>0)hx=-1;else if(f.kx>60)sx=-1;f.vx=-Math.abs(f.vx);if(f.kx>0)f.kx*=-.75}
-        if(f.y<f.r){f.y=f.r;if(f.vy<0)hy=1;else if(f.ky<-60)sy=1;f.vy=Math.abs(f.vy);if(f.ky<0)f.ky*=-.75}
-        else if(f.y>AW-f.r){f.y=AW-f.r;if(f.vy>0)hy=-1;else if(f.ky>60)sy=-1;f.vy=-Math.abs(f.vy);if(f.ky>0)f.ky*=-.75}
+        if(f.x<f.r){f.x=f.r;if(f.vx<0)hx=1;else if(f.kx<-60)sx=1;f.vx=Math.abs(f.vx);if(f.kx<0)f.kx=-f.kx}
+        else if(f.x>AW-f.r){f.x=AW-f.r;if(f.vx>0)hx=-1;else if(f.kx>60)sx=-1;f.vx=-Math.abs(f.vx);if(f.kx>0)f.kx=-f.kx}
+        if(f.y<f.r){f.y=f.r;if(f.vy<0)hy=1;else if(f.ky<-60)sy=1;f.vy=Math.abs(f.vy);if(f.ky<0)f.ky=-f.ky}
+        else if(f.y>AW-f.r){f.y=AW-f.r;if(f.vy>0)hy=-1;else if(f.ky>60)sy=-1;f.vy=-Math.abs(f.vy);if(f.ky>0)f.ky=-f.ky}
         if(sx)events.push({k:'wall',x:sx>0?0:AW,y:f.y,nx:sx,ny:0,i:f.i});
         if(sy)events.push({k:'wall',x:f.x,y:sy>0?0:AW,nx:0,ny:sy,i:f.i});
         if(H&&H.bounce){
@@ -617,14 +625,17 @@ function createMatch(A,B,seed){
       if(d<a.r+b.r){
         const nx=dx/d,ny=dy/d,ov=a.r+b.r-d;
         a.x-=nx*ov/2;a.y-=ny*ov/2;b.x+=nx*ov/2;b.y+=ny*ov/2;
-        const va=a.vx*nx+a.vy*ny,vb=b.vx*nx+b.vy*ny;
-        if(va-vb>0){a.vx+=(vb-va)*nx;a.vy+=(vb-va)*ny;b.vx+=(va-vb)*nx;b.vy+=(va-vb)*ny}
-        renorm(a);renorm(b);
-        // they spring apart: the harder they met, the further (and a fighter thrown into the other passes its kick on)
-        const ka=a.kx*nx+a.ky*ny,kb=b.kx*nx+b.ky*ny;
-        if(ka-kb>0){a.kx+=(kb-ka)*nx;a.ky+=(kb-ka)*ny;b.kx+=(ka-kb)*nx;b.ky+=(ka-kb)*ny}
-        const spring=Math.min(150,Math.max(0,va-vb)*.45);
-        if(spring>0){shove(a,-nx,-ny,spring);shove(b,nx,ny,spring)}
+        // two masses meet: each is turned by the other in proportion to the other's weight, and they part a fifth
+        // faster than they met. A frozen fighter is a post: it does not move and the other bounces off it.
+        const fa=a.stunT>0,fb=b.stunT>0,ia=fa?0:22/a.r,ib=fb?0:22/b.r;
+        const va=fa?0:(a.vx+a.kx)*nx+(a.vy+a.ky)*ny,vb=fb?0:(b.vx+b.kx)*nx+(b.vy+b.ky)*ny;
+        if(va-vb>0&&ia+ib>0){
+          const j=2.2*(va-vb)/(ia+ib);
+          if(!fa)push(a,-j*ia*nx,-j*ia*ny);
+          if(!fb)push(b,j*ib*nx,j*ib*ny);
+        }
+        if(a.vx*a.vx+a.vy*a.vy<1)renorm(a);
+        if(b.vx*b.vx+b.vy*b.vy<1)renorm(b);
         events.push({k:'bump',x:(a.x+b.x)/2,y:(a.y+b.y)/2});
         for(const h of a.uh)if(h[0].bump)h[0].bump(a,b,m,h[1]);
         for(const h of b.uh)if(h[0].bump)h[0].bump(b,a,m,h[1]);
@@ -643,7 +654,7 @@ function createMatch(A,B,seed){
         if(touch){
           a.dir*=-1;b.dir*=-1;a.pcd=b.pcd=.25;events.push({k:'parry',x:(p[2]+q[2])/2,y:(p[3]+q[3])/2});
           const cx=b.x-a.x,cy=b.y-a.y,cd=Math.sqrt(cx*cx+cy*cy)||1;
-          shove(a,-cx/cd,-cy/cd,KICK*.4);shove(b,cx/cd,cy/cd,KICK*.4);      // the clash throws both back
+          shove(a,-cx/cd,-cy/cd,KICK*.5);shove(b,cx/cd,cy/cd,KICK*.5);      // the clash pushes both back
           break clash;
         }
       }

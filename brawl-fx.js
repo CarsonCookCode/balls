@@ -669,9 +669,129 @@ const FX=(()=>{
     g.restore();
   }
 
+  // ----- states on a fighter (Build 88) -----
+  // The user, from the list of effects still missing: "And work on states on a fighter". Until now nothing showed that
+  // a fighter was poisoned, slowed, frozen, shielded or enraged. Each is a solid thing on or round the ball, in flat
+  // colours with hard edges like the stone and its chips (no glow, no soft ring, no tint of the fighter's colour):
+  //   poisoned  green ooze clings to the rim and drips off; the drops lie on the floor a moment
+  //   slowed    ice spikes stand out from the rim
+  //   frozen    the whole ball is cased in a block of ice (in stone, when it was Medusa's doing); it shatters at the end
+  //   shielded  six steel plates circle the ball while the shield is ready; a blocked hit breaks them, and they come
+  //             back one at a time as the shield recharges
+  //   enraged   flames stand out behind the ball: the Berserker's grow as its health falls; Last stand burns at full
+  const ICEC=[204,230,246],STEELC=[176,184,194],GREYC=[142,140,133],DRP=[];
+  const STS=[{stun:false,stone:false,pt:0},{stun:false,stone:false,pt:0}];
+  const CASE=[1.1,1.19,1.07,1.17,1.09,1.2,1.08,1.16,1.12];        // the casing's corners, as shares of the ball's radius
+  function scatter(f,m,paint,n,sp){
+    if(typeof ART==='undefined'||!ART||!ART.ok||typeof document==='undefined'||RUB.length>130)return;
+    if(rubOf!==m){RUB.length=0;SOOT.length=0;rubOf=m}
+    for(let i=0;i<n;i++){
+      const a=i/n*TAU+Math.random()*.5;
+      RUB.push(piece(TET,f.x+Math.cos(a)*f.r,f.y+Math.sin(a)*f.r,f.r*(.3+Math.random()*.6),(1.3+Math.random()*1.5)*f.r/24,paint,1,a,sp*(.5+Math.random()),50+Math.random()*150,0,0,.5+Math.random()*.5));
+    }
+  }
+  function stateAmbient(m,dt){
+    if(!m)return;if(m!==lastM){lastM=m;reset(false)}
+    for(const f of m.f){
+      const S=STS[f.i];if(!S)continue;
+      const live=f.hp>0&&!f.gone,stun=live&&f.stunT>0;
+      try{if(S.stun&&!stun&&live)scatter(f,m,S.stone?GREYC:ICEC,10,90)}catch(err){}      // the casing shatters
+      if(stun&&!S.stun)S.stone=m.f[1-f.i].key==='medusa';
+      S.stun=stun;
+      if(live&&f.poisonT>0&&!m.over){
+        S.pt+=dt*7;
+        while(S.pt>=1){
+          S.pt-=1;if(DRP.length>60)DRP.shift();
+          const a=Math.random()*TAU,sp=10+Math.random()*26,t=.8+Math.random()*.5;
+          DRP.push({x:f.x+Math.cos(a)*f.r*.96,y:f.y+Math.sin(a)*f.r*.96,vx:Math.cos(a)*sp+f.vx*.2,vy:Math.sin(a)*sp+f.vy*.2,r:.9+Math.random()*1,life:t,max:t});
+        }
+      }
+    }
+  }
+  function shieldBreak(e,v,m){try{scatter(v,m,STEELC,10,120)}catch(err){}}
+  function moveStates(dt){
+    const drag=Math.exp(-5*dt);
+    for(let i=DRP.length-1;i>=0;i--){const p=DRP[i];p.life-=dt;if(p.life<=0){DRP.splice(i,1);continue}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=drag;p.vy*=drag}
+  }
+  function drawDrops(g){
+    if(!DRP.length)return;
+    g.save();g.globalCompositeOperation='source-over';
+    for(const p of DRP){
+      g.globalAlpha=Math.min(1,p.life/.3);
+      g.fillStyle='#35761f';g.beginPath();g.arc(p.x,p.y,p.r,0,TAU);g.fill();
+      g.fillStyle='#8fdc55';g.beginPath();g.arc(p.x-p.r*.25,p.y-p.r*.25,p.r*.55,0,TAU);g.fill();
+    }
+    g.restore();
+  }
+  const tri=(g,ax,ay,bx,by,cx,cy)=>{g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.lineTo(cx,cy);g.closePath();g.fill()};
+  // behind the ball: the flames of a fighter in a rage
+  function stateBack(g,f,m,alpha){
+    if(!m||f.gone||!(f.hp>0)||m.over)return;
+    const D=typeof FIGHTERS!=='undefined'?FIGHTERS[f.key]:null,low=1-Math.max(0,f.hp)/f.max;
+    let L=D&&D.rage&&low>.2?Math.min(1,low*1.15):0;
+    if(f.last&&f.hp<f.max*.4)L=Math.max(L,.85);
+    if(!(L>0))return;
+    const x=f.x,y=f.y,r=f.r,n=11,layers=[['#b92a18',1,1],['#f0662a',.7,.7],['#ffd257',.42,.42]];
+    g.globalAlpha=alpha;
+    for(const Y of layers){
+      g.fillStyle=Y[0];
+      for(let k=0;k<n;k++){
+        const fl=.5+.5*Math.sin(clock*(9+(k%4)*2.3)+k*1.7+f.i*2),a=k/n*TAU+.2*Math.sin(k*5.1)+.14*Math.sin(clock*6+k*2.3);
+        const len=r*(.16+.5*L)*(.5+.5*fl)*Y[1],w=.26*Y[2],b=r*.86;
+        tri(g,x+Math.cos(a-w)*b,y+Math.sin(a-w)*b,x+Math.cos(a+w)*b,y+Math.sin(a+w)*b,x+Math.cos(a)*(r+len),y+Math.sin(a)*(r+len));
+      }
+    }
+  }
+  // on the ball: ooze, ice, plates, and the casing over everything
+  function stateFront(g,f,m,alpha){
+    if(!m||f.gone||!(f.hp>0))return;
+    const x=f.x,y=f.y,r=f.r,S=STS[f.i]||STS[0],stun=f.stunT>0;
+    g.globalAlpha=alpha;g.globalCompositeOperation='source-over';
+    if(f.slowT>0&&!stun){                                    // ice spikes round the rim
+      const n=7,grow=Math.min(1,f.slowT/.25);
+      for(let k=0;k<n;k++){
+        const a=k/n*TAU+.35+f.i*.4,c=Math.cos(a),s=Math.sin(a),b=r*.9,w=r*.13,tip=r*(1+(.2+.09*(k%3))*grow);
+        const bx=x+c*b,by=y+s*b,tx=x+c*tip,ty=y+s*tip;
+        g.fillStyle='#f1f9ff';tri(g,bx-s*w,by+c*w,bx,by,tx,ty);
+        g.fillStyle='#9ccbe8';tri(g,bx+s*w,by-c*w,bx,by,tx,ty);
+      }
+    }
+    if(f.poisonT>0){                                         // ooze clinging to the rim
+      g.lineCap='round';g.lineWidth=r*.17;
+      for(let pass=0;pass<2;pass++){
+        g.strokeStyle=pass?'#7fd148':'#35761f';
+        const o=pass?0:r*.035;
+        for(let k=0;k<5;k++){
+          const a=k/5*TAU+clock*.5+.5*Math.sin(k*3.3),len=.26+.16*Math.sin(clock*2.2+k*2.1);
+          g.beginPath();g.arc(x+o,y+o*1.4,r*.9,a-len,a+len);g.stroke();
+        }
+      }
+    }
+    if(f.shield>0){                                          // steel plates: all six when the shield is ready
+      const n=6,have=f.shieldT>0?Math.floor(n*(1-f.shieldT/f.shield)):n,rr=r+3.3,half=TAU/n/2-.1;
+      g.lineCap='butt';
+      for(let k=0;k<have;k++){
+        const a=clock*.6+k/n*TAU;
+        g.strokeStyle='#4f565f';g.lineWidth=2.7;g.beginPath();g.arc(x+.45,y+.7,rr,a-half,a+half);g.stroke();
+        g.strokeStyle='#b4bcc6';g.lineWidth=2.5;g.beginPath();g.arc(x,y,rr,a-half,a+half);g.stroke();
+        g.strokeStyle='#e8edf2';g.lineWidth=.7;g.beginPath();g.arc(x,y,rr+.8,a-half,a+half);g.stroke();
+      }
+    }
+    if(stun){                                                // cased in ice (or stone): a faceted block over the whole ball
+      const C=S.stone?GREYC:ICEC,n=CASE.length,ox=x-r*.18,oy=y-r*.22;
+      g.globalAlpha=alpha*(S.stone?.9:.66);
+      for(let k=0;k<n;k++){
+        const a0=k/n*TAU+f.i,a1=(k+1)/n*TAU+f.i,am=(a0+a1)/2,sh=.84+.26*Math.cos(am+2.4);      // lit from the upper left
+        g.fillStyle='rgb('+Math.min(255,C[0]*sh|0)+','+Math.min(255,C[1]*sh|0)+','+Math.min(255,C[2]*sh|0)+')';
+        tri(g,ox,oy,x+Math.cos(a0)*r*CASE[k],y+Math.sin(a0)*r*CASE[k],x+Math.cos(a1)*r*CASE[(k+1)%n],y+Math.sin(a1)*r*CASE[(k+1)%n]);
+      }
+      g.globalAlpha=alpha;
+    }
+  }
+
   // ----- per-frame bookkeeping -----
   function reset(soft){
-    if(!soft){P.length=0;W.length=0;DEC.length=0;RUB.length=0;SOOT.length=0;WH.length=0;SPK.length=0}
+    if(!soft){P.length=0;W.length=0;DEC.length=0;RUB.length=0;SOOT.length=0;WH.length=0;SPK.length=0;DRP.length=0;for(const S of STS){S.stun=false;S.pt=0}}
     SQ[0].t=SQ[1].t=9;ACC[0]={};ACC[1]={};cheer=null;entered=false;sdOn=false;
     for(const k in SAID)delete SAID[k];
   }
@@ -923,8 +1043,8 @@ const FX=(()=>{
   // Everything above is kept as it was; set EFFECTS_OFF to false to bring it all back as it looked in Build 83.
   // Since then the user has asked for effects one at a time, and each is switched on here by name: the knockout
   // (Build 85: "I want it more like that", the Crypt sample's burst of chunks, with the arena's shake) and the wall
-  // lighting up white where a fighter bounces off it (Builds 85 and 86), and the weapon hit (Build 87: hitFx). Add the
-  // next one the same way; do not turn the rest back on.
+  // lighting up white where a fighter bounces off it (Builds 85 and 86), the weapon hit (Build 87: hitFx) and the states on a fighter
+  // (Build 88: stateBack, stateFront, stateAmbient). Add the next one the same way; do not turn the rest back on.
   const EFFECTS_OFF=true;
   if(EFFECTS_OFF){
     const none=()=>{};
@@ -936,10 +1056,12 @@ const FX=(()=>{
       if(e.k==="ko")breakApart(own,own.col,m.f[1-own.i],e.x,e.y,m);
       else if(e.k==="wall")wallHit(e,own);
       else if(e.k==="hit")hitFx(e,own,m);
+      else if(e.k==="block")shieldBreak(e,own,m);
     };
+    api.ambient=stateAmbient;api.back=stateBack;api.front=stateFront;
     api.reset=reset;
-    api.update=dt=>{clock+=dt;moveRubble(dt);moveWall(dt);moveHits(dt);P.length=0;W.length=0;DEC.length=0;screen=0};
-    api.floor=(g,m)=>{if((RUB.length||SOOT.length)&&m!==rubOf){RUB.length=0;SOOT.length=0}drawRubble(g)};
+    api.update=dt=>{clock+=dt;moveRubble(dt);moveWall(dt);moveHits(dt);moveStates(dt);P.length=0;W.length=0;DEC.length=0;screen=0};
+    api.floor=(g,m)=>{if((RUB.length||SOOT.length)&&m!==rubOf){RUB.length=0;SOOT.length=0}drawDrops(g);drawRubble(g)};
     api.top=g=>{drawFlying(g);drawHits(g)};
   }
   api.off=EFFECTS_OFF;api.wallHits=WH;                 // the page asks .off before shaking the arena; brawl-looks.js draws .wallHits

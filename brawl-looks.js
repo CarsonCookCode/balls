@@ -728,15 +728,17 @@ function drawFighter(f,isYou){
   }
   if(hit){g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=Math.max(.8,r*.06);disc(x,y,r+.8);g.stroke();if(LIVE){FX.glow(g,x,y,r*1.6,'#fff2c4',Math.min(.42,f.flash*3.5));resetInk(alpha)}}
 
-  // conditions
-  if(f.poisonT>0){
+  // conditions. In the arena the effects engine draws them since Build 88 (stateFront in brawl-fx.js: ooze, ice spikes,
+  // a casing of ice, steel plates); these thin rings are what they were before, kept for where there is no engine.
+  const MARKS=!LIVE;
+  if(MARKS&&f.poisonT>0){
     g.strokeStyle='rgba(139,224,90,.95)';g.lineWidth=Math.max(.7,r*.06);disc(x,y,r*.83);g.stroke();
     g.fillStyle='#9be86a';g.strokeStyle=EDGE;g.lineWidth=.35;
     for(let k=0;k<3;k++){const u=(NOW*.9+k*.37)%1,a=-1.1+k*.8;g.globalAlpha=alpha*(1-u);disc(x+Math.cos(a)*r*.9+Math.sin(NOW*4+k)*1.2,y+Math.sin(a)*r*.9-u*r*.7,1.1+k*.35);g.fill();g.stroke()}
     g.globalAlpha=alpha;
   }
-  if(f.slowT>0){g.strokeStyle='rgba(160,215,255,.9)';g.lineWidth=1.1;g.setLineDash(DASH_SLOW);g.lineDashOffset=NOW*7;disc(x,y,r+2.4);g.stroke();g.setLineDash(NODASH);g.lineDashOffset=0}
-  if(f.stunT>0){
+  if(MARKS&&f.slowT>0){g.strokeStyle='rgba(160,215,255,.9)';g.lineWidth=1.1;g.setLineDash(DASH_SLOW);g.lineDashOffset=NOW*7;disc(x,y,r+2.4);g.stroke();g.setLineDash(NODASH);g.lineDashOffset=0}
+  if(MARKS&&f.stunT>0){
     if(LIVE){FX.glow(g,x,y,r*1.9,'#9fe0ff',.4);resetInk(alpha)}
     g.fillStyle='rgba(205,238,255,.5)';disc(x,y,r*.88);g.fill();
     g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=.8;disc(x,y,r+.6);g.stroke();
@@ -747,7 +749,7 @@ function drawFighter(f,isYou){
     }
     g.fill();g.stroke();
   }
-  if(f.shield&&f.shieldT<=0&&!PORTRAIT){
+  if(MARKS&&f.shield&&f.shieldT<=0&&!PORTRAIT){
     g.strokeStyle='rgba(176,208,255,.8)';g.lineWidth=.8;disc(x,y,r+5);g.stroke();
     g.strokeStyle='rgba(240,220,164,.75)';g.lineWidth=.6;g.setLineDash(DASH_FINE);g.lineDashOffset=NOW*5;disc(x,y,r+3.3);g.stroke();g.setLineDash(NODASH);g.lineDashOffset=0;
     for(let k=0;k<4;k++){const a=k/4*TAU+NOW*.9;lozenge(g,x+Math.cos(a)*(r+5),y+Math.sin(a)*(r+5),1.5,'#cfe1ff')}

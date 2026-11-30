@@ -1,5 +1,5 @@
 // ---------- Page ----------
-const BUILD='Build 97';   // bump on every deploy so the phone shows which version is loaded
+const BUILD='Build 98';   // bump on every deploy so the phone shows which version is loaded
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -302,7 +302,11 @@ function onEvents(ev){
     else if(e.k==='wall'){sfx('wall',.5)}
     else if(e.k==='revive'){say(e.x,e.y,'Second life','#ffd447',true);sfx('toll',1)}
     else if(e.k==='parry'){sfx('clang',.55,1.12)}
-    else if(e.k==='bump'){sfx('soft',.4)}
+    else if(e.k==='bump'){
+      // The Drummer's beat borrows this event (at its own middle, not where two balls meet): that is its drum.
+      let dr=false;if(match)for(const f of match.f)if(f.key==='drum'&&f.hp>0&&Math.hypot(e.x-f.x,e.y-f.y)<f.r*.6)dr=true;
+      if(dr)sfx('drum',.8);else sfx('soft',.4);
+    }
     else if(e.k==='shot'){const sk=match&&e.i>=0?match.f[e.i].key:'',n=SHOT_SFX[sk]||(FIGHTERS[sk]&&FIGHTERS[sk].sfx&&FIGHTERS[sk].sfx.shot)||'whoosh';sfx(n,n==='loose'?.8:n==='gun'||n==='revolver'||n==='rail'?.75:.6,n==='loose'?1.2:1)}
     else if(e.k==='mine'){sfx('latch',.6)}
     else if(e.k==='boom'){if(!FX.off)shake=Math.max(shake,4);sfx('boom',.9)}

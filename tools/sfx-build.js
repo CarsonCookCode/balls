@@ -36,6 +36,9 @@ const GROUPS = {
   punch:   { g: .75, cap: .45, gap: .07, files: imp('Punch_medium', 0, 1, 2, 3) },
   heavy:   { g: .9,  cap: .6,  gap: .09, files: og('combat-150', 'BlastImpact*') },
   soft:    { g: .45, cap: .2,  gap: .12, files: imp('Soft_medium', 0, 1, 2, 3, 4) },
+  // The Drummer's beat (Build 98; the user: "The drum needs a drum sound when it bangs the drum like when the stick goes
+  // down on itself"). The library has no drum, so this one is made here: see drumHit. Unheard by me; the user judges it.
+  drum:    { g: .8,  cap: .5,  gap: .12, files: { made: () => [drumHit(92, 1), drumHit(86, 2), drumHit(99, 3)] } },
   thump:   { g: .8,  cap: .55, gap: .1,  files: imp('Soft_heavy', 0, 1, 2, 3) },
   wood:    { g: .7,  cap: .33, gap: .07, files: imp('Wood_medium', 0, 1, 2, 3) },
   twig:    { g: .55, cap: .27, gap: .08, files: imp('Wood_light', 0, 1, 2) },
@@ -105,8 +108,22 @@ function cutTakes(x, cap, max) {
   for (let i = 0; i < env.length; i++) { if (env[i] > th && calm >= 18) { let p = 0; for (let k = i; k < Math.min(env.length, i + 8); k++) p = Math.max(p, env[k]); starts.push({ i, p }); calm = 0; } else if (env[i] < quiet) calm++; else if (env[i] > th) calm = 0; }
   return starts.sort((a, b) => b.p - a.p).slice(0, max).sort((a, b) => a.i - b.i).map(s => tidy(x.slice(Math.max(0, s.i * hop - Math.round(.004 * RATE)), s.i * hop + Math.round((cap + .3) * RATE)), cap));
 }
+// A drum made from nothing: the skin's note falling from a little over twice its pitch as the head settles (f1 is where
+// it settles, in Hz: about a floor tom), two of a drumhead's own overtones (1.59 and 2.3 times the note, which is what
+// makes it a drum and not a bell), and a few milliseconds of noise for the stick.
+function drumHit(f1, seed) {
+  const n = Math.round(RATE * .5), x = new Float32Array(n), f0 = f1 * 2.2;
+  let s = seed * 7919 + 1;
+  const rnd = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 2147483648 - 1; };
+  for (let i = 0; i < n; i++) {
+    const t = i / RATE, ph = 2 * Math.PI * (f1 * t + (f0 - f1) * (1 - Math.exp(-20 * t)) / 20);
+    x[i] = .9 * Math.sin(ph) * Math.exp(-8 * t) + .3 * Math.sin(ph * 1.59) * Math.exp(-14 * t) + .18 * Math.sin(ph * 2.3) * Math.exp(-20 * t) + .4 * rnd() * Math.exp(-80 * t);
+  }
+  return x;
+}
 // the clips of one sound, ready to be laid end to end
 function clips(G) {
+  if (G.files && G.files.made) return G.files.made().map(x => tidy(x, G.cap));
   const one = F => {
     if (F && F.sn) {
       const hit = SON.filter(x => x.rel.includes(F.sn.toLowerCase()) && x.base.includes(F.name.toLowerCase())).sort((a, b) => a.base.localeCompare(b.base, 'en', { numeric: true }));

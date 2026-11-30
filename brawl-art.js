@@ -341,7 +341,8 @@ void main(){
       const im=new Image();
       im.onload=()=>{try{
         const sh=mk(im.width,im.height),c=sh.getContext('2d');c.drawImage(im,0,0);c.globalCompositeOperation='source-in';c.fillStyle='#000';c.fillRect(0,0,sh.width,sh.height);
-        T.img=im;T.sh=sh;T.ready=true}catch(e){}};
+        const pic=mk(im.width,im.height);pic.getContext('2d').drawImage(im,0,0);             // kept decoded (Build 87): no pause to decode it mid-fight
+        T.img=pic;T.sh=sh;T.ready=true}catch(e){}};
       im.src='art/weapons/'+name+'-'+WV+'.webp';
     }catch(e){}
     return null;

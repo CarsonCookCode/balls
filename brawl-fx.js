@@ -609,9 +609,69 @@ const FX=(()=>{
   }
   function moveWall(dt){for(let i=WH.length-1;i>=0;i--){WH[i].life-=dt;if(WH[i].life<=0)WH.splice(i,1)}}
 
+  // ----- a weapon lands (Build 87) -----
+  // The user, picking from the list of effects still missing: "Okay go for the weapon hits". Where the weapon (or a
+  // shot, or a body whose touch hurts) meets the fighter: a burst of short WHITE streaks thrown outward from that exact
+  // point, a small white glint on it for a tenth of a second, and a few chips of the victim's own painted stone knocked
+  // off, which fly, land and fade like the chips of a knockout. A harder blow throws more of each. No colour but white
+  // in the light (the wall's light taught that: "it should just be white"), no soft glow, no ring, no shake, no pause.
+  // The simulation says where the hit landed (the hit event's cx, cy); a touch is placed where the two bodies meet.
+  const SPK=[],PAINTS=typeof WeakMap!=='undefined'?new WeakMap():null;
+  function hitFx(e,v,m){
+    if(e.ind||!v||v.gone||!(e.dmg>0))return;
+    if(typeof ART==='undefined'||!ART||!ART.ok||typeof document==='undefined')return;
+    try{
+      let cx=e.cx,cy=e.cy;
+      if(cx===undefined){
+        const s=m.f[1-v.i];if(!s||s.gone)return;
+        const d=Math.hypot(e.ax-e.x,e.ay-e.y)||1;if(d>v.r+s.r+8)return;      // not a touch: an effect of its own, not yet put back
+        cx=e.x+(e.ax-e.x)/d*v.r;cy=e.y+(e.ay-e.y)/d*v.r;
+      }
+      const out=Math.atan2(cy-e.y,cx-e.x),str=Math.min(1.25,.35+.65*Math.min(1,e.dmg/Math.max(1,v.max)*5)+(e.crit?.25:0));
+      if(SPK.length>90)SPK.splice(0,SPK.length-90);
+      for(let i=0,n=4+Math.round(7*str);i<n;i++){
+        const a=out+(Math.random()-.5)*2.3,sp=(70+Math.random()*170)*(.6+.6*str),t=.12+Math.random()*.14;
+        SPK.push({g:0,x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,len:.03+Math.random()*.035,w:.5+Math.random()*.5+.3*str,life:t,max:t});
+      }
+      SPK.push({g:1,x:cx,y:cy,r:3.5+5*str,a:Math.random()*TAU,life:.1,max:.1});
+      if(rubOf!==m){RUB.length=0;SOOT.length=0;rubOf=m}
+      if(RUB.length<110){
+        let paint=PAINTS&&PAINTS.get(v);if(!paint){paint=paintOf(v,v.col);if(PAINTS)PAINTS.set(v,paint)}
+        for(let i=0,n=1+Math.round(4*str);i<n;i++){
+          const a=out+(Math.random()-.5)*1.7;
+          RUB.push(piece(TET,cx,cy,v.r*(.3+Math.random()*.6),(1+Math.random()*1.2)*(v.r/24)*(.8+.5*str),paint,.6,a,45+Math.random()*130,60+Math.random()*170,0,0,.6+Math.random()*.5));
+        }
+      }
+    }catch(err){}
+  }
+  function moveHits(dt){
+    const drag=Math.exp(-7*dt);
+    for(let i=SPK.length-1;i>=0;i--){
+      const p=SPK[i];p.life-=dt;if(p.life<=0){SPK.splice(i,1);continue}
+      if(!p.g){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=drag;p.vy*=drag}
+    }
+  }
+  function drawHits(g){
+    if(!SPK.length)return;
+    g.save();g.globalCompositeOperation='source-over';g.strokeStyle='#fff';g.fillStyle='#fff';g.lineCap='round';
+    for(const p of SPK){
+      const k=p.life/p.max;
+      if(p.g){                                               // the glint: a thin four-pointed star, shrinking
+        const r=p.r*(.45+.55*k),c=Math.cos(p.a),s=Math.sin(p.a),q=r*.16;
+        g.globalAlpha=Math.min(1,k*1.6);g.beginPath();
+        for(let j=0;j<8;j++){const an=j*Math.PI/4,d=j%2?q:r,ux=Math.cos(an)*d,uy=Math.sin(an)*d,x=p.x+ux*c-uy*s,y=p.y+ux*s+uy*c;if(j)g.lineTo(x,y);else g.moveTo(x,y)}
+        g.closePath();g.fill();
+      }else{
+        g.globalAlpha=Math.min(1,k*1.4);g.lineWidth=p.w*(.4+.6*k);
+        g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x-p.vx*p.len,p.y-p.vy*p.len);g.stroke();
+      }
+    }
+    g.restore();
+  }
+
   // ----- per-frame bookkeeping -----
   function reset(soft){
-    if(!soft){P.length=0;W.length=0;DEC.length=0;RUB.length=0;SOOT.length=0;WH.length=0}
+    if(!soft){P.length=0;W.length=0;DEC.length=0;RUB.length=0;SOOT.length=0;WH.length=0;SPK.length=0}
     SQ[0].t=SQ[1].t=9;ACC[0]={};ACC[1]={};cheer=null;entered=false;sdOn=false;
     for(const k in SAID)delete SAID[k];
   }
@@ -863,7 +923,8 @@ const FX=(()=>{
   // Everything above is kept as it was; set EFFECTS_OFF to false to bring it all back as it looked in Build 83.
   // Since then the user has asked for effects one at a time, and each is switched on here by name: the knockout
   // (Build 85: "I want it more like that", the Crypt sample's burst of chunks, with the arena's shake) and the wall
-  // lighting up white where a fighter bounces off it (Builds 85 and 86). Add the next one the same way; do not turn the rest back on.
+  // lighting up white where a fighter bounces off it (Builds 85 and 86), and the weapon hit (Build 87: hitFx). Add the
+  // next one the same way; do not turn the rest back on.
   const EFFECTS_OFF=true;
   if(EFFECTS_OFF){
     const none=()=>{};
@@ -874,11 +935,12 @@ const FX=(()=>{
       const own=e.i>=0?m.f[e.i]:null;if(!own)return;
       if(e.k==="ko")breakApart(own,own.col,m.f[1-own.i],e.x,e.y,m);
       else if(e.k==="wall")wallHit(e,own);
+      else if(e.k==="hit")hitFx(e,own,m);
     };
     api.reset=reset;
-    api.update=dt=>{clock+=dt;moveRubble(dt);moveWall(dt);P.length=0;W.length=0;DEC.length=0;screen=0};
+    api.update=dt=>{clock+=dt;moveRubble(dt);moveWall(dt);moveHits(dt);P.length=0;W.length=0;DEC.length=0;screen=0};
     api.floor=(g,m)=>{if((RUB.length||SOOT.length)&&m!==rubOf){RUB.length=0;SOOT.length=0}drawRubble(g)};
-    api.top=g=>drawFlying(g);
+    api.top=g=>{drawFlying(g);drawHits(g)};
   }
   api.off=EFFECTS_OFF;api.wallHits=WH;                 // the page asks .off before shaking the arena; brawl-looks.js draws .wallHits
   Object.defineProperties(api,{count:{get:()=>P.length},quality:{get:()=>q},clock:{get:()=>clock},rate:{get:()=>rate,set:v=>{rate=v}}});

@@ -861,37 +861,72 @@ function stoneWall(t){
 // runs outwards along the wall both ways. A harder bounce is brighter. It is the wall's own picture added to itself,
 // so the blocks' grain and chiselled edges show in the light, with a white-hot core at the very point. Do not tint it
 // with the fighter's colour. The effects engine keeps the list of bounces (FX.wallHits: x, y, nx, ny, r, k, life, max).
-let GLOWCV=null;
+// Build 87: the same light, drawn cheaply. The play log showed the user's iPhone at a steady 60 frames a second until
+// Build 85 and about 58 after it (the user: "my game is sometimes losing frames or lagging"): the first version built
+// each light every frame in a spare canvas (copy the wall, add it to itself, mask it with a gradient). Now a bright copy
+// of each wall strip is made ONCE, and a light is that copy laid over the wall in thin slices, each as strong as the
+// falloff says at its place; the white core is one small picture stretched. Nothing is built per frame.
+const FALL=[[0,0],[.12,.06],[.25,.22],[.37,.55],[.5,1],[.63,.55],[.75,.22],[.88,.06],[1,0]];
+function fallAt(u){
+  for(let i=1;i<FALL.length;i++)if(u<=FALL[i][0]){const a=FALL[i-1],b=FALL[i];return a[1]+(b[1]-a[1])*(u-a[0])/(b[0]-a[0])}
+  return 0;
+}
+let CORE=null;
 function wallLight(c,hits,t){
   const K=WALL.K;
-  if(!GLOWCV){GLOWCV=offscreen(64,64);if(!GLOWCV)return}
-  const tc=GLOWCV.c,tv=GLOWCV.cv;
-  c.save();c.globalCompositeOperation='lighter';
+  if(WALL.lit===undefined){                             // a copy of each strip, two and a half times as bright
+    WALL.lit=true;
+    for(const p of WALL){
+      const o=offscreen(p.cv.width,p.cv.height);if(!o){WALL.lit=false;break}
+      o.c.drawImage(p.cv,0,0);o.c.globalCompositeOperation='lighter';o.c.drawImage(p.cv,0,0);o.c.globalAlpha=.5;o.c.drawImage(p.cv,0,0);
+      p.lit=o.cv;
+    }
+  }
+  if(!WALL.lit)return;
+  if(CORE===null){                                      // the falloff in white, along a line: across (0) and down (1)
+    CORE=false;
+    const a=offscreen(64,1),b=offscreen(1,64);
+    if(a&&b){
+      const ga=a.c.createLinearGradient(0,0,64,0),gb=b.c.createLinearGradient(0,0,0,64);
+      for(const [o,v] of FALL){ga.addColorStop(o,'rgba(255,255,255,'+v+')');gb.addColorStop(o,'rgba(255,255,255,'+v+')')}
+      a.c.fillStyle=ga;a.c.fillRect(0,0,64,1);b.c.fillStyle=gb;b.c.fillRect(0,0,1,64);
+      CORE=[a.cv,b.cv];
+    }
+  }
+  c.save();c.beginPath();c.rect(-t,-t,AW+2*t,AW+2*t);c.clip();c.globalCompositeOperation='lighter';
+  const N=18;
   for(const h of hits){
     const q=1-Math.max(0,h.life/h.max),a=Math.pow(1-q,1.6)*h.k;if(a<.02)continue;
     const side=h.ny>0?0:h.ny<0?1:h.nx>0?2:3,flat=side<2,at=flat?h.x:h.y,far=side===1||side===3?AW:-t;
-    const reach=h.r*(2+2.2*(1-Math.pow(1-q,3)));                       // how far along the wall the light has run
-    const u0=Math.max(-t,at-reach),u1=Math.min(AW+t,at+reach);if(u1-u0<.5)continue;
-    const x0=flat?u0:far,y0=flat?far:u0,w=flat?u1-u0:t,hh=flat?t:u1-u0,pw=Math.max(1,Math.round(w*K)),ph=Math.max(1,Math.round(hh*K));
-    if(tv.width<pw||tv.height<ph){tv.width=Math.max(tv.width,pw);tv.height=Math.max(tv.height,ph)}
-    // this stretch of the wall (its corner blocks are part of the top and bottom strips), three times as bright
-    tc.globalCompositeOperation='source-over';tc.globalAlpha=1;tc.clearRect(0,0,tv.width,tv.height);
-    for(const p of WALL){
-      const ax=Math.max(x0,p.x),ay=Math.max(y0,p.y),bx=Math.min(x0+w,p.x+p.w),by=Math.min(y0+hh,p.y+p.h);
-      if(bx-ax<.05||by-ay<.05)continue;
-      tc.drawImage(p.cv,(ax-p.x)*K,(ay-p.y)*K,(bx-ax)*K,(by-ay)*K,(ax-x0)*K,(ay-y0)*K,(bx-ax)*K,(by-ay)*K);
+    const reach=h.r*(2+2.2*(1-Math.pow(1-q,3))),du=2*reach/N;           // how far along the wall the light has run
+    for(let i=0;i<N;i++){
+      const al=a*fallAt((i+.5)/N);if(al<.012)continue;
+      const u0=Math.max(-t,at-reach+i*du),u1=Math.min(AW+t,at-reach+(i+1)*du);if(u1-u0<.05)continue;
+      const x0=flat?u0:far,y0=flat?far:u0,w=flat?u1-u0:t,hh=flat?t:u1-u0;
+      c.globalAlpha=Math.min(1,al);
+      for(const p of WALL){                               // (the corner blocks are part of the top and bottom strips)
+        const ax=Math.max(x0,p.x),ay=Math.max(y0,p.y),bx=Math.min(x0+w,p.x+p.w),by=Math.min(y0+hh,p.y+p.h);
+        if(bx-ax<.02||by-ay<.02)continue;
+        c.drawImage(p.lit,(ax-p.x)*K,(ay-p.y)*K,(bx-ax)*K,(by-ay)*K,ax,ay,bx-ax,by-ay);
+      }
     }
-    tc.globalCompositeOperation='lighter';tc.drawImage(tv,0,0,pw,ph,0,0,pw,ph);tc.globalAlpha=.5;tc.drawImage(tv,0,0,pw,ph,0,0,pw,ph);tc.globalAlpha=1;
-    // ... kept only near the point of the bounce: full there, falling away to nothing at the light's reach
-    const m=(at-u0)*K,R=reach*K,fall=(g,k)=>{for(const [o,v] of [[0,0],[.12,.06],[.25,.22],[.37,.55],[.5,1],[.63,.55],[.75,.22],[.88,.06],[1,0]])g.addColorStop(o,'rgba(255,255,255,'+(v*k).toFixed(3)+')');return g};
-    tc.globalCompositeOperation='destination-in';tc.fillStyle=fall(flat?tc.createLinearGradient(m-R,0,m+R,0):tc.createLinearGradient(0,m-R,0,m+R),1);tc.fillRect(0,0,pw,ph);
-    c.globalAlpha=Math.min(1,a);c.drawImage(tv,0,0,pw,ph,x0,y0,w,hh);
-    // the white-hot core at the very point
-    const cr=h.r*(.9+.5*q);
-    c.globalAlpha=1;c.fillStyle=fall(flat?c.createLinearGradient(at-cr,0,at+cr,0):c.createLinearGradient(0,at-cr,0,at+cr),Math.min(1,a)*.9);
-    if(flat)c.fillRect(Math.max(-t,at-cr),far,Math.min(AW+t,at+cr)-Math.max(-t,at-cr),t);else c.fillRect(far,Math.max(-t,at-cr),t,Math.min(AW+t,at+cr)-Math.max(-t,at-cr));
+    if(CORE){                                             // the white-hot core at the very point
+      const cr=h.r*(.9+.5*q);
+      c.globalAlpha=Math.min(1,a*.9);
+      if(flat)c.drawImage(CORE[0],at-cr,far,2*cr,t);else c.drawImage(CORE[1],far,at-cr,t,2*cr);
+    }
   }
   c.restore();
+}
+// Makes a fight's two fighters ready to draw before the fight is on screen. A ball's picture is worked out the first
+// time that fighter is drawn, which took a frame or more on a phone: the play log showed one slow frame at the start of
+// every fight since the stone balls arrived (Build 70). The page calls this as soon as it knows who is fighting.
+function warmFighters(m){
+  if(!m||typeof ART==='undefined'||!ART||!ART.ok)return;
+  for(const f of m.f){
+    const D=FIGHTERS[f.key];
+    try{ART.rolling(f,f.col||D.color,ART.size(f.r*2*PX),f.x,f.y,f.r);for(const A of f.arms)ART.strip(ART.pick(f,A))}catch(e){}
+  }
 }
 // draws the wall around the arena's 0..AW square; hot = sudden death, when its inner edge glows
 function drawWall(c,hot){

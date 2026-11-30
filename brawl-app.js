@@ -1,5 +1,5 @@
 // ---------- Page ----------
-const BUILD='Build 86';   // bump on every deploy so the phone shows which version is loaded
+const BUILD='Build 87';   // bump on every deploy so the phone shows which version is loaded
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -383,7 +383,7 @@ function setNames(){
 
 // ----- loop -----
 let netT=0;
-const fps={n:0,t:0,slow:0};   // frames drawn, seconds, and frames slower than 30 a second in the current fight
+const fps={n:0,t:0,slow:0,drop:0};   // frames drawn, seconds, frames slower than 30 a second and frames slower than 50 a second (a dropped frame) in the current fight
 function ladderChanged(){
   if(mode==='board')render();                           // other screens may hold a text box, so only their goal line is touched
   else{const el=$('goal');if(el&&(mode==='make'||mode==='over'))el.innerHTML=goalLine()}
@@ -418,7 +418,7 @@ function endReplay(){
 }
 function frame(ts){
   const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
-  if(mode==='fight'&&match&&!match.over){fps.n++;fps.t+=dt;if(dt>.034)fps.slow++}
+  if(mode==='fight'&&match&&!match.over){fps.n++;fps.t+=dt;if(dt>.034)fps.slow++;if(dt>.02)fps.drop++}
   fit();
   const playing=mode==='fight'||mode==='duel'||mode==='replay',pace=mode==='replay'?rspeed:speed;
   if(!boardReady()&&!playing)addBot();
@@ -463,6 +463,7 @@ function frame(ts){
 function begin(m,youSide,label,isLoud){
   match=m;you=youSide;loud=isLoud;overFor=0;acc=0;floats.length=0;sparks.length=0;rings.length=0;bolts.length=0;
   $('round').textContent=label;setNames();
+  try{if(typeof warmFighters==='function')warmFighters(m)}catch(e){}      // their pictures are made now, not in the fight's first frame
 }
 function practice(){begin(createMatch(myBuild(),rival(1,Math.random),newSeed()),-1,'Practice',false)}
 function startClimb(){
@@ -498,7 +499,7 @@ function nextFight(note){
 }
 function startFight(){
   if(mode!=='ready')return;
-  fps.n=fps.t=fps.slow=0;overFor=0;acc=0;
+  fps.n=fps.t=fps.slow=fps.drop=0;overFor=0;acc=0;
   run.last={a:copyOf(run.build),b:copyOf(run.rival),seed:run.seed,rung:run.rung,res:''};
   mode='fight';
   render();
@@ -546,7 +547,7 @@ function fightDone(){
   run.shield=st.shield;run.life=st.life;
   if(run.last)run.last.res=draw?'a draw':won?'you won':'you lost';
   log('fight',{r:rung,win:won?1:0,dr:draw?1:0,sh:wasArmed?1:0,saved,t:+match.t.toFixed(1),hp:[left(match.f[0]),left(match.f[1])],seed:run.seed,sp:speed,
-    fps:fps.t>0?Math.round(fps.n/fps.t):0,slow:fps.slow,me:logBuild(run.build),vs:Object.assign(logBuild(run.rival),{o:run.rival.owner||''})});
+    fps:fps.t>0?Math.round(fps.n/fps.t):0,slow:fps.slow,drop:fps.drop,me:logBuild(run.build),vs:Object.assign(logBuild(run.rival),{o:run.rival.owner||''})});
   if(draw){                                               // both fell at once: nobody wins, nothing is spent, a new rival steps up
     sfx('bell',.9,.8,true);
     nextFight('A draw: you both fell at once. A new rival steps up.');
@@ -593,48 +594,48 @@ function fightDone(){
 // Build 73: the wheel is a ring and the fighter sits in the middle of it, so the colour under the finger and the fighter
 // wearing it are one object (the user: "the way the color wheel and unit are presented could be better visually, no
 // extra words"). Across the ring, from its inner edge outwards: white, the full colour, a deep shade.
-const WHEEL=588,WHEEL_MID=.5,WHEEL_DARK=.72,WHEEL_IN=.54;
+// Build 87: the ring holds eighteen colours and no others. The user: "let's make the color wheel actually restricted to
+// a limited number of colors that are more palatable". Fourteen hues round the ring, each a rich, slightly muted paint
+// that suits the stone, then bone, steel, charcoal and umber. The ring is cut into eighteen equal pieces; the finger
+// picks the piece it is over. A fighter saved in some other colour is moved to the nearest of these when the page opens.
+const WHEEL=588,WHEEL_IN=.54;
+const WHEEL_COLS=['#c23a31','#d9562b','#e08a2c','#dcb13a','#93aa3c','#4f9a4a','#2f9a82','#2f9bb0','#4a8fd4','#4063c8','#6a57c8','#9753c2','#bf4f9e','#de6787',
+  '#e6dfcf','#7f8a96','#3b4048','#8a5b3b'];
 function hsvHex(h,s,v){
   h=((h%360)+360)%360/60;const i=Math.floor(h),f=h-i,p=v*(1-s),q=v*(1-s*f),t=v*(1-s*(1-f)),c=[[v,t,p],[q,v,p],[p,v,t],[p,q,v],[t,p,v],[v,p,q]][i%6];
   return '#'+c.map(x=>Math.round(Math.min(1,Math.max(0,x))*255).toString(16).padStart(2,'0')).join('');
 }
-// the colour at a point on the wheel: nx, ny from -1 to 1, measured from its middle
-function wheelHex(nx,ny){
-  const rr=Math.min(1,Math.max(0,(Math.hypot(nx,ny)-WHEEL_IN)/(1-WHEEL_IN))),h=Math.atan2(ny,nx)*180/Math.PI;   // rr: 0 at the ring's inner edge, 1 at its rim
-  return rr<WHEEL_MID?hsvHex(h,.12+.88*rr/WHEEL_MID,1):hsvHex(h,1,1-(rr-WHEEL_MID)/(1-WHEEL_MID)*WHEEL_DARK);
-}
-// and the other way: where on the wheel a colour sits (the nearest place, for a colour the wheel does not hold exactly)
-function wheelSpot(hex){
-  const r=parseInt(hex.slice(1,3),16)/255,g=parseInt(hex.slice(3,5),16)/255,b=parseInt(hex.slice(5,7),16)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;
-  const h=d<1e-4?0:(mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4)*60,s=mx?d/mx:0;
-  const t=mx>=.97||s<.5?Math.max(0,(s-.12)/.88)*WHEEL_MID:WHEEL_MID+Math.min(1,(1-mx)/WHEEL_DARK)*(1-WHEEL_MID),rr=WHEEL_IN+t*(1-WHEEL_IN),a=h*Math.PI/180;
-  return [Math.cos(a)*rr,Math.sin(a)*rr];
+// which piece of the ring a point is over: nx, ny measured from its middle; piece 0 is centred at the top
+function wheelAt(nx,ny){const n=WHEEL_COLS.length;return ((Math.round((Math.atan2(ny,nx)+Math.PI/2)/(Math.PI*2/n))%n)+n)%n}
+function wheelHex(nx,ny){return WHEEL_COLS[wheelAt(nx,ny)]}
+// the ring's colour nearest to any colour
+function wheelNear(hex){
+  const v=parseInt(String(hex).slice(1),16),r=v>>16&255,g=v>>8&255,b=v&255;let best=0,bd=1e9;
+  WHEEL_COLS.forEach((c,i)=>{const w=parseInt(c.slice(1),16),d=(r-(w>>16&255))**2+(g-(w>>8&255))**2+(b-(w&255))**2;if(d<bd){bd=d;best=i}});
+  return best;
 }
 let wheelArt=null,wheelBusy=false,wheelDown=false;
 function wheelDraw(){
   const el=$('wheel');if(!el||!el.getContext)return;
   try{
     const c=el.getContext('2d'),S=WHEEL,R0=S/2-12;
-    if(!wheelArt){
-      wheelArt=document.createElement('canvas');wheelArt.width=wheelArt.height=S;
-      const wc=wheelArt.getContext('2d'),im=wc.createImageData(S,S),d=im.data;
-      for(let y=0;y<S;y++)for(let x=0;x<S;x++){
-        const nx=(x+.5-S/2)/R0,ny=(y+.5-S/2)/R0,rr=Math.hypot(nx,ny);if(rr>1.02||rr<WHEEL_IN-.02)continue;
-        const hex=wheelHex(nx,ny),i=(y*S+x)*4;
-        d[i]=parseInt(hex.slice(1,3),16);d[i+1]=parseInt(hex.slice(3,5),16);d[i+2]=parseInt(hex.slice(5,7),16);d[i+3]=255*Math.min(1,Math.max(0,(1.01-rr)*R0/1.5),Math.max(0,(rr-WHEEL_IN+.01)*R0/1.5));
-      }
-      wc.putImageData(im,0,0);
-    }
-    c.clearRect(0,0,S,S);c.drawImage(wheelArt,0,0);
-    // the ring is set into the page: a dark edge outside and in, and the hollow the fighter stands in
+    const n=WHEEL_COLS.length,step=Math.PI*2/n,gap=.022,piece=(i,grow)=>{
+      const a0=-Math.PI/2+(i-.5)*step+gap,a1=-Math.PI/2+(i+.5)*step-gap;
+      c.beginPath();c.arc(S/2,S/2,R0+grow,a0,a1);c.arc(S/2,S/2,R0*WHEEL_IN-grow,a1,a0,true);c.closePath();
+    };
+    c.clearRect(0,0,S,S);
+    c.fillStyle='rgba(9,11,13,.92)';c.beginPath();c.arc(S/2,S/2,R0+4,0,6.2832);c.arc(S/2,S/2,R0*WHEEL_IN-4,0,6.2832,true);c.fill('evenodd');   // the ring's dark bed shows between the pieces
+    for(let i=0;i<n;i++){c.fillStyle=WHEEL_COLS[i];piece(i,0);c.fill()}
+    // the hollow the fighter stands in
     const hole=c.createRadialGradient(S/2,S/2,R0*WHEEL_IN*.55,S/2,S/2,R0*WHEEL_IN);hole.addColorStop(0,'rgba(20,23,26,.0)');hole.addColorStop(.8,'rgba(20,23,26,.16)');hole.addColorStop(1,'rgba(9,11,13,.5)');
-    c.fillStyle=hole;c.beginPath();c.arc(S/2,S/2,R0*WHEEL_IN,0,6.2832);c.fill();
-    c.strokeStyle='rgba(9,11,13,.92)';c.lineWidth=6;c.beginPath();c.arc(S/2,S/2,R0+1,0,6.2832);c.stroke();
-    c.lineWidth=5;c.beginPath();c.arc(S/2,S/2,R0*WHEEL_IN-1,0,6.2832);c.stroke();
-    const col=myBuild().color,p=wheelSpot(col),mx=S/2+p[0]*R0,my=S/2+p[1]*R0;      // the mark on the colour in use
-    c.fillStyle=col;c.beginPath();c.arc(mx,my,20,0,6.2832);c.fill();
-    c.strokeStyle='#090b0d';c.lineWidth=8;c.beginPath();c.arc(mx,my,23,0,6.2832);c.stroke();
-    c.strokeStyle='#fff';c.lineWidth=4;c.beginPath();c.arc(mx,my,23,0,6.2832);c.stroke();
+    c.fillStyle=hole;c.beginPath();c.arc(S/2,S/2,R0*WHEEL_IN-4,0,6.2832);c.fill();
+    const col=myBuild().color,at=WHEEL_COLS.indexOf(String(col).toLowerCase());      // the piece in use is ringed in white
+    if(at>=0){
+      c.lineJoin='round';
+      c.strokeStyle='#090b0d';c.lineWidth=13;piece(at,3);c.stroke();
+      c.fillStyle=WHEEL_COLS[at];piece(at,3);c.fill();
+      c.strokeStyle='#fff';c.lineWidth=6;piece(at,3);c.stroke();
+    }
   }catch(e){}
 }
 // your fighter, beside the wheel, in the colour under your finger
@@ -966,6 +967,7 @@ try{
   }
 }catch(e){}
 if(!me.colorSet)me.color=PALETTE.indexOf(FIGHTERS[me.key].color);
+if(okColor(me.hex)&&!WHEEL_COLS.includes(me.hex.toLowerCase()))me.hex=WHEEL_COLS[wheelNear(me.hex)];
 deck=shuffled(ROSTER);
 Net.init();
 // ----- the automatic daily video -----

@@ -673,14 +673,16 @@ const FX=(()=>{
   // The user, from the list of effects still missing: "And work on states on a fighter". Until now nothing showed that
   // a fighter was poisoned, slowed, frozen, shielded or enraged. Each is a solid thing on or round the ball, in flat
   // colours with hard edges like the stone and its chips (no glow, no soft ring, no tint of the fighter's colour):
-  //   poisoned  green ooze clings to the rim and drips off; the drops lie on the floor a moment
+  //   poisoned  (not here) Build 88 drew green ooze on the rim that dripped; the user: "For the poison I like the old
+  //             bubbles we had". So the old green ring and rising bubbles in brawl-looks.js are back, unchanged.
   //   slowed    ice spikes stand out from the rim
   //   frozen    the whole ball is cased in a block of ice (in stone, when it was Medusa's doing); it shatters at the end
-  //   shielded  six steel plates circle the ball while the shield is ready; a blocked hit breaks them, and they come
-  //             back one at a time as the shield recharges
+  //   shielded  six thin steel arcs circle the ball while the shield is ready, and a blocked hit breaks them. Build 88
+  //             had heavier plates that came back one at a time; the user: "For the the shield there should be no
+  //             recharge visual and the visual should be more subtle". Nothing is drawn while it recharges.
   //   enraged   flames stand out behind the ball: the Berserker's grow as its health falls; Last stand burns at full
-  const ICEC=[204,230,246],STEELC=[176,184,194],GREYC=[142,140,133],DRP=[];
-  const STS=[{stun:false,stone:false,pt:0},{stun:false,stone:false,pt:0}];
+  const ICEC=[204,230,246],STEELC=[176,184,194],GREYC=[142,140,133];
+  const STS=[{stun:false,stone:false},{stun:false,stone:false}];
   const CASE=[1.1,1.19,1.07,1.17,1.09,1.2,1.08,1.16,1.12];        // the casing's corners, as shares of the ball's radius
   function scatter(f,m,paint,n,sp){
     if(typeof ART==='undefined'||!ART||!ART.ok||typeof document==='undefined'||RUB.length>130)return;
@@ -698,31 +700,9 @@ const FX=(()=>{
       try{if(S.stun&&!stun&&live)scatter(f,m,S.stone?GREYC:ICEC,10,90)}catch(err){}      // the casing shatters
       if(stun&&!S.stun)S.stone=m.f[1-f.i].key==='medusa';
       S.stun=stun;
-      if(live&&f.poisonT>0&&!m.over){
-        S.pt+=dt*7;
-        while(S.pt>=1){
-          S.pt-=1;if(DRP.length>60)DRP.shift();
-          const a=Math.random()*TAU,sp=10+Math.random()*26,t=.8+Math.random()*.5;
-          DRP.push({x:f.x+Math.cos(a)*f.r*.96,y:f.y+Math.sin(a)*f.r*.96,vx:Math.cos(a)*sp+f.vx*.2,vy:Math.sin(a)*sp+f.vy*.2,r:.9+Math.random()*1,life:t,max:t});
-        }
-      }
     }
   }
-  function shieldBreak(e,v,m){try{scatter(v,m,STEELC,10,120)}catch(err){}}
-  function moveStates(dt){
-    const drag=Math.exp(-5*dt);
-    for(let i=DRP.length-1;i>=0;i--){const p=DRP[i];p.life-=dt;if(p.life<=0){DRP.splice(i,1);continue}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=drag;p.vy*=drag}
-  }
-  function drawDrops(g){
-    if(!DRP.length)return;
-    g.save();g.globalCompositeOperation='source-over';
-    for(const p of DRP){
-      g.globalAlpha=Math.min(1,p.life/.3);
-      g.fillStyle='#35761f';g.beginPath();g.arc(p.x,p.y,p.r,0,TAU);g.fill();
-      g.fillStyle='#8fdc55';g.beginPath();g.arc(p.x-p.r*.25,p.y-p.r*.25,p.r*.55,0,TAU);g.fill();
-    }
-    g.restore();
-  }
+  function shieldBreak(e,v,m){try{scatter(v,m,STEELC,6,100)}catch(err){}}
   const tri=(g,ax,ay,bx,by,cx,cy)=>{g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.lineTo(cx,cy);g.closePath();g.fill()};
   // behind the ball: the flames of a fighter in a rage
   function stateBack(g,f,m,alpha){
@@ -756,26 +736,11 @@ const FX=(()=>{
         g.fillStyle='#9ccbe8';tri(g,bx+s*w,by-c*w,bx,by,tx,ty);
       }
     }
-    if(f.poisonT>0){                                         // ooze clinging to the rim
-      g.lineCap='round';g.lineWidth=r*.17;
-      for(let pass=0;pass<2;pass++){
-        g.strokeStyle=pass?'#7fd148':'#35761f';
-        const o=pass?0:r*.035;
-        for(let k=0;k<5;k++){
-          const a=k/5*TAU+clock*.5+.5*Math.sin(k*3.3),len=.26+.16*Math.sin(clock*2.2+k*2.1);
-          g.beginPath();g.arc(x+o,y+o*1.4,r*.9,a-len,a+len);g.stroke();
-        }
-      }
-    }
-    if(f.shield>0){                                          // steel plates: all six when the shield is ready
-      const n=6,have=f.shieldT>0?Math.floor(n*(1-f.shieldT/f.shield)):n,rr=r+3.3,half=TAU/n/2-.1;
-      g.lineCap='butt';
-      for(let k=0;k<have;k++){
-        const a=clock*.6+k/n*TAU;
-        g.strokeStyle='#4f565f';g.lineWidth=2.7;g.beginPath();g.arc(x+.45,y+.7,rr,a-half,a+half);g.stroke();
-        g.strokeStyle='#b4bcc6';g.lineWidth=2.5;g.beginPath();g.arc(x,y,rr,a-half,a+half);g.stroke();
-        g.strokeStyle='#e8edf2';g.lineWidth=.7;g.beginPath();g.arc(x,y,rr+.8,a-half,a+half);g.stroke();
-      }
+    if(f.shield>0&&!(f.shieldT>0)){                          // thin steel arcs, only while the shield is ready
+      const n=6,rr=r+2.8,half=TAU/n/2-.16;
+      g.lineCap='butt';g.strokeStyle='#aab3be';g.lineWidth=1.1;g.globalAlpha=alpha*.8;
+      for(let k=0;k<n;k++){const a=clock*.35+k/n*TAU;g.beginPath();g.arc(x,y,rr,a-half,a+half);g.stroke()}
+      g.globalAlpha=alpha;
     }
     if(stun){                                                // cased in ice (or stone): a faceted block over the whole ball
       const C=S.stone?GREYC:ICEC,n=CASE.length,ox=x-r*.18,oy=y-r*.22;
@@ -791,7 +756,7 @@ const FX=(()=>{
 
   // ----- per-frame bookkeeping -----
   function reset(soft){
-    if(!soft){P.length=0;W.length=0;DEC.length=0;RUB.length=0;SOOT.length=0;WH.length=0;SPK.length=0;DRP.length=0;for(const S of STS){S.stun=false;S.pt=0}}
+    if(!soft){P.length=0;W.length=0;DEC.length=0;RUB.length=0;SOOT.length=0;WH.length=0;SPK.length=0;for(const S of STS)S.stun=false}
     SQ[0].t=SQ[1].t=9;ACC[0]={};ACC[1]={};cheer=null;entered=false;sdOn=false;
     for(const k in SAID)delete SAID[k];
   }
@@ -1060,8 +1025,8 @@ const FX=(()=>{
     };
     api.ambient=stateAmbient;api.back=stateBack;api.front=stateFront;
     api.reset=reset;
-    api.update=dt=>{clock+=dt;moveRubble(dt);moveWall(dt);moveHits(dt);moveStates(dt);P.length=0;W.length=0;DEC.length=0;screen=0};
-    api.floor=(g,m)=>{if((RUB.length||SOOT.length)&&m!==rubOf){RUB.length=0;SOOT.length=0}drawDrops(g);drawRubble(g)};
+    api.update=dt=>{clock+=dt;moveRubble(dt);moveWall(dt);moveHits(dt);P.length=0;W.length=0;DEC.length=0;screen=0};
+    api.floor=(g,m)=>{if((RUB.length||SOOT.length)&&m!==rubOf){RUB.length=0;SOOT.length=0}drawRubble(g)};
     api.top=g=>{drawFlying(g);drawHits(g)};
   }
   api.off=EFFECTS_OFF;api.wallHits=WH;                 // the page asks .off before shaking the arena; brawl-looks.js draws .wallHits

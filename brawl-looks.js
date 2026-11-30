@@ -728,10 +728,12 @@ function drawFighter(f,isYou){
   }
   if(hit){g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=Math.max(.8,r*.06);disc(x,y,r+.8);g.stroke();if(LIVE){FX.glow(g,x,y,r*1.6,'#fff2c4',Math.min(.42,f.flash*3.5));resetInk(alpha)}}
 
-  // conditions. In the arena the effects engine draws them since Build 88 (stateFront in brawl-fx.js: ooze, ice spikes,
-  // a casing of ice, steel plates); these thin rings are what they were before, kept for where there is no engine.
+  // conditions. In the arena the effects engine draws slow, frozen and shield since Build 88 (stateFront in
+  // brawl-fx.js: ice spikes, a casing of ice, steel arcs); those thin rings are what they were before, kept for where
+  // there is no engine. Poison is drawn here everywhere: Build 88 replaced it with ooze and the user asked for it back
+  // ("For the poison I like the old bubbles we had"), so do not change this ring and its bubbles.
   const MARKS=!LIVE;
-  if(MARKS&&f.poisonT>0){
+  if(f.poisonT>0){
     g.strokeStyle='rgba(139,224,90,.95)';g.lineWidth=Math.max(.7,r*.06);disc(x,y,r*.83);g.stroke();
     g.fillStyle='#9be86a';g.strokeStyle=EDGE;g.lineWidth=.35;
     for(let k=0;k<3;k++){const u=(NOW*.9+k*.37)%1,a=-1.1+k*.8;g.globalAlpha=alpha*(1-u);disc(x+Math.cos(a)*r*.9+Math.sin(NOW*4+k)*1.2,y+Math.sin(a)*r*.9-u*r*.7,1.1+k*.35);g.fill();g.stroke()}

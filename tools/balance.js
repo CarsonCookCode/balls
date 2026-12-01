@@ -16,7 +16,7 @@
 const { Worker, isMainThread, parentPort, workerData } = require('worker_threads');
 const fs = require('fs'), path = require('path'), os = require('os');
 const ROOT = path.join(__dirname, '..');
-const EXPORT = ';return {FIGHTERS,ROSTER,UPGRADES,UP_IDS,starts,SIZES,makeBuild,canTake,addUpgrade,offers,rival,createMatch,mulberry32,typeOf,upName,effHp,effDmg,effSpd};';
+const EXPORT = ';return {FIGHTERS,ROSTER,UPGRADES,UP_IDS,starts,SIZES,makeBuild,canTake,addUpgrade,offers,rival,createMatch,mulberry32,typeOf,upName,effHp,effDmg,effSpd,TIMEOUT};';
 
 function simFiles(extra) {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
@@ -40,7 +40,7 @@ function workerMain() {
   const play = (A, B, seed) => {
     count++;
     const m = S.createMatch(A, B, seed); let steps = 0;
-    while (!m.over && steps++ < 6000) { m.step(); m.events.length = 0; }
+    while (!m.over && steps++ < 20000) { m.step(); m.events.length = 0; }
     if (!m.over) throw new Error('match did not end: ' + A.key + ' [' + A.ups + '] v ' + B.key + ' [' + B.ups + '] seed ' + seed);
     for (const f of m.f) if (!Number.isFinite(f.hp) || !Number.isFinite(f.x) || !Number.isFinite(f.y)) throw new Error('bad number in ' + A.key + ' [' + A.ups + '] v ' + B.key + ' [' + B.ups + '] seed ' + seed);
     return m;
@@ -50,7 +50,7 @@ function workerMain() {
     matches(p) {
       setDmg(p.dmg);
       const w = new Array(p.list.length); let t = 0, to = 0, tmax = 0;
-      for (let i = 0; i < p.list.length; i++) { const [a, b, seed] = p.list[i], m = play(build(a), build(b), seed); w[i] = m.winner; t += m.t; if (m.t >= 70) to++; if (m.t > tmax) tmax = m.t; }
+      for (let i = 0; i < p.list.length; i++) { const [a, b, seed] = p.list[i], m = play(build(a), build(b), seed); w[i] = m.winner; t += m.t; if (m.t >= S.TIMEOUT) to++; if (m.t > tmax) tmax = m.t; }
       return { w, t, to, tmax };
     },
     // real climbs, as the game plays them: beat the rung's rival, take one of three offered upgrades, go on until a loss

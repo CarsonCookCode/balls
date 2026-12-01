@@ -29,16 +29,18 @@ Object.assign(UPGRADES,{
   // ----- damage with a price or a condition
   glass:    {name:'Glass cannon', text:'+60% damage, -15% health',max:2,apply:b=>{b.ad+=.6;b.ah-=.15}},
   heavyhit: {name:'Heavy hands',  text:'+30% damage, -15% speed at everything',max:2,apply:b=>{b.ad+=.3;b.as-=.15}},
-  bloodpact:{name:'Blood pact',   text:'+50% damage; every hit you land costs you 2% of your health',max:2,apply:b=>{b.ad+=.5},
-    hooks:{hit(f,v,dmg,m,n){f.hp=Math.max(1,f.hp-f.max*.02*n);m.events.push({k:'proc',id:'bloodpact',i:f.i})}}},
+  bloodpact:{name:'Blood pact',   text:'+50% damage; every hit you land costs you 1% of your health',max:2,apply:b=>{b.ad+=.5},
+    // (the numbers of the nine upgrades marked "Build 99" in this file were rescaled when fights became twice as long:
+    // a fight is twice as many hits and seconds, each hit half as much of a fighter's health. See HP_SCALE in brawl-sim.js.)
+    hooks:{hit(f,v,dmg,m,n){f.hp=Math.max(1,f.hp-f.max*.01*n);m.events.push({k:'proc',id:'bloodpact',i:f.i})}}},
   wild:     {name:'Wild swings',  text:'Every hit deals anywhere from 40% to 200% of its damage',max:1,
     hooks:{deal(f,v,dmg,m){const k=.4+1.6*m.rnd();m.events.push({k:'proc',id:'wild',i:f.i,n:k});return dmg*k}}},
   execute:  {name:'Executioner',  text:'+70% damage to a rival below 40% health',max:2,
     hooks:{deal(f,v,dmg,m,n){if(!(v.hp<v.max*.4))return dmg;m.events.push({k:'proc',id:'execute',i:f.i});return dmg*(1+.7*n)}}},
-  blitz:    {name:'Blitz',        text:'+50% damage for the first 6 seconds of a fight',max:2,
-    hooks:{deal(f,v,dmg,m,n){if(!(m.t<6))return dmg;m.events.push({k:'proc',id:'blitz',i:f.i});return dmg*(1+.5*n)}}},
-  slowburn: {name:'Slow burn',    text:'6% more damage for every 2 seconds the fight lasts, up to 60%',max:2,
-    hooks:{deal:(f,v,dmg,m,n)=>dmg*(1+Math.min(.6,.06*Math.floor(m.t/2))*n)}},
+  blitz:    {name:'Blitz',        text:'+50% damage for the first 12 seconds of a fight',max:2,   // Build 99: was 6
+    hooks:{deal(f,v,dmg,m,n){if(!(m.t<12))return dmg;m.events.push({k:'proc',id:'blitz',i:f.i});return dmg*(1+.5*n)}}},
+  slowburn: {name:'Slow burn',    text:'6% more damage for every 4 seconds the fight lasts, up to 60%',max:2,   // Build 99: was every 2
+    hooks:{deal:(f,v,dmg,m,n)=>dmg*(1+Math.min(.6,.06*Math.floor(m.t/4))*n)}},
   combo:    {name:'Combo',        text:'Each hit within 2 seconds of your last deals 9% more, up to 45%',max:2,
     hooks:{deal(f,v,dmg,m,n){const u=f.u;u.cb=m.t-(u.cbT===undefined?-9:u.cbT)<2?Math.min(5,(u.cb||0)+1):0;u.cbT=m.t;if(u.cb>0)m.events.push({k:'proc',id:'combo',i:f.i,n:u.cb});return dmg*(1+.09*u.cb*n)}}},
   patient:  {name:'Patience',     text:'A hit after 2.5 seconds without landing one deals 60% more',max:2,
@@ -54,18 +56,18 @@ Object.assign(UPGRADES,{
   ricochet: {name:'Ricochet',     text:'Your next hit within 0.6 seconds of a wall bounce deals 45% more',max:2,
     hooks:{bounce(f,m){f.u.rcT=m.t+.6},deal(f,v,dmg,m,n){if(m.t<(f.u.rcT||0)){f.u.rcT=0;m.events.push({k:'proc',id:'ricochet',i:f.i});return dmg*(1+.45*n)}return dmg}}},
   // ----- answers to a rival that stacked one thing
-  giantkill:{name:'Giant slayer', text:'Twice a second, a hit also takes 4% of the rival\'s remaining health',max:2,
-    hooks:{deal(f,v,dmg,m,n){if(m.t-(f.u.gkT===undefined?-9:f.u.gkT)<.5)return dmg;f.u.gkT=m.t;m.events.push({k:'proc',id:'giantkill',i:f.i});return dmg+Math.max(0,v.hp)*.04*n}}},
+  giantkill:{name:'Giant slayer', text:'Twice a second, a hit also takes 2% of the rival\'s remaining health',max:2,   // Build 99: was 4%
+    hooks:{deal(f,v,dmg,m,n){if(m.t-(f.u.gkT===undefined?-9:f.u.gkT)<.5)return dmg;f.u.gkT=m.t;m.events.push({k:'proc',id:'giantkill',i:f.i});return dmg+Math.max(0,v.hp)*.02*n}}},
   sunder:   {name:'Sunder',       text:'Hits make the rival take 6% more, up to 36%. Its shield blocks only once',max:2,
     hooks:{
       tick(f,e){if(e.shield&&e.shieldT>0)e.shield=0},
       hit(f,v,dmg,m,n){const u=f.u;if(m.t-(u.suT===undefined?-9:u.suT)>=.3){u.suT=m.t;if((u.su||0)<6)m.events.push({k:'proc',id:'sunder',i:f.i});u.su=Math.min(6,(u.su||0)+1)}},
       deal:(f,v,dmg,m,n)=>dmg*(1+.06*(f.u.su||0)*n)}},
-  decay:    {name:'Decay',        text:'After 6 seconds the rival loses 1.8% health a second and heals half as much',max:2,
+  decay:    {name:'Decay',        text:'After 12 seconds the rival loses 0.9% health a second and heals half as much',max:2,   // Build 99: was 6 s and 1.8%
     hooks:{tick(f,e,m,n){
       const u=f.u;
       if(u.dcH>0&&e.hp>u.dcH&&e.hp-u.dcH<e.max*.2)e.hp-=(e.hp-u.dcH)*.5;      // whatever it healed since last step, half is undone
-      if(m.t>6&&e.hp>0){e.hp-=e.max*.018*n*DT;if(!u.dcOn){u.dcOn=1;m.events.push({k:'text',x:e.x,y:e.y-e.r,txt:'Withering'});m.events.push({k:'proc',id:'decay',i:f.i})}}
+      if(m.t>12&&e.hp>0){e.hp-=e.max*.009*n*DT;if(!u.dcOn){u.dcOn=1;m.events.push({k:'text',x:e.x,y:e.y-e.r,txt:'Withering'});m.events.push({k:'proc',id:'decay',i:f.i})}}
       u.dcH=e.hp;
     }}},
   // ----- taking less
@@ -73,21 +75,21 @@ Object.assign(UPGRADES,{
     hooks:{guard(f,s,dmg,m,n){if(m.rnd()>=(f.r<=20?.22:.12)*n)return 1;m.events.push({k:'text',x:f.x,y:f.y-f.r,txt:'Dodged'});m.events.push({k:'proc',id:'dodge',i:f.i});return 0}}},
   plating:  {name:'Thick hide',   text:'Every hit loses 3 damage (never more than half of it)',max:2,
     hooks:{take(f,s,dmg,m,n){m.events.push({k:'proc',id:'plating',i:f.i});return Math.max(dmg*.5,dmg-3*n)}}},
-  brace:    {name:'Brace',        text:'Take 30% less from any hit worth over 15% of your health',max:2,
-    hooks:{take(f,s,dmg,m,n){if(!(dmg*f.armor>f.max*.15))return dmg;m.events.push({k:'proc',id:'brace',i:f.i});return dmg*(n>1?.5:.7)}}},
+  brace:    {name:'Brace',        text:'Take 30% less from any hit worth over 7.5% of your health',max:2,   // Build 99: was 15%
+    hooks:{take(f,s,dmg,m,n){if(!(dmg*f.armor>f.max*.075))return dmg;m.events.push({k:'proc',id:'brace',i:f.i});return dmg*(n>1?.5:.7)}}},
   rebound:  {name:'Rebound',      text:'For half a second after a wall bounce, take 35% less damage',max:2,
     hooks:{bounce(f,m){f.u.rbT=m.t+.5},take(f,s,dmg,m,n){if(!(m.t<(f.u.rbT||0)))return dmg;m.events.push({k:'proc',id:'rebound',i:f.i});return dmg*(1-.35*n*(n>1?.85:1))}}},
   clutch:   {name:'Clutch',       text:'Below 30% health, take 50% less damage',max:2,
     hooks:{take(f,s,dmg,m,n){if(!(f.hp<f.max*.3))return dmg;m.events.push({k:'proc',id:'clutch',i:f.i});return dmg*(n>1?.35:.5)}}},
-  barrier:  {name:'Barrier',      text:'Start every fight behind a barrier that soaks up 40 damage',max:2,
-    hooks:{init(f,n){f.u.bar=40*n},take(f,s,dmg,m){const u=f.u;if(!(u.bar>0))return dmg;const a=Math.min(u.bar,dmg);u.bar-=a;m.events.push({k:'proc',id:'barrier',i:f.i,n:u.bar>0?u.bar:0});if(!(u.bar>0))m.events.push({k:'text',x:f.x,y:f.y-f.r,txt:'Barrier down'});return dmg-a}}},
+  barrier:  {name:'Barrier',      text:'Start every fight behind a barrier that soaks up 80 damage',max:2,   // Build 99: was 40
+    hooks:{init(f,n){f.u.bar=80*n},take(f,s,dmg,m){const u=f.u;if(!(u.bar>0))return dmg;const a=Math.min(u.bar,dmg);u.bar-=a;m.events.push({k:'proc',id:'barrier',i:f.i,n:u.bar>0?u.bar:0});if(!(u.bar>0))m.events.push({k:'text',x:f.x,y:f.y-f.r,txt:'Barrier down'});return dmg-a}}},
   // ----- hitting back, healing, last gasps
   static:   {name:'Static',       text:'When you are hit, zap the attacker for 4.5 (once a second)',max:3,
     hooks:{hurt(f,s,dmg,m,n){if(m.t<(f.u.stT||0)||s.hp<=0)return;f.u.stT=m.t+1;m.events.push({k:'zap',x:f.x,y:f.y,x2:s.x,y2:s.y,i:f.i});m.events.push({k:'proc',id:'static',i:f.i});m.hurt(s,4.5*n*f.dmgMul,f,true)}}},
   icyskin:  {name:'Icy skin',     text:'Whoever hits you is slowed for 2 seconds. Deal 20% more to slowed rivals',max:1,
     hooks:{hurt(f,s,dmg,m){s.slowT=Math.max(s.slowT,2);m.events.push({k:'proc',id:'icyskin',i:f.i})},deal:(f,v,dmg)=>v.slowT>0||v.stunT>0?dmg*1.2:dmg}},
-  mending:  {name:'Mending',      text:'Each wall bounce heals 4% of the health you are missing',max:2,
-    hooks:{bounce(f,m,n,x,y){if(m.t<(f.u.mdT||0)||f.hp<=0)return;f.u.mdT=m.t+.6;if(f.hp<f.max-1)m.events.push({k:'proc',id:'mending',i:f.i,x,y});bnHeal(f,(f.max-f.hp)*.04*n,m)}}},
+  mending:  {name:'Mending',      text:'Each wall bounce heals 2% of the health you are missing',max:2,   // Build 99: was 4%
+    hooks:{bounce(f,m,n,x,y){if(m.t<(f.u.mdT||0)||f.hp<=0)return;f.u.mdT=m.t+.6;if(f.hp<f.max-1)m.events.push({k:'proc',id:'mending',i:f.i,x,y});bnHeal(f,(f.max-f.hp)*.02*n,m)}}},
   siphon:   {name:'Siphon',       text:'Drain 2 health a second from a rival within arm\'s reach',max:3,
     hooks:{tick(f,e,m,n){
       if(e.gone||m.t<(f.u.spT||0)||dhyp(e.x-f.x,e.y-f.y)>f.r+e.r+40)return;

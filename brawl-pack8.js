@@ -64,7 +64,7 @@ BEHAVE.chef={
   },
   guard(f,src,dmg,m){
     const S=f.s;
-    if(!(S.blind>0)||!src||src.i===f.i)return 1;
+    if(!(S.blind>0)||!src||src.i===f.i||m.laid)return 1;      // a mine already on the floor cannot miss (m.laid: see hurt in brawl-sim.js)
     S.blind--;if(S.blind<=0)S.blindT=0;
     m.events.push({k:'text',x:src.x,y:src.y-src.r,txt:'Miss',col:'#f3ead6',i:f.i});
     m.events.push({k:'fx',n:'drops',x:src.x,y:src.y,num:7,col:'#fbf3df',jit:src.r,i:f.i});       // the cream flies off as it swings blind

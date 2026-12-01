@@ -6,7 +6,7 @@
 // Every fight entry carries both builds and the seed, so a fight can be replayed exactly with createMatch(A, B, seed).
 const fs = require('fs'), path = require('path');
 const net = fs.readFileSync(path.join(__dirname, '..', 'brawl-net.js'), 'utf8');
-const URL0 = (net.match(/const NET=\{url:'([^']*)'\}/) || [])[1];
+const URL0 = (net.match(/const NET=\{url:'([^']*)'/) || [])[1];
 const day = /^\d{4}-\d\d-\d\d$/.test(process.argv[2] || '') ? process.argv[2] : new Date().toISOString().slice(0, 10);
 const full = process.argv.includes('full');
 const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '-';

@@ -4,6 +4,7 @@
 const cp = require('child_process'), path = require('path');
 const steps = [
   ['the rules fingerprint is current and the simulation maths is device-independent', 'stamp.js', '--check'],
+  ['the rules: the Shield blocks, a mine always breaks it', 'rules-test.js'],
   ['the name filter', 'names-test.js'],
   ['the proof of a climb: honest climbs pass, cheats fail', 'proof-test.js', '40'],
   ['the page: builder, climbs, ladder, duel, a new day', 'page-test.js'],

@@ -560,6 +560,7 @@ function createMatch(A,B,seed){
       if(!stop)for(const h of v.uh)if(h[0].guard){dmg*=h[0].guard(v,s,dmg,m,h[1]);if(!(dmg>0)){stop=true;break}}
       m.laid=false;
       if(stop)return;
+      if(v.shield&&v.shieldT<=0){v.shieldT=v.shield;events.push({k:'block',x:v.x,y:v.y,i:v.i});return}
       // bonuses to this one hit add to each other, then multiply the hit
       let add=0;
       if(s.ambush){add+=2*LEN;s.ambush=0;crit=true;amb=true}

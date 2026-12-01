@@ -317,7 +317,7 @@ const BEHAVE={
         const q=M[i];q.age+=DT;
         if(q.age>.5&&!e.gone&&dhyp(q.x-e.x,q.y-e.y)<e.r+7){
           m.events.push({k:'boom',x:q.x,y:q.y});
-          m.hurt(e,D.dmg*(1+.25*f.sig)*f.dmgMul*rage,f,false,true);m.knock(e,q);M.splice(i,1);      // true: laid, so it cannot miss (see hurt)
+          m.hurt(e,D.dmg*(1+.25*f.sig)*f.dmgMul*rage,f);m.knock(e,q);M.splice(i,1);
         }
       }
     }},
@@ -489,7 +489,7 @@ function createMatch(A,B,seed){
   const LEN=lenOf(Math.max(A.lv>1?A.lv:1,B.lv>1?B.lv:1));       // how much longer than a rung-1 fight this one is (see LV_GROW)
   const rnd=mulberry32(seed),bullets=[],minions=[],events=[],paint=new Int8Array(GP*GP).fill(-1);
   const F=[mk(A,0),mk(B,1)];
-  const m={f:F,bullets,minions,events,paint,t:0,laid:false,len:LEN,sudden:SUDDEN*LEN,timeout:TIMEOUT*LEN,over:false,winner:-1,draw:false,step,rnd,hurt,knock,shove,push,renorm,shoot,spawn};
+  const m={f:F,bullets,minions,events,paint,t:0,len:LEN,sudden:SUDDEN*LEN,timeout:TIMEOUT*LEN,over:false,winner:-1,draw:false,step,rnd,hurt,knock,shove,push,renorm,shoot,spawn};
   let atX=null,atY=0;                                    // where on the victim the hit now being dealt lands (a weapon's or a shot's), for the page
   for(const f of F){const H=BEHAVE[f.key];if(H&&H.init)H.init(f,m);for(const h of f.uh)if(h[0].init)h[0].init(f,h[1],m)}
   for(const f of F)if(f.was){events.push({k:'fx',n:'poof',x:f.x,y:f.y,r:f.r*1.5,i:f.i});events.push({k:'text',x:f.x,y:f.y-f.r,txt:'Copied',col:'#ffce78',i:f.i})}
@@ -540,26 +540,13 @@ function createMatch(A,B,seed){
     events.push({k:'spawn',x,y,i:f.i});
   }
   // indirect = damage that is not a hit (thorns), so it cannot be blocked or trigger on-hit effects
-  // laid = the blow comes from something its owner put down and left (a mine), not from a swing or a shot. m.laid is
-  // true while the victim's defences are asked, so one that is about the attacker's aim can let it through.
-  // Build 101. The user: "mines don't seem to properly destroy shield consistently". In the fight they had just played
-  // (Sapper against a Chef with a Shield) three mines in a row went off under the Chef and did nothing, shield and
-  // all: the Chef's pie had blinded the Sapper, so its hits missed, and a mine already lying on the floor counted as
-  // one of them (the same in the Moth's dust). Those two now let a mine through, and the Shield is then asked as for
-  // any hit: a mine under a raised Shield breaks it. Tried and not kept: judging the Spartan's, Turtle's and Crab's
-  // shields and the Crystal's reflection from where the mine lies, not where the Sapper stands. It reads better but
-  // the Sapper then beat the Crystal 98 times in 100 and the Spartan 8 (before: 51 and 82).
-  function hurt(v,dmg,s,indirect,laid){
+  function hurt(v,dmg,s,indirect){
     if(v.gone)return;
     let crit=false,amb=false;
     if(!indirect){
       const G=BEHAVE[v.key];
-      let stop=false;
-      m.laid=!!laid;
-      if(G&&G.guard){dmg*=G.guard(v,s,dmg,m);if(!(dmg>0))stop=true}
-      if(!stop)for(const h of v.uh)if(h[0].guard){dmg*=h[0].guard(v,s,dmg,m,h[1]);if(!(dmg>0)){stop=true;break}}
-      m.laid=false;
-      if(stop)return;
+      if(G&&G.guard){dmg*=G.guard(v,s,dmg,m);if(!(dmg>0))return}
+      for(const h of v.uh)if(h[0].guard){dmg*=h[0].guard(v,s,dmg,m,h[1]);if(!(dmg>0))return}
       if(v.shield&&v.shieldT<=0){v.shieldT=v.shield;events.push({k:'block',x:v.x,y:v.y,i:v.i});return}
       // bonuses to this one hit add to each other, then multiply the hit
       let add=0;

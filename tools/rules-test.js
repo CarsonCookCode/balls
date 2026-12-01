@@ -1,5 +1,5 @@
 // A few facts about the rules that a change must not break. Usage: node tools/rules-test.js
-// Added after Build 101's first push lost the line that makes the Shield upgrade block a hit, and nothing noticed.
+// Added after Build 101 lost the line that makes the Shield upgrade block a hit, and nothing noticed.
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
@@ -19,13 +19,14 @@ const build = (key, ups) => { const b = S.makeBuild(key, -1, 1); for (const id o
   for (let k = 0; k < 8 * 60 + 5; k++) { m.step(); if (m.over) break; }
   if (!m.over && v.shieldT > 0) fail('the Shield did not come back after 8 seconds');
 }
-// 2. A Sapper's mine under a raised Shield breaks it, whoever the rival is and whatever the rival has done to the Sapper
-//    (the Chef's pie and the Moth's dust make its hits miss, but not a mine already on the floor). The four whose own
-//    defence may stop a mine first are left out: Spartan and Octopus by design, and the Sapper and Mimic lay mines too.
+// 2. A Sapper's mine under a raised Shield breaks it. Left out: the fighters whose own defence may stop a mine first, by
+//    design (Spartan's shield, Octopus's ink, and the Chef's pie and the Moth's dust, which make the Sapper's hits miss,
+//    mines included: Build 101 changed that and the user asked for it back, "how it was before is fine i didn't realize
+//    it was a mechanic"), and the Sapper and Mimic, which lay mines too.
 {
   let booms = 0;
   for (const key of S.ROSTER) {
-    if (['spartan', 'octopus', 'miner', 'mimic', 'mech', 'bomb'].includes(key)) continue;       // (Mech and Bomb make blasts of their own, which this cannot tell from a mine's)
+    if (['spartan', 'octopus', 'chef', 'moth', 'miner', 'mimic', 'mech', 'bomb'].includes(key)) continue;       // (Mech and Bomb make blasts of their own, which this cannot tell from a mine's)
     for (let k = 0; k < 4; k++) {
       const m = S.createMatch(build('miner'), build(key, ['shield']), k * 977 + 13), v = m.f[1]; let steps = 0;
       while (!m.over && steps++ < 30000) {

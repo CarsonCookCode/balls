@@ -1,5 +1,5 @@
 // ---------- Page ----------
-const BUILD='Build 99';   // bump on every deploy so the phone shows which version is loaded
+const BUILD='Build 100';   // bump on every deploy so the phone shows which version is loaded
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -495,6 +495,7 @@ function nextFight(note){
   const st=run.st;
   run.rival=pickRival(st);run.seed=st.fseed;run.armed=false;run.note=note||'';tip=null;
   run.rung=st.rung;run.shield=st.shield;run.life=st.life;
+  if(st.rung>1)run.note+=(run.note?' ':'')+'Rung '+st.rung+': both fighters have +'+Math.round((lenOf(st.rung)-1)*100)+'% health.';
   if(st.earned==='shield'||st.earned==='both')run.note+=(run.note?' ':'')+'You have earned a shield.';
   if(st.earned==='life'||st.earned==='both')run.note+=(run.note?' ':'')+'You have earned another life.';
   mode='ready';
@@ -672,6 +673,7 @@ function startDuel(){
   audioOn();
   const da=rebuild(r[0].e),db=rebuild(r[1].e);
   apart(da,db);
+  da.lv=db.lv=Math.min(r[0].cleared,r[1].cleared)+1;      // the duel is fought as on the highest rung both of them stood on (longer fights higher up)
   duel={a:da,b:db,you:r[0].you?0:r[1].you?1:-1,who:[owner(r[0]),owner(r[1])],score:[0,0],round:1,done:false};
   mode='duel';duelRound();
   log('duel',{a:logBuild(duel.a),b:logBuild(duel.b),who:duel.who,you:duel.you,rec:window.Broadcast&&Broadcast.stats&&Broadcast.stats().state!=='idle'?1:0});
@@ -696,7 +698,9 @@ const card=(id,act,data,title,text,dot,tag)=>`<button type="button" class="card"
 // in hand: what it gives at that fighter's speed right now. (Kept in this file: a change to the rules files resets the ladder.)
 // adding = the card offers one more copy; mine = it is the player's own fighter.
 function upLine(b,id,adding,mine){
-  if(id!=='momentum')return upText(b,id);
+  // the numbers of some upgrades follow the rung (fights are longer higher up: LV_GROW in brawl-sim.js), so the words
+  // are for the rung of the fight in hand, or of the next one when an upgrade is being chosen
+  if(id!=='momentum')return upText(b,id,run&&run.st&&!run.st.over?run.st.rung+(run.st.choice?1:0):1);
   const n=b.ups.filter(x=>x==='momentum').length+(adding?1:0),sp=FIGHTERS[b.key].speed*effSpd(b),k=Math.min(.5,Math.max(0,1.1*(sp/170-1))),pct=Math.round(k*n*100),top=50*n;
   const who=mine?(n>1?'With two, yours':'Yours'):(n>1?'With two, this one':'This one');
   if(pct<1){

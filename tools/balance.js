@@ -10,12 +10,15 @@
 //   node tools/balance.js climb [--n 30]                       real climbs: random picks vs a player who tests every offer first
 //   node tools/balance.js styles [--n 6]                       ways of playing against each other (burst, tank, sustain, tricks, speed...): how far each climbs, how long its fights last
 //   node tools/balance.js all                                  everything, with the red flags gathered at the end
+//   --lv N   (classes, tune) play the fights as on rung N of a climb: both fighters have the health of that rung (LV_GROW in brawl-sim.js).
+//            Climb modes need no option: a rival carries its own rung.
 // Common options: --with file.js (also load a file that index.html does not list yet), --workers N, --seed N, --json out.json
 //
 // It loads the simulation files index.html lists (brawl-sim.js, class packs, upgrade packs), so new content is covered as soon as it is added.
 const { Worker, isMainThread, parentPort, workerData } = require('worker_threads');
 const fs = require('fs'), path = require('path'), os = require('os');
 const ROOT = path.join(__dirname, '..');
+const LVI = process.argv.indexOf('--lv'), LV = LVI > 0 ? +process.argv[LVI + 1] || 0 : 0;     // handed to the workers with the rules
 const EXPORT = ';return {FIGHTERS,ROSTER,UPGRADES,UP_IDS,starts,SIZES,makeBuild,canTake,addUpgrade,offers,rival,createMatch,mulberry32,typeOf,upName,effHp,effDmg,effSpd,TIMEOUT};';
 
 function simFiles(extra) {
@@ -34,6 +37,7 @@ function workerMain() {
     const b = S.makeBuild(spec.k, spec.s == null ? -1 : spec.s, spec.z == null ? 1 : spec.z);
     for (const id of spec.u || []) if (S.UPGRADES[id] && S.canTake(b, id)) S.addUpgrade(b, id);
     if (spec.m) { b.hp *= spec.m; b.dmg *= spec.m; }
+    if (workerData.lv) b.lv = workerData.lv;
     return b;
   };
   let count = 0;
@@ -50,7 +54,7 @@ function workerMain() {
     matches(p) {
       setDmg(p.dmg);
       const w = new Array(p.list.length); let t = 0, to = 0, tmax = 0;
-      for (let i = 0; i < p.list.length; i++) { const [a, b, seed] = p.list[i], m = play(build(a), build(b), seed); w[i] = m.winner; t += m.t; if (m.t >= S.TIMEOUT) to++; if (m.t > tmax) tmax = m.t; }
+      for (let i = 0; i < p.list.length; i++) { const [a, b, seed] = p.list[i], m = play(build(a), build(b), seed); w[i] = m.winner; t += m.t; if (m.t >= m.timeout) to++; if (m.t > tmax) tmax = m.t; }
       return { w, t, to, tmax };
     },
     // real climbs, as the game plays them: beat the rung's rival, take one of three offered upgrades, go on until a loss
@@ -108,7 +112,7 @@ class Pool {
   constructor(n, src) {
     this.all = []; this.idle = []; this.q = []; this.cb = new Map(); this.id = 0;
     for (let i = 0; i < n; i++) {
-      const w = new Worker(__filename, { workerData: { src } });
+      const w = new Worker(__filename, { workerData: { src, lv: LV } });
       w.on('message', msg => { const c = this.cb.get(msg.id); this.cb.delete(msg.id); this.idle.push(w); this.pump(); if (msg.err) c.rej(new Error(msg.err)); else c.res(msg.out); });
       w.on('error', e => { console.error(e); process.exit(1); });
       this.all.push(w); this.idle.push(w);

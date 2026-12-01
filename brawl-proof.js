@@ -16,7 +16,7 @@
 // RULES names the exact rules a climb was played under: it is a fingerprint of every simulation file, written by
 // `node tools/stamp.js` (and `node tools/stamp.js --check` fails when it is stale). Climbs made under other rules cannot be
 // replayed here, so the ladder shows only climbs made under these rules: a change to the fights starts a fresh ladder.
-const RULES='056be8eb1a';
+const RULES='539e00edb9';
 // A climb starts with LIVES lives (the page shows them as hearts): a lost fight costs one, and the climb ends with the
 // last. One more is earned after clearing rung LIFE_RUNG. A shield is earned on reaching rung SHIELD_RUNG, which the
 // player may raise before one fight of their choosing: lose that fight and no life is lost. A loss that does not end
@@ -51,7 +51,7 @@ const Climb={
       if(typeof id!=='string'||!UPGRADES[id]||!canTake(b,id))return null;
       addUpgrade(b,id);
     }
-    const sc=easeScale(rung);b.hp*=sc;b.dmg*=sc;
+    const sc=easeScale(rung);b.hp*=sc;b.dmg*=sc;b.lv=rung;      // lv: fights are longer on higher rungs (LV_GROW in brawl-sim.js)
     return {b,spec:{i:p.i,k:p.k,s:p.s,z:p.z,u:b.ups.slice()}};
   },
   // Step 1 of a fight: who stands on this rung. `friend` is another player's fighter that reached this rung and has not
@@ -103,7 +103,7 @@ const Climb={
       return P;
     }catch(e){return null}
   },
-  play(a,b,seed){const m=createMatch(a,b,seed);let k=0;while(!m.over&&k++<9000){m.step();m.events.length=0}return m},
+  play(a,b,seed){const m=createMatch(a,b,seed);let k=0;while(!m.over&&k++<200000){m.step();m.events.length=0}return m},
   // Plays a claimed climb again, one fight per step() so a page can spread the work over many frames.
   // e = {key,str,size,ups,cleared,proof} with proof as parsed by Climb.parse. Ends with done, ok and (when not ok) why.
   // known(spec,rung), when given, says whether another player's fighter {i,k,s,z,u} really reached that rung on the ladder.

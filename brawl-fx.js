@@ -407,7 +407,7 @@ const FX=(()=>{
     if(!m)return;
     stateAmbient(m,dt);
     if(api.calm)return;
-    const sudden=typeof SUDDEN==='number'&&m.t>SUDDEN&&!m.over,A=typeof AW==='number'?AW:360;
+    const sudden=typeof SUDDEN==='number'&&m.t>(m.sudden||SUDDEN)&&!m.over,A=typeof AW==='number'?AW:360;
     if(!entered){                                           // the fighters arrive with a flourish
       entered=true;
       if(m.t<1.5)for(const f of m.f)dust(f.x,f.y+f.r*.5,5,null,{jit:f.r*1.3,lo:10,hi:40});       // they land in a little dust

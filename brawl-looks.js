@@ -1011,7 +1011,7 @@ function deviceScale(c){
 // When fx.live is set this is the arena on screen, and the effects engine (brawl-fx.js) draws its layers too; portraits leave it out.
 function drawArena(c,match,you,fx){
   g=c;MATCH=match;NOW=match?match.t:0;PX=deviceScale(c);LIVE=!!(fx&&fx.live&&typeof FX!=='undefined');
-  const hot=!!(match&&match.t>SUDDEN&&!match.over);
+  const hot=!!(match&&match.t>(match.sudden||SUDDEN)&&!match.over);
   g.save();
   resetInk(1);
   if(!floorTried){

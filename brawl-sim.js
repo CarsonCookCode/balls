@@ -1,7 +1,7 @@
 //<sim>
 // Pure simulation, no DOM. Two balls bounce around a square arena at constant speed; each class brings one mechanic of its own.
 // To add a class: one row in FIGHTERS, one block in BEHAVE, and (on the page side) one block in LOOKS.
-const AW=260,DT=1/60,R=24,SUDDEN=60,TIMEOUT=140,GP=13,PC=AW/GP;
+const AW=260,DT=1/60,R=24,SUDDEN=30,TIMEOUT=70,GP=13,PC=AW/GP;
 // ----- the same answers on every device -----
 // A climb is checked by playing it again somewhere else (brawl-proof.js), so a fight has to come out identical in every
 // browser. Plus, minus, times, divide and square root are exact everywhere; sine, cosine, arctangent, hypot and pow are
@@ -35,17 +35,31 @@ function datan2(y,x){
 }
 function dhyp(x,y,z){let s=x*x;if(y!==undefined)s+=y*y;if(z!==undefined)s+=z*z;return Math.sqrt(s)}
 function dpow(a,n){let r=1;for(let i=0;i<n;i++)r*=a;return r}        // whole, non-negative powers only
-// The pace of a fight. HP_SCALE multiplies every fighter's health (a class's `hp` of 100 is 280 in the arena), so fights
+// The pace of a fight. HP_SCALE multiplies every fighter's health (a class's `hp` of 100 is 140 in the arena), so fights
 // last long enough for each fighter's trick to show more than once.
-// Build 99 doubled it from 1.4 as a trial of longer fights (the user: "I'm thinking about doubling the average length
-// of a round. But just experimenting", then "Put the x2 version live to try"). Measured: the average fight went from
-// 18.4 s to 36.1 s, and one fight in twenty thousand reaches the time limit, as before. (A first measurement said 28 s;
-// it was wrong, the test copy had left Small fighters at their old health.) The two clocks (SUDDEN, when damage
-// starts to climb, and TIMEOUT) were doubled with it so they come at the same point of a fight. Length alone moved the
-// fighters a long way (before retuning Pharaoh, Duplicator and Emperor won 77-80%), so every class's damage dial was
-// retuned by the lab, and nine upgrades were rescaled (marked "Build 99" in brawl-boons.js, and Ambush below).
-// To go back: 1.4 here, SUDDEN=30 and TIMEOUT=70 above, the upgrades' old numbers, and retune again.
-const HP_SCALE=2.8;
+const HP_SCALE=1.4;
+// LONGER FIGHTS THE HIGHER YOU CLIMB (Build 100).
+// Build 99 tried doubling everyone's health so a fight lasted twice as long. The user, the same day: "How about instead,
+// we make it so after about 10-15 levels fights tend to reach this new average time that we have. Like maybe there are
+// health or other upgrades that are stronger and appear at those levels." Measured first: in a climb, fights were
+// getting SHORTER with every rung (13 s on the first rungs, 9 s on rung 20, a quarter of those over in under five
+// seconds), because upgrades add damage faster than health. An upgrade could not mend that (it is a choice, and only
+// one side has it), so it is automatic: on rung n BOTH fighters have 1 + LV_GROW x (n-1) times their health (rung 1
+// as before, rung 11 double, and it never stops). A build carries the rung it is fought on as `lv` (rival() and
+// Climb.friend set it on the rival; the daily duel sets it on both); a match takes the higher of the two as m.len.
+// With it go the two clocks (m.sudden, m.timeout), so they come at the same point of a fight, and the nine upgrades
+// that are counted per fight, by the clock, or as a share of health per second or per event (Ambush here; Barrier,
+// Blitz, Brace, Blood pact, Decay, Mending, Giant slayer and Slow burn in brawl-boons.js): each is scaled by m.len so
+// it does over a long fight what it does over a short one. Their words show the numbers for the rung (upText's lv).
+// Length alone moves the fighters a long way (with one dial for every rung, the Battery won 68% of rung-1 fights and
+// 10% of rung-20 ones, the Emperor 30% and 78%), so each class has three numbers, all set by the lab: `dmg`, its
+// damage dial for rung-1 fights; `long`, what share of that it gains (or gives up, when negative) by rung 11, where
+// fights are twice as long; and `long3`, the same by rung 21, three times as long. Between those rungs it moves evenly
+// from one to the next; past rung 21 it stays (a straight line from the first two overshoots badly by rung 20).
+const LV_GROW=.1;
+const lenOf=lv=>1+LV_GROW*((lv>1?lv:1)-1);
+const longOf=(D,L)=>{const g=D.long||0,g3=D.long3===undefined?g:D.long3;return Math.max(.2,L<=2?1+g*(L-1):L<3?1+g+(g3-g)*(L-2):1+g3)};
+const lvNum=v=>+v.toFixed(1);                            // a number for an upgrade's words: one decimal at most
 // How a fight moves. Build 87 added a burst of speed from a hit on top of the steady cruise, with the cruise turned at
 // once as before; the user: "All their movement should be like physics, it feels like the balls getting hit movement
 // doesn't mesh with the current movement". So since Build 88 a fighter has ONE velocity and everything that happens to
@@ -87,26 +101,26 @@ const WEAPON_HALF=2.5;
 // The rest are within about 1 of their line, but for the Knight's cross-guard and the Pirate's hilt, which are not blades.
 // dmg is the class's one damage dial: everything the class does scales from it, so the balance test can tune a single number.
 const FIGHTERS={
-  blade:  {name:'Knight',     color:'#ff6a4d',hp:100,speed:170,spin:5.0,dmg:26.38,  cd:.35,arms:[{a:0,l:36}],desc:'A long sword that never stops spinning.',sig:['Greatsword','A longer sword that hits harder']},
-  mace:   {name:'Ogre',       color:'#ffb23e',hp:100,speed:150,spin:3.2,dmg:39.77,  cd:.6, arms:[{a:0,l:34,head:4.5,hs:[.62,0,.868,0]}],desc:'Slow and heavy. One hit really hurts.',sig:['Great club','A bigger, heavier club']},
-  spikes: {name:'Urchin',     color:'#7ddc5a',hp:100,speed:215,spin:0,  dmg:17.95,  cd:.3, arms:[],desc:'No weapon. Its whole body hurts to touch.',sig:['Longer spines','Its touch hurts 30% more']},
-  blaster:{name:'Gunner',     color:'#38c6ff',hp:100,speed:160,spin:0,  dmg:11.9, cd:1,  arms:[],desc:'Fires a shot at its rival, again and again.',sig:['Rapid fire','Shoots 30% faster']},
-  leech:  {name:'Vampire',    color:'#c77dff',hp:100,speed:180,spin:6.5,dmg:25.5,  cd:.3, arms:[{a:0,l:20}],heal:.7,desc:'Short fangs. Heals with every bite.',sig:['Deep bite','Heals more with every bite']},
-  miner:  {name:'Sapper',     color:'#ffd447',hp:100,speed:175,spin:0,  dmg:19.18,cd:2,  arms:[],desc:'Leaves mines behind for rivals to hit.',sig:['Minefield','More mines, bigger blasts']},
-  twin:   {name:'Ninja',      color:'#ff6ac1',hp:100,speed:170,spin:6.0,dmg:15.74,cd:.22,arms:[{a:0,l:24},{a:Math.PI,l:24}],desc:'Two short blades, twice the spin.',sig:['Another blade','One more blade in the whirl']},
-  fury:   {name:'Berserker',  color:'#2fd6b5',hp:100,speed:170,spin:4.5,dmg:17.69,  cd:.35,arms:[{a:0,l:30,head:5.8,hs:[.8,-.31,.8,.31]}],rage:17,desc:'Hits harder the closer it is to losing.',sig:['Blood rage','Its rage builds 40% higher']},
-  comet:  {name:'Comet',      color:'#ff9d2e',hp:100,speed:215,spin:0,  dmg:6.6,   cd:.3, arms:[],desc:'Leaves a burning trail that hurts to cross.',sig:['Long tail','The trail burns for longer']},
-  bramble:{name:'Bramble',    color:'#4fbf5b',hp:100,speed:185,spin:0,  dmg:10.11,  cd:.7, arms:[],desc:'Every wall it touches grows thorns.',sig:['Overgrowth','More thorns, and longer ones']},
-  bees:   {name:'Beekeeper',  color:'#f2c230',hp:100,speed:160,spin:0,  dmg:7.5,   cd:1.0,arms:[],desc:'Releases bees that chase the rival.',sig:['Angry swarm','Faster bees that each sting once more']},
-  ghost:  {name:'Ghost',      color:'#cfd6ff',hp:100,speed:165,spin:0,  dmg:33.6,  cd:.5, arms:[],desc:'Fades out of reach, then strikes as it returns.',sig:['Haunting','Fades out more often']},
-  snow:   {name:'Snowball',   color:'#dff3ff',hp:100,speed:190,spin:0,  dmg:9.35,   cd:.5, arms:[],desc:'Grows with every bounce: bigger, slower, harder hitting.',sig:['Avalanche','Grows faster']},
-  tesla:  {name:'Tesla',      color:'#7fe7ff',hp:100,speed:165,spin:0,  dmg:6.69,   cd:.45,arms:[],desc:'Arcs lightning to the rival whenever they get close.',sig:['High voltage','Lightning reaches further']},
-  magnet: {name:'Magnet',     color:'#e2526f',hp:100,speed:160,spin:0,  dmg:28.17,  cd:1.4,arms:[],desc:'Drags the rival in, then blasts them away.',sig:['Stronger field','A bigger, harder blast, more often']},
-  mirror: {name:'Duplicator', color:'#a9b8d9',hp:100,speed:175,spin:0,  dmg:7.94,   cd:.5, arms:[],desc:'Every few seconds it prints a double of itself, sharing out its health. A double that lasts brings its share back.',sig:['Multiply','One more double, sooner; doubles are tougher and hit harder']},
-  spider: {name:'Spider',     color:'#8a6bd1',hp:100,speed:195,spin:0,  dmg:9.44,   cd:.5, arms:[],desc:'Strings webs between walls that slow whoever crosses.',sig:['More silk','More webs at once']},
-  necro:  {name:'Necromancer',color:'#6fd3a0',hp:100,speed:160,spin:4.6,dmg:7.86,  cd:.45,arms:[{a:0,l:30,head:2.6,hs:[.96,-.47,.96,.61]}],desc:'Every wound it deals raises a minion.',sig:['Horde','More minions, tougher and quicker']},
-  painter:{name:'Painter',    color:'#ff7fd0',hp:100,speed:200,spin:0,  dmg:2.1, cd:.25,arms:[],desc:'Paints the floor. Its paint heals it and hurts the rival.',sig:['Wide brush','Paints a wider stripe']},
-  clock:  {name:'Clockmaker', color:'#d9b36c',hp:100,speed:160,spin:4.2,dmg:21.17,  cd:.4, arms:[{a:0,l:34},{a:Math.PI,l:20,d:.6,rate:.4}],desc:'Freezes the rival for a moment every few seconds.',sig:['Slow time','Longer freezes, more often']},
+  blade:  {name:'Knight',     color:'#ff6a4d',hp:100,speed:170,spin:5.0,dmg:25.16,long:0.041,long3:0.101,  cd:.35,arms:[{a:0,l:36}],desc:'A long sword that never stops spinning.',sig:['Greatsword','A longer sword that hits harder']},
+  mace:   {name:'Ogre',       color:'#ffb23e',hp:100,speed:150,spin:3.2,dmg:38.54,long:0.006,long3:0.048,  cd:.6, arms:[{a:0,l:34,head:4.5,hs:[.62,0,.868,0]}],desc:'Slow and heavy. One hit really hurts.',sig:['Great club','A bigger, heavier club']},
+  spikes: {name:'Urchin',     color:'#7ddc5a',hp:100,speed:215,spin:0,  dmg:17.21,long:0.076,long3:0.114,  cd:.3, arms:[],desc:'No weapon. Its whole body hurts to touch.',sig:['Longer spines','Its touch hurts 30% more']},
+  blaster:{name:'Gunner',     color:'#38c6ff',hp:100,speed:160,spin:0,  dmg:11.31,long:0.033,long3:0.064, cd:1,  arms:[],desc:'Fires a shot at its rival, again and again.',sig:['Rapid fire','Shoots 30% faster']},
+  leech:  {name:'Vampire',    color:'#c77dff',hp:100,speed:180,spin:6.5,dmg:29.23,long:-0.098,long3:-0.087,  cd:.3, arms:[{a:0,l:20}],heal:.7,desc:'Short fangs. Heals with every bite.',sig:['Deep bite','Heals more with every bite']},
+  miner:  {name:'Sapper',     color:'#ffd447',hp:100,speed:175,spin:0,  dmg:20.3,long:-0.056,long3:-0.095,cd:2,  arms:[],desc:'Leaves mines behind for rivals to hit.',sig:['Minefield','More mines, bigger blasts']},
+  twin:   {name:'Ninja',      color:'#ff6ac1',hp:100,speed:170,spin:6.0,dmg:15.45,long:0.065,long3:0.022,cd:.22,arms:[{a:0,l:24},{a:Math.PI,l:24}],desc:'Two short blades, twice the spin.',sig:['Another blade','One more blade in the whirl']},
+  fury:   {name:'Berserker',  color:'#2fd6b5',hp:100,speed:170,spin:4.5,dmg:16.25,long:0.01,long3:0.045,  cd:.35,arms:[{a:0,l:30,head:5.8,hs:[.8,-.31,.8,.31]}],rage:17,desc:'Hits harder the closer it is to losing.',sig:['Blood rage','Its rage builds 40% higher']},
+  comet:  {name:'Comet',      color:'#ff9d2e',hp:100,speed:215,spin:0,  dmg:6.71,long:0.002,long3:0.012,   cd:.3, arms:[],desc:'Leaves a burning trail that hurts to cross.',sig:['Long tail','The trail burns for longer']},
+  bramble:{name:'Bramble',    color:'#4fbf5b',hp:100,speed:185,spin:0,  dmg:10.86,long:-0.078,long3:-0.097,  cd:.7, arms:[],desc:'Every wall it touches grows thorns.',sig:['Overgrowth','More thorns, and longer ones']},
+  bees:   {name:'Beekeeper',  color:'#f2c230',hp:100,speed:160,spin:0,  dmg:7.14,long:-0.009,long3:0.01,   cd:1.0,arms:[],desc:'Releases bees that chase the rival.',sig:['Angry swarm','Faster bees that each sting once more']},
+  ghost:  {name:'Ghost',      color:'#cfd6ff',hp:100,speed:165,spin:0,  dmg:30.71,long:0.06,long3:0.032,  cd:.5, arms:[],desc:'Fades out of reach, then strikes as it returns.',sig:['Haunting','Fades out more often']},
+  snow:   {name:'Snowball',   color:'#dff3ff',hp:100,speed:190,spin:0,  dmg:10.77,long:-0.08,long3:-0.145,   cd:.5, arms:[],desc:'Grows with every bounce: bigger, slower, harder hitting.',sig:['Avalanche','Grows faster']},
+  tesla:  {name:'Tesla',      color:'#7fe7ff',hp:100,speed:165,spin:0,  dmg:6.37,long:0.065,long3:0.099,   cd:.45,arms:[],desc:'Arcs lightning to the rival whenever they get close.',sig:['High voltage','Lightning reaches further']},
+  magnet: {name:'Magnet',     color:'#e2526f',hp:100,speed:160,spin:0,  dmg:25.66,long:0.016,long3:0.023,  cd:1.4,arms:[],desc:'Drags the rival in, then blasts them away.',sig:['Stronger field','A bigger, harder blast, more often']},
+  mirror: {name:'Duplicator', color:'#a9b8d9',hp:100,speed:175,spin:0,  dmg:12.46,long:-0.342,long3:-0.4,   cd:.5, arms:[],desc:'Every few seconds it prints a double of itself, sharing out its health. A double that lasts brings its share back.',sig:['Multiply','One more double, sooner; doubles are tougher and hit harder']},
+  spider: {name:'Spider',     color:'#8a6bd1',hp:100,speed:195,spin:0,  dmg:9.19,long:0.005,long3:0.032,   cd:.5, arms:[],desc:'Strings webs between walls that slow whoever crosses.',sig:['More silk','More webs at once']},
+  necro:  {name:'Necromancer',color:'#6fd3a0',hp:100,speed:160,spin:4.6,dmg:9.22,long:-0.086,long3:-0.149,  cd:.45,arms:[{a:0,l:30,head:2.6,hs:[.96,-.47,.96,.61]}],desc:'Every wound it deals raises a minion.',sig:['Horde','More minions, tougher and quicker']},
+  painter:{name:'Painter',    color:'#ff7fd0',hp:100,speed:200,spin:0,  dmg:2.7,long:-0.216,long3:-0.361, cd:.25,arms:[],desc:'Paints the floor. Its paint heals it and hurts the rival.',sig:['Wide brush','Paints a wider stripe']},
+  clock:  {name:'Clockmaker', color:'#d9b36c',hp:100,speed:160,spin:4.2,dmg:20.1,long:0.026,long3:0.083,  cd:.4, arms:[{a:0,l:34},{a:Math.PI,l:20,d:.6,rate:.4}],desc:'Freezes the rival for a moment every few seconds.',sig:['Slow time','Longer freezes, more often']},
 };
 const ROSTER=Object.keys(FIGHTERS);
 // The second tap when making a fighter. Until Build 71 it was Tough, Strong or Quick: a plain 35% on one number. The user:
@@ -175,14 +189,15 @@ const UPGRADES={
   poison:   {name:'Poison',     text:'Hits poison for 4 damage a second',max:3},
   frost:    {name:'Frost',      text:'Hits slow the rival for 2 seconds',max:1},
   crit:     {name:'Critical',   text:'20% chance of +100% damage',max:3},
-  ambush:   {name:'Ambush',     text:'Your first hit deals +400% damage',max:1},   // Build 99: was +200% (a hit is half as much of a fighter's health)
+  ambush:   {name:'Ambush',     text:'Your first hit deals +200% damage',max:1,at:L=>'Your first hit deals +'+Math.round(200*L)+'% damage'},
   laststand:{name:'Last stand', text:'+50% damage below 40% health',max:2},
   shield:   {name:'Shield',     text:'Blocks one hit every 8 seconds',max:2},
   revive:   {name:'Second life',text:'Come back once with 15% health',max:1},
 };
 const UP_IDS=Object.keys(UPGRADES);
 const upName=(b,id)=>id==='sig'?FIGHTERS[b.key].sig[0]:UPGRADES[id].name;
-const upText=(b,id)=>id==='sig'?FIGHTERS[b.key].sig[1]:UPGRADES[id].text;
+// lv: the rung the words are for (an upgrade with `at` has numbers that follow the rung: see LV_GROW)
+const upText=(b,id,lv)=>id==='sig'?FIGHTERS[b.key].sig[1]:UPGRADES[id].at?UPGRADES[id].at(lenOf(lv)):UPGRADES[id].text;
 // The upgrade a fighter has stacked most gives it the first half of its type: a Knight with Frost is a Frost Knight.
 const PREFIX={sig:'Master',tougher:'Stout',sharper:'Savage',faster:'Swift',bulk:'Hardy',shrink:'Tiny',blade:'Whirling',reach:'Long-arm',sidearm:'Armed',vampire:'Blood',
   regen:'Undying',armor:'Iron',thorns:'Thorned',poison:'Plague',frost:'Frost',crit:'Lucky',ambush:'Shadow',laststand:'Defiant',shield:'Shielded',revive:'Twice-born'};
@@ -246,7 +261,7 @@ function rival(rung,rnd){
   const n=Math.floor((rung-1)*RIVAL_UPS);
   for(let k=0;k<n;k++){const o=offers(b,rnd,1);if(o.length)addUpgrade(b,o[0])}
   const s=rivalScale(rung);
-  b.hp*=s;b.dmg*=s;
+  b.hp*=s;b.dmg*=s;b.lv=rung;
   return b;
 }
 
@@ -471,9 +486,10 @@ const BEHAVE={
 };
 
 function createMatch(A,B,seed){
+  const LEN=lenOf(Math.max(A.lv>1?A.lv:1,B.lv>1?B.lv:1));       // how much longer than a rung-1 fight this one is (see LV_GROW)
   const rnd=mulberry32(seed),bullets=[],minions=[],events=[],paint=new Int8Array(GP*GP).fill(-1);
   const F=[mk(A,0),mk(B,1)];
-  const m={f:F,bullets,minions,events,paint,t:0,over:false,winner:-1,draw:false,step,rnd,hurt,knock,shove,push,renorm,shoot,spawn};
+  const m={f:F,bullets,minions,events,paint,t:0,len:LEN,sudden:SUDDEN*LEN,timeout:TIMEOUT*LEN,over:false,winner:-1,draw:false,step,rnd,hurt,knock,shove,push,renorm,shoot,spawn};
   let atX=null,atY=0;                                    // where on the victim the hit now being dealt lands (a weapon's or a shot's), for the page
   for(const f of F){const H=BEHAVE[f.key];if(H&&H.init)H.init(f,m);for(const h of f.uh)if(h[0].init)h[0].init(f,h[1],m)}
   for(const f of F)if(f.was){events.push({k:'fx',n:'poof',x:f.x,y:f.y,r:f.r*1.5,i:f.i});events.push({k:'text',x:f.x,y:f.y-f.r,txt:'Copied',col:'#ffce78',i:f.i})}
@@ -481,7 +497,7 @@ function createMatch(A,B,seed){
     // The Mimic fights as a copy of whoever it faces: the rival's class, with the Mimic's own strength, size, upgrades
     // and colour, and its own upgrade counting as the rival's own. Two Mimics have nothing to copy and stay as they are.
     const other=i?A:B,key=b0.key==='mimic'&&other.key!=='mimic'&&FIGHTERS[other.key]?other.key:b0.key,b=key===b0.key?b0:Object.assign({},b0,{key});
-    const D=FIGHTERS[key],P=b.p||{},sig=P.sig||0,a=rnd()*6.283,spd=effSpd(b),sp=D.speed*spd,hp=effHp(b),reach=1+.3*(P.reach||0);
+    const D=FIGHTERS[key],P=b.p||{},sig=P.sig||0,a=rnd()*6.283,spd=effSpd(b),sp=D.speed*spd,hp=effHp(b)*LEN,reach=1+.3*(P.reach||0);
     const arms=D.arms.map(o=>({a:o.a,l:o.l*reach,head:(o.head||0)*(o.hs?reach:1),hs:o.hs||null,dmg:D.dmg*(o.d||1),extra:0,rate:o.rate||1}));
     if(key==='blade')for(const o of arms){o.l*=1+.4*sig;o.dmg*=1+.12*sig}
     if(key==='mace')for(const o of arms){o.l*=1+.1*sig;o.head*=1+.1*sig;o.dmg*=1+.2*sig}
@@ -490,7 +506,7 @@ function createMatch(A,B,seed){
     for(let k=0;k<(P.blade||0)&&k<3;k++)arms.push({a:slots[k],l:28*reach,head:0,dmg:10,extra:1,rate:1});
     const uh=[];for(const id in P){const U=UPGRADES[id];if(U&&U.hooks&&P[id]>0)uh.push([U.hooks,P[id]])}
     return {u:{},uh,p:P,key,was:key===b0.key?'':b0.key,i,x:i?AW-80:80,y:AW/2+(rnd()-.5)*80,vx:dcos(a)*sp,vy:dsin(a)*sp,r:b.r,speed:sp,base:sp,hp,max:hp,
-      dmgMul:effDmg(b),spdMul:spd,sig,ang:rnd()*6.283,dir:i?-1:1,cd:0,xcd:0,pcd:0,timer:.4+rnd()*.6,flash:0,aim:0,arms,
+      dmgMul:effDmg(b)*longOf(D,LEN),spdMul:spd,sig,ang:rnd()*6.283,dir:i?-1:1,cd:0,xcd:0,pcd:0,timer:.4+rnd()*.6,flash:0,aim:0,arms,
       spin:D.spin||(arms.length?4.5:0),label:b.name,col:b.color,stunT:0,gone:false,s:{},
       regen:3*(P.regen||0),armor:dpow(.85,P.armor||0),vamp:.2*(P.vampire||0)+(D.heal?D.heal*(1+.3*sig):0),thorns:.2*(P.thorns||0),
       poison:4*(P.poison||0),frost:P.frost||0,crit:.2*(P.crit||0),ambush:P.ambush||0,last:.5*(P.laststand||0),
@@ -534,7 +550,7 @@ function createMatch(A,B,seed){
       if(v.shield&&v.shieldT<=0){v.shieldT=v.shield;events.push({k:'block',x:v.x,y:v.y,i:v.i});return}
       // bonuses to this one hit add to each other, then multiply the hit
       let add=0;
-      if(s.ambush){add+=4;s.ambush=0;crit=true;amb=true}
+      if(s.ambush){add+=2*LEN;s.ambush=0;crit=true;amb=true}
       if(s.crit&&rnd()<s.crit){add+=1;crit=true}
       if(s.last&&s.hp<s.max*.4)add+=s.last;
       for(const h of s.uh)if(h[0].deal)add+=h[0].deal(s,v,dmg,m,h[1])/dmg-1;
@@ -614,7 +630,7 @@ function createMatch(A,B,seed){
   function step(){
     if(m.over)return;
     m.t+=DT;
-    const rage=m.t>SUDDEN?1+(m.t-SUDDEN)*.2:1,a=F[0],b=F[1];
+    const rage=m.t>m.sudden?1+(m.t-m.sudden)*.2:1,a=F[0],b=F[1];
     for(const f of F){
       const D=FIGHTERS[f.key],H=BEHAVE[f.key],e=F[1-f.i];
       f.aim=datan2(e.y-f.y,e.x-f.x);
@@ -738,7 +754,7 @@ function createMatch(A,B,seed){
     // Both down in the same instant is a draw (m.draw). m.winner is still set, to whoever fell less far, for callers
     // that must name one; the page treats a draw as its own result.
     if(a.hp<=0||b.hp<=0){m.over=true;m.draw=a.hp<=0&&b.hp<=0;m.winner=m.draw?(a.hp>=b.hp?0:1):a.hp<=0?1:0}
-    else if(m.t>TIMEOUT){m.over=true;m.winner=a.hp/a.max>=b.hp/b.max?0:1}
+    else if(m.t>m.timeout){m.over=true;m.winner=a.hp/a.max>=b.hp/b.max?0:1}
     if(m.over){events.push({k:'ko',x:F[1-m.winner].x,y:F[1-m.winner].y,i:1-m.winner});if(m.draw)events.push({k:'ko',x:F[m.winner].x,y:F[m.winner].y,i:m.winner,draw:true})}
   }
   return m;

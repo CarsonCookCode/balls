@@ -97,7 +97,7 @@
   add(NEW,'Minion appears and falls',{a:'bees',only:['spawn','pop'],hold:BOTH});
   add(NEW,'The win',{only:['hit','wall','ko'],init:q=>{q.f[1].hp=q.f[1].max*.1}});
   add(NEW,'Fight start',{only:['wall'],dur:1.8,hold:BOTH});
-  add(NEW,'Sudden death',{only:['hit','wall'],hold:BOTH,dur:7,init:q=>{q.t=SUDDEN-1}});
+  add(NEW,'Sudden death',{only:['hit','wall'],hold:BOTH,dur:7,init:q=>{q.t=(q.sudden||SUDDEN)-1}});
 
   // upgrades: the fighter on the left has taken it (as many times as it allows, up to three)
   const PROCS=['thorns','poison','frost','ambush','laststand','execute','combo','patient','riposte','ricochet','giantkill','sunder','decay','dodge','plating','brace','rebound','clutch','barrier','static','icyskin','mending','siphon','adrenaline','partingshot','lunge','keepaway','shoulder','nova','concuss','wild','bloodpact','blitz','momentum'];

@@ -143,15 +143,15 @@ const frames1 = runToOverlay(g, n => {
   const p = g.p();
   if (p.speed === 0) { frozen++; sawZero = true; }
   if (p.duel && p.duel.done) endFrames++;
-  if (n < 45 && p.mt > 0.02) movedInIntro = true;        // the fight is held behind the intro card while the two are named
+  if (n < 20 && p.mt > 0.02) movedInIntro = true;        // the fight is held for the first moments (0.45 s), no longer
   if (n === 400 && !speedTapped) { speedTapped = true; g.els.btnSpeed._h.click(); }   // a stray tap on Speed mid-recording
   if (n === 402) assert(p.speed <= 1, 'the recorder keeps its own speed after a tap on Speed, got ' + p.speed);
 });
 let st = g.B.stats(), T = g.report.texts, p = g.p();
-assert(sawZero && !movedInIntro, 'the fight is held behind the intro card');
+assert(sawZero && !movedInIntro, 'the fight is held for its first moments');
 const rounds = p.duel.score[0] + p.duel.score[1];
-const expectFrozen = (2.9 + 0.8 * (rounds - 1)) / 0.0167;      // the intro card with no voice file (0.3 + 0.7 + 0.1 + 0.55 + 0.1 + 0.7 + 0.45), then each later round call
-assert(sawZero && Math.abs(frozen - expectFrozen) < 14, 'held for the intro and each later round call: ' + frozen + ' frames, expected about ' + Math.round(expectFrozen));
+const expectFrozen = (0.45 + 0.8 * (rounds - 1)) / 0.0167;      // the short hold at the start, then each later round call
+assert(sawZero && Math.abs(frozen - expectFrozen) < 14, 'held at the start and for each later round call: ' + frozen + ' frames, expected about ' + Math.round(expectFrozen));
 for (const s of ['VS', 'ROUND 1', 'ROUND 2', 'FINAL', 'is today’s Duel King', 'EXAMPLE.TEST/BALLS'])
   assert(T.has(s), 'frame text drawn: ' + s + ' (have ' + [...T].slice(0, 40).join(' | ') + ')');
 if (rounds === 3) assert(T.has('DECIDER'), 'third round is announced');

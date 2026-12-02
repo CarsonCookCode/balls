@@ -1,5 +1,5 @@
 // ---------- Page ----------
-const BUILD='Build 105';   // bump on every deploy so the phone shows which version is loaded
+const BUILD='Build 106';   // bump on every deploy so the phone shows which version is loaded
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -425,10 +425,22 @@ function endReplay(){
 }
 // After the knockout the rules stop (match.step does nothing more), which froze the survivor in mid-stride. The user,
 // about the video: "At the end of the fight the surviving player should still be bouncing around". So the page itself
-// carries the winner on: straight lines, off the walls, weapons still turning; shots in the air fly on and leave.
+// carries the winner on (Build 105), and it has to look like the fight did (Build 106, the user: "he like continues
+// moving unnaturally it should be natural"; it had been left pale from its last hit, its aim fixed on a rival that was
+// gone, and a shove stopped dead): the clocks the rules run on a fighter keep running here (the flash of a hit, a slow,
+// a freeze, the Shield's wait), a kick dies away at the rules' own rate, a class's own pace still applies, and its aim
+// comes round to the way it is going. Its allies and its shots carry on too.
+// What the loser left goes with it, at once (the user: "I think that was a bee from the enemy if it's something from
+// the loser it should probably die or dissappear").
 // Nothing here can change a result: the fight is already decided, and a climb is judged by Climb.play, which never
-// comes here. (Build 105.)
+// comes here.
 function coast(m){
+  const w=m.draw?-1:m.winner;
+  if(!m.after){
+    m.after=1;
+    for(let i=m.minions.length-1;i>=0;i--){const q=m.minions[i];if(q.own!==w){m.events.push({k:'pop',x:q.x,y:q.y,i:q.own});m.minions.splice(i,1)}}
+    for(let i=m.bullets.length-1;i>=0;i--)if(m.bullets[i].own!==w)m.bullets.splice(i,1);
+  }
   for(let i=m.bullets.length-1;i>=0;i--){
     const q=m.bullets[i];
     if(!(q.vx*q.vx+q.vy*q.vy>0))continue;
@@ -441,16 +453,24 @@ function coast(m){
     if(q.x<q.r){q.x=q.r;q.vx=Math.abs(q.vx)}else if(q.x>AW-q.r){q.x=AW-q.r;q.vx=-Math.abs(q.vx)}
     if(q.y<q.r){q.y=q.r;q.vy=Math.abs(q.vy)}else if(q.y>AW-q.r){q.y=AW-q.r;q.vy=-Math.abs(q.vy)}
   }
-  const f=m.draw?null:m.f[m.winner];
+  const f=w<0?null:m.f[w];
   if(!f||!(f.hp>0)||!(f.r>0))return;
+  if(f.flash>0)f.flash-=DT;
+  if(f.shieldT>0)f.shieldT-=DT;
+  if(f.slowT>0)f.slowT-=DT;
+  if(f.stunT>0){f.stunT-=DT;return}                       // frozen: it thaws first, as in the fight
   if(f.vx*f.vx+f.vy*f.vy<1&&f.speed>1){const a=Math.random()*6.2832;f.vx=Math.cos(a)*f.speed;f.vy=Math.sin(a)*f.speed}   // one that was standing still sets off
-  f.kx=(f.kx||0)*.9;f.ky=(f.ky||0)*.9;
-  f.x+=(f.vx+f.kx)*DT;f.y+=(f.vy+f.ky)*DT;
-  if(f.x<f.r){f.x=f.r;f.vx=Math.abs(f.vx);m.events.push({k:'wall',x:0,y:f.y,nx:1,ny:0,i:f.i})}
-  else if(f.x>AW-f.r){f.x=AW-f.r;f.vx=-Math.abs(f.vx);m.events.push({k:'wall',x:AW,y:f.y,nx:-1,ny:0,i:f.i})}
-  if(f.y<f.r){f.y=f.r;f.vy=Math.abs(f.vy);m.events.push({k:'wall',x:f.x,y:0,nx:0,ny:1,i:f.i})}
-  else if(f.y>AW-f.r){f.y=AW-f.r;f.vy=-Math.abs(f.vy);m.events.push({k:'wall',x:f.x,y:AW,nx:0,ny:-1,i:f.i})}
-  f.ang+=(f.spin||0)*(f.spdMul||1)*(f.dir||1)*DT;
+  let sl=f.slowT>0?.6:1;
+  try{const H=BEHAVE[f.key];if(H&&H.fast){const k=H.fast(f);if(k>0&&k<5)sl*=k}}catch(e){}
+  f.kx=f.kx||0;f.ky=f.ky||0;
+  f.x+=(f.vx*sl+f.kx)*DT;f.y+=(f.vy*sl+f.ky)*DT;
+  if(f.x<f.r){f.x=f.r;f.vx=Math.abs(f.vx);if(f.kx<0)f.kx=-f.kx;m.events.push({k:'wall',x:0,y:f.y,nx:1,ny:0,i:f.i})}
+  else if(f.x>AW-f.r){f.x=AW-f.r;f.vx=-Math.abs(f.vx);if(f.kx>0)f.kx=-f.kx;m.events.push({k:'wall',x:AW,y:f.y,nx:-1,ny:0,i:f.i})}
+  if(f.y<f.r){f.y=f.r;f.vy=Math.abs(f.vy);if(f.ky<0)f.ky=-f.ky;m.events.push({k:'wall',x:f.x,y:0,nx:0,ny:1,i:f.i})}
+  else if(f.y>AW-f.r){f.y=AW-f.r;f.vy=-Math.abs(f.vy);if(f.ky>0)f.ky=-f.ky;m.events.push({k:'wall',x:f.x,y:AW,nx:0,ny:-1,i:f.i})}
+  f.kx*=KICK_KEEP;f.ky*=KICK_KEEP;
+  f.ang+=(f.spin||0)*(f.spdMul||1)*(f.dir||1)*(f.slowT>0?.6:1)*DT;
+  if(typeof f.aim==='number'){let d=Math.atan2(f.vy,f.vx)-f.aim;d=Math.atan2(Math.sin(d),Math.cos(d));f.aim+=Math.max(-3.5*DT,Math.min(3.5*DT,d))}
 }
 function frame(ts){
   const dt=Math.min(.05,(ts-last)/1000||0);last=ts;

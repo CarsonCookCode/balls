@@ -27,10 +27,13 @@ function mark(file, from, secs) {
   let flash = -1;
   for (let i = 0; i + 16 <= v.length; i += 16) { let s = 0; for (let k = 0; k < 16; k++) s += v[i + k]; if (s / 16 > 170) { flash = from + i / 16 / FPS; break; } }
   const a = raw(['-i', file, '-vn', '-af', `${AUDIO},atrim=start=${from}:duration=${secs},asetpts=PTS-STARTPTS`, '-ac', '1', '-f', 's16le', '-']), step = 16, dt = step / 16000;   // 1 ms
-  let beep = -1; const loud = [];
-  for (let i = 0; i + step * 2 <= a.length; i += step * 2) { let s = 0; for (let k = 0; k < step; k++) { const x = a.readInt16LE(i + k * 2); s += x * x; } loud.push(Math.sqrt(s / step)); }
-  // the beep is a loud square wave that lasts tens of milliseconds: far louder, for longer, than anything in the game's mix
-  for (let i = 0; i + 30 < loud.length; i++) if (loud[i] > 9000 && loud[i + 10] > 9000 && loud[i + 20] > 9000 && loud[i + 30] > 7000) { beep = from + i * dt; break; }
+  let beep = -1; const loud = [], zc = [];
+  for (let i = 0; i + step * 2 <= a.length; i += step * 2) { let s = 0; for (let k = 0; k < step; k++) { const x = a.readInt16LE(i + k * 2); s += x * x; } loud.push(Math.sqrt(s / step)); let n = 0; for (let k = 1; k < step; k++) if ((a.readInt16LE(i + k * 2) < 0) !== (a.readInt16LE(i + k * 2 - 2) < 0)) n++; zc.push(n); }
+  // the beep is a loud 2000 Hz square wave that lasts tens of milliseconds: far louder, for longer, than anything in the
+  // game's mix. Since Build 106 the video also has an announcer, whose voice is as loud for as long, so the pitch is
+  // checked too: a 2000 Hz tone crosses zero about four times in each millisecond, a voice once or twice.
+  const tone = i => { let n = 0; for (let k = 0; k <= 30; k++) if (zc[i + k] >= 3 && zc[i + k] <= 5) n++; return n >= 22; };
+  for (let i = 0; i + 30 < loud.length; i++) if (loud[i] > 9000 && loud[i + 10] > 9000 && loud[i + 20] > 9000 && loud[i + 30] > 7000 && tone(i)) { beep = from + i * dt; break; }
   return { flash, beep };
 }
 // Lines sound up with picture, cuts the marks off and writes an MP4.

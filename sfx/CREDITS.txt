@@ -10,3 +10,5 @@ From the Sonniss #GameAudioGDC bundle (sonniss.com/gameaudiogdc), used under its
 
 From Kenney (www.kenney.nl):
 Packs used: Impact Sounds, RPG Audio, Interface Sounds, UI Audio, Digital Audio, Sci-fi Sounds, Casino Audio.
+
+The announcer in the daily videos (voice.mp3): spoken by the Kokoro-82M text-to-speech model (hexgrad, Apache License 2.0), voice "bm_george". Built by tools/voice-build.js --from a folder of its clips.

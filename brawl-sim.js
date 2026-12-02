@@ -75,6 +75,7 @@ const lvNum=v=>+v.toFixed(1);                            // a number for an upgr
 // class's mechanic reads and steers) and the kick (kx, ky: whatever is over or under that speed). push() adds an
 // impulse to the sum and splits it again so the cruise points the way the fighter is really going; each step the kick
 // keeps KICK_KEEP of itself. Never add to vx, vy to throw a fighter: call m.push, m.shove or m.knock.
+const KNIGHT_REACH=54;
 const KICK=235,KICK_KEEP=.93,KICK_MAX=430;
 // A weapon is this thick each side of its line (its picture is about that wide), and it is SOLID: it stops on the
 // rival's surface. The user: "sometimes a sword or weapon does like through the player or just too far into the player
@@ -101,7 +102,7 @@ const WEAPON_HALF=2.5;
 // The rest are within about 1 of their line, but for the Knight's cross-guard and the Pirate's hilt, which are not blades.
 // dmg is the class's one damage dial: everything the class does scales from it, so the balance test can tune a single number.
 const FIGHTERS={
-  blade:  {name:'Knight',     color:'#ff6a4d',hp:100,speed:170,spin:5.0,dmg:25.16,long:0.041,long3:0.101,  cd:.35,arms:[{a:0,l:36}],desc:'A long sword that never stops spinning.',sig:['Greatsword','A longer sword that hits harder']},
+  blade:  {name:'Knight',     color:'#ff6a4d',hp:100,speed:170,spin:5.0,dmg:26.43,long:0.047,long3:0.046,  cd:.35,arms:[{a:0,l:36}],desc:'A long sword that never stops spinning.',sig:['Greatsword','A slightly longer sword that hits much harder']},
   mace:   {name:'Ogre',       color:'#ffb23e',hp:100,speed:150,spin:3.2,dmg:38.54,long:0.006,long3:0.048,  cd:.6, arms:[{a:0,l:34,head:4.5,hs:[.62,0,.868,0]}],desc:'Slow and heavy. One hit really hurts.',sig:['Great club','A bigger, heavier club']},
   spikes: {name:'Urchin',     color:'#7ddc5a',hp:100,speed:215,spin:0,  dmg:17.21,long:0.076,long3:0.114,  cd:.3, arms:[],desc:'No weapon. Its whole body hurts to touch.',sig:['Longer spines','Its touch hurts 30% more']},
   blaster:{name:'Gunner',     color:'#38c6ff',hp:100,speed:160,spin:0,  dmg:11.31,long:0.033,long3:0.064, cd:1,  arms:[],desc:'Fires a shot at its rival, again and again.',sig:['Rapid fire','Shoots 30% faster']},
@@ -241,6 +242,9 @@ function canTake(b,id){
   for(const x of b.ups)if(x===id)n++;
   if(n>=U.max)return false;
   if(U.needsArm&&!(FIGHTERS[b.key].arms.length||b.p.blade))return false;
+  // a Knight whose sword is at (or within a sixth of) its greatest length is not offered more reach it could not use,
+  // unless it carries extra blades, which Long reach still lengthens (see KNIGHT_REACH)
+  if(id==='reach'&&b.key==='blade'&&!b.p.blade&&36*(1+.3*(b.p.reach||0))*(1+.12*(b.p.sig||0))>=KNIGHT_REACH-6)return false;
   if(U.only&&!U.only(b))return false;
   return true;
 }
@@ -499,7 +503,11 @@ function createMatch(A,B,seed){
     const other=i?A:B,key=b0.key==='mimic'&&other.key!=='mimic'&&FIGHTERS[other.key]?other.key:b0.key,b=key===b0.key?b0:Object.assign({},b0,{key});
     const D=FIGHTERS[key],P=b.p||{},sig=P.sig||0,a=rnd()*6.283,spd=effSpd(b),sp=D.speed*spd,hp=effHp(b)*LEN,reach=1+.3*(P.reach||0);
     const arms=D.arms.map(o=>({a:o.a,l:o.l*reach,head:(o.head||0)*(o.hs?reach:1),hs:o.hs||null,dmg:D.dmg*(o.d||1),extra:0,rate:o.rate||1}));
-    if(key==='blade')for(const o of arms){o.l*=1+.4*sig;o.dmg*=1+.12*sig}
+    // The Knight's sword never grows past half again its first length (54), whatever is stacked on it. Until Build 109
+    // each Greatsword made it 40% longer and Long reach 30% more on top: up to 127, half the arena. The user: "change the
+    // knights sword. It should be skinnier and cooler. And shouldn't get that big ever." Greatsword is now a little more
+    // reach (12%) and a good deal more damage (20%, was 12%).
+    if(key==='blade')for(const o of arms){o.l=Math.min(KNIGHT_REACH,o.l*(1+.12*sig));o.dmg*=1+.2*sig}
     if(key==='mace')for(const o of arms){o.l*=1+.1*sig;o.head*=1+.1*sig;o.dmg*=1+.2*sig}
     if(key==='twin')for(let k=0;k<sig;k++)arms.push({a:[Math.PI/2,Math.PI*1.5,Math.PI/4][k],l:24*reach,head:0,dmg:D.dmg,extra:0,rate:1});
     const slots=key==='twin'?[2.2,5.3,.9]:D.arms.length===1?[Math.PI,Math.PI/2,Math.PI*1.5]:D.arms.length===2?[Math.PI/2,Math.PI*1.5,Math.PI/4]:[0,Math.PI,Math.PI/2];

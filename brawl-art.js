@@ -322,7 +322,7 @@ void main(){
   // ---- weapons ----
   // name -> [width, height] of its picture. Every picture was made at 170 pixels of reach, with a tenth of that
   // behind the grip.
-  const STRIPS={sword2:[194,102],sword1:[194,84],axe2:[194,176],bat:[194,52],dagger:[194,68],knife:[194,68],scythe:[194,254],cutlass:[194,92],tentacle:[194,124],spear:[194,32],wrench:[194,74],crystal:[194,186],hammer:[194,156],rifle:[194,226],clock:[194,40],pincer:[194,116],yoyo:[96,96],ballr:[96,96],ballb:[96,96],
+  const STRIPS={sword3:[194,66],sword2:[194,102],sword1:[194,84],axe2:[194,176],bat:[194,52],dagger:[194,68],knife:[194,68],scythe:[194,254],cutlass:[194,92],tentacle:[194,124],spear:[194,32],wrench:[194,74],crystal:[194,186],hammer:[194,156],rifle:[194,226],clock:[194,40],pincer:[194,116],yoyo:[96,96],ballr:[96,96],ballb:[96,96],
     katana:[194,52],staff:[194,114],axe:[194,144],trident:[194,136],raygun:[194,208],cleaver:[194,104],cane:[194,108],arrow:[194,76],bow:[194,122],boomerang:[194,130]};         // the last ten: Build 91, drawn by brawl-parts.js
   // PARTS (Build 92): the rest of what fighters carry and wear, drawn by brawl-parts.js. These are small and many, so
   // each says its own scale and they are fetched only for a fight that needs them (USES), never all at the start:
@@ -359,7 +359,10 @@ void main(){
   // loose parts: drawn at the arm's tip, r arena units in radius; string = a string runs to it from the ball
   const LOOSE={yoyo:{r:6.6,string:true},ballr:{r:5.2},ballb:{r:5.2}};
   // which picture each fighter's arm is; EXTRA is the blade an upgrade adds; GUN is the Gunner's barrel
-  const HELD={blade:'sword2',mace:'bat',leech:'dagger',twin:'knife',fury:'axe2',necro:'scythe',pirate:'cutlass',octopus:'tentacle',spartan:'spear',engineer:'wrench',crystal:'crystal',smith:'hammer',clock:'clock',crab:'pincer'};
+  // The Knight's sword is sword3 since Build 109: a slim longsword made for the game (bright ridged steel, a gold guard,
+  // a ruby in the cross). The user: "change the knights sword. It should be skinnier and cooler." Before it was sword2,
+  // a library two-hander broadened to read at fight size; that picture is still in art/weapons.
+  const HELD={blade:'sword3',mace:'bat',leech:'dagger',twin:'knife',fury:'axe2',necro:'scythe',pirate:'cutlass',octopus:'tentacle',spartan:'spear',engineer:'wrench',crystal:'crystal',smith:'hammer',clock:'clock',crab:'pincer'};
   // the picture for one of a fighter's arms
   const pick=(f,A)=>A.extra?'sword1':f.key==='yoyo'?'yoyo':f.key==='jester'?(A.a?'ballb':'ballr'):HELD[f.key];
   const strips={};

@@ -39,8 +39,8 @@
   const VOICE_V=3,VOICE_GAIN=.85;
   // Build 108, the user: "for now remove all the voices". The announcer is switched off here; its files and code stay.
   const VOICE_ON=false;
-  // the grinder strip under the arena (brawl-grinder.js), there until the ending's words take its place
-  const STRIP_X=70,STRIP_Y=1506;
+  // (Build 108 put a strip of machinery under the arena, a box ground into grains, as an "attention keeper"; the user on
+  // seeing it: "The grinder looks stupid." It is gone since Build 109, and the space under the arena is empty again.)
   // The first WARM seconds of that opening hold are a rehearsal: the round is played ahead and each of this file's own
   // screens is drawn once, all of it cut off afterwards. Anything drawn for the first time costs a late frame (measured:
   // 0.14 s at the first banner, 0.12 s at the first blow, 0.1 s at the crown), and this way none of them is on camera.
@@ -248,7 +248,6 @@
     // the rehearsal (cut off afterwards) draws each of this file's screens once, so none is drawn for the first time on camera
     drawHud(warming()?(frames%3)/2:state==='rec'&&plan?(lead>0?0:(intro-plan.ui)/UI_IN):1);
     drawArenaBox();
-    try{if(typeof Grinder!=='undefined')Grinder.draw(c,STRIP_X,STRIP_Y,state==='ending'?1-endT/.3:1)}catch(e){failNote=failNote||String(e&&e.message||e)}
     if(warming()){const k=frames%6;if(k<2)drawBand(['ROUND 2','FINAL ROUND'][k],'',1,AY+AS/2);else if(k<4){drawCrownRide(1,k-2);drawOutro(1,k-2)}}
     else if(state==='rec'&&lead<=0&&sting>0)drawBand(stingText,'',Math.min((stingLen-sting)/.14,sting/.12),AY+AS/2);
     if(state==='ending'){drawCrownRide(endT);drawOutro(endT)}
@@ -379,7 +378,6 @@
         makeRecorder();
         state='rec';
         lead=api.clap?CLAP_LEAD:0;sting=0;plan=makePlan();intro=0;
-        try{if(typeof Grinder!=='undefined')Grinder.reset([duel.a.color,duel.b.color])}catch(e){}
       }
       if(!inDuel){if(state==='ending')stop();else cancel();return}
       dt=dt>0&&dt<.25?dt:1/60;
@@ -408,7 +406,6 @@
         if(api.clap&&!clapped2&&endT>=CROWN+TAIL_AT){clapped2=true;beep()}
         if(endT>=CROWN+(api.clap?CLAP_TAIL:0)){drawFrame();secs+=dt;stop();return}
       }
-      try{if(typeof Grinder!=='undefined'&&(state==='ending'||lead<=0))Grinder.step(dt)}catch(e){}
       drawFrame();
       secs+=dt;
     }catch(e){

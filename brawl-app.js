@@ -1,5 +1,5 @@
 // ---------- Page ----------
-const BUILD='Build 106';   // bump on every deploy so the phone shows which version is loaded
+const BUILD='Build 107';   // bump on every deploy so the phone shows which version is loaded
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -719,13 +719,20 @@ function apart(a,b){
   const ha=hueOf(a.color),hb=hueOf(b.color),gap=ha<0||hb<0?(ha<0&&hb<0?0:180):Math.min(Math.abs(ha-hb),360-Math.abs(ha-hb));
   if(gap<70)b.color=ha>=150&&ha<=300?'#e0662b':'#3f8fd1';
 }
+const DUEL_LONG=2;
 function startDuel(){
   const r=duelPair();
   if(!boardReady()||r.length<2)return;
   audioOn();
   const da=rebuild(r[0].e),db=rebuild(r[1].e);
   apart(da,db);
-  da.lv=db.lv=Math.min(r[0].cleared,r[1].cleared)+1;      // the duel is fought as on the highest rung both of them stood on (longer fights higher up)
+  // The duel is fought as on the highest rung both of them stood on (longer fights higher up), and then at DUEL_LONG times
+  // that health. Two fighters who have both climbed hit far harder than a house rival of the same rung: a round between
+  // a 17-rung Gunner and a 17-rung Ninja lasted 9 seconds. The user, on that video: "This fight is too short. How can we
+  // make these type of fights naturally longer. Should be like twice as long maybe." Measured over 66 pairs of climbed
+  // fighters: 13.6 s a round before, 25 s at twice the health. (Build 107. The rung is only how the rules are told the
+  // health: see lenOf in brawl-sim.js.)
+  da.lv=db.lv=Math.round((lenOf(Math.min(r[0].cleared,r[1].cleared)+1)*DUEL_LONG-1)/LV_GROW)+1;
   duel={a:da,b:db,you:r[0].you?0:r[1].you?1:-1,who:[owner(r[0]),owner(r[1])],score:[0,0],round:1,done:false};
   mode='duel';duelRound();
   log('duel',{a:logBuild(duel.a),b:logBuild(duel.b),who:duel.who,you:duel.you,rec:window.Broadcast&&Broadcast.stats&&Broadcast.stats().state!=='idle'?1:0});

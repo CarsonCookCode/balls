@@ -3,12 +3,16 @@
 //
 //   node tools/voice-build.js [--voice "Microsoft David Desktop"] [--rate -1] [--style deep] [--out sfx]
 //   node tools/voice-build.js --try "Gunner|versus|Ninja|Round one" --out some/folder     one short file per voice and style, to listen to
+//   node tools/voice-build.js --pack kenney [--style gritty]      the round calls from Kenney's Voiceover Pack: Fighter (a person, CC0):
+//                                                                 round1, round2, decider ("Final round"), fight, winner; no fighter names
+//   node tools/voice-build.js --mix out.mp3 --style gritty a.wav b.ogg ...   a few clips end to end in one file, to listen to
 //
 // The lines: every fighter's name (by its key), "versus", "Round one", "Round two", "Decider".
 // The voice is one of the speech voices installed with Windows (System.Speech), reshaped with ffmpeg by --style:
 //   plain   as Windows speaks it
 //   deep    lower (11%) and a touch slower: an older, heavier voice
 //   deeper  lower still (17%)
+//   gritty  a little lower, driven into soft distortion, with a short slap of echo: a rougher, arena sound
 // Claude cannot hear, so which of these sounds right is the user's call. Any other source of clips works too: put a
 // 44.1 kHz mono WAV per line in a folder, named <id>.wav, and pass --from that/folder.
 const fs = require('fs'), os = require('os'), path = require('path'), cp = require('child_process');
@@ -19,6 +23,7 @@ const STYLES = {
   plain: '',
   deep: 'asetrate=' + RATE + '*0.89,aresample=' + RATE + ',atempo=1.05,bass=g=3:f=110',
   deeper: 'asetrate=' + RATE + '*0.83,aresample=' + RATE + ',atempo=1.1,bass=g=3:f=110',
+  gritty: 'asetrate=' + RATE + '*0.92,aresample=' + RATE + ',atempo=1.04,bass=g=5:f=130,highpass=f=70,volume=9dB,asoftclip=type=tanh,treble=g=3:f=2800,apad=pad_dur=0.16,aecho=0.85:0.55:42|88:0.26|0.13',
 };
 function lines() {
   const { load } = require('./loadbrawl');
@@ -46,7 +51,7 @@ function speakAll(list, voice, rate, dir) {
 // one clip: silence trimmed from both ends, reshaped, as raw 16-bit samples
 function clip(file, style) {
   const trim = 'silenceremove=start_periods=1:start_threshold=-46dB:start_silence=0.01', af = [trim, 'areverse', trim, 'areverse'].concat(STYLES[style] ? [STYLES[style]] : []).join(',');
-  const r = cp.spawnSync('ffmpeg', ['-v', 'error', '-i', file, '-af', af, '-ar', String(RATE), '-ac', '1', '-f', 's16le', '-'], { maxBuffer: 1 << 26 });
+  const r = cp.spawnSync('ffmpeg', ['-v', 'error', '-i', file, '-af', 'aresample=' + RATE + ',' + af, '-ar', String(RATE), '-ac', '1', '-f', 's16le', '-'], { maxBuffer: 1 << 26 });
   if (r.status !== 0 || !r.stdout.length) throw new Error('ffmpeg failed on ' + file + ': ' + String(r.stderr).slice(0, 300));
   return new Int16Array(r.stdout.buffer, r.stdout.byteOffset, r.stdout.length >> 1);
 }
@@ -71,8 +76,17 @@ function mp3(samples, file, tmp) {
 }
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'duel-king-voice-'));
 try {
-  const tryLine = arg('try', '');
-  if (tryLine) {
+  const tryLine = arg('try', ''), KENNEY = { round1: 'round_1.ogg', round2: 'round_2.ogg', decider: 'final_round.ogg', fight: 'fight.ogg', winner: 'winner.ogg' };
+  if (arg('mix', '')) {
+    const files = process.argv.slice(process.argv.indexOf('--mix') + 2).filter((f, i, a) => !f.startsWith('--') && !(i && a[i - 1].startsWith('--'))), style = arg('style', 'plain');
+    const j = join(files.map(f => clip(f, style)), files.map(() => .32)); mp3(j.out, path.resolve(arg('mix', '')), tmp); console.log(path.basename(arg('mix', '')) + '  ' + (j.out.length / RATE).toFixed(1) + ' s  (' + style + ')');
+  } else if (arg('pack', '') === 'kenney') {
+    const dir = arg('dir', 'C:/repos/balls-audio-library/kenney/voiceover-pack-fighter/Audio'), out = path.resolve(arg('out', path.join(ROOT, 'sfx'))), style = arg('style', 'plain'), ids = Object.keys(KENNEY);
+    const j = join(ids.map(id => clip(path.join(dir, KENNEY[id]), style))), v = {}; ids.forEach((id, i) => { v[id] = j.at[i]; });
+    mp3(j.out, path.join(out, 'voice.mp3'), tmp);
+    fs.writeFileSync(path.join(out, 'voice.json'), JSON.stringify({ made: new Date().toISOString().slice(0, 10), source: 'Kenney Voiceover Pack: Fighter (CC0), ' + style, v }));
+    console.log(ids.map(id => id + ' ' + v[id][1] + 's').join(', ') + ' -> ' + path.join(out, 'voice.mp3') + ' (' + style + ')');
+  } else if (tryLine) {
     // a few voices and styles saying one line, paced like the video's intro
     const out = path.resolve(arg('out', '.')), words = tryLine.split('|').map((t, i) => ['w' + i, t.trim()]); fs.mkdirSync(out, { recursive: true });
     for (const voice of (arg('voices', 'Microsoft David Desktop,Microsoft Mark')).split(',')) {

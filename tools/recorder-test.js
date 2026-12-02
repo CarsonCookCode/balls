@@ -154,7 +154,7 @@ const expectFrozen = (0.45 + 0.8 * (rounds - 1)) / 0.0167;      // the short hol
 assert(sawZero && Math.abs(frozen - expectFrozen) < 14, 'held at the start and for each later round call: ' + frozen + ' frames, expected about ' + Math.round(expectFrozen));
 for (const s of ['VS', 'ROUND 1', 'ROUND 2', 'FINAL', 'is today’s Duel King', 'EXAMPLE.TEST/BALLS'])
   assert(T.has(s), 'frame text drawn: ' + s + ' (have ' + [...T].slice(0, 40).join(' | ') + ')');
-if (rounds === 3) assert(T.has('DECIDER'), 'third round is announced');
+if (rounds === 3) assert(T.has('FINAL ROUND'), 'third round is announced');
 assert(g.recorders.length === 1 && g.recorders[0].starts === 1 && g.recorders[0].stops === 1, 'recorder started once and stopped once');
 assert(g.captures[0] === 60 && g.recorders[0].opts.videoBitsPerSecond === 8000000 && g.recorders[0].opts.mimeType === 'video/webm;codecs=vp9,opus', 'capture and recorder options: ' + JSON.stringify([g.captures, g.recorders[0].opts]));
 assert(st.frames > 400 && st.frames >= frames1 - 3, 'a video frame for every page frame: ' + st.frames + ' of ' + frames1);

@@ -36,7 +36,7 @@
   const START_HOLD=.45,UI_IN=.45,STING=.8,KO_SLOW=.22,KO_HOLD=.8,CROWN=3.4,CLAP_LEAD=2.6,CLAP_AT=2.1,CLAP_LEN=.13,CLAP_TAIL=1.2,TAIL_AT=.3;
   // the announcer: sfx/voice.mp3 holds every line end to end and sfx/voice.json says where each starts (tools/voice-build.js).
   // Without those files the video is the same, only silent where the voice would be.
-  const VOICE_V=2,VOICE_GAIN=1;
+  const VOICE_V=3,VOICE_GAIN=.85;
   // The first WARM seconds of that opening hold are a rehearsal: the round is played ahead and each of this file's own
   // screens is drawn once, all of it cut off afterwards. Anything drawn for the first time costs a late frame (measured:
   // 0.14 s at the first banner, 0.12 s at the first blow, 0.1 s at the crown), and this way none of them is on camera.
@@ -149,7 +149,7 @@
     Orn.shield(c,540,L(262,292),L(58,44),'VS');
     if(e<=0)return;
     c.globalAlpha=e;
-    const label=duel.done?'FINAL':duel.round>=3?'DECIDER':'ROUND '+duel.round;
+    const label=duel.done?'FINAL':duel.round>=3?'FINAL ROUND':'ROUND '+duel.round;
     spaced(label,540,472,34,3,{fill:SUN,stroke:EDGE_C,lw:8,maxW:330});
     c.globalAlpha=1;
   }
@@ -175,7 +175,7 @@
     if(!f||!(f.hp>0))return;
     const a=typeof lerpA==='number'?clamp01(lerpA):1,dx=f.px===undefined?0:f.x-f.px,dy=f.py===undefined?0:f.y-f.py,far=dx*dx+dy*dy>900;
     const s=AS/AW,bx=AX+(far?f.x:f.x-dx*(1-a))*s,by=AY+(far?f.y:f.y-dy*(1-a))*s,R=f.r*s,p=clamp01(t/.4),e=1-(1-p)*(1-p);
-    const cw=R*1.5,ch=cw*.8,top=Math.max(AY+46,by-R-ch*.68),drop=(1-e)*240;
+    const cw=R*1.5,ch=cw*.8,top=by-R-ch*.68,drop=(1-e)*240;      // always on the ball: against the top wall it stands up over the wall, it does not slide down over the emblem
     const pic=crownImg&&crownImg.complete&&crownImg.naturalWidth>0;
     if(pic){
       c.save();c.globalAlpha=clamp01(t/.15);c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=12;c.shadowOffsetY=5;
@@ -184,9 +184,12 @@
     }else drawCrownShape(bx,top+ch*.55-drop,46);
     const lbl=String(f.label||'').toUpperCase();
     if(lbl){
-      const ly=(by-R-30)*(1-e)+(top-20)*e,half=lbl.length*12+10;
-      c.letterSpacing='2px';
-      try{text(lbl,Math.min(AX+AS-half,Math.max(AX+half,bx)),Math.max(AY+18,ly),31,420,{fill:PAPER,stroke:'rgba(0,0,0,.78)',lw:10,weight:700})}finally{c.letterSpacing='0px'}
+      // the name rides above the crown; where there is no room for it under the top wall it fades (the winner is named under the arena too)
+      const ly=(by-R-30)*(1-e)+(top-20)*e,half=lbl.length*12+10,room=clamp01((ly-(AY+6))/26);
+      if(room>0){
+        c.letterSpacing='2px';c.globalAlpha=room;
+        try{text(lbl,Math.min(AX+AS-half,Math.max(AX+half,bx)),ly,31,420,{fill:PAPER,stroke:'rgba(0,0,0,.78)',lw:10,weight:700})}finally{c.letterSpacing='0px';c.globalAlpha=1}
+      }
     }
   }
   function drawOutro(t,who){
@@ -241,7 +244,7 @@
     // the rehearsal (cut off afterwards) draws each of this file's screens once, so none is drawn for the first time on camera
     drawHud(warming()?(frames%3)/2:state==='rec'&&plan?(lead>0?0:(intro-plan.ui)/UI_IN):1);
     drawArenaBox();
-    if(warming()){const k=frames%6;if(k<2)drawBand(['ROUND 2','DECIDER'][k],'',1,AY+AS/2);else if(k<4){drawCrownRide(1,k-2);drawOutro(1,k-2)}}
+    if(warming()){const k=frames%6;if(k<2)drawBand(['ROUND 2','FINAL ROUND'][k],'',1,AY+AS/2);else if(k<4){drawCrownRide(1,k-2);drawOutro(1,k-2)}}
     else if(state==='rec'&&lead<=0&&sting>0)drawBand(stingText,'',Math.min((stingLen-sting)/.14,sting/.12),AY+AS/2);
     if(state==='ending'){drawCrownRide(endT);drawOutro(endT)}
     // the sync mark: a white square in the corner for the same few moments the beep sounds (cut off afterwards)
@@ -273,10 +276,14 @@
       src.start(ac.currentTime,Math.max(0,v[0]-.03),v[1]+.08);
     }catch(e){}
   }
-  // when each word of the opening is said (the first name, "versus", the second name) and when the bars come in (ui)
+  // The opening. With a voice that can say the fighters' names (a clip per fighter): the first name, "versus", the
+  // second name, and the bars come in (ui) once they are said. With an announcer who only calls rounds (Build 107: a
+  // person, from Kenney's Voiceover Pack: Fighter; the user liked how a fighting game calls "Round 1" and found the
+  // made voice "meh"): "Round one" as the video starts, the names large for a second and a half.
   function makePlan(){
+    if(!(voiceLen(duel.a.key)>0&&voiceLen(duel.b.key)>0))return {named:false,ui:1.5,said:0};
     const la=voiceLen(duel.a.key)||.6,lv=voiceLen('versus')||.5,lb=voiceLen(duel.b.key)||.6,a=.12,v=a+la+.08,b=v+lv+.08;
-    return {a,v,b,ui:Math.max(1.5,b+lb+.2),said:0};
+    return {named:true,a,v,b,ui:Math.max(1.5,b+lb+.2),said:0};
   }
   // ----- recording -----
   function setSpeed(v){
@@ -372,14 +379,17 @@
       dt=dt>0&&dt<.25?dt:1/60;
       try{const now=performance.now();if(prevT&&now-prevT>30&&slow.length<200)slow.push([+(secs-(api.clap?CLAP_LEAD:0)).toFixed(2),Math.round(now-prevT)]);prevT=now}catch(e){}
       if(state==='rec'){
-        if(duel.round!==lastRound){lastRound=duel.round;sting=stingLen=STING;stingText=duel.round>=3?'DECIDER':'ROUND '+duel.round;speak(duel.round>=3?'decider':'round'+duel.round)}
+        if(duel.round!==lastRound){lastRound=duel.round;sting=stingLen=STING;stingText=duel.round>=3?'FINAL ROUND':'ROUND '+duel.round;speak(duel.round>=3?'decider':'round'+duel.round)}
         if(lead>0){lead-=dt;setSpeed(0);if(!clapped&&secs>=CLAP_AT){clapped=true;beep()}}
         else{
           // the opening: the voice names the two over the first moments of the fight, which is held only for START_HOLD
           if(plan&&intro<plan.ui+UI_IN+.1){
-            if(plan.said<1&&intro>=plan.a){plan.said=1;speak(duel.a.key)}
-            if(plan.said<2&&intro>=plan.v){plan.said=2;speak('versus')}
-            if(plan.said<3&&intro>=plan.b){plan.said=3;speak(duel.b.key)}
+            if(!plan.named){if(plan.said<1&&intro>=.02){plan.said=1;speak('round1')}}
+            else{
+              if(plan.said<1&&intro>=plan.a){plan.said=1;speak(duel.a.key)}
+              if(plan.said<2&&intro>=plan.v){plan.said=2;speak('versus')}
+              if(plan.said<3&&intro>=plan.b){plan.said=3;speak(duel.b.key)}
+            }
             intro+=dt;
           }
           if(intro<START_HOLD)setSpeed(0);
@@ -387,6 +397,7 @@
           else setSpeed(deciding()&&(typeof overFor!=='number'||overFor<KO_HOLD)?KO_SLOW:1);
         }
       }else{
+        if(endT<.3&&endT+dt>=.3)speak('winner');
         endT+=dt;setSpeed(1);
         if(api.clap&&!clapped2&&endT>=CROWN+TAIL_AT){clapped2=true;beep()}
         if(endT>=CROWN+(api.clap?CLAP_TAIL:0)){drawFrame();secs+=dt;stop();return}

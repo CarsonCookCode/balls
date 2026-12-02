@@ -1,5 +1,5 @@
 // ---------- Page ----------
-const BUILD='Build 109';   // bump on every deploy so the phone shows which version is loaded
+const BUILD='Build 110';   // bump on every deploy so the phone shows which version is loaded
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -756,10 +756,15 @@ const card=(id,act,data,title,text,dot,tag)=>`<button type="button" class="card"
 // What an upgrade does, in words. Momentum's own line only says "fast fighters", so here it is worked out for the fighter
 // in hand: what it gives at that fighter's speed right now. (Kept in this file: a change to the rules files resets the ladder.)
 // adding = the card offers one more copy; mine = it is the player's own fighter.
+// Numbers a player reads. Nine upgrades follow the rung (LV_GROW in brawl-sim.js), which turned their wording into "13.6%
+// of your health" and "the first 6.6 seconds". The user: "some upgrades are now really weird numbers that feel arbitrary we
+// should at least make them seem more normal". So for those nine what is shown is rounded: a whole number from 5 up, the
+// nearest half below that. The rules keep the exact value: this is wording only, and not in a rules file.
+const plainNums=t=>String(t).replace(/\d+\.\d+/g,x=>{const v=+x;return String(v>=5?Math.round(v):Math.max(.5,Math.round(v*2)/2))});
 function upLine(b,id,adding,mine){
   // the numbers of some upgrades follow the rung (fights are longer higher up: LV_GROW in brawl-sim.js), so the words
   // are for the rung of the fight in hand, or of the next one when an upgrade is being chosen
-  if(id!=='momentum')return upText(b,id,run&&run.st&&!run.st.over?run.st.rung+(run.st.choice?1:0):1);
+  if(id!=='momentum'){const t=upText(b,id,run&&run.st&&!run.st.over?run.st.rung+(run.st.choice?1:0):1);return id!=='sig'&&UPGRADES[id]&&UPGRADES[id].at?plainNums(t):t}
   const n=b.ups.filter(x=>x==='momentum').length+(adding?1:0),sp=FIGHTERS[b.key].speed*effSpd(b),k=Math.min(.5,Math.max(0,1.1*(sp/170-1))),pct=Math.round(k*n*100),top=50*n;
   const who=mine?(n>1?'With two, yours':'Yours'):(n>1?'With two, this one':'This one');
   if(pct<1){

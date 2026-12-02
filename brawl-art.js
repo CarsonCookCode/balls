@@ -322,7 +322,7 @@ void main(){
   // ---- weapons ----
   // name -> [width, height] of its picture. Every picture was made at 170 pixels of reach, with a tenth of that
   // behind the grip.
-  const STRIPS={sword3:[194,66],sword2:[194,102],sword1:[194,84],axe2:[194,176],bat:[194,52],dagger:[194,68],knife:[194,68],scythe:[194,254],cutlass:[194,92],tentacle:[194,124],spear:[194,32],wrench:[194,74],crystal:[194,186],hammer:[194,156],rifle:[194,226],clock:[194,40],pincer:[194,116],yoyo:[96,96],ballr:[96,96],ballb:[96,96],
+  const STRIPS={sword4:[194,58],sword3:[194,66],sword2:[194,102],sword1:[194,84],axe2:[194,176],bat:[194,52],dagger:[194,68],knife:[194,68],scythe:[194,254],cutlass:[194,92],tentacle:[194,124],spear:[194,32],wrench:[194,74],crystal:[194,186],hammer:[194,156],rifle:[194,226],clock:[194,40],pincer:[194,116],yoyo:[96,96],ballr:[96,96],ballb:[96,96],
     katana:[194,52],staff:[194,114],axe:[194,144],trident:[194,136],raygun:[194,208],cleaver:[194,104],cane:[194,108],arrow:[194,76],bow:[194,122],boomerang:[194,130]};         // the last ten: Build 91, drawn by brawl-parts.js
   // PARTS (Build 92): the rest of what fighters carry and wear, drawn by brawl-parts.js. These are small and many, so
   // each says its own scale and they are fetched only for a fight that needs them (USES), never all at the start:
@@ -364,7 +364,9 @@ void main(){
   // a library two-hander broadened to read at fight size; that picture is still in art/weapons.
   const HELD={blade:'sword3',mace:'bat',leech:'dagger',twin:'knife',fury:'axe2',necro:'scythe',pirate:'cutlass',octopus:'tentacle',spartan:'spear',engineer:'wrench',crystal:'crystal',smith:'hammer',clock:'clock',crab:'pincer'};
   // the picture for one of a fighter's arms
-  const pick=(f,A)=>A.extra?'sword1':f.key==='yoyo'?'yoyo':f.key==='jester'?(A.a?'ballb':'ballr'):HELD[f.key];
+  // the Extra blade is sword4 since Build 110 (the Knight's sword's plainer brother; it was sword1, a broad library blade,
+  // which the Emperor's guards still carry). The user: "make that sword slightly slimmer too".
+  const pick=(f,A)=>A.extra?'sword4':f.key==='yoyo'?'yoyo':f.key==='jester'?(A.a?'ballb':'ballr'):HELD[f.key];
   const strips={};
   // the picture strip for a weapon, once it has arrived; until then (and for a name with no picture) null, and the
   // arm is drawn in code as before
@@ -480,5 +482,5 @@ void main(){
     setTimeout(()=>{try{stone(224);roller()}catch(e){}},1400);
     setTimeout(()=>{plaque({save(){},restore(){},fillRect(){},drawImage(){}},0,0,1,1);for(const k of Object.keys(STRIPS))if(!PARTS[k])strip(k)},2200);
   }catch(e){}
-  return {ok:true,ball,rolling,pictureOf,size,drawBall,strip,drawHeld,drawLoose,drawAt,uses,register,use,pick,plaque,HELD,EXTRA:'sword1',GUN:'rifle'};
+  return {ok:true,ball,rolling,pictureOf,size,drawBall,strip,drawHeld,drawLoose,drawAt,uses,register,use,pick,plaque,HELD,EXTRA:'sword4',GUN:'rifle'};
 })();

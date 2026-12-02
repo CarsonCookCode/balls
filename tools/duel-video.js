@@ -64,6 +64,9 @@ async function openPage(chrome, profile, url) {
   const args = ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + profile, '--autoplay-policy=no-user-gesture-required', '--window-size=540,960', '--hide-scrollbars', '--mute-audio',
     '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-dev-shm-usage', 'about:blank'];
   if (process.env.CI) args.unshift('--no-sandbox');           // GitHub's runners do not allow Chrome's own sandbox; the only page opened is this repo's game
+  // Chrome 158 on Windows, started from an administrator's shell, starts itself again without those rights and the
+  // first process exits at once (seen 2026-12-02 as "Chrome exited (0)"), taking the DevTools address with it.
+  if (process.platform === 'win32') args.unshift('--do-not-de-elevate');
   const proc = cp.spawn(chrome, args, { stdio: ['ignore', 'ignore', 'pipe'] });
   let err = '';
   const ws = await new Promise((resolve, reject) => {

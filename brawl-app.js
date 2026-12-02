@@ -1,5 +1,5 @@
 // ---------- Page ----------
-const BUILD='Build 104';   // bump on every deploy so the phone shows which version is loaded
+const BUILD='Build 105';   // bump on every deploy so the phone shows which version is loaded
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -423,6 +423,35 @@ function endReplay(){
   begin(was.match,was.you,was.label,was.loud);
   showSpeed();render();
 }
+// After the knockout the rules stop (match.step does nothing more), which froze the survivor in mid-stride. The user,
+// about the video: "At the end of the fight the surviving player should still be bouncing around". So the page itself
+// carries the winner on: straight lines, off the walls, weapons still turning; shots in the air fly on and leave.
+// Nothing here can change a result: the fight is already decided, and a climb is judged by Climb.play, which never
+// comes here. (Build 105.)
+function coast(m){
+  for(let i=m.bullets.length-1;i>=0;i--){
+    const q=m.bullets[i];
+    if(!(q.vx*q.vx+q.vy*q.vy>0))continue;
+    q.x+=q.vx*DT;q.y+=q.vy*DT;
+    if(q.x<-20||q.y<-20||q.x>AW+20||q.y>AW+20)m.bullets.splice(i,1);
+  }
+  for(const q of m.minions){
+    if(!(q.vx*q.vx+q.vy*q.vy>0)||!(q.r>0))continue;
+    q.x+=q.vx*DT;q.y+=q.vy*DT;
+    if(q.x<q.r){q.x=q.r;q.vx=Math.abs(q.vx)}else if(q.x>AW-q.r){q.x=AW-q.r;q.vx=-Math.abs(q.vx)}
+    if(q.y<q.r){q.y=q.r;q.vy=Math.abs(q.vy)}else if(q.y>AW-q.r){q.y=AW-q.r;q.vy=-Math.abs(q.vy)}
+  }
+  const f=m.draw?null:m.f[m.winner];
+  if(!f||!(f.hp>0)||!(f.r>0))return;
+  if(f.vx*f.vx+f.vy*f.vy<1&&f.speed>1){const a=Math.random()*6.2832;f.vx=Math.cos(a)*f.speed;f.vy=Math.sin(a)*f.speed}   // one that was standing still sets off
+  f.kx=(f.kx||0)*.9;f.ky=(f.ky||0)*.9;
+  f.x+=(f.vx+f.kx)*DT;f.y+=(f.vy+f.ky)*DT;
+  if(f.x<f.r){f.x=f.r;f.vx=Math.abs(f.vx);m.events.push({k:'wall',x:0,y:f.y,nx:1,ny:0,i:f.i})}
+  else if(f.x>AW-f.r){f.x=AW-f.r;f.vx=-Math.abs(f.vx);m.events.push({k:'wall',x:AW,y:f.y,nx:-1,ny:0,i:f.i})}
+  if(f.y<f.r){f.y=f.r;f.vy=Math.abs(f.vy);m.events.push({k:'wall',x:f.x,y:0,nx:0,ny:1,i:f.i})}
+  else if(f.y>AW-f.r){f.y=AW-f.r;f.vy=-Math.abs(f.vy);m.events.push({k:'wall',x:f.x,y:AW,nx:0,ny:-1,i:f.i})}
+  f.ang+=(f.spin||0)*(f.spdMul||1)*(f.dir||1)*DT;
+}
 function frame(ts){
   const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
   if(mode==='fight'&&match&&!match.over){fps.n++;fps.t+=dt;if(dt>.034)fps.slow++;if(dt>.02)fps.drop++}
@@ -440,9 +469,9 @@ function frame(ts){
   if(match&&(mode==='make'||playing)){
     acc+=dt*(rehearsal?6:playing?pace:1);
     let n=0;
-    while(acc>=DT&&n<10){snap(match);match.step();onEvents(match.events);acc-=DT;n++}
+    while(acc>=DT&&n<10){snap(match);if(match.over)coast(match);else match.step();onEvents(match.events);acc-=DT;n++}
     if(n===10)acc=0;
-    lerpA=match.over?1:acc/DT;
+    lerpA=acc/DT;
     FX.rate=!playing||pace<=1?1:pace===2?.75:.55;       // at higher speeds each moment throws fewer sparks, so the arena stays readable
     if(mode!=='ready')FX.ambient(match,dt);
     if(match.over&&!rehearsal){

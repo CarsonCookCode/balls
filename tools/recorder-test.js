@@ -143,16 +143,16 @@ const frames1 = runToOverlay(g, n => {
   const p = g.p();
   if (p.speed === 0) { frozen++; sawZero = true; }
   if (p.duel && p.duel.done) endFrames++;
-  if (n < 45 && p.mt > 0.02) movedInIntro = true;        // the first round is held under its call for 0.9s
+  if (n < 45 && p.mt > 0.02) movedInIntro = true;        // the fight is held behind the intro card while the two are named
   if (n === 400 && !speedTapped) { speedTapped = true; g.els.btnSpeed._h.click(); }   // a stray tap on Speed mid-recording
   if (n === 402) assert(p.speed <= 1, 'the recorder keeps its own speed after a tap on Speed, got ' + p.speed);
 });
 let st = g.B.stats(), T = g.report.texts, p = g.p();
-assert(sawZero && !movedInIntro, 'the first round is held while it is called');
+assert(sawZero && !movedInIntro, 'the fight is held behind the intro card');
 const rounds = p.duel.score[0] + p.duel.score[1];
-const expectFrozen = (0.9 + 0.8 * (rounds - 1)) / 0.0167;
-assert(sawZero && Math.abs(frozen - expectFrozen) < 14, 'held for each round call: ' + frozen + ' frames, expected about ' + Math.round(expectFrozen));
-for (const s of ['VS', 'ROUND 1', 'ROUND 2', 'FINAL', 'is today’s Duel King', 'BE IN THE NEXT VIDEO', 'BECOME THE NEXT DUEL KING', 'Make your fighter free at', 'EXAMPLE.TEST/BALLS'])
+const expectFrozen = (2.9 + 0.8 * (rounds - 1)) / 0.0167;      // the intro card with no voice file (0.3 + 0.7 + 0.1 + 0.55 + 0.1 + 0.7 + 0.45), then each later round call
+assert(sawZero && Math.abs(frozen - expectFrozen) < 14, 'held for the intro and each later round call: ' + frozen + ' frames, expected about ' + Math.round(expectFrozen));
+for (const s of ['VS', 'ROUND 1', 'ROUND 2', 'FINAL', 'is today’s Duel King', 'EXAMPLE.TEST/BALLS'])
   assert(T.has(s), 'frame text drawn: ' + s + ' (have ' + [...T].slice(0, 40).join(' | ') + ')');
 if (rounds === 3) assert(T.has('DECIDER'), 'third round is announced');
 assert(g.recorders.length === 1 && g.recorders[0].starts === 1 && g.recorders[0].stops === 1, 'recorder started once and stopped once');
@@ -170,7 +170,7 @@ assert(!g.body.children.some(c => c.tagName === 'CANVAS'), 'the recording canvas
 assert(g.report.outside.length === 0, 'text outside the frame: ' + g.report.outside.slice(0, 4).join(' ; '));
 assert(g.report.bad.length === 0, 'non-finite numbers: ' + g.report.bad.slice(0, 3).join(' ; '));
 console.log('recorded duel ok:', rounds, 'rounds,', st.frames, 'frames,', st.seconds.toFixed(1) + 's,', g.report.calls, 'canvas calls, file', save.download);
-assert(Math.abs(endFrames * 0.0167 - 2.8) < 0.25, 'the video runs about 2.8s past the end of the duel: ' + (endFrames * 0.0167).toFixed(2));
+assert(Math.abs(endFrames * 0.0167 - 3.4) < 0.25, 'the video runs about 3.4s past the end of the duel: ' + (endFrames * 0.0167).toFixed(2));
 console.log('  held', frozen, 'frames for round calls; the closing screen ends', (endFrames * 0.0167).toFixed(1) + 's after the duel is decided');
 
 // 2. a second recording straight after

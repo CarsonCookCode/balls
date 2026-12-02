@@ -1,8 +1,14 @@
 // Video recorder for Duel King. Defines window.Broadcast; the game works without it.
 // It records a day's duel as a 1080x1920 video with everything a Short needs drawn into the frame: the two units' names
-// either side of VS (the player's name small beneath), health bars, the arena; each round is called before it starts;
-// the deciding blow lands in slow motion; and it ends on one screen, the winner crowned. Under the arena, all the way
-// through, is the invitation to play (be in the next video, and the site's address).
+// either side of VS (the player's name small beneath), health bars, the arena. It opens on a card with the two fighters
+// side by side while a voice names them ("Gunner versus Ninja"), goes straight into round one, calls each later round,
+// lands the deciding blow in slow motion, and ends with the winner still bouncing about the arena, the crown on it, its
+// name and the site's address underneath.
+// Build 105, the user after watching a day's video: "At the end of the fight the surviving player should still be
+// bouncing around", "try out a short intro like \"Gunner vs Ninja\" with like a voice ... or to say like round 1 too
+// maybe. And it shows the guys side by side in a way that's easy to understand then it goes right into the fight",
+// "clean up that text at the bottom like I guess completely remove it", "maybe have the site at the bottom at the end
+// and maybe have the end of the fight linger a bit longer". So nothing is written under the arena while they fight.
 // With Broadcast.clap set (the automatic video does this) the recording starts and ends with a white square and a beep
 // in the same instant, so tools/duel-video.js can measure how far sound and picture are apart, correct it, and cut the
 // marks off.
@@ -15,22 +21,31 @@
   // WebM first: Chrome's MP4 recording kept only a fraction of a second once an audio track was attached (seen in a real
   // recording, 2026-11-25). Safari cannot record WebM, so it falls through to MP4, which is its native format.
   const MIMES=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4;codecs=avc1,mp4a.40.2','video/mp4'];
-  // timeline, in seconds: OPEN holds the first round under its call and STING each later one; the deciding blow and
-  // KO_LINGER after it run at KO_SLOW of normal speed; CROWN is the closing screen. CLAP_LEAD is the extra hold at the
-  // very start, and CLAP_TAIL the one at the very end, that carry the sync marks and are cut off afterwards.
-  const OPEN=.9,STING=.8,KO_SLOW=.22,KO_LINGER=.5,CROWN=2.3,CLAP_LEAD=2.6,CLAP_AT=2.1,CLAP_LEN=.13,CLAP_TAIL=1.2,TAIL_AT=.3;
+  // timeline, in seconds: the intro card lasts as long as its three spoken words (see makePlan); STING holds each later
+  // round under its call; the deciding blow runs at KO_SLOW of normal speed for KO_HOLD, then the winner bounces on at
+  // full speed; CROWN is how long the ending stays once the duel is decided (the page waits 1.7 s after the blow before
+  // it decides, so the fight is on screen about five seconds after it ends). CLAP_LEAD is the extra hold at the very
+  // start, and CLAP_TAIL the one at the very end, that carry the sync marks and are cut off afterwards.
+  const STING=.8,KO_SLOW=.22,KO_HOLD=.8,CROWN=3.4,CLAP_LEAD=2.6,CLAP_AT=2.1,CLAP_LEN=.13,CLAP_TAIL=1.2,TAIL_AT=.3;
+  // the announcer: sfx/voice.mp3 holds every line end to end and sfx/voice.json says where each starts (tools/voice-build.js).
+  // Without those files the video is the same, only silent where the voice would be.
+  const VOICE_V=1,VOICE_GAIN=1;
   // The first WARM seconds of that opening hold are a rehearsal: the round is played ahead and each of this file's own
   // screens is drawn once, all of it cut off afterwards. Anything drawn for the first time costs a late frame (measured:
   // 0.14 s at the first banner, 0.12 s at the first blow, 0.1 s at the crown), and this way none of them is on camera.
   const WARM=1.4;
   // layout
-  const AX=60,AY=484,AS=960;                        // where the arena's 0..AW square sits in the frame
+  // Everything sits 48 px lower than before Build 105: with nothing under the arena there is room, and it clears the
+  // YouTube app's search and menu icons (x 800..985, y 180..245 of the frame, measured on the user's iPhone screenshot).
+  const AX=60,AY=530,AS=960;                        // where the arena's 0..AW square sits in the frame
 
   let state='idle';     // idle | armed (start() called, recorder not yet made) | rec | ending | saving
   let cv=null,c=null,rec=null,stream=null,audioDest=null,chunks=[],mime='',cutShort=false,failNote='';
   let secs=0,frames=0,sting=0,stingLen=1,stingText='',lastRound=1,endT=0,armedFrames=0,armTimer=0,audioWait=0;
   let titles=['',''],overlay=null,fileUrl='',lead=0,clapped=false,clapped2=false;
   let slow=[],prevT=0;   // frames of the game that came late while recording: [seconds into the kept video, milliseconds since the frame before]
+  let plan=null,intro=0;                      // the intro card: when each word is said, and how far into it we are
+  let voiceBuf=null,voiceMap=null,voiceState=0,voiceWait=0;   // voiceState: 0 not asked for, 1 loading, 2 settled (with or without a voice)
 
   const MR=()=>typeof MediaRecorder!=='undefined'?MediaRecorder:null;
   function supported(){
@@ -103,23 +118,74 @@
   function drawHud(){
     for(let i=0;i<2;i++){
       const b=side(i),f=fighter(i),left=!i,x0=left?60:590,w=430,mid=x0+w/2,part=f&&f.max>0?clamp01(f.hp/f.max):1,by=maker(i);
-      text(unit(i),mid,236,78,w-70,{fill:PAPER,stroke:EDGE_C,lw:12,weight:900,min:34});
-      if(by)text(by,mid,302,38,w-40,{text:true,italic:true,fill:'#c9d0d4',min:22});
-      Orn.bar(c,x0,344,w,part,b.color,!left,46);
-      if(f)text(String(Math.max(0,Math.ceil(f.hp))),left?x0+w-18:x0+18,368,34,110,{align:left?'right':'left',fill:'#ffffff',stroke:'rgba(0,0,0,.7)',lw:6,weight:900});
-      for(let k=0;k<2;k++)gem(left?x0+24+k*50:x0+w-24-k*50,424,16,b.color,duel.score[i]>k);
+      text(unit(i),mid,284,78,w-70,{fill:PAPER,stroke:EDGE_C,lw:12,weight:900,min:34});
+      if(by)text(by,mid,350,38,w-40,{text:true,italic:true,fill:'#c9d0d4',min:22});
+      Orn.bar(c,x0,392,w,part,b.color,!left,46);
+      if(f)text(String(Math.max(0,Math.ceil(f.hp))),left?x0+w-18:x0+18,416,34,110,{align:left?'right':'left',fill:'#ffffff',stroke:'rgba(0,0,0,.7)',lw:6,weight:900});
+      for(let k=0;k<2;k++)gem(left?x0+24+k*50:x0+w-24-k*50,472,16,b.color,duel.score[i]>k);
     }
-    Orn.shield(c,540,244,44,'VS');
+    Orn.shield(c,540,292,44,'VS');
     const label=duel.done?'FINAL':duel.round>=3?'DECIDER':'ROUND '+duel.round;
-    spaced(label,540,424,34,3,{fill:SUN,stroke:EDGE_C,lw:8,maxW:330});
+    spaced(label,540,472,34,3,{fill:SUN,stroke:EDGE_C,lw:8,maxW:330});
   }
-  // The invitation under the arena: what a viewer can do, and where. The video cannot carry a link, so the address is large.
-  // `last` = the closing screen, which asks for the crown instead.
-  function drawPitch(last){
-    const x=480,w=760;
-    spaced(last?'BECOME THE NEXT DUEL KING':'BE IN THE NEXT VIDEO',x,1520,46,3,{fill:SUN,stroke:EDGE_C,lw:8,maxW:w});
-    text('Make your fighter free at',x,1580,42,w,{text:true,italic:true,fill:'#c9d0d4'});
-    text(siteLine().toUpperCase(),x,1656,74,w,{fill:PAPER,stroke:EDGE_C,lw:10,weight:900,min:30});
+  // One of the fighters, drawn by the game's own art with its centre at (cx,cy) in the frame, k times arena size.
+  function drawBig(f,cx,cy,k){
+    const lab=f.label,gone=f.gone;
+    try{
+      f.label='';f.gone=false;
+      c.save();c.setTransform(k,0,0,k,cx-f.x*k,cy-f.y*k);
+      g=c;MATCH=match;NOW=match.t;PX=k;LIVE=false;
+      drawFighter(f,false);
+    }catch(err){failNote=failNote||String(err&&err.message||err)}
+    finally{f.label=lab;f.gone=gone;c.restore();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.setLineDash([])}
+  }
+  // The intro card, over the arena: the two fighters large and side by side, each over its own name, VS between them.
+  // Both are there from the first frame (it is what a viewer sees before deciding to stay); each name appears as the
+  // voice says it and its fighter swells for a moment. t = seconds into the card; it fades in its last moments.
+  function drawIntro(t){
+    const end=plan?plan.end:9,fade=clamp01((end-t)/.16),cy=AY+AS*.43;
+    if(fade<=0)return;
+    c.globalAlpha=fade;
+    c.fillStyle='rgba(7,10,12,.93)';c.fillRect(AX,AY,AS,AS);
+    for(let i=0;i<2;i++){
+      const f=fighter(i),b=side(i),cx=AX+AS*(i?.75:.25),at=plan?(i?plan.b:plan.a):0,since=t-at;
+      const swell=since>=0&&since<.32?Math.sin(since/.32*3.1416)*.1:0;
+      c.save();c.globalCompositeOperation='lighter';
+      const gr=c.createRadialGradient(cx,cy,0,cx,cy,300);gr.addColorStop(0,'rgba(255,236,190,'+(.2+swell).toFixed(3)+')');gr.addColorStop(1,'rgba(0,0,0,0)');
+      c.fillStyle=gr;c.fillRect(cx-300,cy-300,600,600);
+      c.restore();c.globalAlpha=fade;
+      if(f)drawBig(f,cx,cy,(150/Math.max(12,f.r))*(1+swell));
+      c.globalAlpha=fade;
+      if(since>=0){
+        const by=maker(i);
+        c.fillStyle=b.color;c.fillRect(cx-150,cy+226,300,10);
+        text(unit(i),cx,cy+304,82,AS*.46,{fill:PAPER,stroke:EDGE_C,lw:12,weight:900,min:34});
+        if(by)text(by,cx,cy+376,44,AS*.44,{text:true,italic:true,fill:'#c9d0d4',min:24});
+      }
+    }
+    const vs=plan?t-plan.v:0;
+    c.globalAlpha=fade*(vs>=0?1:.3);
+    Orn.shield(c,540,cy,vs>=0&&vs<.3?64+Math.sin(vs/.3*3.1416)*10:64,'VS');
+    c.globalAlpha=1;
+  }
+  // The ending. The winner is still bouncing about the arena (the page carries it on, see coast in brawl-app.js); the
+  // crown drops onto it and rides along, and under the arena come its name, the title it has won and where to play.
+  // t = seconds since the duel was decided.
+  function drawCrownRide(t,who){
+    const w=who!==undefined?who:duel.winner===1?1:0,f=fighter(w);
+    if(!f||!(f.hp>0))return;
+    const a=typeof lerpA==='number'?clamp01(lerpA):1,dx=f.px===undefined?0:f.x-f.px,dy=f.py===undefined?0:f.y-f.py,far=dx*dx+dy*dy>900;
+    const x=far?f.x:f.x-dx*(1-a),y=far?f.y:f.y-dy*(1-a),s=AS/AW,p=clamp01(t/.35),e=1-(1-p)*(1-p);
+    drawCrownShape(AX+x*s,AY+(y-f.r)*s-30-(1-e)*240,46);
+  }
+  function drawOutro(t,who){
+    const w=who!==undefined?who:duel.winner===1?1:0,x=480,wd=760,a=clamp01((t-.3)/.25);
+    if(a<=0)return;
+    c.globalAlpha=a;
+    text(unit(w),x,AY+AS+78,98,wd,{fill:PAPER,stroke:EDGE_C,lw:14,weight:900,min:44});
+    text((maker(w)?maker(w)+' is':'is')+' today’s Duel King',x,AY+AS+152,48,wd,{text:true,italic:true,fill:SUN,stroke:'rgba(0,0,0,.8)',lw:6});
+    text(siteLine().toUpperCase(),x,AY+AS+214,52,wd,{fill:PAPER,stroke:EDGE_C,lw:8,weight:900,min:28});
+    c.globalAlpha=1;
   }
   function drawArenaBox(){
     const s=AS/AW,k=(typeof calm!=='undefined'&&calm)?0:(typeof shake==='number'?shake:0);
@@ -155,53 +221,50 @@
     for(const p of [[-.55,'#3f6fd8'],[0,'#b3313f'],[.55,'#3f6fd8']]){c.fillStyle=EDGE_C;c.beginPath();c.arc(p[0],.44,.115,0,6.2832);c.fill();c.fillStyle=p[1];c.beginPath();c.arc(p[0],.44,.085,0,6.2832);c.fill()}
     c.restore();
   }
-  // The ending: the arena dims, the winner is shown large in a burst of light, the crown drops onto it, and the
-  // invitation under the arena now asks for the crown. One screen, about two seconds, so the video loops cleanly. t = seconds since it began.
-  function drawCrowned(t,who){
-    const w=who!==undefined?who:duel.winner===1?1:0,f=fighter(w),p=clamp01(t/.3),e=1-(1-p)*(1-p),cx=540,cy=AY+AS*.34;
-    c.fillStyle='rgba(6,9,11,'+(.55*e).toFixed(3)+')';c.fillRect(AX,AY,AS,AS);
-    c.save();c.globalCompositeOperation='lighter';
-    let gr=c.createRadialGradient(cx,cy,0,cx,cy,430);gr.addColorStop(0,'rgba(255,214,140,'+(.45*e).toFixed(3)+')');gr.addColorStop(1,'rgba(0,0,0,0)');
-    c.fillStyle=gr;c.fillRect(cx-430,cy-430,860,860);
-    c.translate(cx,cy);c.rotate(t*.25);
-    for(let k=0;k<14;k++){
-      c.rotate(6.2832/14);
-      gr=c.createLinearGradient(0,0,0,-440);gr.addColorStop(0,'rgba(255,220,150,'+(.2*e).toFixed(3)+')');gr.addColorStop(1,'rgba(255,220,150,0)');
-      c.fillStyle=gr;c.beginPath();c.moveTo(-24,0);c.lineTo(24,0);c.lineTo(66,-440);c.lineTo(-66,-440);c.closePath();c.fill();
-    }
-    c.restore();
-    let R=150;
-    if(f&&f.hp>0){
-      // the winner itself, drawn by the game's own art, about three times arena size
-      const k=(150/Math.max(12,f.r))*(.6+.4*e),lab=f.label,gone=f.gone;R=f.r*k;
-      try{
-        f.label='';f.gone=false;
-        c.save();c.setTransform(k,0,0,k,cx-f.x*k,cy-f.y*k);
-        g=c;MATCH=match;NOW=match.t;PX=k;LIVE=false;
-        drawFighter(f,false);
-      }catch(err){failNote=failNote||String(err&&err.message||err)}
-      finally{f.label=lab;f.gone=gone;c.restore();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.setLineDash([])}
-    }
-    drawCrownShape(cx,cy-R-52-(1-e)*220,78);
-    if(p<1)return;
-    text(unit(w),540,AY+AS*.7,150,AS-80,{fill:PAPER,stroke:EDGE_C,lw:18,weight:900,min:56});
-    text((maker(w)?maker(w)+' is':'is')+' today’s Duel King',540,AY+AS*.7+104,60,AS-80,{text:true,italic:true,fill:SUN,stroke:'rgba(0,0,0,.8)',lw:8});
-  }
   function drawFrame(){
     drawBackground();
     drawHud();
-    drawPitch(state==='ending'&&endT>KO_LINGER||(warming()&&frames%2===1));
     drawArenaBox();
-    if(warming()){const k=frames%6;if(k<3)drawBand(['ROUND 1','ROUND 2','DECIDER'][k],'',1,AY+AS/2);else if(k<5)drawCrowned(1,k-3)}
-    if(state==='rec'&&lead<=0&&sting>0)drawBand(stingText,'',Math.min((stingLen-sting)/.14,sting/.12),AY+AS/2);
+    // the rehearsal (cut off afterwards) draws each of this file's screens once, so none is drawn for the first time on camera
+    if(warming()){const k=frames%6;if(k<2)drawBand(['ROUND 2','DECIDER'][k],'',1,AY+AS/2);else if(k<4){drawCrownRide(1,k-2);drawOutro(1,k-2)}else drawIntro(k<5?0:(plan?plan.b+.1:1))}
+    else if(state==='rec'&&lead>0)drawIntro(0);                      // held on the card's first frame until the cut
+    else if(state==='rec'&&plan&&intro<plan.end)drawIntro(intro);
+    else if(state==='rec'&&sting>0)drawBand(stingText,'',Math.min((stingLen-sting)/.14,sting/.12),AY+AS/2);
+    if(state==='ending'){drawCrownRide(endT);drawOutro(endT)}
     // the sync mark: a white square in the corner for the same few moments the beep sounds (cut off afterwards)
-    const tail=state==='ending'&&api.clap?endT-(KO_LINGER+CROWN+TAIL_AT):-1;
+    const tail=state==='ending'&&api.clap?endT-(CROWN+TAIL_AT):-1;
     if((lead>0&&secs>=CLAP_AT&&secs<CLAP_AT+CLAP_LEN)||(tail>=0&&tail<CLAP_LEN)){c.fillStyle='#ffffff';c.fillRect(0,0,64,64)}
-    if(state==='ending'&&endT>KO_LINGER)drawCrowned(endT-KO_LINGER);
     frames++;
   }
 
   const warming=()=>state==='rec'&&!!api.clap&&lead>CLAP_LEAD-WARM;
+  // ----- the announcer -----
+  function loadVoice(ac){
+    if(voiceState)return;
+    voiceState=1;
+    const done=()=>{voiceState=2};
+    try{
+      fetch('sfx/voice.json?v='+VOICE_V).then(r=>r&&r.ok?r.json():null).then(j=>{
+        if(!j||!j.v)return done();
+        return fetch('sfx/voice.mp3?v='+VOICE_V).then(r=>r.arrayBuffer()).then(b=>new Promise((res,rej)=>{const p=ac.decodeAudioData(b,res,rej);if(p&&p.then)p.then(res,rej)})).then(buf=>{voiceBuf=buf;voiceMap=j.v;done()});
+      }).catch(done);
+    }catch(e){done()}
+  }
+  const voiceLen=id=>voiceBuf&&voiceMap&&voiceMap[id]?+voiceMap[id][1]||0:0;
+  function speak(id){
+    try{
+      const ac=window.BrawlAudio&&BrawlAudio.ctx(),out=window.BrawlAudio&&BrawlAudio.out(),v=voiceMap&&voiceMap[id];
+      if(!ac||!out||!voiceBuf||!v||(typeof muted!=='undefined'&&muted))return;
+      const src=ac.createBufferSource(),gn=ac.createGain();
+      src.buffer=voiceBuf;gn.gain.value=VOICE_GAIN;src.connect(gn);gn.connect(out);
+      src.start(ac.currentTime,Math.max(0,v[0]-.03),v[1]+.08);
+    }catch(e){}
+  }
+  // when each word of the intro is said: the first name, "versus", the second name; then the fight
+  function makePlan(){
+    const la=voiceLen(duel.a.key)||.7,lv=voiceLen('versus')||.55,lb=voiceLen(duel.b.key)||.7,a=.3,v=a+la+.1,b=v+lv+.1;
+    return {a,v,b,end:b+lb+.45,said:0};
+  }
   // ----- recording -----
   function setSpeed(v){
     try{
@@ -263,12 +326,12 @@
       if(!supported()||state==='saving')return;
       if(state==='rec'||state==='ending'||state==='armed')cancel();
       closeOverlay();
-      state='armed';secs=0;frames=0;endT=0;sting=0;lead=0;clapped=false;clapped2=false;armedFrames=0;audioWait=0;cutShort=false;failNote='';lastRound=1;slow=[];prevT=0;
+      state='armed';secs=0;frames=0;endT=0;sting=0;lead=0;clapped=false;clapped2=false;armedFrames=0;audioWait=0;voiceWait=0;plan=null;intro=0;cutShort=false;failNote='';lastRound=1;slow=[];prevT=0;
       makeCanvas();
       try{if(document.fonts&&document.fonts.load){document.fonts.load('700 96px Cinzel');document.fonts.load('900 96px Cinzel');document.fonts.load('italic 500 32px "Cormorant Garamond"')}}catch(e){}
       setSpeed(0);                                   // hold the first bell until the recorder is running
       clearTimeout(armTimer);
-      armTimer=setTimeout(()=>{if(state==='armed')cancel()},2500);   // never leave the duel frozen if no frame arrives
+      armTimer=setTimeout(()=>{if(state==='armed')cancel()},4000);   // never leave the duel frozen if no frame arrives
     }catch(e){cancel()}
   }
   function onFrame(dt){
@@ -282,25 +345,36 @@
         try{
           const ac=window.BrawlAudio&&BrawlAudio.ctx();
           if(ac&&ac.state==='suspended'&&++audioWait<60){if(ac.resume)ac.resume();return}
+          // and for the announcer's voice to arrive (well under a second from a server on this computer)
+          if(ac&&ac.state==='running'){loadVoice(ac);if(voiceState===1&&++voiceWait<80)return}
         }catch(e){}
         titles=[typeOf(duel.a),typeOf(duel.b)];
         lastRound=duel.round;
         makeRecorder();
         state='rec';
-        lead=api.clap?CLAP_LEAD:0;sting=stingLen=OPEN;stingText='ROUND 1';
+        lead=api.clap?CLAP_LEAD:0;sting=0;plan=makePlan();intro=0;
       }
       if(!inDuel){if(state==='ending')stop();else cancel();return}
       dt=dt>0&&dt<.25?dt:1/60;
       try{const now=performance.now();if(prevT&&now-prevT>30&&slow.length<200)slow.push([+(secs-(api.clap?CLAP_LEAD:0)).toFixed(2),Math.round(now-prevT)]);prevT=now}catch(e){}
       if(state==='rec'){
-        if(duel.round!==lastRound){lastRound=duel.round;sting=stingLen=STING;stingText=duel.round>=3?'DECIDER':'ROUND '+duel.round}
+        if(duel.round!==lastRound){lastRound=duel.round;sting=stingLen=STING;stingText=duel.round>=3?'DECIDER':'ROUND '+duel.round;speak(duel.round>=3?'decider':'round'+duel.round)}
         if(lead>0){lead-=dt;setSpeed(0);if(!clapped&&secs>=CLAP_AT){clapped=true;beep()}}
+        else if(plan&&intro<plan.end){
+          // the intro card: the fight is held while the voice names the two, then starts at once with "Round one"
+          setSpeed(0);
+          if(plan.said<1&&intro>=plan.a){plan.said=1;speak(duel.a.key)}
+          if(plan.said<2&&intro>=plan.v){plan.said=2;speak('versus')}
+          if(plan.said<3&&intro>=plan.b){plan.said=3;speak(duel.b.key)}
+          intro+=dt;
+          if(intro>=plan.end)speak('round1');
+        }
         else if(sting>0){sting-=dt;setSpeed(0)}
-        else setSpeed(deciding()?KO_SLOW:1);
+        else setSpeed(deciding()&&(typeof overFor!=='number'||overFor<KO_HOLD)?KO_SLOW:1);
       }else{
-        endT+=dt;setSpeed(endT<KO_LINGER?KO_SLOW:1);
-        if(api.clap&&!clapped2&&endT>=KO_LINGER+CROWN+TAIL_AT){clapped2=true;beep()}
-        if(endT>=KO_LINGER+CROWN+(api.clap?CLAP_TAIL:0)){drawFrame();secs+=dt;stop();return}
+        endT+=dt;setSpeed(1);
+        if(api.clap&&!clapped2&&endT>=CROWN+TAIL_AT){clapped2=true;beep()}
+        if(endT>=CROWN+(api.clap?CLAP_TAIL:0)){drawFrame();secs+=dt;stop();return}
       }
       drawFrame();
       secs+=dt;
@@ -326,7 +400,7 @@
   function finish(){
     if(state==='armed'){cancel();return}
     if(state!=='rec')return;
-    state='ending';endT=0;sting=0;setSpeed(KO_SLOW);
+    state='ending';endT=0;sting=0;setSpeed(1);
   }
 
   // ----- handing over the file -----

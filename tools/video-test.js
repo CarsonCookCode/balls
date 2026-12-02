@@ -7,7 +7,7 @@ const { load } = require('./loadbrawl');
 const S = new Function(load('sim') + '\n;' + fs.readFileSync(path.join(__dirname, '..', 'brawl-boons.js'), 'utf8') + '\n;' + fs.readFileSync(path.join(__dirname, '..', 'brawl-proof.js'), 'utf8') + ';return {Climb,mulberry32,RULES,ROSTER,makeBuild,addUpgrade,offers,rival,quickMatch}')();
 const DAY = '2026-11-20', DAY0 = Date.parse(DAY + 'T00:00:00Z'), { Climb } = S;
 function climb(seed, key) {
-  const rnd = S.mulberry32(seed ^ 77), st = Climb.start(seed, key, (rnd() * 3) | 0, (rnd() * 3) | 0);
+  const rnd = S.mulberry32(seed ^ 77), st = Climb.start(seed, key, (rnd() * 3) | 0, 1);      // Medium: the only size there is
   for (let k = 0; k < 400 && !st.over; k++) { Climb.next(st, null); const r = Climb.settle(st, Climb.play(st.build, st.rival, st.fseed), st.shield > 0 && rnd() < .5); if (r === 'pick') Climb.pick(st, (rnd() * st.choice.length) | 0); }
   return st;
 }
@@ -18,7 +18,7 @@ function houseBest(day) {
   let h = 2166136261; for (let i = 0; i < day.length; i++) h = Math.imul(h ^ day.charCodeAt(i), 16777619); h >>>= 0;
   let top = 0;
   for (let i = 0; i < 14; i++) {
-    const rnd = S.mulberry32(h + i * 7919), b = S.makeBuild(S.ROSTER[(rnd() * S.ROSTER.length) | 0], (rnd() * 3) | 0, (rnd() * 3) | 0); let rung = 1;
+    const rnd = S.mulberry32(h + i * 7919), b = S.makeBuild(S.ROSTER[(rnd() * S.ROSTER.length) | 0], (rnd() * 3) | 0, 1); let rung = 1;
     while (rung < 40 && S.quickMatch(b, S.rival(rung, rnd), (rnd() * 2147483647) | 0) === 0) { const o = S.offers(b, rnd, 3); if (o.length) S.addUpgrade(b, o[(rnd() * o.length) | 0]); rung++; }
     top = Math.max(top, rung - 1);
   }

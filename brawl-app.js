@@ -1,5 +1,5 @@
 // ---------- Page ----------
-const BUILD='Build 103';   // bump on every deploy so the phone shows which version is loaded
+const BUILD='Build 104';   // bump on every deploy so the phone shows which version is loaded
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -75,8 +75,11 @@ const log=(ev,d)=>{try{Net.log(dayKey(),ev,d)}catch(e){}};
 const logBuild=b=>({k:b.key,s:b.str,z:b.size,u:b.ups,hp:Math.round(effHp(b)),d:+effDmg(b).toFixed(2)});
 function daySeed(s){let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0}
 const boardReady=()=>board.bots.length>=BOTS;
+// A house fighter is Medium, like everyone's since Build 77 took the size choice away. Until Build 104 the house still
+// rolled a size, so a Big one (half again as wide) could turn up on the ladder and in the day's video. The user, seeing
+// a Big Frog in the video: "why is the frog so big though I thought things can't get that big anymore".
 function addBot(){
-  const i=board.bots.length,rnd=mulberry32(daySeed(board.date)+i*7919),b=makeBuild(ROSTER[(rnd()*ROSTER.length)|0],(rnd()*3)|0,(rnd()*3)|0);
+  const i=board.bots.length,rnd=mulberry32(daySeed(board.date)+i*7919),b=makeBuild(ROSTER[(rnd()*ROSTER.length)|0],(rnd()*3)|0,1);
   let rung=1;
   while(rung<40&&quickMatch(b,rival(rung,rnd),(rnd()*2147483647)|0)===0){const o=offers(b,rnd,3);if(o.length)addUpgrade(b,o[(rnd()*o.length)|0]);rung++}
   board.bots.push({key:b.key,str:b.str,size:b.size,ups:b.ups,cleared:rung-1});
@@ -963,7 +966,7 @@ try{
     me={key:s.key,str:s.str,size:1,name:cleanName(s.name),color:s.color|0,colorSet:!!s.colorSet,hex:okColor(s.hex)?s.hex:''};
     step=3;                                   // a returning player goes straight to their fighter
   }
-  const okEntry=x=>x&&FIGHTERS[x.key]&&[0,1,2].includes(x.str)&&[0,1,2].includes(x.size)&&Array.isArray(x.ups)&&x.ups.length<80&&Number.isInteger(x.cleared)&&x.cleared>=0;
+  const okEntry=x=>x&&FIGHTERS[x.key]&&[0,1,2].includes(x.str)&&x.size===1&&Array.isArray(x.ups)&&x.ups.length<80&&Number.isInteger(x.cleared)&&x.cleared>=0;
   const bd=JSON.parse(localStorage.getItem('brawl.board2'));
   if(bd&&bd.date===board.date&&Array.isArray(bd.bots)&&bd.bots.length===BOTS&&bd.bots.every(okEntry))board=bd;
   const td=JSON.parse(localStorage.getItem('brawl.today2'));

@@ -43,7 +43,7 @@ const Net={
   clean(id,cid,x,day){
     if(!/^[a-z0-9]{16}$/.test(id)||!/^[a-z0-9]{1,8}$/.test(cid)||!x||typeof x!=='object')return null;
     if(x.v!==RULES)return null;                                        // played under other rules: cannot be compared or replayed
-    if(!FIGHTERS[x.k]||![0,1,2].includes(x.s)||![0,1,2].includes(x.z))return null;
+    if(!FIGHTERS[x.k]||![0,1,2].includes(x.s)||x.z!==1)return null;   // every fighter is Medium (no size choice since Build 77): an entry claiming Small or Big did not come from the game
     if(!Number.isInteger(x.r)||x.r<1||x.r>200)return null;
     const t=Number.isFinite(x.t)?x.t:0,d0=Net.dayStart(day);
     if(d0&&(t<d0-60000||t>d0+86400000+600000))return null;            // written outside its day (the time is the server's)

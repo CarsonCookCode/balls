@@ -1,0 +1,177 @@
+// The daily video, made on this computer and left ready to post: the day's real duel when two real players fought for
+// the crown, otherwise a showcase duel between two evenly matched fighters. It only makes files; posting is a separate,
+// hand-approved step (the owner watches each video before it goes public).
+//
+//   node tools/daily.js                          yesterday (UTC): the real duel if there is one, else a showcase
+//   node tools/daily.js --day 2026-12-05         another day
+//   node tools/daily.js --kind real --min 1      the real duel even if one side is the house's fighter
+//   node tools/daily.js --kind show              a showcase duel, classes picked by the day
+//   node tools/daily.js --pair knight,ogre       a showcase duel between two named classes (names or keys)
+//   --out <folder>   where the videos go (default: videos/ in this repo, which git ignores). Each run gets <day>/take-N.
+//
+// Each take holds: the full video (MP4, 1080x1920), upload.mp4 (the same video squeezed under 10 MB, the most the
+// browser upload route takes), ladder.json (the copy of the ladder it was made from) and post.json:
+//   {ok, day, kind, take, file, upload, uploadBytes, vmaf, seconds, title, description, duel, notes}
+// notes lists anything the reviewer should know (a 2-0 walkover, a very short or very long video, a soft copy).
+//
+// Nothing here writes to the real ladder: the day is read once (a plain GET) and the recorder is given the copy.
+const fs = require('fs'), path = require('path'), http = require('http'), cp = require('child_process');
+const ROOT = path.join(__dirname, '..');
+const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 && process.argv[i + 1] !== undefined ? process.argv[i + 1] : d; };
+const say = (...a) => console.log('[daily]', ...a);
+const UP_MAX = 9.6e6, UP_AIM = 9.3e6, AUDIO = 96000;      // bytes the upload copy may be / is aimed at; its sound, bits a second
+const DAY = arg('day', new Date(Date.now() - 86400000).toISOString().slice(0, 10));
+const KIND = arg('pair', '') ? 'show' : arg('kind', 'auto'), MIN = arg('min', KIND === 'real' ? '1' : '2');
+// inside the repo (and in .gitignore), because the browser upload tool may only read files under the project folder
+const OUT = path.resolve(arg('out', path.join(ROOT, 'videos')));
+if (!/^\d{4}-\d{2}-\d{2}$/.test(DAY)) throw new Error('give the day as --day YYYY-MM-DD');
+if (!['auto', 'real', 'show'].includes(KIND)) throw new Error('--kind is auto, real or show');
+
+// ---- the game's rules, for finding a showcase pair ----
+let S = null;
+function rules() {
+  if (S) return S;
+  const { load } = require('./loadbrawl');
+  S = new Function(load('sim') + '\n;' + fs.readFileSync(path.join(ROOT, 'brawl-boons.js'), 'utf8') + '\n;' + fs.readFileSync(path.join(ROOT, 'brawl-proof.js'), 'utf8') +
+    ';return {Climb,mulberry32,makeBuild,addUpgrade,canTake,createMatch,UPGRADES,lenOf,LV_GROW,RULES,ROSTER,FIGHTERS}')();
+  // a duel is fought at this many times its rung's health (brawl-app.js, startDuel)
+  S.DUEL_LONG = +((/const DUEL_LONG=([\d.]+)/.exec(fs.readFileSync(path.join(ROOT, 'brawl-app.js'), 'utf8')) || [])[1] || 1);
+  return S;
+}
+const daySeed = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
+// honest climbs by a bot that picks its upgrades at random, kept when they end between rungs lo and hi
+function climbs(key, want, salt, lo, hi) {
+  const { Climb } = S, out = [];
+  for (let k = 0; k < 3000 && out.length < want; k++) {
+    const seed = (salt * 100003 + k * 7919 + 5) >>> 0, rnd = S.mulberry32(seed ^ 77), st = Climb.start(seed, key, (rnd() * 3) | 0, 1);
+    for (let q = 0; q < 400 && !st.over && st.cleared <= hi; q++) { Climb.next(st, null); const r = Climb.settle(st, Climb.play(st.build, st.rival, st.fseed), st.shield > 0 && rnd() < .5); if (r === 'pick') Climb.pick(st, (rnd() * st.choice.length) | 0); }
+    if (st.over && st.cleared >= lo && st.cleared <= hi) out.push({ k: key, s: st.str, z: 1, u: st.build.ups.slice(), r: st.cleared, v: S.RULES, p: Climb.proof(st), seed: st.seed.toString(36) });
+  }
+  return out;
+}
+const build = e => { const b = S.makeBuild(e.k, e.s, e.z); for (const id of e.u) if (S.UPGRADES[id] && S.canTake(b, id)) S.addUpgrade(b, id); return b; };
+function fight(ea, eb, seed) {
+  const a = build(ea), b = build(eb); a.lv = b.lv = Math.round((S.lenOf(Math.min(ea.r, eb.r) + 1) * S.DUEL_LONG - 1) / S.LV_GROW) + 1;
+  const m = S.createMatch(a, b, seed); let s = 0, lead = 0, swaps = 0;
+  while (!m.over && s++ < 300000) { m.step(); m.events.length = 0; if (s % 30 === 0) { const d = m.f[0].hp / m.f[0].max - m.f[1].hp / m.f[1].max, now = d > .06 ? 1 : d < -.06 ? -1 : lead; if (now !== lead && lead !== 0) swaps++; lead = now; } }
+  const w = m.f[m.winner] || m.f[0]; return { t: +m.t.toFixed(1), w: m.draw ? -1 : m.winner, left: +(Math.max(0, w.hp) / w.max).toFixed(2), swaps, to: m.t >= m.timeout };
+}
+// the duel as the page plays it: a = the higher climb, seeds from the day and both builds, a draw is fought again
+function duel(day, ea, eb) {
+  const a = build(ea), b = build(eb), score = [0, 0], rounds = []; let tries = 0;
+  while (score[0] < 2 && score[1] < 2 && tries < 9) { tries++; const r = fight(ea, eb, daySeed([day, a.key, a.ups.join('.'), b.key, b.ups.join('.'), tries].join('|')) & 0x7fffffff); if (r.w < 0) continue; score[r.w]++; rounds.push(r); }
+  return { score, rounds };
+}
+// an even, good-to-watch pair of the two classes: close over many seeds, and a real duel that goes three close rounds
+function findPair(ka, kb, days) {
+  const A = climbs(ka, 14, 11, 13, 18), B = climbs(kb, 14, 23, 13, 18), even = [];
+  for (const ea of A) for (const eb of B) {
+    if (ea.r === eb.r) continue;                              // the page orders by height: keep that unambiguous
+    const [x, y] = ea.r > eb.r ? [ea, eb] : [eb, ea]; let w = 0, t = 0, n = 0, to = 0;
+    for (let k = 0; k < 16; k++) { const r = fight(x, y, k * 7717 + 11); if (r.w < 0) continue; n++; t += r.t; if (r.w === 0) w++; if (r.to) to++; }
+    if (n && w / n >= .36 && w / n <= .64 && t / n >= 12 && t / n <= 24 && !to) even.push({ x, y, wr: w / n });
+  }
+  let best = null;
+  for (const p of even) for (const day of days) {
+    const d = duel(day, p.x, p.y);
+    if (d.rounds.length !== 3 || !d.rounds.every(r => r.t >= 9 && r.t <= 27)) continue;
+    const score = d.rounds.reduce((s, r) => s + r.swaps, 0) * .12 - d.rounds.reduce((s, r) => s + r.left, 0) / 3 - Math.abs(p.wr - .5);   // lead changes are good, a winner with much health left is not
+    if (!best || score > best.score) best = { score, day, a: p.x, b: p.y, duel: d };
+  }
+  return best;
+}
+const keyOf = s => { const q = String(s).trim().toLowerCase(); return S.ROSTER.find(k => k === q) || S.ROSTER.find(k => S.FIGHTERS[k].name.toLowerCase() === q); };
+
+// ---- recording ----
+function serve(day, data) {
+  const db = http.createServer((req, res) => {
+    const ok = req.url.split('?')[0] === '/climbs/' + day + '.json';
+    if (req.method !== 'GET') { res.writeHead(200, { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': '*', 'Access-Control-Allow-Headers': '*' }); res.end('null'); return; }   // writes go nowhere
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }); res.end(ok ? JSON.stringify(data) : 'null');
+  });
+  return new Promise(r => db.listen(0, '127.0.0.1', () => r(db)));
+}
+async function record(day, data, min, out) {
+  const db = await serve(day, data);
+  await new Promise(r => cp.spawn(process.execPath, [path.join(__dirname, 'duel-video.js'), '--day', day, '--out', out, '--min', String(min), '--db', 'http://127.0.0.1:' + db.address().port], { stdio: 'inherit', cwd: ROOT }).on('exit', r));
+  db.close();
+  try { return JSON.parse(fs.readFileSync(path.join(out, 'meta.json'), 'utf8')); } catch (e) { return { ok: false, reason: 'the recorder wrote no result' }; }
+}
+const ff = args => cp.spawnSync('ffmpeg', ['-hide_banner', '-nostats', ...args], { encoding: 'utf8', maxBuffer: 1 << 26 });
+// the copy that fits the browser upload: AV1 at the rate that fills the allowance, checked against the full video
+function squeeze(full, up, seconds, notes) {
+  if (fs.statSync(full).size <= UP_MAX) { fs.copyFileSync(full, up); return { bytes: fs.statSync(up).size, vmaf: 100 }; }
+  let rate = Math.min(4000, Math.floor((UP_AIM * 8 / seconds - AUDIO) / 1000 * .985));
+  for (let tries = 0; tries < 3; tries++) {
+    const r = ff(['-y', '-v', 'error', '-i', full, '-c:v', 'libsvtav1', '-preset', '4', '-b:v', rate + 'k', '-svtav1-params', 'rc=1:tune=0', '-g', '240', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', AUDIO / 1000 + 'k', '-movflags', '+faststart', up]);
+    if (r.status !== 0 || !fs.existsSync(up)) throw new Error('ffmpeg could not make the upload copy: ' + String(r.stderr).split('\n').filter(l => !/^Svt\[/.test(l)).slice(-3).join(' '));
+    if (fs.statSync(up).size <= UP_MAX) break;
+    rate = Math.floor(rate * .92);
+  }
+  const bytes = fs.statSync(up).size;
+  if (bytes > UP_MAX) throw new Error('the upload copy is still over the limit: ' + bytes + ' bytes');
+  const q = /VMAF score: ([\d.]+)/.exec(ff(['-i', up, '-i', full, '-lavfi', '[0:v][1:v]libvmaf=n_threads=8:n_subsample=5', '-f', 'null', '-']).stderr || '');
+  const vmaf = q ? +(+q[1]).toFixed(1) : null;
+  if (rate < 700) notes.push('a long video: the upload copy is squeezed hard (' + rate + ' kbit/s)');
+  if (vmaf !== null && vmaf < 90) notes.push('the upload copy is visibly softer than the full video (quality ' + vmaf + ' of 100)');
+  return { bytes, vmaf };
+}
+const nice = day => { const d = new Date(day + 'T12:00:00Z'); return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getUTCMonth()] + ' ' + d.getUTCDate(); };
+const TAIL = 'https://playduelking.com\n\nFighter emblems: game-icons.net (CC BY 3.0)\nCrown model: Poly by Google (CC BY 3.0)\n\n#shorts #duelking #ballbattle';
+
+(async () => {
+  let take = 1; while (fs.existsSync(path.join(OUT, DAY, 'take-' + take))) take++;
+  const dir = path.join(OUT, DAY, 'take-' + take); fs.mkdirSync(dir, { recursive: true });
+  const post = { ok: false, day: DAY, kind: null, take, made: new Date().toISOString(), notes: [] };
+  const done = code => { fs.writeFileSync(path.join(dir, 'post.json'), JSON.stringify(post, null, 2)); say(post.ok ? 'ready: ' + path.join(dir, post.upload) : 'no video: ' + post.reason); say(JSON.stringify({ ok: post.ok, kind: post.kind, title: post.title, seconds: post.seconds, duel: post.duel, vmaf: post.vmaf, uploadBytes: post.uploadBytes, notes: post.notes, folder: dir })); process.exitCode = code; };
+  let meta = null;
+  // 1. the day's real duel
+  if (KIND !== 'show') {
+    const url = (/const NET=\{url:'([^']*)'/.exec(fs.readFileSync(path.join(ROOT, 'brawl-net.js'), 'utf8')) || [])[1];
+    let data = null;
+    try { data = await (await fetch(url + '/climbs/' + DAY + '.json')).json(); } catch (e) { post.notes.push('the ladder could not be read: ' + e.message); }
+    if (data) {
+      fs.writeFileSync(path.join(dir, 'ladder.json'), JSON.stringify(data));
+      say('the ladder for', DAY, 'has', Object.keys(data).length, 'players; recording the real duel (at least', MIN, 'real)');
+      meta = await record(DAY, data, MIN, dir);
+      if (meta.ok) post.kind = 'real'; else { post.notes.push('no real duel: ' + meta.reason); meta = null; }
+    } else if (!post.notes.length) post.notes.push('nobody was on the ladder on ' + DAY);
+    if (!meta && KIND === 'real') { post.reason = post.notes[post.notes.length - 1]; return done(0); }
+  }
+  // 2. otherwise a showcase: two evenly matched fighters, found by playing honest climbs against each other
+  if (!meta) {
+    rules();
+    const days = [1, 2, 3, 4, 5, 6].map(n => new Date(Date.parse(DAY + 'T12:00:00Z') - n * 86400000).toISOString().slice(0, 10));
+    let pairs = [];
+    if (arg('pair', '')) { const [a, b] = arg('pair', '').split(',').map(keyOf); if (!a || !b || a === b) { post.reason = 'the pair was not understood: ' + arg('pair', ''); return done(1); } pairs = [[a, b]]; }
+    else { const rnd = S.mulberry32(daySeed('show|' + DAY + '|' + take)), R = S.ROSTER.slice(); for (let i = R.length - 1; i > 0; i--) { const j = (rnd() * (i + 1)) | 0;[R[i], R[j]] = [R[j], R[i]]; } for (let i = 0; i + 1 < R.length && pairs.length < 6; i += 2) pairs.push([R[i], R[i + 1]]); }
+    let found = null;
+    for (const [a, b] of pairs) { say('looking for an even duel:', S.FIGHTERS[a].name, 'v', S.FIGHTERS[b].name); found = findPair(a, b, days); if (found) break; say('  nothing even and close between those two'); }
+    if (!found) { post.reason = 'no evenly matched pair was found (' + pairs.map(p => p.join(' v ')).join(', ') + ')'; return done(0); }
+    const t0 = Date.parse(found.day + 'T00:00:00Z') + 3600000, data = {};
+    [found.a, found.b].forEach((x, i) => { data[i ? 'showbbbbbbbbbbbb' : 'showaaaaaaaaaaaa'] = { [x.seed]: { n: S.FIGHTERS[x.k].name, k: x.k, s: x.s, z: x.z, u: x.u, r: x.r, t: t0 + i * 600000, v: x.v, p: x.p } }; });
+    fs.writeFileSync(path.join(dir, 'ladder.json'), JSON.stringify(data));
+    say('expecting', found.duel.score.join('-'), 'in rounds of', found.duel.rounds.map(r => r.t + ' s').join(', '));
+    meta = await record(found.day, data, 2, dir);
+    if (!meta.ok) { post.reason = 'the showcase could not be recorded: ' + meta.reason; return done(1); }
+    post.kind = 'show'; post.classes = [S.FIGHTERS[found.a.k].name, S.FIGHTERS[found.b.k].name];
+  }
+  // 3. the words, the upload copy, and what the reviewer should know
+  const d = meta.duel;
+  post.file = meta.file; post.seconds = meta.seconds; post.duel = { a: d.a, b: d.b, players: d.who, score: d.score, winner: d.winner, rungs: d.rungs, house: d.house };
+  if (post.kind === 'real') { post.title = meta.title; post.description = meta.description; }
+  else {
+    // a showcase is not a day's duel and its fighters are not players': the words say neither
+    post.title = post.classes[0] + ' vs ' + post.classes[1] + ': who takes the crown? | Duel King ball battle';
+    post.description = d.a + ' against ' + d.b + '. Best of three, and the winner takes the crown.\n\nMake your own fighter in two taps and climb the ladder. The top fighters duel in these videos:\n' + TAIL;
+  }
+  if (post.title.length > 100) post.title = post.title.replace(' | Duel King ball battle', ' | Duel King');
+  if (Math.min(d.score[0], d.score[1]) === 0) post.notes.push('a walkover: ' + d.score.join('-'));
+  if (meta.seconds < 30) post.notes.push('short: ' + meta.seconds + ' s');
+  if (meta.seconds > 100) post.notes.push('long: ' + meta.seconds + ' s');
+  if (d.house.some(Boolean)) post.notes.push('one side is the house’s fighter');
+  if ((meta.slow || []).some(q => q[0] > 0 && q[1] > 120)) post.notes.push('the recording has a late frame (a visible hitch): ' + JSON.stringify(meta.slow.filter(q => q[0] > 0 && q[1] > 120)));
+  try { const q = squeeze(path.join(dir, meta.file), path.join(dir, 'upload.mp4'), meta.seconds, post.notes); post.upload = 'upload.mp4'; post.uploadBytes = q.bytes; post.vmaf = q.vmaf; }
+  catch (e) { post.reason = e.message; return done(1); }
+  post.ok = true; done(0);
+})().catch(e => { console.error('[daily] failed:', e.message); process.exitCode = 1; });

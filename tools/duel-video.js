@@ -102,9 +102,9 @@ function words(day, d) {
   // a player whose name was refused by the filter is shown under their fighter's class name: say "a player's" then
   const side = i => (d.house[i] ? 'the house’s ' : d.a_b[i].endsWith(d.who[i]) ? 'a player’s ' : d.who[i] + '’s ') + d.a_b[i], rungs = i => d.rungs[i] + ' rung' + (d.rungs[i] === 1 ? '' : 's');
   return {
-    title: d.a_b[0] + ' vs ' + d.a_b[1] + ': who takes the crown? | Duel King, ' + nice(day),
+    title: d.a_b[0] + ' vs ' + d.a_b[1] + ': who takes the crown? | Duel King ball battle',     // "ball" is how people search for these; the day is in the description
     description: 'The duel for ' + nice(day) + ': ' + side(0) + ' (climbed ' + rungs(0) + ') against ' + side(1) + ' (' + rungs(1) + '). Best of three, and the winner is that day’s Duel King.\n\n' +
-      'These fighters were made by players. Make your own in three taps, climb the ladder, and the top two each day fight in the next video:\nhttps://playduelking.com\n\nFighter emblems: game-icons.net (CC BY 3.0)\n\n#shorts #duelking #ballbattle',
+      (d.house[0] || d.house[1] ? '' : 'These fighters were made by players. ') + 'Make your own in two taps, climb the ladder, and the top two each day fight in the next video:\nhttps://playduelking.com\n\nFighter emblems: game-icons.net (CC BY 3.0)\nCrown model: Poly by Google (CC BY 3.0)\n\n#shorts #duelking #ballbattle',
     tags: ['Duel King', 'ball battle', 'ball fight', 'bouncing balls', 'shorts', d.a_b[0], d.a_b[1]],
   };
 }

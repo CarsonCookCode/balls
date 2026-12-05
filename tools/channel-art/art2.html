@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<title>working</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&display=swap">
+</head>
+<body style="margin:0;background:#111;color:#ddd;font:14px sans-serif">
+<div id="log">working</div>
+<script src="brawl-sim.js"></script>
+<script src="brawl-looks.js"></script>
+<script src="brawl-fx.js"></script>
+<script src="brawl-pack2.js"></script>
+<script src="brawl-pack3.js"></script>
+<script src="brawl-pack4.js"></script>
+<script src="brawl-pack5.js"></script>
+<script src="brawl-pack6.js"></script>
+<script src="brawl-pack7.js"></script>
+<script src="brawl-pack8.js"></script>
+<script src="brawl-boons.js"></script>
+<script src="brawl-emblems.js"></script>
+<script src="brawl-art.js"></script>
+<script src="brawl-parts.js"></script>
+<script src="brawl-parts2.js"></script>
+<script src="brawl-parts3.js"></script>
+<script src="brawl-parts4.js"></script>
+<script>
+// Channel art for Duel King, second version (2026-12-06): the banner and the icon in the game's CURRENT look. The
+// first version (art.html) was drawn before the painted-stone balls, the baked weapons, the brick arena and the baked
+// crown existed. The user: "Let's update the channel banner and icon to match our latest art style and to be higher
+// quality in general as well."
+// Everything here is drawn by the game's own code (drawFighter, ART.ball, the weapon pictures) on the arena's own
+// brick floor, so the art is the real look. Two pictures are baked larger than the game's for the big sizes:
+//   crown-big.png   the crown of art/ui/crown-v1.webp, baked at three times the size (scratch today/crowns/bake.html)
+//   sword3-big.webp the Knight's sword, at three times the size (scratch units11/sword3bake.js with rp 510)
+// Open through render2.js (it serves the repo's root, which this page's file names assume).   ?w=all | cast | <name>
+// YouTube: the banner is 2560x1440; phones show only the middle 1546x423, desktops the middle 2560x423, televisions
+// all of it. The icon is 800x800, shown as a circle, often about 40 pixels across.
+const QS=new URLSearchParams(location.search),WHAT=QS.get('w')||'all';
+const mk=(w,h)=>{const cv=document.createElement('canvas');cv.width=w;cv.height=h;return cv};
+const logEl=document.getElementById('log'),notes=[];
+const note=t=>{notes.push(t);logEl.textContent=notes.join(' | ')};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const img=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('no picture '+src));i.src=src});
+async function save(name,cv,type,q){
+  const r=await fetch('/_save/'+name,{method:'POST',body:cv.toDataURL(type||'image/png',q)});
+  if(!r.ok)throw new Error('could not save '+name);
+}
+const TXT="'Cormorant Garamond', Georgia, serif",PAPER='#f3ead6',SUN='#f0dca4';
+const BW_=2560,BH_=1440,SAFE={x:(2560-1546)/2,y:(1440-423)/2,w:1546,h:423};
+
+// ---- the arena's brick floor, any size (the recipe of brickFloor in brawl-looks.js, which makes only a square) ----
+function bricks(Wu,Hu,K){
+  const a=mk(Wu,Hu),b=mk(Wu*K,Hu*K),ac=a.getContext('2d');
+  const cl=(v,lo,hi)=>v<lo?lo:v>hi?hi:v;
+  const hash=(x,y,s)=>{let h=(Math.imul(x|0,374761393)+Math.imul(y|0,668265263)+Math.imul(s|0,982451653))|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
+  const noise=(x,y,s)=>{const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);
+    return (hash(xi,yi,s)*(1-sx)+hash(xi+1,yi,s)*sx)*(1-sy)+(hash(xi,yi+1,s)*(1-sx)+hash(xi+1,yi+1,s)*sx)*sy};
+  const GREY=[[46,49,52],[58,62,64],[71,75,76],[85,89,88],[101,104,100]],WARM=[[52,47,44],[66,60,55],[80,73,66],[95,87,78],[111,102,90]],COOL=[[40,46,56],[51,58,69],[63,71,83],[76,85,97],[91,100,111]];
+  const MOSS=[[38,62,38],[52,84,46],[74,108,56]],JOINT=[19,19,23],PIT=[27,27,31],BW=26,BH=13;
+  const im=ac.createImageData(Wu,Hu),d=im.data;
+  for(let y=0;y<Hu;y++)for(let x=0;x<Wu;x++){
+    const row=Math.floor(y/BH),ox=row%2?BW/2:0,lx=(x+ox)%BW,ly=y%BH,id=Math.floor((x+ox)/BW)+row*131;
+    const tint=hash(id,3,71),pal=tint>.86?WARM:tint<.12?COOL:GREY;
+    let k=1+Math.floor(hash(id,5,72)*2.4)+Math.floor((noise(x/6,y/6,3)-.5)*1.8+hash(x,y,5)*.9-.35);
+    if(lx===1||ly===1)k++;if(lx===BW-1||ly===BH-1)k--;
+    const joint=lx===0||ly===0,near=lx<=1||ly<=1||lx>=BW-1||ly>=BH-1;
+    const damp=noise(x/34,y/34,21)*.75+noise(x/7,y/7,22)*.25;
+    let q;
+    if(damp>.6&&(joint||(near&&hash(x,y,9)>.35)||(damp>.7&&hash(x,y,8)>.62)))q=MOSS[damp>.72?(hash(x,y,3)>.5?2:1):hash(x,y,4)>.5?1:0];
+    else if(joint)q=JOINT;
+    else if(hash(x,y,31)>.99)q=PIT;
+    else q=pal[cl(k,0,4)];
+    const i=(y*Wu+x)*4;d[i]=q[0];d[i+1]=q[1];d[i+2]=q[2];d[i+3]=255;
+  }
+  ac.putImageData(im,0,0);
+  const c=b.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(a,0,0,Wu*K,Hu*K);
+  return b;
+}
+// ---- the arena's wall of chiselled stone blocks round any rectangle (after stoneWall in brawl-looks.js) ----
+// Wu x Hu = the outer size in arena units, t = the wall's thickness, K = picture pixels to a unit. The inside is clear.
+function stoneFrame(Wu,Hu,t,K){
+  const cl=(v,lo,hi)=>v<lo?lo:v>hi?hi:v,ss=(a,b,x)=>{const q=cl((x-a)/(b-a),0,1);return q*q*(3-2*q)};
+  const hash=(x,y,s)=>{let h=(Math.imul(x|0,374761393)+Math.imul(y|0,668265263)+Math.imul(s|0,982451653))|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
+  const noise=(x,y,s)=>{const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);
+    return (hash(xi,yi,s)*(1-sx)+hash(xi+1,yi,s)*sx)*(1-sy)+(hash(xi,yi+1,s)*(1-sx)+hash(xi+1,yi+1,s)*sx)*sy};
+  const fbm=(x,y,s)=>(noise(x/40,y/40,s)*8+noise(x/20,y/20,s+1)*4+noise(x/10,y/10,s+2)*2+noise(x/5,y/5,s+3))/15;
+  const IW=Wu-2*t,IH=Hu-2*t,NX=Math.max(2,Math.round(IW/29)),NY=Math.max(2,Math.round(IH/29));
+  const cuts=(n,len,side)=>{const a=[0];for(let i=1;i<n;i++)a.push((i+(hash(i,side,301)-.5)*.5)*len/n);a.push(len);return a};
+  const CUTS=[cuts(NX,IW,0),cuts(NX,IW,1),cuts(NY,IH,2),cuts(NY,IH,3)];
+  const blockAt=(x,y)=>{
+    const L=x<t,Rt=x>=Wu-t,T=y<t,B=y>=Hu-t;
+    if((L||Rt)&&(T||B)){const x0=L?0:Wu-t,y0=T?0:Hu-t;return[x0,y0,x0+t,y0+t,9000+(Rt?1:0)+(B?2:0)]}
+    if(T||B){const side=T?0:1,c=CUTS[side];let i=1;while(i<NX&&c[i]<x-t)i++;const y0=T?0:Hu-t;return[t+c[i-1],y0,t+c[i],y0+t,side*1000+i]}
+    const side=L?2:3,c=CUTS[side];let i=1;while(i<NY&&c[i]<y-t)i++;const x0=L?0:Wu-t;return[x0,t+c[i-1],x0+t,t+c[i],side*1000+i];
+  };
+  const depth=(b,x,y)=>{
+    const id=b[4],gap=.14,r=.85,px=Math.min(x-b[0],b[2]-x)-gap,py=Math.min(y-b[1],b[3]-y)-gap;
+    let e=px<r&&py<r?r-Math.hypot(r-px,r-py):Math.min(px,py);
+    e-=.2*noise(x*.9,y*.9,id);
+    if(hash(id,1,310)>.55){
+      const along=.15+.7*hash(id,2,311),onX=b[2]-b[0]>b[3]-b[1],far=hash(id,3,312)>.5;
+      const cx=onX?b[0]+(b[2]-b[0])*along:(far?b[2]:b[0]),cy=onX?(far?b[3]:b[1]):b[1]+(b[3]-b[1])*along,rc=.7+.8*hash(id,4,313);
+      e=Math.min(e,Math.hypot(x-cx,y-cy)-rc+.25*noise(x*2,y*2,id+7));
+    }
+    return e*K;
+  };
+  const BASE=[96,99,98],JOINT=[12,13,16],W=Math.round(Wu*K),H=Math.round(Hu*K),cv=mk(W,H),c=cv.getContext('2d');
+  const strip=(ux,uy,uw,uh)=>{
+    const w=Math.round(uw*K),h=Math.round(uh*K),im=c.createImageData(w,h),d=im.data;
+    for(let Y=0;Y<h;Y++)for(let X=0;X<w;X++){
+      const x=ux+(X+.5)/K,y=uy+(Y+.5)/K,b=blockAt(x,y),e=depth(b,x,y),i=(Y*w+X)*4,GX=X+ux*K,GY=Y+uy*K;
+      let q=JOINT;
+      if(e>0){
+        const gx=depth(b,x+1/K,y)-depth(b,x-1/K,y),gy=depth(b,x,y+1/K)-depth(b,x,y-1/K),gl=Math.hypot(gx,gy)||1,lit=(gx*.45+gy*.89)/gl;
+        const id=b[4],wide=7.5+2.5*noise(GX/26,GY/26,id+40);
+        let k=(.82+.26*hash(id,5,320)+(id>=9000?.06:0))*(.76+.48*fbm(GX,GY,id));
+        k+=.08*(noise(GX/1.6,GY/1.6,id+50)-.5);
+        const sp=noise(GX/2.2,GY/2.2,id+60);if(sp>.9)k*=1-3*(sp-.9);else if(sp<.07)k*=1.13;
+        k*=1+(1-ss(wide-1.8,wide,e))*.62*lit;
+        k*=1-.13*Math.exp(-(((e-wide)/1.7)**2));
+        k*=.5+.5*ss(0,2,e);
+        q=[BASE[0]*k,BASE[1]*k,BASE[2]*k];
+        if(e<1.3){const m=e/1.3;q=[JOINT[0]+(q[0]-JOINT[0])*m,JOINT[1]+(q[1]-JOINT[1])*m,JOINT[2]+(q[2]-JOINT[2])*m]}
+      }
+      d[i]=q[0];d[i+1]=q[1];d[i+2]=q[2];d[i+3]=255;
+    }
+    c.putImageData(im,Math.round(ux*K),Math.round(uy*K));
+  };
+  strip(0,0,Wu,t);strip(0,Hu-t,Wu,t);strip(0,t,t,IH);strip(Wu-t,t,t,IH);
+  return cv;
+}
+function shadeRect(c,x,y,w,h,stops,vertical){
+  const gr=vertical?c.createLinearGradient(0,y,0,y+h):c.createLinearGradient(x,0,x+w,0);
+  for(let i=0;i<stops.length;i+=2)gr.addColorStop(stops[i],stops[i+1]);
+  c.fillStyle=gr;c.fillRect(x,y,w,h);
+}
+function glow(c,x,y,rx,ry,col,a){
+  c.save();c.translate(x,y);c.scale(1,ry/rx);
+  const gr=c.createRadialGradient(0,0,0,0,0,rx);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(0,0,0,0)');
+  c.globalAlpha=a;c.fillStyle=gr;c.fillRect(-rx,-rx,2*rx,2*rx);c.restore();
+}
+
+// ---- fighters ----
+// one of the game's fighters, drawn by the game itself, k picture pixels to an arena unit, weapons turned to `ang`
+const made=new Map();
+function fighterOf(key,col,face){
+  const id=key+'|'+(col||'')+'|'+(face||0);let F=made.get(id);if(F)return F;
+  const m=createMatch(makeBuild(key,-1,1),makeBuild('turtle',-1,1),11),f=m.f[0];
+  f.x=130;f.y=130;f.label='';if(col)f.col=col;
+  m.f[1].x=face<0?20:240;m.f[1].y=130;m.f[1].label='';
+  F={m,f};made.set(id,F);return F;
+}
+function fighter(c,key,px,py,k,ang,col,face){
+  const {m,f}=fighterOf(key,col,face);
+  f.ang=ang;f.aim=ang;
+  c.save();c.translate(px-130*k,py-130*k);c.scale(k,k);
+  g=c;MATCH=m;NOW=0;PX=k;LIVE=false;
+  try{const L=LOOKS[key];if(L&&L.under){L.under(f,m);resetInk(1)}drawFighter(f,false)}catch(e){note('ERR '+key+' '+e.message)}
+  c.restore();c.globalAlpha=1;c.setLineDash([]);
+}
+// a ball at any size, made for that size (the game makes them 224 pixels across), standing on the floor
+const PADB=.03;
+function bigBall(c,key,col,x,y,r,floor){
+  const F=Math.ceil(2*r*(1+PADB)),pic=ART.ball(key,col,F);
+  if(!pic){note('ERR no ball '+key);return}
+  ART.drawBall(c,pic,x,y,r,1,false,floor!==false);
+}
+// a held weapon from a picture baked larger than the game's (after ART.drawHeld). T = {img,sh,fw,fh,rp,ox,n}
+const KL=Math.hypot(.5,.6,.62),KDX=-.5/Math.hypot(.5,.6),KDY=-.6/Math.hypot(.5,.6),TAU2=6.2832;
+function heldBig(c,x,y,r,T,an,len){
+  const co=Math.cos(an),s=Math.sin(an),k=(len+r*.1)/T.rp,fw=T.fw*k,fh=T.fh*k,gx=T.ox*k,hx=x+co*r*.9,hy=y+s*r*.9,lift=r*.5,N=T.n;
+  const fp=((an/TAU2*N)%N+N)%N,row=Math.floor(fp)%N,row2=(row+1)%N,ft=fp-Math.floor(fp);
+  c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+  c.save();c.beginPath();c.rect(x-6000,y-6000,12000,12000);c.arc(x,y,r*1.01,0,TAU2,true);c.clip('evenodd');
+  c.globalAlpha=.4;c.translate(hx-KDX*lift,hy-KDY*lift);c.rotate(an);c.drawImage(T.sh,0,row*T.fh,T.fw,T.fh,-gx,-fh/2,fw,fh);c.restore();
+  c.beginPath();c.rect(x-6000,y-6000,12000,12000);c.arc(x,y,r*.955,0,TAU2,true);c.clip('evenodd');
+  c.globalAlpha=1;c.translate(hx,hy);c.rotate(an);c.drawImage(T.img,0,row*T.fh,T.fw,T.fh,-gx,-fh/2,fw,fh);
+  if(ft>.03){c.globalAlpha=ft;c.drawImage(T.img,0,row2*T.fh,T.fw,T.fh,-gx,-fh/2,fw,fh)}
+  c.restore();
+}
+let SWORD=null,CROWN=null,CROWN_BOX=null;
+async function bigPictures(){
+  const s=await img('tools/channel-art/sword3-big.webp'),sh=mk(s.width,s.height),sc=sh.getContext('2d');
+  sc.drawImage(s,0,0);sc.globalCompositeOperation='source-in';sc.fillStyle='#000';sc.fillRect(0,0,sh.width,sh.height);
+  SWORD={img:s,sh,fw:582,fh:194,rp:510,ox:51,n:8};
+  CROWN=await img('tools/channel-art/crown-big.png');
+  // where the crown itself is in its picture
+  const t=mk(CROWN.width/4,CROWN.height/4),tc=t.getContext('2d');tc.drawImage(CROWN,0,0,t.width,t.height);
+  const d=tc.getImageData(0,0,t.width,t.height).data;let x0=1e9,y0=1e9,x1=-1,y1=-1;
+  for(let y=0;y<t.height;y++)for(let x=0;x<t.width;x++)if(d[(y*t.width+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  CROWN_BOX={x:x0*4,y:y0*4,w:(x1-x0+1)*4,h:(y1-y0+1)*4};
+}
+// the crown, w wide, its middle at cx and its lowest point at by
+function crownAt(c,cx,by,w,shadow){
+  const B=CROWN_BOX,h=w*B.h/B.w;
+  c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+  if(shadow!==false){c.shadowColor='rgba(0,0,0,.6)';c.shadowBlur=w*.06;c.shadowOffsetX=w*.02;c.shadowOffsetY=w*.035}
+  c.drawImage(CROWN,B.x,B.y,B.w,B.h,cx-w/2,by-h,w,h);c.restore();
+  return h;
+}
+// the crown worn on a ball of radius r at (x,y), as the day's winner wears it in the video
+function crownOn(c,x,y,r,k){
+  const w=r*1.42*(k||1),h=w*CROWN_BOX.h/CROWN_BOX.w;
+  crownAt(c,x,y-r+h*.3,w);
+}
+// a big Knight made of the large pictures: ball, sword, and its crown if it is the champion
+function bigKnight(c,x,y,s,ang,col,crowned,key){
+  const r=22*s;
+  bigBall(c,key||'blade',col,x,y,r);
+  heldBig(c,x,y,r,SWORD,ang,36*s);
+  if(crowned)crownOn(c,x,y,r);
+}
+
+// ---- lettering ----
+function words(c,txt,x,y,size,o){
+  o=o||{};
+  c.save();c.font=(o.weight||900)+' '+size+'px '+(o.text?TXT:FONT);c.textAlign=o.align||'center';c.textBaseline='alphabetic';
+  try{c.letterSpacing=(o.space===undefined?size*.04:o.space)+'px'}catch(e){}
+  c.lineJoin='round';c.miterLimit=2;
+  const lw=o.lw===undefined?size*.16:o.lw;
+  if(o.shadow!==false){c.save();c.translate(size*.03,size*.07);c.strokeStyle='rgba(0,0,0,.6)';c.lineWidth=lw;c.strokeText(txt,x,y);c.restore()}
+  c.strokeStyle=o.stroke||EDGE;c.lineWidth=lw;c.strokeText(txt,x,y);
+  if(o.fill)c.fillStyle=o.fill;
+  else{const gr=c.createLinearGradient(0,y-size*.75,0,y+size*.05);gr.addColorStop(0,'#fffaf0');gr.addColorStop(.55,PAPER);gr.addColorStop(1,'#d9c79c');c.fillStyle=gr}
+  c.fillText(txt,x,y);
+  const w=c.measureText(txt).width;
+  c.restore();return w;
+}
+const widthOf=(c,txt,size,o)=>{o=o||{};c.save();c.font=(o.weight||900)+' '+size+'px '+(o.text?TXT:FONT);try{c.letterSpacing=(o.space===undefined?size*.04:o.space)+'px'}catch(e){}const w=c.measureText(txt).width;c.restore();return w};
+const site=(c,x,y,size,align)=>words(c,'PLAYDUELKING.COM',x,y,size,{weight:700,space:size*.2,fill:SUN,lw:size*.22,align});
+
+// ---- the banner's ground: one long arena, lit along the strip every device shows ----
+let FLOOR_B=null,WALL_B=null;
+function ground(c,light){
+  const K=4;
+  if(!FLOOR_B)FLOOR_B=bricks(BW_/K,BH_/K,K);
+  if(!WALL_B)WALL_B=stoneFrame(BW_/K,BH_/K,7,K);
+  c.drawImage(FLOOR_B,0,0);
+  // the lamp over the middle strip; the floor falls away into the dark above and below it (seen only on a television)
+  const by=SAFE.y,bh=SAFE.h;
+  for(const [x,rx,a] of light||[[BW_/2,900,.16]])glow(c,x,by+bh/2,rx,rx*.42,'rgba(255,226,170,1)',a);
+  shadeRect(c,0,0,BW_,by,[0,'rgba(4,6,8,.86)',.55,'rgba(4,6,8,.62)',1,'rgba(4,6,8,.16)'],true);
+  shadeRect(c,0,by+bh,BW_,BH_-by-bh,[0,'rgba(4,6,8,.16)',.45,'rgba(4,6,8,.62)',1,'rgba(4,6,8,.86)'],true);
+  shadeRect(c,0,0,BW_,BH_,[0,'rgba(4,6,8,.5)',.2,'rgba(4,6,8,0)',.8,'rgba(4,6,8,0)',1,'rgba(4,6,8,.5)'],false);
+  c.drawImage(WALL_B,0,0);
+}
+// the quiet lines above and below the strip (television only)
+function farLines(c,top,bottom){
+  const by=SAFE.y,bh=SAFE.h;
+  if(top)words(c,top,BW_/2,by-170,44,{weight:700,space:12,fill:'#a9a08a',lw:8,shadow:false});
+  if(bottom)words(c,bottom,BW_/2,by+bh+215,44,{weight:700,space:12,fill:'#a9a08a',lw:8,shadow:false});
+}
+const K4=4;
+// the supporting cast outside the phone's strip (desktops and televisions see them): [key, x, y offset, angle, colour]
+function cast(c,list,dim){
+  const cy=SAFE.y+SAFE.h/2;
+  for(const a of list)fighter(c,a[0],a[1],cy+a[2],a[5]||K4,a[3],a[4],a[1]<BW_/2?1:-1);
+  if(dim){c.fillStyle='rgba(6,8,10,'+dim+')';c.fillRect(0,SAFE.y-40,SAFE.x-10,SAFE.h+80);c.fillRect(SAFE.x+SAFE.w+10,SAFE.y-40,SAFE.x-10,SAFE.h+80)}
+}
+const LEFT_CAST=[['wizard',92,-96,.5],['viking',238,92,-.45],['twin',392,-70,.35],['pirate',92,150,-.2,null]];
+const RIGHT_CAST=[['necro',2468,-96,2.7],['fury',2322,92,3.5],['samurai',2168,-70,2.8],['leech',2468,150,3.3]];
+
+// Banner A, "the duel": the Ogre and the Knight square off across the title, the crown waiting on it.
+function bannerA(){
+  const cv=mk(BW_,BH_),c=cv.getContext('2d'),cx=BW_/2,cy=SAFE.y+SAFE.h/2;
+  ground(c,[[cx,1000,.2],[SAFE.x+170,360,.1],[SAFE.x+SAFE.w-170,360,.1]]);
+  cast(c,[['wizard',86,-92,-2.2],['viking',228,100,-.45],['twin',352,-96,-1.2]].concat([['necro',2474,-92,-1.0],['fury',2332,100,3.6],['pirate',2208,-96,-1.9]]),.3);
+  // the duellists, as in the first video: the Ogre in orange, the Knight in blue, weapons raised toward each other
+  fighter(c,'mace',SAFE.x+150,cy+44,4.3,-.8,null,1);
+  bigKnight(c,SAFE.x+SAFE.w-150,cy+44,4.3,Math.PI+.8,'#3f6fd8',false);
+  // the title, the crown resting on it, where to play
+  const size=128,ty=cy+58;
+  crownAt(c,cx,ty-size*.69,172);
+  words(c,'DUEL KING',cx,ty,size);
+  site(c,cx,ty+76,40);
+  farLines(c,'A NEW DUEL EVERY DAY','MAKE A FIGHTER  ·  CLIMB THE LADDER  ·  TAKE THE CROWN');
+  return cv;
+}
+// Banner B, "the champion": the crowned Knight stands between the two words; a challenger waits at each end.
+function bannerB(){
+  const cv=mk(BW_,BH_),c=cv.getContext('2d'),cx=BW_/2,cy=SAFE.y+SAFE.h/2;
+  ground(c,[[cx,760,.26]]);
+  cast(c,[['wizard',86,-92,-2.2],['pirate',228,100,-.45],['viking',352,-96,-1.2]].concat([['necro',2474,-92,-1.0],['samurai',2332,100,3.6],['leech',2208,-96,-1.9]]),.3);
+  fighter(c,'mace',SAFE.x+112,cy+12,4,-1.0,null,1);
+  fighter(c,'twin',SAFE.x+SAFE.w-112,cy+6,4,-1.3,null,-1);
+  const r=22*5,gap=r+56,room=cx-gap-(SAFE.x+112+88+34),size=Math.floor(132*Math.min(1,room/Math.max(widthOf(c,'DUEL',132),widthOf(c,'KING',132)))),ty=cy+14+size*.36;
+  words(c,'DUEL',cx-gap,ty,size,{align:'right'});words(c,'KING',cx+gap,ty,size,{align:'left'});
+  bigKnight(c,cx,cy+14,5,-Math.PI/2-.82,'#3f6fd8',true);
+  site(c,cx,SAFE.y+SAFE.h-38,36);
+  farLines(c,'A NEW DUEL EVERY DAY','MAKE A FIGHTER  ·  CLIMB THE LADDER  ·  TAKE THE CROWN');
+  return cv;
+}
+// Banner C, "the challengers": the title on the left; on the right the crowned champion, and the crowd come for it.
+function bannerC(){
+  const cv=mk(BW_,BH_),c=cv.getContext('2d'),cy=SAFE.y+SAFE.h/2,x0=SAFE.x;
+  ground(c,[[x0+1080,780,.24],[x0+380,520,.1]]);
+  // the crowd: back rank first, so the nearer ones stand over them; it runs on past the strip for desktops
+  const crowd=[
+    ['wizard',x0+1258,-104,-.5,null,3.1],['viking',x0+1418,-112,-2.5,null,3.1],['necro',x0+1628,-104,-.45,null,3.1],['samurai',x0+1792,-112,-2.6,null,3.1],['gladiator',x0+1956,-104,-.5,null,3.1],
+    ['mace',x0+1300,78,3.0,null,3.6],['twin',x0+1464,62,.5,null,3.6],['leech',x0+1708,78,2.6,null,3.6],['fury',x0+1890,62,.6,null,3.6],
+  ];
+  for(const a of crowd)fighter(c,a[0],a[1],cy+a[2],a[5],a[3],a[4],-1);
+  shadeRect(c,SAFE.x+SAFE.w,SAFE.y-60,BW_-SAFE.x-SAFE.w,SAFE.h+120,[0,'rgba(6,8,10,.05)',1,'rgba(6,8,10,.55)'],false);
+  bigKnight(c,x0+1010,cy+50,5,-Math.PI/2+.8,'#3f6fd8',true);
+  // the title block
+  const size=118,tx=x0+52;
+  words(c,'DUEL KING',tx,cy+2,size,{align:'left'});
+  words(c,'A new duel every day',tx+4,cy+66,50,{text:true,weight:'italic 500',align:'left',fill:PAPER,lw:9,space:0});
+  site(c,tx+4,cy+132,37,'left');
+  farLines(c,'','MAKE A FIGHTER  ·  CLIMB THE LADDER  ·  TAKE THE CROWN');
+  return cv;
+}
+
+// ---- the icon ----
+let FLOOR_I=null;
+function iconGround(c,K,light){
+  const W=800;
+  const fl=bricks(Math.ceil(W/K),Math.ceil(W/K),K);
+  c.drawImage(fl,0,0);
+  glow(c,W/2,W/2,W*.6,W*.6,'rgba(255,226,170,1)',light===undefined?.2:light);
+  const gr=c.createRadialGradient(W/2,W/2,W*.28,W/2,W/2,W*.6);gr.addColorStop(0,'rgba(4,6,8,0)');gr.addColorStop(1,'rgba(4,6,8,.78)');
+  c.fillStyle=gr;c.fillRect(0,0,W,W);
+}
+// Icon 1, "the king": the Knight's ball of painted stone wearing the crown. It was crimson in the samples; the user
+// chose it "but I want the blue knight", so it is the same blue as the Knight in the banner.
+function icon1(){
+  const cv=mk(800,800),c=cv.getContext('2d');
+  iconGround(c,5,.22);
+  c.fillStyle='rgba(4,6,8,.35)';c.fillRect(0,0,800,800);
+  const x=400,y=478,r=226;
+  bigBall(c,'blade','#3f6fd8',x,y,r);
+  crownOn(c,x,y,r,1.02);
+  return cv;
+}
+// Icon 2, "the crown": the crown alone on the arena's bricks.
+function icon2(){
+  const cv=mk(800,800),c=cv.getContext('2d');
+  iconGround(c,5,.3);
+  c.fillStyle='rgba(4,6,8,.42)';c.fillRect(0,0,800,800);
+  glow(c,400,430,330,300,'rgba(255,214,130,1)',.22);
+  crownAt(c,400,610,560);
+  return cv;
+}
+// Icon 3, "the champion": the Knight in blue, sword out, crowned.
+function icon3(){
+  const cv=mk(800,800),c=cv.getContext('2d');
+  iconGround(c,5,.22);
+  c.fillStyle='rgba(4,6,8,.35)';c.fillRect(0,0,800,800);
+  const x=352,y=492,s=8.6;
+  bigKnight(c,x,y,s,-.86,'#3f6fd8',true);
+  return cv;
+}
+
+// ---- how a phone shows them ----
+const SANS="'Segoe UI', Roboto, Arial, sans-serif";
+function round(c,cv,x,y,d){c.save();c.beginPath();c.arc(x+d/2,y+d/2,d/2,0,7);c.clip();c.imageSmoothingQuality='high';c.drawImage(cv,x,y,d,d);c.restore()}
+function shrink(cv,w,h){              // brought down in steps, as a phone's own scaling would not break up thin parts
+  let s=cv;while(s.width>w*2){const t=mk(Math.round(s.width/2),Math.round(s.height/2)),tc=t.getContext('2d');tc.imageSmoothingQuality='high';tc.drawImage(s,0,0,t.width,t.height);s=t}
+  const o=mk(w,h),oc=o.getContext('2d');oc.imageSmoothingQuality='high';oc.drawImage(s,0,0,w,h);return o;
+}
+function phone(banner,icon,label){
+  const W=1170,H=1500,cv=mk(W,H),c=cv.getContext('2d');
+  c.fillStyle='#0f0f0f';c.fillRect(0,0,W,H);
+  c.fillStyle='#8a8a8a';c.font='500 30px '+SANS;c.fillText(label,48,60);
+  const bw=W-96,bh=Math.round(bw*SAFE.h/SAFE.w),strip=mk(SAFE.w,SAFE.h);
+  strip.getContext('2d').drawImage(banner,SAFE.x,SAFE.y,SAFE.w,SAFE.h,0,0,SAFE.w,SAFE.h);
+  c.save();c.beginPath();c.roundRect(48,96,bw,bh,22);c.clip();c.drawImage(shrink(strip,bw,bh),48,96);c.restore();
+  const ay=96+bh+40;
+  round(c,shrink(icon,216,216),48,ay,216);
+  c.fillStyle='#f1f1f1';c.font='700 68px '+SANS;c.fillText('Duel King',310,ay+78);
+  c.font='600 34px '+SANS;c.fillText('@playduelking',310,ay+136);
+  c.fillStyle='#aaaaaa';c.font='400 34px '+SANS;c.fillText('1 video',310,ay+194);
+  c.fillText('Duel King is a free game you play in your browser.',48,ay+300);
+  c.fillStyle='#f1f1f1';c.beginPath();c.roundRect(48,ay+350,bw,118,59);c.fill();
+  c.fillStyle='#0f0f0f';c.font='600 42px '+SANS;c.textAlign='center';c.fillText('Subscribe',W/2,ay+424);c.textAlign='left';
+  // the icon as it appears beside a video and a comment: 120, 72 and 40 pixels
+  let y=ay+560;
+  c.fillStyle='#8a8a8a';c.font='500 30px '+SANS;c.fillText('The icon at 120, 72 and 40 pixels',48,y);y+=40;
+  round(c,shrink(icon,120,120),48,y,120);
+  c.fillStyle='#f1f1f1';c.font='600 40px '+SANS;c.fillText('Ogre vs Knight: who takes the crown?',196,y+52);
+  c.fillStyle='#aaaaaa';c.font='400 32px '+SANS;c.fillText('Duel King · 12 views · 1 hour ago',196,y+100);
+  y+=170;
+  round(c,shrink(icon,72,72),48,y,72);
+  c.fillStyle='#aaaaaa';c.font='400 28px '+SANS;c.fillText('@playduelking · 2 min ago',146,y+26);
+  c.fillStyle='#f1f1f1';c.font='400 32px '+SANS;c.fillText('New duel tomorrow.',146,y+66);
+  y+=120;
+  round(c,shrink(icon,40,40),48,y,40);
+  c.fillStyle='#aaaaaa';c.font='400 24px '+SANS;c.fillText('@playduelking',104,y+28);
+  return cv;
+}
+// every variant on one sheet
+function sheet(B,I){
+  const W=2400,pad=40,bw=1500,bh=Math.round(bw*SAFE.h/SAFE.w),dw=W-2*pad,dh=Math.round(dw*SAFE.h/BW_),tv=780,tvh=Math.round(tv*BH_/BW_);
+  const rowH=bh+dh+110,H=70+B.length*rowH+420,cv=mk(W,H),c=cv.getContext('2d');
+  c.fillStyle='#0f0f0f';c.fillRect(0,0,W,H);
+  let y=30;
+  B.forEach(([name,b],i)=>{
+    c.fillStyle='#d8d8d8';c.font='600 32px '+SANS;c.fillText('Banner '+name+': phone (left), television (right), desktop (below)',pad,y+34);y+=54;
+    const strip=mk(SAFE.w,SAFE.h);strip.getContext('2d').drawImage(b,SAFE.x,SAFE.y,SAFE.w,SAFE.h,0,0,SAFE.w,SAFE.h);
+    c.save();c.beginPath();c.roundRect(pad,y,bw,bh,20);c.clip();c.drawImage(shrink(strip,bw,bh),pad,y);c.restore();
+    c.drawImage(shrink(b,tv,tvh),W-pad-tv,y+Math.max(0,(bh-tvh)/2)-10,tv,Math.min(tvh,bh+20));
+    y+=bh+16;
+    const desk=mk(BW_,SAFE.h);desk.getContext('2d').drawImage(b,0,SAFE.y,BW_,SAFE.h,0,0,BW_,SAFE.h);
+    c.drawImage(shrink(desk,dw,dh),pad,y);y+=dh+40;
+  });
+  c.fillStyle='#d8d8d8';c.font='600 32px '+SANS;c.fillText('Icons, as a circle: 300, 120 and 40 pixels',pad,y+34);y+=60;
+  I.forEach(([name,ic],i)=>{
+    const x=pad+i*780;
+    round(c,shrink(ic,300,300),x,y,300);round(c,shrink(ic,120,120),x+330,y+20,120);round(c,shrink(ic,40,40),x+480,y+60,40);
+    c.fillStyle='#d8d8d8';c.font='600 30px '+SANS;c.fillText('Icon '+name,x+330,y+200);
+  });
+  return cv;
+}
+// every fighter standing still, to choose the cast from
+function castSheet(){
+  const keys=ROSTER,cols=12,cell=210,cv=mk(cols*cell,Math.ceil(keys.length/cols)*cell),c=cv.getContext('2d');
+  c.drawImage(bricks(Math.ceil(cv.width/3),Math.ceil(cv.height/3),3),0,0);
+  keys.forEach((k,i)=>{const x=(i%cols)*cell+cell/2,y=Math.floor(i/cols)*cell+cell/2;fighter(c,k,x,y,3,-.6,null,1);c.fillStyle='#fff';c.font='600 18px sans-serif';c.textAlign='center';c.fillText(k,x,y+cell/2-8)});
+  return cv;
+}
+
+(async()=>{
+  try{
+    try{await Promise.all([document.fonts.load("900 100px Cinzel"),document.fonts.load("700 40px Cinzel"),document.fonts.load("italic 500 46px 'Cormorant Garamond'")])}catch(e){note('fonts: '+e.message)}
+    if(!document.fonts.check("900 100px Cinzel"))note('Cinzel did not load');
+    if(!(typeof ART!=='undefined'&&ART&&ART.ok))throw new Error('the art module is off');
+    await bigPictures();
+    const want=n=>WHAT==='all'||WHAT===n||(WHAT==='banners'&&/^banner/.test(n))||(WHAT==='icons'&&/^icon/.test(n));
+    const BAN=[['A',bannerA,'banner-a-duel'],['B',bannerB,'banner-b-champion'],['C',bannerC,'banner-c-challengers']],ICO=[['1',icon1,'icon-1-king'],['2',icon2,'icon-2-crown'],['3',icon3,'icon-3-champion']];
+    if(WHAT==='cast'){castSheet();await sleep(4000);await save('cast.jpg',castSheet(),'image/jpeg',.9);document.title='done';return}
+    // a first pass asks for every picture the fighters need; then they are given time to arrive
+    for(const [n,fn,file] of BAN.concat(ICO))if(want(file)||want('previews')){try{fn()}catch(e){note('first pass '+file+': '+e.message)}}
+    await sleep(4500);
+    const B=[],I=[];
+    for(const [n,fn,file] of BAN)if(want(file)||want('previews')){const cv=fn();B.push([n,cv]);if(want(file))await save(file+'.jpg',cv,'image/jpeg',.95)}
+    for(const [n,fn,file] of ICO)if(want(file)||want('previews')){const cv=fn();I.push([n,cv]);if(want(file))await save(file+'.png',cv,'image/png')}
+    if(WHAT==='all'||WHAT==='previews'){
+      for(let i=0;i<B.length;i++)await save('phone-'+BAN[i][2].replace('banner-','')+'.jpg',phone(B[i][1],I[i%I.length][1],'Banner '+B[i][0]+' with icon '+I[i%I.length][0]+', as the YouTube app shows them'),'image/jpeg',.9);
+      await save('contact-sheet.jpg',sheet(B,I),'image/jpeg',.88);
+    }
+    document.title='done';note('finished');
+  }catch(e){note('FAILED '+(e&&e.stack||e));document.title='error'}
+})();
+</script>
+</body>
+</html>

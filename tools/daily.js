@@ -117,7 +117,7 @@ function squeeze(full, up, seconds, notes) {
   return { bytes, vmaf };
 }
 const nice = day => { const d = new Date(day + 'T12:00:00Z'); return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getUTCMonth()] + ' ' + d.getUTCDate(); };
-const TAIL = 'https://playduelking.com\n\nFighter emblems: game-icons.net (CC BY 3.0)\nCrown model: Poly by Google (CC BY 3.0)\n\n#shorts #duelking #ballbattle';
+const TAIL = '\n\nMake a fighter, climb the ladder. The top two each day duel in the next video. playduelking.com\n\nEmblems: game-icons.net, crown: Poly by Google (CC BY 3.0)\n#shorts #duelking #ballbattle';     // the same closing lines as tools/duel-video.js
 
 (async () => {
   let take = 1; while (fs.existsSync(path.join(OUT, DAY, 'take-' + take))) take++;
@@ -163,7 +163,7 @@ const TAIL = 'https://playduelking.com\n\nFighter emblems: game-icons.net (CC BY
   else {
     // a showcase is not a day's duel and its fighters are not players': the words say neither
     post.title = post.classes[0] + ' vs ' + post.classes[1] + ': who takes the crown? | Duel King ball battle';
-    post.description = d.a + ' against ' + d.b + '. Best of three, and the winner takes the crown.\n\nMake your own fighter in two taps and climb the ladder. The top fighters duel in these videos:\n' + TAIL;
+    post.description = d.a + ' vs ' + d.b + '. Best of three for the crown.' + TAIL;
   }
   if (post.title.length > 100) post.title = post.title.replace(' | Duel King ball battle', ' | Duel King');
   if (Math.min(d.score[0], d.score[1]) === 0) post.notes.push('a walkover: ' + d.score.join('-'));

@@ -103,8 +103,9 @@ function words(day, d) {
   const side = i => (d.house[i] ? 'the house’s ' : d.a_b[i].endsWith(d.who[i]) ? 'a player’s ' : d.who[i] + '’s ') + d.a_b[i], rungs = i => d.rungs[i] + ' rung' + (d.rungs[i] === 1 ? '' : 's');
   return {
     title: d.a_b[0] + ' vs ' + d.a_b[1] + ': who takes the crown? | Duel King ball battle',     // "ball" is how people search for these; the day is in the description
-    description: 'The duel for ' + nice(day) + ': ' + side(0) + ' (climbed ' + rungs(0) + ') against ' + side(1) + ' (' + rungs(1) + '). Best of three, and the winner is that day’s Duel King.\n\n' +
-      (d.house[0] || d.house[1] ? '' : 'These fighters were made by players. ') + 'Make your own in two taps, climb the ladder, and the top two each day fight in the next video:\nhttps://playduelking.com\n\nFighter emblems: game-icons.net (CC BY 3.0)\nCrown model: Poly by Google (CC BY 3.0)\n\n#shorts #duelking #ballbattle',
+    // kept as short as the channel's own description (the user, 2026-12-06: "Cut down to match"); the credits are owed (CC BY)
+    description: nice(day) + ': ' + side(0) + ' (' + rungs(0) + ') vs ' + side(1) + ' (' + rungs(1) + '). Best of three for the crown.' +
+      '\n\nMake a fighter, climb the ladder. The top two each day duel in the next video. playduelking.com\n\nEmblems: game-icons.net, crown: Poly by Google (CC BY 3.0)\n#shorts #duelking #ballbattle',
     tags: ['Duel King', 'ball battle', 'ball fight', 'bouncing balls', 'shorts', d.a_b[0], d.a_b[1]],
   };
 }

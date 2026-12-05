@@ -19,7 +19,7 @@ const fs = require('fs'), path = require('path'), http = require('http'), cp = r
 const ROOT = path.join(__dirname, '..');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 && process.argv[i + 1] !== undefined ? process.argv[i + 1] : d; };
 const say = (...a) => console.log('[daily]', ...a);
-const UP_MAX = 9.6e6, UP_AIM = 9.3e6, AUDIO = 96000;      // bytes the upload copy may be / is aimed at; its sound, bits a second
+const UP_MAX = 9.9e6, UP_AIM = 9.6e6, AUDIO = 96000;      // bytes the upload copy may be / is aimed at; its sound, bits a second
 const DAY = arg('day', new Date(Date.now() - 86400000).toISOString().slice(0, 10));
 const KIND = arg('pair', '') ? 'show' : arg('kind', 'auto'), MIN = arg('min', KIND === 'real' ? '1' : '2');
 // inside the repo (and in .gitignore), because the browser upload tool may only read files under the project folder
@@ -103,7 +103,7 @@ function squeeze(full, up, seconds, notes) {
   if (fs.statSync(full).size <= UP_MAX) { fs.copyFileSync(full, up); return { bytes: fs.statSync(up).size, vmaf: 100 }; }
   let rate = Math.min(4000, Math.floor((UP_AIM * 8 / seconds - AUDIO) / 1000 * .985));
   for (let tries = 0; tries < 3; tries++) {
-    const r = ff(['-y', '-v', 'error', '-i', full, '-c:v', 'libsvtav1', '-preset', '4', '-b:v', rate + 'k', '-svtav1-params', 'rc=1:tune=0', '-g', '240', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', AUDIO / 1000 + 'k', '-movflags', '+faststart', up]);
+    const r = ff(['-y', '-v', 'error', '-i', full, '-c:v', 'libsvtav1', '-preset', '3', '-b:v', rate + 'k', '-svtav1-params', 'rc=1:tune=0', '-g', '240', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', AUDIO / 1000 + 'k', '-movflags', '+faststart', up]);
     if (r.status !== 0 || !fs.existsSync(up)) throw new Error('ffmpeg could not make the upload copy: ' + String(r.stderr).split('\n').filter(l => !/^Svt\[/.test(l)).slice(-3).join(' '));
     if (fs.statSync(up).size <= UP_MAX) break;
     rate = Math.floor(rate * .92);

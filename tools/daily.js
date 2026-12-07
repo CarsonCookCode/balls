@@ -7,6 +7,9 @@
 //   node tools/daily.js --kind real --min 1      the real duel even if one side is the house's fighter
 //   node tools/daily.js --kind show              a showcase duel, classes picked by the day
 //   node tools/daily.js --pair knight,ogre       a showcase duel between two named classes (names or keys)
+//   node tools/daily.js --from videos/D/take-N   the same duel as an earlier take, made again (from its ladder.json)
+//   --live           record the page live, as the first videos were, instead of rendering it frame by frame (see
+//                    tools/duel-video.js --exact; live recording drops frames and is softer, but takes a third of the time)
 //   --out <folder>   where the videos go (default: videos/ in this repo, which git ignores). Each run gets <day>/take-N.
 //
 // Each take holds: the full video (MP4, 1080x1920), upload.mp4 (the same video squeezed under 10 MB, the most the
@@ -24,6 +27,7 @@ const DAY = arg('day', new Date(Date.now() - 86400000).toISOString().slice(0, 10
 const KIND = arg('pair', '') ? 'show' : arg('kind', 'auto'), MIN = arg('min', KIND === 'real' ? '1' : '2');
 // inside the repo (and in .gitignore), because the browser upload tool may only read files under the project folder
 const OUT = path.resolve(arg('out', path.join(ROOT, 'videos')));
+const LIVE = process.argv.includes('--live'), FROM = arg('from', '') ? path.resolve(arg('from', '')) : '';
 if (!/^\d{4}-\d{2}-\d{2}$/.test(DAY)) throw new Error('give the day as --day YYYY-MM-DD');
 if (!['auto', 'real', 'show'].includes(KIND)) throw new Error('--kind is auto, real or show');
 
@@ -93,7 +97,7 @@ function serve(day, data) {
 }
 async function record(day, data, min, out) {
   const db = await serve(day, data);
-  await new Promise(r => cp.spawn(process.execPath, [path.join(__dirname, 'duel-video.js'), '--day', day, '--out', out, '--min', String(min), '--db', 'http://127.0.0.1:' + db.address().port], { stdio: 'inherit', cwd: ROOT }).on('exit', r));
+  await new Promise(r => cp.spawn(process.execPath, [path.join(__dirname, 'duel-video.js'), '--day', day, '--out', out, '--min', String(min), '--db', 'http://127.0.0.1:' + db.address().port, ...(LIVE ? [] : ['--exact'])], { stdio: 'inherit', cwd: ROOT }).on('exit', r));
   db.close();
   try { return JSON.parse(fs.readFileSync(path.join(out, 'meta.json'), 'utf8')); } catch (e) { return { ok: false, reason: 'the recorder wrote no result' }; }
 }
@@ -125,8 +129,17 @@ const TAIL = '\n\nMake a fighter, climb the ladder. The top two each day duel in
   const post = { ok: false, day: DAY, kind: null, take, made: new Date().toISOString(), notes: [] };
   const done = code => { fs.writeFileSync(path.join(dir, 'post.json'), JSON.stringify(post, null, 2)); say(post.ok ? 'ready: ' + path.join(dir, post.upload) : 'no video: ' + post.reason); say(JSON.stringify({ ok: post.ok, kind: post.kind, title: post.title, seconds: post.seconds, duel: post.duel, vmaf: post.vmaf, uploadBytes: post.uploadBytes, notes: post.notes, folder: dir })); process.exitCode = code; };
   let meta = null;
+  // 0. an earlier take again: the same ladder copy, so the same two fighters and the same fight
+  if (FROM) {
+    const old = JSON.parse(fs.readFileSync(path.join(FROM, 'post.json'), 'utf8')), was = JSON.parse(fs.readFileSync(path.join(FROM, 'meta.json'), 'utf8')), data = JSON.parse(fs.readFileSync(path.join(FROM, 'ladder.json'), 'utf8'));
+    fs.writeFileSync(path.join(dir, 'ladder.json'), JSON.stringify(data));
+    say('making', old.duel.a, 'v', old.duel.b, 'again from', FROM);
+    meta = await record(was.day, data, old.kind === 'real' ? MIN : 2, dir);
+    if (!meta.ok) { post.reason = 'the earlier take could not be made again: ' + meta.reason; return done(1); }
+    post.kind = old.kind; if (old.classes) post.classes = old.classes;
+  }
   // 1. the day's real duel
-  if (KIND !== 'show') {
+  if (!meta && KIND !== 'show') {
     const url = (/const NET=\{url:'([^']*)'/.exec(fs.readFileSync(path.join(ROOT, 'brawl-net.js'), 'utf8')) || [])[1];
     let data = null;
     try { data = await (await fetch(url + '/climbs/' + DAY + '.json')).json(); } catch (e) { post.notes.push('the ladder could not be read: ' + e.message); }

@@ -1,6 +1,6 @@
 // Records one day's duel as a video file, with nobody watching: the automatic half of the daily YouTube Short.
 //
-//   node tools/duel-video.js --day 2026-11-26 --out out [--min 1] [--db http://...] [--chrome path] [--timeout 420]
+//   node tools/duel-video.js --day 2026-11-26 --out out [--min 1] [--db http://...] [--chrome path] [--timeout 420] [--exact]
 //
 // What it does:
 //   1. Reads that day's climbs from the ladder's database and looks at which rules they were played under (each entry
@@ -18,13 +18,17 @@
 //
 // --min N   how many of the two duellists must be real, proven players (default 1; 2 = never a house fighter; 0 = any)
 // --db URL  read another database (the tests use a pretend one); the real address in brawl-net.js is the default
+// --exact   render the video frame by frame instead of recording it live: every frame exactly 1/60 s after the last,
+//           none dropped or repeated, read off the canvas uncompressed, with the sound rendered to match (see
+//           tools/exact-page.js). Slower than real time; needs ffmpeg. The live recording stays the default here.
 // Chrome is found from --chrome, the CHROME_PATH environment variable, or the usual install places.
 // Uses only what Node 22+ has built in (it speaks to Chrome over its DevTools socket directly).
 const fs = require('fs'), os = require('os'), path = require('path'), http = require('http'), cp = require('child_process');
 const stamp = require('./stamp'), av = require('./av');
 const ROOT = path.join(__dirname, '..');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 && process.argv[i + 1] !== undefined ? process.argv[i + 1] : d; };
-const DAY = arg('day', ''), OUT = path.resolve(arg('out', 'out')), MIN = Math.max(0, Math.min(2, +arg('min', 1) || 0)), TIMEOUT = (+arg('timeout', 420) || 420) * 1000;
+const EXACT = process.argv.includes('--exact');
+const DAY = arg('day', ''), OUT = path.resolve(arg('out', 'out')), MIN = Math.max(0, Math.min(2, +arg('min', 1) || 0)), TIMEOUT = (+arg('timeout', EXACT ? 1500 : 420) || 420) * 1000;
 const say = (...a) => console.log('[duel-video]', ...a);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.mp3': 'audio/mpeg', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json' };
@@ -46,10 +50,12 @@ function commitFor(rules) {
   for (const c of list) { try { if (stamp.written(stamp.fromCommit(c)) === rules) return c; } catch (e) { return undefined; } }
   return undefined;
 }
-function serve(dir, db) {
+function serve(dir, db, sink) {
   return new Promise(resolve => {
     const srv = http.createServer((req, res) => {
       let p = decodeURIComponent(req.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
+      // the frame-exact video: the page sends each frame, then the sound, as plain bytes
+      if (sink && req.method === 'POST' && (p === '/__frame' || p === '/__audio')) { sink(p, req).then(() => { res.writeHead(200); res.end('ok'); }, e => { res.writeHead(500); res.end(String(e && e.message || e)); }); return; }
       const file = path.join(dir, path.normalize(p).replace(/^([/\\]|\.\.)+/, ''));
       if (!file.startsWith(dir) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end('not found'); return; }
       let data = fs.readFileSync(file);
@@ -60,7 +66,7 @@ function serve(dir, db) {
   });
 }
 // a very small DevTools client: one page, commands by name
-async function openPage(chrome, profile, url) {
+async function openPage(chrome, profile, url, inject) {
   const args = ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + profile, '--autoplay-policy=no-user-gesture-required', '--window-size=540,960', '--hide-scrollbars', '--mute-audio',
     '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--disable-dev-shm-usage', 'about:blank'];
   if (process.env.CI) args.unshift('--no-sandbox');           // GitHub's runners do not allow Chrome's own sandbox; the only page opened is this repo's game
@@ -87,6 +93,7 @@ async function openPage(chrome, profile, url) {
   const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
   await send('Runtime.enable', {}, sessionId);
   await send('Page.enable', {}, sessionId);
+  if (inject) await send('Page.addScriptToEvaluateOnNewDocument', { source: inject }, sessionId);
   await send('Page.navigate', { url }, sessionId);
   const evaluate = async (expression, awaitPromise) => {
     const r = await send('Runtime.evaluate', { expression, awaitPromise: !!awaitPromise, returnByValue: true }, sessionId);
@@ -134,10 +141,30 @@ function words(day, d) {
     cp.execFileSync('git', ['worktree', 'add', '--detach', '--force', tree, commit], { cwd: ROOT, stdio: 'ignore' });
     dir = tree; meta.commit = commit; say('that day was played under rules ' + rules + ': serving commit ' + commit.slice(0, 8));
   }
-  const srv = await serve(dir, arg('db', null)), profile = fs.mkdtempSync(path.join(os.tmpdir(), 'duel-king-chrome-'));
+  // the frame-exact video: frames go straight into ffmpeg as they arrive, the sound into a file
+  const ex = EXACT ? { frames: 0, bytes: 0, held: [], piped: 0, video: path.join(OUT, 'exact-picture.mp4'), sound: path.join(OUT, 'exact-sound.pcm'), ff: null, ended: null, err: '' } : null;
+  if (ex) {
+    if (!av.has()) { meta.reason = 'the frame-exact video needs ffmpeg'; return done(1); }
+    // RGB to video colours by the HD rule (BT.709), said in the file, so every player shows the game's own colours
+    ex.ff = cp.spawn(process.env.FFMPEG_PATH || 'ffmpeg', ['-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', '1080x1920', '-r', '60', '-i', 'pipe:0',
+      '-vf', 'scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int,format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-crf', '12',
+      '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', ex.video], { stdio: ['pipe', 'ignore', 'pipe'] });
+    ex.ff.stderr.on('data', d => { ex.err += d; });
+    ex.ff.stdin.on('error', () => {});
+    ex.ended = new Promise(r => ex.ff.on('exit', r));
+  }
+  const sink = ex && ((what, req) => new Promise((ok, bad) => {
+    if (what === '/__audio') { const parts = []; req.on('data', c => parts.push(c)); req.on('end', () => { fs.writeFileSync(ex.sound, Buffer.concat(parts)); ok(); }); req.on('error', bad); return; }
+    // The newest frames are held back: the last few the page sends come after the end of the video (the closing sync
+    // mark's hold), and which ones is only known when the mark appears. Older frames go on to ffmpeg, at its pace.
+    const parts = []; req.on('data', c => { ex.bytes += c.length; parts.push(c); }); req.on('error', bad);
+    req.on('end', () => { ex.frames++; ex.held.push(Buffer.concat(parts)); if (ex.held.length <= HOLD) return ok(); ex.piped++; if (ex.ff.stdin.write(ex.held.shift())) ok(); else ex.ff.stdin.once('drain', ok); });
+  }));
+  const HOLD = 48;
+  const srv = await serve(dir, arg('db', null), sink), profile = fs.mkdtempSync(path.join(os.tmpdir(), 'duel-king-chrome-'));
   let page = null, code = 0;
   try {
-    page = await openPage(findChrome(), profile, 'http://127.0.0.1:' + srv.address().port + '/?video=' + DAY + '&min=' + MIN);
+    page = await openPage(findChrome(), profile, 'http://127.0.0.1:' + srv.address().port + '/?video=' + DAY + '&min=' + MIN, ex ? require('./exact-page').script : '');
     // 2. wait for the page to finish
     const t0 = Date.now(); let st = null, last = '';
     for (;;) {
@@ -145,6 +172,7 @@ function words(day, d) {
       let raw = null; try { raw = await page.evaluate('JSON.stringify(window.__duel||null)'); } catch (e) {}
       st = raw ? JSON.parse(raw) : null;
       if (st && st.state !== last) { last = st.state; say(st.state + (st.entries !== undefined && last === 'recording' ? ' (' + st.entries + ' climbs read, ' + (st.rejected || []).length + ' refused)' : '')); }
+      if (ex && ex.frames && ex.frames % 600 < 12 && ex.said !== Math.floor(ex.frames / 600)) { ex.said = Math.floor(ex.frames / 600); say('  ' + ex.frames + ' frames'); }
       if (st && (st.state === 'done' || st.state === 'skip' || st.state === 'error')) break;
       if (Date.now() - t0 > TIMEOUT) { st = { state: 'error', reason: 'timed out in state ' + last }; break; }
     }
@@ -152,6 +180,34 @@ function words(day, d) {
     if (page.problems.length) meta.pageErrors = page.problems.slice(0, 5);
     if (st.state === 'skip') { meta.reason = st.reason; }
     else if (st.state === 'error') { meta.reason = st.reason + (page.problems.length ? ' | ' + page.problems[0] : ''); code = 1; }
+    else if (ex) {
+      // 3 (frame-exact). wait for the page to hand over the last of it, then put picture and sound together
+      let x = null;
+      for (let k = 0; k < 600; k++) { x = JSON.parse(await page.evaluate('JSON.stringify(window.__exact||null)')); if (x && x.done) break; await sleep(200); }
+      // the held frames that belong to the video, then no more
+      const fits = !!x && x.done && !x.error && x.sent === ex.frames && x.keep >= ex.piped && x.keep <= ex.frames;
+      if (fits) while (ex.piped < x.keep) { ex.piped++; if (!ex.ff.stdin.write(ex.held.shift())) await new Promise(r => ex.ff.stdin.once('drain', r)); }
+      ex.held = [];
+      ex.ff.stdin.end(); await ex.ended;
+      const out = path.join(OUT, st.file.name.replace(/[^A-Za-z0-9._-]/g, '-').replace(/.[a-z0-9]+$/i, '') + '.mp4'), secs = x && x.keep / 60;
+      if (!x || !x.done || x.error) { meta.reason = 'the frame-exact video failed: ' + (x ? x.error || 'it did not finish' : 'no report from the page'); code = 1; }
+      else if (!fits || ex.bytes !== x.sent * 1080 * 1920 * 4 || !fs.existsSync(ex.video)) { meta.reason = 'frames went missing on the way to ffmpeg (' + ex.bytes + ' bytes and ' + ex.frames + ' frames for ' + x.sent + ' sent, ' + x.keep + ' to keep, ' + ex.piped + ' passed on) ' + ex.err.trim().split('\n').slice(-1)[0]; code = 1; }
+      else if (!x.sound || !fs.existsSync(ex.sound)) { meta.reason = 'the frame-exact video has no sound'; code = 1; }
+      else {
+        // the picture is copied as it is
+        const r = cp.spawnSync(process.env.FFMPEG_PATH || 'ffmpeg', ['-v', 'error', '-y', '-i', ex.video, '-f', 's16le', '-ar', '48000', '-ac', '2', '-i', ex.sound, '-map', '0:v', '-map', '1:a',
+          '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', out], { encoding: 'utf8' });
+        const n = r.status === 0 && fs.existsSync(out) ? +String(cp.spawnSync(process.env.FFPROBE_PATH || 'ffprobe', ['-v', 'error', '-count_packets', '-select_streams', 'v:0', '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', out], { encoding: 'utf8' }).stdout).trim().replace(/,/g, '') : -1;
+        if (n !== x.keep) { meta.reason = 'the finished video has ' + n + ' frames where ' + x.keep + ' were expected ' + String(r.stderr || '').trim().split('\n').slice(-1)[0]; code = 1; }
+        else {
+          const d = Object.assign({}, st.duel, { a_b: [st.duel.a, st.duel.b] });
+          Object.assign(meta, { ok: true, file: path.basename(out), bytes: fs.statSync(out).size, seconds: Math.round(secs), type: 'video/mp4', duel: st.duel, exact: { frames: x.keep, peak: x.peak }, sync: { fixed: true, exact: true, startMs: 0, endMs: 0 } }, words(DAY, d));
+          delete meta.slow;                                  // real time does not matter here: every frame is 1/60 s after the last
+          say('rendered ' + x.keep + ' frames exactly (' + (secs).toFixed(1) + ' s), sound on the same clock');
+        }
+      }
+      for (const f of [ex.video, ex.sound]) if (!process.env.KEEP_RAW) fs.rmSync(f, { force: true });
+    }
     else {
       // 3. the file, a slice at a time
       const f = st.file, name = f.name.replace(/[^A-Za-z0-9._-]/g, '-'), fd = fs.openSync(path.join(OUT, name), 'w');
@@ -177,6 +233,7 @@ function words(day, d) {
     }
   } catch (e) { meta.reason = String(e && e.message || e); code = 1; }
   finally {
+    if (ex && ex.ff.exitCode === null) { try { ex.ff.stdin.end(); } catch (e) {} try { ex.ff.kill(); } catch (e) {} }
     if (page) await page.close();
     srv.close();
     try { fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); } catch (e) {}

@@ -46,12 +46,27 @@ function rules() {
   if (S) return S;
   const { load } = require('./loadbrawl');
   S = new Function(load('sim') + '\n;' + fs.readFileSync(path.join(ROOT, 'brawl-boons.js'), 'utf8') + '\n;' + fs.readFileSync(path.join(ROOT, 'brawl-proof.js'), 'utf8') +
-    ';return {Climb,mulberry32,makeBuild,addUpgrade,canTake,createMatch,UPGRADES,lenOf,LV_GROW,RULES,ROSTER,FIGHTERS}')();
+    ';return {Climb,mulberry32,makeBuild,addUpgrade,canTake,createMatch,quickMatch,rival,offers,UPGRADES,lenOf,LV_GROW,RULES,ROSTER,FIGHTERS}')();
   // a duel is fought at this many times its rung's health (brawl-app.js, startDuel)
   S.DUEL_LONG = +((/const DUEL_LONG=([\d.]+)/.exec(fs.readFileSync(path.join(ROOT, 'brawl-app.js'), 'utf8')) || [])[1] || 1);
+  S.BOTS = +((/const BOTS=(d+)/.exec(fs.readFileSync(path.join(ROOT, 'brawl-app.js'), 'utf8')) || [])[1] || 14);
   return S;
 }
 const daySeed = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
+// The page fills each day's ladder with house fighters (brawl-app.js, addBot: the same climbs, seeded by the day), and
+// the duel is between the top two on the ladder. A showcase's two fighters must both stand above the best of the house
+// that day, or the page stages no duel between them ("0 proven players in the top two").
+const HOUSE = new Map();
+function houseTop(day) {
+  if (HOUSE.has(day)) return HOUSE.get(day);
+  let top = 0;
+  for (let i = 0; i < S.BOTS; i++) {
+    const rnd = S.mulberry32(daySeed(day) + i * 7919), b = S.makeBuild(S.ROSTER[(rnd() * S.ROSTER.length) | 0], (rnd() * 3) | 0, 1); let rung = 1;
+    while (rung < 40 && S.quickMatch(b, S.rival(rung, rnd), (rnd() * 2147483647) | 0) === 0) { const o = S.offers(b, rnd, 3); if (o.length) S.addUpgrade(b, o[(rnd() * o.length) | 0]); rung++; }
+    top = Math.max(top, rung - 1);
+  }
+  HOUSE.set(day, top); return top;
+}
 // honest climbs by a bot that picks its upgrades at random, kept when they end between rungs lo and hi
 function climbs(key, want, salt, lo, hi) {
   const { Climb } = S, out = [];
@@ -89,7 +104,7 @@ function findIn(ka, kb, days, [lo, hi, want]) {
     if (n && w / n >= .36 && w / n <= .64 && t / n >= 12 && t / n <= 24 && !to) even.push({ x, y, wr: w / n });
   }
   let best = null;
-  for (const p of even) for (const day of days) {
+  for (const p of even) for (const day of days.filter(d => houseTop(d) < p.y.r).slice(0, 6)) {
     const d = duel(day, p.x, p.y);
     if (d.rounds.length !== 3 || !d.rounds.every(r => r.t >= 9 && r.t <= 27)) continue;
     const score = d.rounds.reduce((s, r) => s + r.swaps, 0) * .12 - d.rounds.reduce((s, r) => s + r.left, 0) / 3 - Math.abs(p.wr - .5);   // lead changes are good, a winner with much health left is not
@@ -170,7 +185,7 @@ const TAIL = '\n\nMake a fighter, climb the ladder. The top two each day duel in
   // 2. otherwise a showcase: two evenly matched fighters, found by playing honest climbs against each other
   if (!meta) {
     rules();
-    const days = [1, 2, 3, 4, 5, 6].map(n => new Date(Date.parse(DAY + 'T12:00:00Z') - n * 86400000).toISOString().slice(0, 10));
+    const days = [...Array(240)].map((_, i) => i + 1).map(n => new Date(Date.parse(DAY + 'T12:00:00Z') - n * 86400000).toISOString().slice(0, 10));
     let pairs = [];
     if (PAIR) { const [a, b] = PAIR.split(',').map(keyOf); if (!a || !b || a === b) { post.reason = 'the pair was not understood: ' + PAIR; return done(1); } pairs = [[a, b]]; }
     else { const rnd = S.mulberry32(daySeed('show|' + DAY + '|' + take)), R = S.ROSTER.slice(); for (let i = R.length - 1; i > 0; i--) { const j = (rnd() * (i + 1)) | 0;[R[i], R[j]] = [R[j], R[i]]; } for (let i = 0; i + 1 < R.length && pairs.length < 6; i += 2) pairs.push([R[i], R[i + 1]]); }

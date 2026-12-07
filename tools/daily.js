@@ -8,6 +8,11 @@
 //   node tools/daily.js --kind show              a showcase duel, classes picked by the day
 //   node tools/daily.js --pair knight,ogre       a showcase duel between two named classes (names or keys)
 //   node tools/daily.js --from videos/D/take-N   the same duel as an earlier take, made again (from its ladder.json)
+//   node tools/daily.js --pair a,b --dry         only look for the even duel and say what it would be: no video, no files
+//
+// The line-up: videos/queue.json is a list the owner asked for, [{"pair":"archer,wizard"}, ...]. A plain run (no --pair,
+// --kind or --from) makes the first one not yet used instead of choosing for itself, and marks it used when the video
+// is ready. When the list is used up, plain runs go back to the day's real duel or a showcase picked by the day.
 //   --live           record the page live, as the first videos were, instead of rendering it frame by frame (see
 //                    tools/duel-video.js --exact; live recording drops frames and is softer, but takes a third of the time)
 //   --out <folder>   where the videos go (default: videos/ in this repo, which git ignores). Each run gets <day>/take-N.
@@ -24,10 +29,14 @@ const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 &
 const say = (...a) => console.log('[daily]', ...a);
 const UP_MAX = 9.9e6, UP_AIM = 9.6e6, AUDIO = 96000;      // bytes the upload copy may be / is aimed at; its sound, bits a second
 const DAY = arg('day', new Date(Date.now() - 86400000).toISOString().slice(0, 10));
-const KIND = arg('pair', '') ? 'show' : arg('kind', 'auto'), MIN = arg('min', KIND === 'real' ? '1' : '2');
 // inside the repo (and in .gitignore), because the browser upload tool may only read files under the project folder
 const OUT = path.resolve(arg('out', path.join(ROOT, 'videos')));
-const LIVE = process.argv.includes('--live'), FROM = arg('from', '') ? path.resolve(arg('from', '')) : '';
+const LIVE = process.argv.includes('--live'), DRY = process.argv.includes('--dry'), FROM = arg('from', '') ? path.resolve(arg('from', '')) : '';
+// the owner's line-up: the next matchup they asked for, when this run was not told what to make
+const QUEUE = path.join(OUT, 'queue.json');
+const NEXT = (() => { if (arg('pair', '') || arg('kind', '') || FROM) return null; try { const q = JSON.parse(fs.readFileSync(QUEUE, 'utf8')), i = q.findIndex(e => e && e.pair && !e.used); return i < 0 ? null : { q, i }; } catch (e) { return null; } })();
+const PAIR = arg('pair', '') || (NEXT ? NEXT.q[NEXT.i].pair : '');
+const KIND = PAIR ? 'show' : arg('kind', 'auto'), MIN = arg('min', KIND === 'real' ? '1' : '2');
 if (!/^\d{4}-\d{2}-\d{2}$/.test(DAY)) throw new Error('give the day as --day YYYY-MM-DD');
 if (!['auto', 'real', 'show'].includes(KIND)) throw new Error('--kind is auto, real or show');
 
@@ -66,9 +75,13 @@ function duel(day, ea, eb) {
   while (score[0] < 2 && score[1] < 2 && tries < 9) { tries++; const r = fight(ea, eb, daySeed([day, a.key, a.ups.join('.'), b.key, b.ups.join('.'), tries].join('|')) & 0x7fffffff); if (r.w < 0) continue; score[r.w]++; rounds.push(r); }
   return { score, rounds };
 }
-// an even, good-to-watch pair of the two classes: close over many seeds, and a real duel that goes three close rounds
-function findPair(ka, kb, days) {
-  const A = climbs(ka, 14, 11, 13, 18), B = climbs(kb, 14, 23, 13, 18), even = [];
+// an even, good-to-watch pair of the two classes: close over many seeds, and a real duel that goes three close rounds.
+// High on the ladder first; some pairs (Ninja v Samurai, Necromancer v Mech) are one-sided or fight for a minute a round
+// up there, and their even, short fights are further down, among more builds.
+const BANDS = [[13, 18, 14], [8, 12, 24], [4, 8, 24]];
+function findPair(ka, kb, days) { for (const band of BANDS) { const p = findIn(ka, kb, days, band); if (p) return p; } return null; }
+function findIn(ka, kb, days, [lo, hi, want]) {
+  const A = climbs(ka, want, 11, lo, hi), B = climbs(kb, want, 23, lo, hi), even = [];
   for (const ea of A) for (const eb of B) {
     if (ea.r === eb.r) continue;                              // the page orders by height: keep that unambiguous
     const [x, y] = ea.r > eb.r ? [ea, eb] : [eb, ea]; let w = 0, t = 0, n = 0, to = 0;
@@ -80,7 +93,7 @@ function findPair(ka, kb, days) {
     const d = duel(day, p.x, p.y);
     if (d.rounds.length !== 3 || !d.rounds.every(r => r.t >= 9 && r.t <= 27)) continue;
     const score = d.rounds.reduce((s, r) => s + r.swaps, 0) * .12 - d.rounds.reduce((s, r) => s + r.left, 0) / 3 - Math.abs(p.wr - .5);   // lead changes are good, a winner with much health left is not
-    if (!best || score > best.score) best = { score, day, a: p.x, b: p.y, duel: d };
+    if (!best || score > best.score) best = { score, day, a: p.x, b: p.y, duel: d, low: lo < BANDS[0][0] };
   }
   return best;
 }
@@ -125,9 +138,12 @@ const TAIL = '\n\nMake a fighter, climb the ladder. The top two each day duel in
 
 (async () => {
   let take = 1; while (fs.existsSync(path.join(OUT, DAY, 'take-' + take))) take++;
-  const dir = path.join(OUT, DAY, 'take-' + take); fs.mkdirSync(dir, { recursive: true });
+  const dir = path.join(OUT, DAY, 'take-' + take); if (!DRY) fs.mkdirSync(dir, { recursive: true });
   const post = { ok: false, day: DAY, kind: null, take, made: new Date().toISOString(), notes: [] };
-  const done = code => { fs.writeFileSync(path.join(dir, 'post.json'), JSON.stringify(post, null, 2)); say(post.ok ? 'ready: ' + path.join(dir, post.upload) : 'no video: ' + post.reason); say(JSON.stringify({ ok: post.ok, kind: post.kind, title: post.title, seconds: post.seconds, duel: post.duel, vmaf: post.vmaf, uploadBytes: post.uploadBytes, notes: post.notes, folder: dir })); process.exitCode = code; };
+  const done = code => {
+    if (DRY) { say(post.reason ? 'no video: ' + post.reason : 'a duel was found; nothing was made (--dry)'); process.exitCode = code; return; }
+    if (post.ok && NEXT) { Object.assign(NEXT.q[NEXT.i], { used: DAY, take, made: post.made }); fs.writeFileSync(QUEUE, JSON.stringify(NEXT.q, null, 2)); say('line-up:', NEXT.q.filter(e => !e.used).length, 'left after', PAIR); }
+    fs.writeFileSync(path.join(dir, 'post.json'), JSON.stringify(post, null, 2)); say(post.ok ? 'ready: ' + path.join(dir, post.upload) : 'no video: ' + post.reason); say(JSON.stringify({ ok: post.ok, kind: post.kind, title: post.title, seconds: post.seconds, duel: post.duel, vmaf: post.vmaf, uploadBytes: post.uploadBytes, notes: post.notes, folder: dir })); process.exitCode = code; };
   let meta = null;
   // 0. an earlier take again: the same ladder copy, so the same two fighters and the same fight
   if (FROM) {
@@ -139,7 +155,7 @@ const TAIL = '\n\nMake a fighter, climb the ladder. The top two each day duel in
     post.kind = old.kind; if (old.classes) post.classes = old.classes;
   }
   // 1. the day's real duel
-  if (!meta && KIND !== 'show') {
+  if (!meta && KIND !== 'show' && !DRY) {
     const url = (/const NET=\{url:'([^']*)'/.exec(fs.readFileSync(path.join(ROOT, 'brawl-net.js'), 'utf8')) || [])[1];
     let data = null;
     try { data = await (await fetch(url + '/climbs/' + DAY + '.json')).json(); } catch (e) { post.notes.push('the ladder could not be read: ' + e.message); }
@@ -156,15 +172,19 @@ const TAIL = '\n\nMake a fighter, climb the ladder. The top two each day duel in
     rules();
     const days = [1, 2, 3, 4, 5, 6].map(n => new Date(Date.parse(DAY + 'T12:00:00Z') - n * 86400000).toISOString().slice(0, 10));
     let pairs = [];
-    if (arg('pair', '')) { const [a, b] = arg('pair', '').split(',').map(keyOf); if (!a || !b || a === b) { post.reason = 'the pair was not understood: ' + arg('pair', ''); return done(1); } pairs = [[a, b]]; }
+    if (PAIR) { const [a, b] = PAIR.split(',').map(keyOf); if (!a || !b || a === b) { post.reason = 'the pair was not understood: ' + PAIR; return done(1); } pairs = [[a, b]]; }
     else { const rnd = S.mulberry32(daySeed('show|' + DAY + '|' + take)), R = S.ROSTER.slice(); for (let i = R.length - 1; i > 0; i--) { const j = (rnd() * (i + 1)) | 0;[R[i], R[j]] = [R[j], R[i]]; } for (let i = 0; i + 1 < R.length && pairs.length < 6; i += 2) pairs.push([R[i], R[i + 1]]); }
     let found = null;
     for (const [a, b] of pairs) { say('looking for an even duel:', S.FIGHTERS[a].name, 'v', S.FIGHTERS[b].name); found = findPair(a, b, days); if (found) break; say('  nothing even and close between those two'); }
     if (!found) { post.reason = 'no evenly matched pair was found (' + pairs.map(p => p.join(' v ')).join(', ') + ')'; return done(0); }
     const t0 = Date.parse(found.day + 'T00:00:00Z') + 3600000, data = {};
     [found.a, found.b].forEach((x, i) => { data[i ? 'showbbbbbbbbbbbb' : 'showaaaaaaaaaaaa'] = { [x.seed]: { n: S.FIGHTERS[x.k].name, k: x.k, s: x.s, z: x.z, u: x.u, r: x.r, t: t0 + i * 600000, v: x.v, p: x.p } }; });
+    say('expecting', found.duel.score.join('-'), 'in rounds of', found.duel.rounds.map(r => r.t + ' s').join(', '), 'at rungs', found.a.r, 'and', found.b.r);
+    if (found.low) post.notes.push('fighters from lower on the ladder (rungs ' + found.a.r + ' and ' + found.b.r + '): nothing even and short between these two higher up');
+    if (DRY) return done(0);
     fs.writeFileSync(path.join(dir, 'ladder.json'), JSON.stringify(data));
-    say('expecting', found.duel.score.join('-'), 'in rounds of', found.duel.rounds.map(r => r.t + ' s').join(', '));
+    // a line-up video takes the place of the day's own duel: say so when real players were there to fight one
+    if (NEXT) try { const url = (/const NET={url:'([^']*)'/.exec(fs.readFileSync(path.join(ROOT, 'brawl-net.js'), 'utf8')) || [])[1], n = Object.keys(await (await fetch(url + '/climbs/' + DAY + '.json')).json() || {}).length; if (n >= 2) post.notes.push(n + ' players were on the ladder on ' + DAY + ': a real duel may be there instead (--kind real)'); } catch (e) {}
     meta = await record(found.day, data, 2, dir);
     if (!meta.ok) { post.reason = 'the showcase could not be recorded: ' + meta.reason; return done(1); }
     post.kind = 'show'; post.classes = [S.FIGHTERS[found.a.k].name, S.FIGHTERS[found.b.k].name];

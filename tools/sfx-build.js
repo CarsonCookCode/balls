@@ -11,6 +11,11 @@
 // licence (https://sonniss.com/gdc-bundle-license/) allows them inside a game, which is what this built file is, and
 // forbids supplying them as sounds: never publish them as separate clips (the public picker page must not use them).
 //
+//   node tools/sfx-build.js --set units
+// builds a SECOND file, sfx/units.mp3 with units-sfx.js (SFX2), for the candidate units' review page (units.html): the
+// sounds the 50 new units need that the game's file does not have (UNIT_GROUPS below). The game does not load it. When
+// units go into the game, move their groups up into GROUPS and rebuild the game's file.
+//
 // To change the sound of something: edit GROUPS below (several takes per sound keep repeats from grating),
 // run this script, and bump the ?v= on brawl-sfx.js in index.html.
 const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process');
@@ -26,6 +31,11 @@ const og = (pack, ...names) => ({ og: pack, names });
 const sn = (lib, name, takes) => ({ sn: lib, name, takes: takes || 0 });
 // a stretch of a long steady recording (a running chainsaw): one clip of `len` seconds starting at each time in `at`
 const seg = (lib, name, at, len) => ({ sn: lib, name, at, len });
+// any file of the library by its path under the library folder: lf('commons/whip-koenig/Whip-sound.ogg'[, options]).
+// Options (also usable on sn(...) through Object.assign): takes (cut that many single takes), at + len (stretches),
+// best: seconds (the loudest stretch of that length in a long recording), af (an ffmpeg audio filter applied first).
+const lf = (file, o) => Object.assign({ lib: file }, o || {});
+const SET = process.argv.includes('--set') ? process.argv[process.argv.indexOf('--set') + 1] : 'game';
 // name: { g: playback gain, cap: longest it may run (seconds), gap: shortest time between two plays, files }
 const GROUPS = {
   // blows, by what is doing the hitting
@@ -92,6 +102,45 @@ const GROUPS = {
   door:    { g: .75, cap: .7,  gap: .4,  files: ['rpg-audio/doorClose_1', 'rpg-audio/doorClose_4'] },
 };
 
+// The candidate units' own sounds (the review page, round two, 2026-12-11). Chosen by name, length and loudness: I
+// cannot hear them, so every one is a guess for the user's ear to judge. Sources: the library's public-domain packs,
+// more public-domain packs from opengameart.org fetched that day (each folder has a LICENCE-NOTE.txt), two files from
+// Wikimedia Commons (a wolf's howl, public domain; a whip crack by Mike Koenig, CC BY 3.0, credited), and the Sonniss
+// bundle for guns, the tree, the aeroplane and the energy blade (inside the built file only).
+const UNIT_GROUPS = {
+  holy:    { g: .55, cap: .9,  gap: .25, files: og('combat-150', 'Healing Spell Impact 10_s*', 'Healing Spell Impact 11_s*', 'Healing Spell Impact 12_s*') },
+  heal:    { g: .5,  cap: .8,  gap: .25, files: og('combat-150', 'Healing Spell Impact 1_s*', 'Healing Spell Impact 2_s*', 'Healing Spell Impact 3_s*') },
+  fire:    { g: .65, cap: .9,  gap: .2,  files: og('combat-150', 'Fire Spell Impact 1_s*', 'Fire Spell Impact 2_s*', 'Fire Spell Impact 3_s*', 'Fire Spell Impact 4_s*') },
+  roar:    { g: .75, cap: 1.3, gap: .5,  files: [lf('oga/deep-monster-roar/monster_roar.wav', { best: 1.3 }), lf('oga/creature-80/roar_01.ogg'), lf('oga/creature-80/roar_03.ogg')] },
+  howl:    { g: .7,  cap: 1.9, gap: .8,  files: [lf('commons/wolf-howls/Wolf_howls.ogg', { best: 1.9 })] },
+  bark:    { g: .6,  cap: .45, gap: .2,  files: [lf('oga/dog-sounds/Dog/Dog Bark 1.wav', { takes: 1 }), lf('oga/dog-sounds/Dog/Dog Bark 2.wav', { takes: 1 }), lf('oga/dog-sounds/Dog/Dog Bark 3.wav', { takes: 1 })] },
+  whip:    { g: .8,  cap: .5,  gap: .15, files: [lf('commons/whip-koenig/Whip-sound.ogg')] },
+  slap:    { g: .8,  cap: .35, gap: .1,  files: [lf('oga/thwack/PCM/thwack-01.wav'), lf('oga/thwack/PCM/thwack-03.wav'), lf('oga/thwack/PCM/thwack-05.wav'), lf('oga/thwack/PCM/thwack-07.wav')] },
+  coin:    { g: .5,  cap: .35, gap: .07, files: og('rpg-artisticdude', 'coin', 'coin2', 'coin3') },
+  levelup: { g: .5,  cap: 1.0, gap: .5,  files: [lf('oga/levelup-13/Rise01.aif'), lf('oga/levelup-13/Rise02.aif')] },
+  chant:   { g: .6,  cap: 1.8, gap: 1.2, files: [lf('oga/creepy-chanting/chant1.wav', { best: 1.8 }), lf('oga/creepy-chanting/chant7.wav', { best: 1.8 })] },
+  dark:    { g: .6,  cap: 1.1, gap: .5,  files: og('combat-150', 'GravityBomb_01_s*', 'GravityBomb_02_s*', 'GravityBomb_03_s*') },
+  bones:   { g: .6,  cap: .5,  gap: .15, files: ['casino-audio/dice-shake-1', 'casino-audio/dice-shake-2', 'casino-audio/dice-shake-3'] },
+  stone:   { g: .7,  cap: .6,  gap: .12, files: og('rpg-rubberduck', 'stones_0*') },
+  saber:   { g: .45, cap: .6,  gap: .12, files: [sn('Distinct Whooshes', 'Pure SciFi-Whoosh'), sn('Essential Scifi', 'WHOOSH PASS')] },
+  saberhit:{ g: .6,  cap: .6,  gap: .1,  files: sn('Anime Studio', 'Energy Sword Cut', 3) },
+  cannon:  { g: .8,  cap: .9,  gap: .12, files: [sn('Steampunk Weapon', 'cannon_shot'), og('combat-150', 'HeavyShot_01*', 'HeavyShot_02*')] },
+  launch:  { g: .8,  cap: .4,  gap: .15, files: [Object.assign(sn('Beretta 1201', 'FIRING - Close'), { af: 'lowpass=f=800,volume=6', best: .4 })] },   // a shotgun's report with the top taken off: the thump of a launcher
+  rifle:   { g: .5,  cap: .4,  gap: .09, files: sn('SVD Dragunov', 'SOURCE Single Shots', 3) },
+  mg:      { g: .5,  cap: .42, gap: .2,  files: sn('Indoor Gun Acoustics', 'MP5 9mm', 2) },
+  horn:    { g: .6,  cap: 1.6, gap: 1,   files: [lf('oga/horn-their-coming/theircoming_0.ogg', { best: 1.6 })] },
+  prop:    { g: .55, cap: 1.4, gap: 1,   files: [Object.assign(sn('Aircraft Ambient', 'Airplane - FLY - By'), { best: 1.4 })] },
+  servo:   { g: .45, cap: .45, gap: .2,  files: [sn('Drill - Foley', 'Drill_09'), sn('Drill - Foley', 'Drill_22')] },
+  rocket:  { g: .6,  cap: .8,  gap: .2,  files: ['sci-fi-sounds/thrusterFire_000', 'sci-fi-sounds/thrusterFire_002'] },
+  croak:   { g: .65, cap: .5,  gap: .2,  files: [lf('oga/frog-croaks/croak_01_0.mp3'), lf('oga/frog-croaks/croak_03.mp3'), lf('oga/frog-croaks/croak_04.mp3')] },
+  gulp:    { g: .65, cap: .5,  gap: .2,  files: [lf('oga/creature-80/eat_01.ogg'), lf('oga/creature-80/eat_02.ogg'), lf('oga/creature-80/eat_03.ogg')] },
+  timber:  { g: .75, cap: 1.5, gap: .6,  files: [Object.assign(sn('Lumberjack', 'Tree Crack and Fall'), { best: 1.5 })] },
+  warp:    { g: .4,  cap: .5,  gap: .2,  files: ['digital-audio/phaseJump1', 'digital-audio/phaseJump3'] },
+  wail:    { g: .55, cap: .9,  gap: .4,  files: og('rpg-artisticdude', 'shade1', 'shade5', 'shade9') },
+  flap:    { g: .6,  cap: .4,  gap: .2,  files: og('rpg-artisticdude', 'cloth-heavy', 'cloth') },   // heavy cloth snapping: the nearest thing in the library to a wingbeat
+  crown:   { g: .5,  cap: .9,  gap: .5,  files: og('rpg-artisticdude', 'metal-ringing') },
+};
+
 // library lookup: 'pack/name' -> file path
 function walk(d, out = []) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p, out); else if (/\.(ogg|wav|mp3|flac)$/i.test(e.name)) out.push(p); } return out; }
 const index = {};
@@ -125,12 +174,16 @@ function drumHit(f1, seed) {
 function clips(G) {
   if (G.files && G.files.made) return G.files.made().map(x => tidy(x, G.cap));
   const one = F => {
-    if (F && F.sn) {
-      const hit = SON.filter(x => x.rel.includes(F.sn.toLowerCase()) && x.base.includes(F.name.toLowerCase())).sort((a, b) => a.base.localeCompare(b.base, 'en', { numeric: true }));
-      if (!hit.length) throw new Error('not in the library: sonniss / ' + F.sn + ' / ' + F.name);
-      const x = decode(hit[0].f);
-      const out = F.at ? F.at.map(t => tidy(x.slice(Math.round(t * RATE), Math.round((t + F.len) * RATE)), G.cap)) : F.takes ? cutTakes(x, G.cap, F.takes) : [tidy(x, G.cap)];
-      if (!out.length) throw new Error('no takes found in ' + hit[0].f);
+    if (F && (F.sn || F.lib)) {
+      let file;
+      if (F.sn) {
+        const hit = SON.filter(x => x.rel.includes(F.sn.toLowerCase()) && x.base.includes(F.name.toLowerCase())).sort((a, b) => a.base.localeCompare(b.base, 'en', { numeric: true }));
+        if (!hit.length) throw new Error('not in the library: sonniss / ' + F.sn + ' / ' + F.name);
+        file = hit[0].f;
+      } else { file = path.join(LIB, F.lib); if (!fs.existsSync(file)) throw new Error('not in the library: ' + F.lib); }
+      const x = decode(file, F.af);
+      const out = F.at ? F.at.map(t => tidy(x.slice(Math.round(t * RATE), Math.round((t + F.len) * RATE)), G.cap)) : F.best ? [tidy(loudest(x, F.best), G.cap)] : F.takes ? cutTakes(x, G.cap, F.takes) : [tidy(x, G.cap)];
+      if (!out.length) throw new Error('no takes found in ' + file);
       return out;
     }
     return resolve(typeof F === 'string' ? [F] : F).map(f => tidy(decode(f), G.cap));
@@ -148,8 +201,17 @@ function resolve(files) {
   return out;
 }
 
-function decode(file) {
-  const r = spawnSync('ffmpeg', ['-v', 'error', '-i', file, '-ac', '1', '-ar', String(RATE), '-f', 's16le', '-'], { maxBuffer: 1 << 28 });
+// the loudest stretch of `len` seconds in a long recording (by its summed loudness), starting a little before it rises
+function loudest(x, len) {
+  const hop = Math.round(.02 * RATE), n = Math.round(len * RATE), env = [];
+  for (let i = 0; i + hop <= x.length; i += hop) { let e = 0; for (let k = 0; k < hop; k++) e += x[i + k] * x[i + k]; env.push(e); }
+  const w = Math.max(1, Math.round(n / hop)); let sum = 0, best = -1, at = 0;
+  for (let i = 0; i < env.length; i++) { sum += env[i]; if (i >= w) sum -= env[i - w]; if (i >= w - 1 && sum > best) { best = sum; at = i - w + 1; } }
+  const a = Math.max(0, at * hop - Math.round(.03 * RATE));
+  return x.slice(a, a + n);
+}
+function decode(file, af) {
+  const r = spawnSync('ffmpeg', ['-v', 'error', '-i', file, ...(af ? ['-af', af] : []), '-ac', '1', '-ar', String(RATE), '-f', 's16le', '-'], { maxBuffer: 1 << 29 });
   if (r.status !== 0) throw new Error('ffmpeg could not read ' + file + ': ' + r.stderr);
   const b = r.stdout, n = b.length >> 1, out = new Float32Array(n);
   for (let i = 0; i < n; i++) out[i] = b.readInt16LE(i * 2) / 32768;
@@ -170,7 +232,9 @@ function tidy(x, cap) {
 }
 const parts = [new Float32Array(Math.round(.25 * RATE))], map = {};
 let pos = parts[0].length, takes = 0;
-for (const [name, G] of Object.entries(GROUPS)) {
+const UNITS_SET = SET === 'units', TABLE = UNITS_SET ? UNIT_GROUPS : GROUPS, STEM = UNITS_SET ? 'units' : 'brawl';
+if (SET !== 'game' && !UNITS_SET) throw new Error('unknown --set ' + SET);
+for (const [name, G] of Object.entries(TABLE)) {
   map[name] = { g: G.g, gap: G.gap, v: [] };
   for (const y of clips(G)) {
     map[name].v.push([+(pos / RATE).toFixed(4), +(y.length / RATE).toFixed(4)]);
@@ -185,11 +249,20 @@ const head = Buffer.alloc(44);
 head.write('RIFF', 0); head.writeUInt32LE(36 + pcm.length, 4); head.write('WAVEfmt ', 8); head.writeUInt32LE(16, 16); head.writeUInt16LE(1, 20); head.writeUInt16LE(1, 22);
 head.writeUInt32LE(RATE, 24); head.writeUInt32LE(RATE * 2, 28); head.writeUInt16LE(2, 32); head.writeUInt16LE(16, 34); head.write('data', 36); head.writeUInt32LE(pcm.length, 40);
 fs.mkdirSync(path.join(OUT, 'sfx'), { recursive: true });
-const wav = path.join(OUT, 'sfx', 'brawl.build.wav'), mp3 = path.join(OUT, 'sfx', 'brawl.mp3');
+const wav = path.join(OUT, 'sfx', STEM + '.build.wav'), mp3 = path.join(OUT, 'sfx', STEM + '.mp3');
 fs.writeFileSync(wav, Buffer.concat([head, pcm]));
 const r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', wav, '-codec:a', 'libmp3lame', '-b:a', '80k', '-ac', '1', '-ar', String(RATE), mp3], { encoding: 'utf8' });
 fs.unlinkSync(wav);
 if (r.status !== 0) throw new Error('ffmpeg could not write the mp3: ' + r.stderr);
+if (UNITS_SET) {
+  fs.writeFileSync(path.join(OUT, 'sfx', 'CREDITS-units.txt'), 'units.mp3 holds the sounds of the candidate units on the review page (units.html). It is assembled mostly from public-domain (Creative Commons Zero) sound effects.\n\nFrom opengameart.org, licences checked 2026-12-11 (all CC0):\n  150 Combat Sound Effects, compiled by untamedpixels: https://opengameart.org/content/150-combat-sound-effects\n  RPG Sound Pack, by artisticdude: https://opengameart.org/content/rpg-sound-pack\n  80 CC0 RPG SFX and 80 CC0 creature SFX, by rubberduck: https://opengameart.org/content/80-cc0-rpg-sfx https://opengameart.org/content/80-cc0-creature-sfx\n  CC0 Deep Monster Roar: https://opengameart.org/content/cc0-deep-monster-roar\n  Dog sounds: https://opengameart.org/content/dog-sounds\n  Thwack Sounds: https://opengameart.org/content/thwack-sounds\n  Frog Croaks: https://opengameart.org/content/frog-croaks\n  Creepy Incoherent Chanting: https://opengameart.org/content/creepy-incoherent-chanting\n  Their Coming (generic horn sound): https://opengameart.org/content/their-coming-generic-horn-sound\n  Level up, power up, Coin get (13 Sounds): https://opengameart.org/content/level-up-power-up-coin-get-13-sounds\n  Swishes Sound Pack: https://opengameart.org/content/swishes-sound-pack\n\nFrom Wikimedia Commons:\n  Wolf howls (public domain): https://commons.wikimedia.org/wiki/File:Wolf_howls.ogg\n  Whip sound, by Mike Koenig, used under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), trimmed and levelled: https://commons.wikimedia.org/wiki/File:Whip-sound.ogg\n\nFrom the Sonniss #GameAudioGDC bundle (sonniss.com/gameaudiogdc), used under its licence: some sounds inside units.mp3 only. They are licensed for use in this game and are not offered for reuse.\n\nFrom Kenney (www.kenney.nl): Casino Audio, Digital Audio, Sci-fi Sounds.\n');
+  fs.writeFileSync(path.join(OUT, 'units-sfx.js'),
+    '// Generated by tools/sfx-build.js --set units. Where each of the candidate units\' sounds sits inside sfx/units.mp3 (same shape as brawl-sfx.js).\n' +
+    "const SFX2_FILE='sfx/units.mp3?h=" + require('crypto').createHash('md5').update(fs.readFileSync(mp3)).digest('hex').slice(0, 8) + "',SFX2_LEAD=" + LEAD + ';\nconst SFX2=' + JSON.stringify(map).replace(/"(\w+)":/g, '$1:') + ';\n');
+  console.log(Object.keys(TABLE).length + ' sounds, ' + takes + ' takes, ' + (total / RATE).toFixed(1) + ' s, ' + Math.round(fs.statSync(mp3).size / 1024) + ' KB -> sfx/units.mp3');
+  for (const [n, M] of Object.entries(map)) console.log('  ' + n.padEnd(9) + M.v.map(v => v[1].toFixed(2)).join(' '));
+  process.exit(0);
+}
 fs.writeFileSync(path.join(OUT, 'sfx', 'CREDITS.txt'), 'brawl.mp3 is assembled mostly from public-domain (Creative Commons Zero) sound effects.\n\nFrom opengameart.org, licence checked 2026-11-26:\n  20 Sword Sound Effects (Attacks and Clashes), by StarNinjas: https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes\n  150 Combat Sound Effects, compiled by untamedpixels (its LICENSES.txt names each source): https://opengameart.org/content/150-combat-sound-effects\n  RPG Sound Pack, by artisticdude: https://opengameart.org/content/rpg-sound-pack\n  80 CC0 RPG SFX, by rubberduck: https://opengameart.org/content/80-cc0-rpg-sfx\n\nFrom the Sonniss #GameAudioGDC bundle (sonniss.com/gameaudiogdc), used under its licence: some sounds inside brawl.mp3 only. They are licensed for use in this game and are not offered for reuse.\n\nFrom Kenney (www.kenney.nl):\nPacks used: Impact Sounds, RPG Audio, Interface Sounds, UI Audio, Digital Audio, Sci-fi Sounds, Casino Audio.\n');
 fs.writeFileSync(path.join(OUT, 'brawl-sfx.js'),
   '// Generated by tools/sfx-build.js. Where each sound sits inside sfx/brawl.mp3: name -> gain, shortest gap between plays, and its takes as [start, length] in seconds.\n' +

@@ -4,6 +4,7 @@
 //   --title "sheet ready"   wait until the page's title contains this (default: wait --wait milliseconds, 2500)
 //   --size 1200x900         the window (default 1200x900); --full captures the whole page, not only the window
 //   --eval "expression"     also print the value of this expression in the page (JSON)
+//   --tap x,y[,ms]          click there first (a real click, so a page's sound may start), then wait ms
 // The repo is served from a local address for the length of the run; nothing here talks to the game's database
 // (brawl-net.js is served with its address blanked).
 const fs = require('fs'), path = require('path'), http = require('http'), os = require('os'), cp = require('child_process');
@@ -59,6 +60,8 @@ function findChrome() {
     const want = arg('title', '');
     if (want) { const t0 = Date.now(); for (;;) { const t = await ev('document.title'); if (String(t).includes(want)) break; if (/failed/i.test(String(t)) || Date.now() - t0 > +arg('timeout', '90000')) { problems.push('the page never said "' + want + '" (title: ' + t + ')'); code = 1; break; } await sleep(250); } }
     else await sleep(+arg('wait', '2500'));
+    // --tap x,y[,ms]: a real click at that point (a page may only start its sound after one), then wait ms (default 4000)
+    if (arg('tap', '')) { const [tx, ty, tm] = arg('tap', '').split(',').map(Number); for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: tx, y: ty, button: 'left', clickCount: 1 }, sessionId); await sleep(tm || 4000); }
     if (arg('eval', '')) console.log(JSON.stringify(await ev(arg('eval', ''))));
     let clip;
     if (process.argv.includes('--full')) { const s = await ev('({w:document.documentElement.scrollWidth,h:document.documentElement.scrollHeight})'); clip = { x: 0, y: 0, width: s.w, height: s.h, scale: 1 }; }

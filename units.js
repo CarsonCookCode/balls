@@ -13,6 +13,11 @@
 // are kept on this device (localStorage "dk.units") and also written to the play log as `unitfb` entries
 // (log/<UTC day>/<player id>, the same place the game logs play), which is how they are read back:
 //   the newest `unitfb` entry for a unit key wins; d = {k: unit key, v: 'yes'|'maybe'|'no'|'', n: note}.
+// Round two (2026-12-11, after the user's notes on all 50): "After completing these changes I will review them on a
+// similar page except this time I want to be able to hear the sounds as well." So the page now plays the fight's sound
+// (the game's own sound file plus sfx/units.mp3 for the new units: see tools/sfx-build.js --set units), shows under each
+// unit what the user said last time and what was changed (units-notes.js), and keeps this round's marks apart from the
+// first round's (localStorage "dk.units2", play-log entries `unitfb2`, same shape as before).
 // units.html?sheet=key,key&vs=blade&t=3,7,11&sig=0 draws still frames of each unit's fight instead (for checking art
 // with tools/shot.js; the page's title becomes "sheet ready"). ?all=1 lists every fighter, not only the new ones.
 (function(){
@@ -24,8 +29,9 @@
   const UNITS=Q.get('all')?ROSTER.slice():ROSTER.filter(k=>BASE.indexOf(k)<0);
   let m=null,acc=0,last=0,slow=false,overFor=0,seed=(Date.now()%9000)+17,shake=0,index=0,wins=[0,0],counted=false;
   let store={fb:{},vs:'blade',up:false};
-  try{const s=JSON.parse(localStorage.getItem('dk.units')||'null');if(s&&typeof s==='object')store=Object.assign(store,s);if(!store.fb||typeof store.fb!=='object')store.fb={}}catch(err){}
-  const keep=()=>{try{localStorage.setItem('dk.units',JSON.stringify(store))}catch(err){}};
+  const STORE='dk.units2',LOGAS='unitfb2';
+  try{const s=JSON.parse(localStorage.getItem(STORE)||'null');if(s&&typeof s==='object')store=Object.assign(store,s);if(!store.fb||typeof store.fb!=='object')store.fb={}}catch(err){}
+  const keep=()=>{try{localStorage.setItem(STORE,JSON.stringify(store))}catch(err){}};
   if(!FIGHTERS[store.vs])store.vs='blade';
 
   // ----- what the game's page does for an event besides the effect: the number or word, the lightning, the shake -----
@@ -56,8 +62,100 @@
     return pts;
   }
   FX.say=say;FX.kick=n=>{shake=Math.max(shake,n)};FX.calm=false;FX.all=true;
+
+  // ----- sound -----
+  // The game's way of playing sound (brawl-app.js: one file of takes laid end to end, a slice played per sound), with
+  // two files: the game's (SFX, brawl-sfx.js) and the new units' (SFX2, units-sfx.js). A name is looked up in the new
+  // units' file first. Sound starts at the first tap: a browser will not let a page make sound before one.
+  const BANKS=[];
+  if(typeof SFX2!=='undefined'&&typeof SFX2_FILE!=='undefined')BANKS.push({map:SFX2,url:SFX2_FILE,lead:typeof SFX2_LEAD!=='undefined'?SFX2_LEAD:.03,raw:null,buf:null,busy:false});
+  if(typeof SFX!=='undefined'&&typeof SFX_FILE!=='undefined')BANKS.push({map:SFX,url:SFX_FILE,lead:typeof SFX_LEAD!=='undefined'?SFX_LEAD:.03,raw:null,buf:null,busy:false});
+  let actx=null,bus=null,voices=0,stale=false,quiet=false;const sndLast={},sndPrev={};
+  function decodeAll(){
+    if(!actx)return;
+    for(const B of BANKS){
+      if(B.buf||B.busy||!B.raw)continue;
+      B.busy=true;const c=actx,ok=b=>{if(c===actx)B.buf=b;B.busy=false},no=()=>{B.busy=false};
+      try{const p=actx.decodeAudioData(B.raw.slice(0),ok,no);if(p&&p.catch)p.catch(()=>{})}catch(err){no()}
+    }
+  }
+  function fetchSounds(){for(const B of BANKS){try{fetch(B.url).then(r=>r&&r.ok?r.arrayBuffer():null).then(b=>{if(b){B.raw=b;decodeAll()}}).catch(()=>{})}catch(err){}}}
+  function audioOn(){
+    if(store.mute)return;
+    try{
+      if(actx&&stale){const old=actx;actx=null;bus=null;voices=0;for(const B of BANKS){B.buf=null;B.busy=false}try{const p=old.close();if(p&&p.catch)p.catch(()=>{})}catch(err){}}
+      stale=false;
+      if(!actx){actx=new (window.AudioContext||window.webkitAudioContext)();const c=actx;c.onstatechange=()=>{if(c===actx&&c.state==='interrupted')stale=true;paintSound()}}
+      if(actx.state!=='running'){const p=actx.resume();if(p&&p.then)p.then(paintSound,()=>{})}
+    }catch(err){actx=null}
+    decodeAll();paintSound();
+  }
+  function out(){
+    if(!bus){bus=actx.createGain();bus.gain.value=.9;try{const c=actx.createDynamicsCompressor();c.threshold.value=-14;c.knee.value=10;c.ratio.value=5;c.attack.value=.003;c.release.value=.2;bus.connect(c);c.connect(actx.destination)}catch(err){bus.connect(actx.destination)}}
+    return bus;
+  }
+  const sndStats={asked:{},played:{},missing:{}};          // for checking by script: what was asked for, what played, names in no file
+  function sfx(name,vol,rate){
+    if(!name)return;
+    let B=null,S=null;for(const b of BANKS)if(b.map[name]){B=b;S=b.map[name];break}
+    sndStats.asked[name]=(sndStats.asked[name]||0)+1;if(!S)sndStats.missing[name]=1;
+    if(store.mute||quiet||!actx||actx.state!=='running'||document.hidden)return;
+    if(!S||!B.buf)return;
+    const now=actx.currentTime;
+    if(now-(sndLast[name]||-9)<S.gap||voices>=10)return;
+    sndLast[name]=now;sndStats.played[name]=(sndStats.played[name]||0)+1;
+    let k=(Math.random()*S.v.length)|0;if(S.v.length>1&&k===sndPrev[name])k=(k+1)%S.v.length;sndPrev[name]=k;
+    const v=S.v[k];
+    try{
+      const src=actx.createBufferSource(),gn=actx.createGain();
+      src.buffer=B.buf;src.playbackRate.value=Math.max(.4,Math.min(2.5,(rate||1)*(1+(Math.random()-.5)*.12)*(slow?.8:1)));
+      gn.gain.value=Math.min(1.3,(vol==null?1:vol)*S.g);
+      src.connect(gn);gn.connect(out());
+      voices++;src.onended=()=>{voices=Math.max(0,voices-1)};
+      src.start(now,Math.max(0,v[0]-B.lead),v[1]+B.lead*2);
+    }catch(err){}
+  }
+  // Who sounds like what among the fighters already in the game: a copy of HIT_KINDS, HIT_VOL and SHOT_SFX in
+  // brawl-app.js (which cannot be loaded here because it starts the game). A new unit uses its own row's sfx.
+  const HIT_KINDS={slash:'blade leech pirate',katana:'samurai',dagger:'twin',axe:'fury viking mimic',heavy:'mace jugger',punch:'spikes jester blaster',
+    slam:'ghost snow drum frog snail penguin medusa roomba void dice tornado tide quake fisher',metal:'turtle spartan smith railgun',clunk:'clock engineer emperor gladiator',
+    thorn:'bramble cactus archer',goo:'spider plague mushroom moth chef',buzz:'chainsaw',sting:'bees',knock:'yoyo',spark:'netrunner drone battery',
+    touch:'duck firefly candle painter pharaoh comet beacon',glass:'wizard',soft:'mirror',wood:'necro hunter','':'miner volcano tesla magnet'};
+  const HIT_SFX={};for(const snd in HIT_KINDS)for(const k of HIT_KINDS[snd].split(' '))HIT_SFX[k]=snd;
+  const HIT_VOL={archer:.7,blaster:.8},SHOT_SFX={blaster:'gun',cowboy:'revolver',railgun:'rail',archer:'loose',wizard:'cast',hunter:'whoosh',pirate:'whoosh',tide:'wave'};
+  const LOUD_SHOT={gun:1,revolver:1,rail:1,rifle:1,cannon:1,mg:1,launch:1};
+  function hitSound(e){
+    if(e.ind){sfx('tick',.6);return}
+    const own=FIGHTERS[e.by]&&FIGHTERS[e.by].sfx,n=e.by in HIT_SFX?HIT_SFX[e.by]:own?own.hit:undefined;
+    if(n==='')return;
+    sfx(n||'punch',(.5+Math.min(.5,e.dmg/45))*(HIT_VOL[e.by]||1),e.crit?.9:1);
+    if(e.crit)sfx('clang',.7,1.15);
+  }
+  function sound(e){
+    const k=e.k,key=e.i>=0&&m&&m.f[e.i]?m.f[e.i].key:'';
+    if(k==='hit')hitSound(e);
+    else if(k==='snd')sfx(e.n,e.v==null?.8:e.v,e.r||1);
+    else if(k==='block')sfx('block',.8);
+    else if(k==='wall')sfx('wall',.5);
+    else if(k==='revive')sfx('toll',1);
+    else if(k==='parry')sfx('clang',.55,1.12);
+    else if(k==='bump'){let dr=false;for(const f of m.f)if(f.key==='drum'&&f.hp>0&&Math.hypot(e.x-f.x,e.y-f.y)<f.r*.6)dr=true;sfx(dr?'drum':'soft',dr?.8:.4)}
+    else if(k==='shot'){const n=SHOT_SFX[key]||(FIGHTERS[key]&&FIGHTERS[key].sfx&&FIGHTERS[key].sfx.shot)||'whoosh';sfx(n,n==='loose'?.8:LOUD_SHOT[n]?.75:.6,n==='loose'?1.2:1)}
+    else if(k==='mine')sfx('latch',.6);
+    else if(k==='boom')sfx('boom',.9);
+    else if(k==='zap')sfx(key==='storm'?'thunder':'zap',.55);
+    else if(k==='fade')sfx('fall',.6);
+    else if(k==='appear')sfx('rise',.7);
+    else if(k==='pull')sfx('hum',.7);
+    else if(k==='blast')sfx('thump',1,.8);
+    else if(k==='freeze')sfx('shatter',.9);
+    else if(k==='spawn')sfx('pop',.6);
+    else if(k==='pop'){if(key!=='archer')sfx('tick',.5)}
+    else if(k==='ko'){if(!e.draw)sfx('ko',1)}
+  }
   function handle(e){
     FX.on(e,m);
+    sound(e);
     const k=e.k;
     if(k==='hit')say(e.x,e.y,'-'+Math.max(1,Math.round(e.dmg))+(e.crit?'!':''),e.crit?'#ffd447':'#ff5a4f',e.crit);
     else if(k==='heal')say(e.x,e.y,'+'+Math.max(1,Math.round(e.dmg)),'#7ddc5a');
@@ -151,7 +249,7 @@
   let sendT=0,sendKey='';
   function send(key){
     const f=store.fb[key]||{};
-    try{if(typeof Net!=='undefined'&&Net.on()&&Net.id)Net.log(day(),'unitfb',{k:key,v:f.v||'',n:(f.n||'').slice(0,900)})}catch(err){}
+    try{if(typeof Net!=='undefined'&&Net.on()&&Net.id)Net.log(day(),LOGAS,{k:key,v:f.v||'',n:(f.n||'').slice(0,900)})}catch(err){}
     savedEl.textContent='Saved';
   }
   function flush(){if(sendT){clearTimeout(sendT);sendT=0;send(sendKey)}}
@@ -189,6 +287,15 @@
     nameEl.innerHTML='';nameEl.append(D.name);const sm=document.createElement('small');sm.textContent=(index+1)+' of '+UNITS.length;nameEl.append(sm);
     $('desc').textContent=D.desc;
     $('sig').textContent=D.sig?'Its own upgrade: '+D.sig[0]+'. '+D.sig[1]+'.':'';
+    const N=typeof UNIT_NOTES!=='undefined'?UNIT_NOTES[key]:null,r1=$('r1');
+    if(r1){
+      r1.innerHTML='';
+      if(N){
+        const row=(h,t)=>{if(!t)return;const p=document.createElement('p'),b=document.createElement('b');b.textContent=h;p.append(b,' '+t);r1.append(p)};
+        row('You said:',N.said);row('Changed:',N.did);
+      }
+      r1.hidden=!r1.children.length;
+    }
     noteEl.value=(store.fb[key]&&store.fb[key].n)||'';
     paintMarks();
     if(!keepHash)try{history.replaceState(null,'','#'+key)}catch(err){}
@@ -207,12 +314,12 @@
     const names=Object.keys(by).sort();
     if(!names.length)return;
     const NICE={lorc:'Lorc',delapouite:'Delapouite',skoll:'Skoll',sbed:'Sbed',faithtoken:'Faithtoken',cathelineau:'Cathelineau',darkzaitzev:'DarkZaitzev','caro-asercion':'Caro Asercion','john-colburn':'John Colburn','john-redman':'John Redman',lucasms:'Lucas','carl-olsen':'Carl Olsen',quoting:'Quoting',guard13007:'Guard13007','heavenly-dog':'HeavenlyDog','pierre-leducq':'Pierre Leducq','viscious-speed':'Viscious Speed',zeromancer:'Zeromancer',aussiesim:'Aussiesim',felbrigg:'Felbrigg','kier-heyl':'Kier Heyl','various-artists':'various artists',willdabeast:'Willdabeast',zajkonur:'Zajkonur',spencerdub:'SpencerDub',andymeneely:'Andy Meneely',priorblue:'PriorBlue',irongamer:'Irongamer',generalace135:'GeneralAce135','pepijn-poolman':'Pepijn Poolman',rihlsul:'Rihlsul',starseeker:'Starseeker','lord-berandas':'Lord Berandas',catsu:'Catsu',sparker:'Sparker',seregacthtuf:'Seregacthtuf'};
-    $('credit').innerHTML='Emblems from <a href="https://game-icons.net" rel="noopener">game-icons.net</a>, used under <a href="https://creativecommons.org/licenses/by/3.0/" rel="noopener">CC BY 3.0</a>, by '+names.map(n=>(NICE[n]||n)+' ('+by[n].join(', ')+')').join('; ')+'. Weapons and parts as credited on the game’s <a href="credits.html">credits page</a>.';
+    $('credit').innerHTML='Emblems from <a href="https://game-icons.net" rel="noopener">game-icons.net</a>, used under <a href="https://creativecommons.org/licenses/by/3.0/" rel="noopener">CC BY 3.0</a>, by '+names.map(n=>(NICE[n]||n)+' ('+by[n].join(', ')+')').join('; ')+'. Weapons and parts as credited on the game’s <a href="credits.html">credits page</a>. Sounds: public-domain packs and others listed in <a href="sfx/CREDITS-units.txt">the sound credits</a>; the whip crack is “Whip sound” by Mike Koenig, <a href="https://creativecommons.org/licenses/by/3.0/" rel="noopener">CC BY 3.0</a>, trimmed.';
   }
 
   // ----- still frames, for checking art -----
   async function sheet(){
-    document.body.classList.add('sheet');
+    document.body.classList.add('sheet');quiet=true;
     const keys=Q.get('sheet').split(',').filter(k=>FIGHTERS[k]),vs=FIGHTERS[Q.get('vs')]?Q.get('vs'):'blade',times=(Q.get('t')||'3,7,11').split(',').map(Number),sig=+Q.get('sig')||0,box=$('sheet'),errs=[];
     const run=(key,cells)=>{
       m=createMatch(build(key,sig),build(vs===key?'mace':vs,0),4242);
@@ -254,12 +361,24 @@
   $('next').addEventListener('click',()=>show(index+1));
   $('again').addEventListener('click',()=>start());
   vsEl.addEventListener('change',()=>{store.vs=vsEl.value;keep();wins=[0,0];score();start()});
+  const sndBtn=$('snd'),sndHint=$('sndhint');
+  function paintSound(){
+    if(!sndBtn)return;
+    const on=!store.mute,live=on&&actx&&actx.state==='running';
+    sndBtn.classList.toggle('on',on);sndBtn.setAttribute('aria-pressed',String(on));sndBtn.textContent=on?'Sound on':'Sound off';
+    if(sndHint)sndHint.textContent=on&&!live?'Tap anywhere to start the sound. On an iPhone the ring switch must not be on silent.':'';
+  }
+  if(sndBtn)sndBtn.addEventListener('click',()=>{store.mute=!store.mute;keep();if(!store.mute){audioOn();sfx('bell',.7)}paintSound()});
+  for(const ev of ['touchend','click','keydown'])document.addEventListener(ev,()=>{if(!store.mute&&(!actx||actx.state!=='running'||stale))audioOn()},true);
+  document.addEventListener('visibilitychange',()=>{if(!actx)return;if(document.hidden){stale=true;return}audioOn()});
+  window.addEventListener('pageshow',ev=>{if(ev.persisted&&actx)stale=true});
+  fetchSounds();paintSound();
   const setUp=()=>{upBtn.classList.toggle('on',!!store.up);upBtn.setAttribute('aria-pressed',String(!!store.up))};
   upBtn.addEventListener('click',()=>{store.up=!store.up;keep();setUp();wins=[0,0];score();start()});
   slowBtn.addEventListener('click',()=>{slow=!slow;slowBtn.classList.toggle('on',slow);slowBtn.setAttribute('aria-pressed',String(slow))});
   setUp();
   const want=decodeURIComponent((location.hash||'').slice(1));
   show(Math.max(0,UNITS.indexOf(want)),true);
-  window.UNITSPAGE={units:UNITS,show,advance,get match(){return m},set paused(v){paused=!!v}};   // for checking the page by script
+  window.UNITSPAGE={units:UNITS,show,advance,get match(){return m},set paused(v){paused=!!v},sound:sndStats,get audio(){return {state:actx?actx.state:'none',banks:BANKS.map(b=>!!b.buf)}}};   // for checking the page by script
   requestAnimationFrame(frame);
 })();

@@ -2,23 +2,75 @@
 // review page); nothing in the game loads this file. Each class adds a row to FIGHTERS, a block to BEHAVE and its art to
 // LOOKS. The first half is pure simulation (it loads in Node with only the game's simulation files before it); the
 // second half is drawing and only runs when the page asks for it. Every top-level name here starts with p11/P11.
+// Round 2 (after the owner's review of the page): the Elf leaps instead of jolting, the Adventurer's levels each add a
+// thing you can see, the Cultist's fiend carries a blade, the King's crown brings a greatsword and two guards, the
+// Houndmaster's hound is solid and clamps on, and the Portal Mage fights through his portals. Every unit has sounds
+// (`snd` events, read by the page only).
 
 // ---------- simulation ----------
 // As in brawl-sim.js, dmg is each class's single damage dial and f.sig (0-3) is the level of its signature upgrade.
-FIGHTERS.goblin ={name:'Goblin',     color:'#6fae3d',hp:100,speed:200,spin:6.5,dmg:30.6,long:0,long3:0,cd:.28,arms:[{a:0,l:24}],desc:'Every hit shakes gold coins out of the rival. Whoever picks a coin up heals.',sig:['Greedy','Its coins heal it more, and more of them fly'],sfx:{hit:'slash'}};
-FIGHTERS.orc    ={name:'Orc',        color:'#4f7a54',hp:100,speed:165,spin:3.6,dmg:20.9,long:0,long3:0,cd:.45,arms:[{a:0,l:30,head:5.8,hs:[.8,-.31,.8,.31]}],desc:'Every blow it lands makes it faster. Go three seconds without one and it cools off.',sig:['Warlord','One more level of frenzy, and one that never cools'],sfx:{hit:'chop'}};
-FIGHTERS.elf    ={name:'Elf',        color:'#7fd6a8',hp:100,speed:165,spin:0,  dmg:9.4,long:0,long3:0,cd:1.8,arms:[],desc:'Sidesteps a blow every few seconds and answers with an arrow.',sig:['Grace','Sidesteps more often'],sfx:{hit:'tick',shot:'loose'}};
-FIGHTERS.dwarf  ={name:'Dwarf',      color:'#b5651d',hp:100,speed:160,spin:0,  dmg:13.9,long:0,long3:0,cd:2.2,arms:[],desc:'Fires a hand cannon so heavy that every shot throws it backwards.',sig:['Double charge','A heavier ball and a bigger kick'],sfx:{hit:'heavy',shot:'gun'}};
-FIGHTERS.hero   ={name:'Adventurer', color:'#4f86c6',hp:100,speed:170,spin:4.6,dmg:23,long:0,long3:0,cd:.35,arms:[{a:0,l:28}],desc:'Starts out ordinary and levels up as it fights: every few blows given or taken make it stronger.',sig:['Fast learner','Each level gives more'],sfx:{hit:'metal'}};
-FIGHTERS.witch  ={name:'Witch',      color:'#b04fa0',hp:100,speed:150,spin:0,  dmg:8.8,long:0,long3:0,cd:.6, arms:[],desc:'Turns her rival into a toad for a moment: small, slow and harmless to her.',sig:['Long hex','The toad lasts longer'],sfx:{hit:'soft',shot:'cast'}};
-FIGHTERS.cultist={name:'Cultist',    color:'#5a2340',hp:100,speed:160,spin:5,  dmg:8.6,long:0,long3:0,cd:.4, arms:[{a:0,l:18,d:.8}],desc:'Chants a summoning. If it finishes, a fiend rises to hunt the rival. Hitting the Cultist sets it back.',sig:['Dark rite','Summons faster; a tougher fiend'],sfx:{hit:'slash'}};
-FIGHTERS.king   ={name:'King',       color:'#6f42c1',hp:100,speed:165,spin:4.4,dmg:24.8,long:0,long3:0,cd:.4, arms:[{a:0,l:34}],desc:'Wears a crown that makes its wearer hit much harder. A heavy blow knocks it off, and anyone can pick it up.',sig:['Divine right','A stolen crown comes back to the King, and on him it is worth more'],sfx:{hit:'metal'}};
-FIGHTERS.hound  ={name:'Houndmaster',color:'#8b6b4a',hp:100,speed:165,spin:3.8,dmg:14.6,long:0,long3:0,cd:.5, arms:[{a:0,l:30}],desc:'Fights beside a hound that runs the rival down. Kill the hound and another answers the whistle.',sig:['Pack','A second hound; then tougher hounds that bite harder'],sfx:{hit:'iron'}};
-FIGHTERS.portal ={name:'Portal Mage',color:'#3fb8c9',hp:100,speed:170,spin:0,  dmg:18.2,long:0,long3:0,cd:1.4,arms:[],desc:'Keeps two linked portals open. Whatever enters one comes out of the other; the rival comes out hurt.',sig:['Rift','Portals move more often and hurt more'],sfx:{hit:'tick',shot:'cast'}};
+FIGHTERS.goblin ={name:'Goblin',     color:'#6fae3d',hp:100,speed:200,spin:6.5,dmg:29.53,long:0,long3:0,cd:.28,arms:[{a:0,l:24}],desc:'Every hit shakes gold coins out of the rival. Whoever picks a coin up heals.',sig:['Greedy','Its coins heal it more, and more of them fly'],sfx:{hit:'dagger'}};
+FIGHTERS.orc    ={name:'Orc',        color:'#4f7a54',hp:100,speed:165,spin:3.6,dmg:21.03,long:0,long3:0,cd:.45,arms:[{a:0,l:30,head:5.8,hs:[.8,-.31,.8,.31]}],desc:'Every blow it lands makes it faster. Go three seconds without one and it cools off.',sig:['Warlord','One more level of frenzy, and one that never cools'],sfx:{hit:'axe'}};
+FIGHTERS.elf    ={name:'Elf',        color:'#7fd6a8',hp:100,speed:165,spin:0,  dmg:8.61,long:0,long3:0,cd:1.8,arms:[],desc:'Leaps clear of a blow every few seconds and answers with an arrow.',sig:['Grace','Leaps more often'],sfx:{hit:'thorn',shot:'loose'}};
+FIGHTERS.dwarf  ={name:'Dwarf',      color:'#b5651d',hp:100,speed:160,spin:0,  dmg:13.34,long:0,long3:0,cd:2.2,arms:[],desc:'Fires a hand cannon so heavy that every shot throws it backwards.',sig:['Double charge','A heavier ball and a bigger kick'],sfx:{hit:'heavy',shot:'cannon'}};
+FIGHTERS.hero   ={name:'Adventurer', color:'#4f86c6',hp:100,speed:170,spin:4.6,dmg:15.42,long:0,long3:0,cd:.35,arms:[{a:0,l:28}],desc:'Levels up as it fights: first a shield, then a greatsword, then a spell, then a pet.',sig:['Fast learner','Levels come sooner'],sfx:{hit:'metal'}};
+FIGHTERS.witch  ={name:'Witch',      color:'#b04fa0',hp:100,speed:150,spin:0,  dmg:8.81,long:0,long3:0,cd:.6, arms:[],desc:'Turns her rival into a toad for a moment: small, slow and harmless to her.',sig:['Long hex','The toad lasts longer'],sfx:{hit:'soft',shot:'cast'}};
+FIGHTERS.cultist={name:'Cultist',    color:'#5a2340',hp:100,speed:160,spin:5,  dmg:12.06,long:0,long3:0,cd:.4, arms:[{a:0,l:18,d:.8}],desc:'Chants a summoning. If it finishes, a fiend with a blade rises to hunt the rival. Hitting the Cultist sets it back.',sig:['Dark rite','Summons faster; a tougher fiend'],sfx:{hit:'dagger'}};
+FIGHTERS.king   ={name:'King',       color:'#6f42c1',hp:100,speed:165,spin:4.4,dmg:17.3,long:0,long3:0,cd:.4, arms:[{a:0,l:38}],desc:'While it wears the crown it swings a gilded greatsword and two guards fight at its side. Knock the crown off and anyone can take it, guards and all.',sig:['Divine right','A stolen crown comes back to the King, and on him it is worth more'],sfx:{hit:'metal'}};
+FIGHTERS.hound  ={name:'Houndmaster',color:'#8b6b4a',hp:100,speed:165,spin:3.8,dmg:17.07,long:0,long3:0,cd:.5, arms:[{a:0,l:30}],desc:'Whistles its hound onto the rival: it clamps on and drags, and a held rival takes harder blows.',sig:['Pack','A second hound; then tougher hounds that hold on longer'],sfx:{hit:'slash'}};
+FIGHTERS.portal ={name:'Portal Mage',color:'#3fb8c9',hp:100,speed:170,spin:0,  dmg:9.69,long:0,long3:0,cd:1.4,arms:[],desc:'Fires through a portal that opens at the rival\'s back, and steps through it himself when the rival closes in.',sig:['Rift','Steps through more often, and his bolts hit harder'],sfx:{hit:'spark',shot:'cast'}};
 ROSTER.push('goblin','orc','elf','dwarf','hero','witch','cultist','king','hound','portal');
 
 const p11clamp=(v,r)=>Math.min(AW-r,Math.max(r,v));
 const P11_TAU=6.2832;
+// a sound for the page (nothing in a fight reads it): n its name, o where, i whose, v how loud, r how fast it is played
+function p11snd(m,n,o,i,v,r){const ev={k:'snd',n,x:o.x,y:o.y,i};if(v!==undefined)ev.v=v;if(r!==undefined)ev.r=r;m.events.push(ev)}
+const p11ease=p=>p<=0?0:p>=1?1:p*p*(3-2*p);
+// the angle a, turned towards b by w at most
+function p11turn(a,b,w){let d=b-a;while(d>3.14159)d-=6.28318;while(d<-3.14159)d+=6.28318;return a+(d>w?w:d<-w?-w:d)}
+// moves p towards (tx,ty) by s at most
+function p11go(p,tx,ty,s){const dx=tx-p.x,dy=ty-p.y,d=Math.sqrt(dx*dx+dy*dy);if(d<=s||d<1e-6){p.x=tx;p.y=ty}else{p.x+=dx/d*s;p.y+=dy/d*s}}
+
+// COMPANIONS (the Houndmaster's hound, the Adventurer's drake). The owner, of the hound: "Seems like the hound just
+// goes through the player and enemy sword sometimes." So a companion is a solid thing. It is one of the game's minions
+// (the rival's shots still stop on it, and the game keeps it off the rival's body), but with no homing of the game's:
+// this file runs it, by turning and speeding up its velocity a little each step (it never jumps). It cannot pass
+// through its master, and the rival's weapon does not pass through it: the blade bats it away the way the blade was
+// going, and it slides to a stop, staggered, before it can run again.
+// p11struck: has the rival's weapon just hit it? (returns that weapon's damage, or 0)
+function p11struck(q,f,e,m){
+  q.cd=9;q.icd=9;                                         // the game neither bites for it nor cuts it: this file does both
+  if(q.stag>0)q.stag-=DT;
+  if(q.wcd>0){q.wcd-=DT;return 0}
+  if(e.gone)return 0;
+  const G=segs(e);
+  for(let k=0;k<G.length;k++){
+    const g=G[k];
+    if(distPS(q.x,q.y,g[0],g[1],g[2],g[3])<q.r+WEAPON_HALF||(g[4]&&distPS(q.x,q.y,g[7],g[8],g[9],g[10])<q.r+g[4])){
+      const ax=g[2]-g[0],ay=g[3]-g[1],al=Math.sqrt(ax*ax+ay*ay)||1,dx=q.x-e.x,dy=q.y-e.y,d=Math.sqrt(dx*dx+dy*dy)||1;
+      q.vx=-ay/al*e.dir*330+dx/d*150;q.vy=ax/al*e.dir*330+dy/d*150;
+      q.stag=.5;q.wcd=.4;
+      m.events.push({k:'fx',n:'sparks',x:q.x,y:q.y,num:5,col:'#fff1c9',lo:60,hi:180,i:f.i});
+      return g[5]||1;
+    }
+  }
+  return 0;
+}
+// p11steer: it runs for (tx,ty), no faster than vmax, changing its velocity by acc a second at most
+function p11steer(q,f,tx,ty,vmax,acc){
+  if(q.stag>0){                                           // knocked: it slides to a stop
+    const sp=Math.sqrt(q.vx*q.vx+q.vy*q.vy),dec=900*DT;
+    if(sp>dec){q.vx*=1-dec/sp;q.vy*=1-dec/sp}else{q.vx=0;q.vy=0}
+  }else{
+    const dx=tx-q.x,dy=ty-q.y,d=Math.sqrt(dx*dx+dy*dy)||1,want=Math.min(vmax,d*7);     // it slows as it arrives
+    let ax=dx/d*want-q.vx,ay=dy/d*want-q.vy;const a=Math.sqrt(ax*ax+ay*ay),lim=acc*DT;
+    if(a>lim){ax*=lim/a;ay*=lim/a}
+    q.vx+=ax;q.vy+=ay;
+  }
+  if(f.gone)return;
+  const mx=q.x-f.x,my=q.y-f.y,md=Math.sqrt(mx*mx+my*my)||1,R=f.r+q.r;      // its master is solid to it
+  if(md<R){q.x=p11clamp(f.x+mx/md*R,q.r);q.y=p11clamp(f.y+my/md*R,q.r);const vn=q.vx*mx/md+q.vy*my/md;if(vn<0){q.vx-=vn*mx/md;q.vy-=vn*my/md}}
+}
 
 // Goblin: a quick knife. Every blow it lands knocks three gold coins out of the rival. They fly a little way and lie
 // on the floor (eight seconds at most); the first body to roll over one takes it. The Goblin heals more from a coin
@@ -33,6 +85,7 @@ BEHAVE.goblin={
       C.push({x0:v.x,y0:v.y,x:p11clamp(v.x+dcos(a)*d,8),y:p11clamp(v.y+dsin(a)*d,8),t:0,rot:m.rnd()*P11_TAU});
       if(C.length>12)C.shift();
     }
+    p11snd(m,'coins',v,f.i,.55);
   },
   tick(f,e,m){
     const C=f.s.coins;
@@ -48,6 +101,7 @@ BEHAVE.goblin={
       const h=Math.min(who.max*(who===f?.025*(1+.4*f.sig):.015),who.max-who.hp);
       if(h>.05){who.hp+=h;m.events.push({k:'heal',x:who.x,y:who.y,dmg:h,i:who.i})}
       m.events.push({k:'fx',n:'flash',x:q.x,y:q.y,r:12,i:f.i});
+      p11snd(m,'coin',q,f.i,.8,who===f?1:.8);
     }
     if(near&&nd>1){f.vx+=(near.x-f.x)/nd*340*DT;f.vy+=(near.y-f.y)/nd*340*DT;m.renorm(f)}   // it veers towards it
   }};
@@ -74,27 +128,88 @@ BEHAVE.orc={
     const S=f.s;
     S.t=S.hold;
     if(S.n>=S.max)return;
+    if(S.n===0)p11snd(m,'fire',f,f.i,.7);                 // it catches fire
     S.n++;p11frenzy(f,m);
-    if(S.n>=S.max&&!S.said){S.said=1;m.events.push({k:'text',x:f.x,y:f.y-f.r,txt:'Frenzy',col:'#ff8a4a',big:true,i:f.i})}
+    if(S.n>=S.max&&!S.said){S.said=1;m.events.push({k:'text',x:f.x,y:f.y-f.r,txt:'Frenzy',col:'#ff8a4a',big:true,i:f.i});p11snd(m,'roar',f,f.i)}
   }};
 
-// Elf: a bow, and quick feet. Every seven seconds it can step out from under a blow (a real one: a twentieth of its
-// health or more): the blow does nothing, the Elf is suddenly a body and a half to one side, and an arrow is already
-// on its way back at whoever struck. Its arrows are its own (they are not turned aside by a weapon).
+// Elf: a bow, and quick feet. Every five and a half seconds it can leap clear of a blow (a real one: a twentieth of its health
+// or more). The owner, of the first version (which put it a body and a half to one side in a single step): "The dodge
+// could look a bit more intentional like it ducks or jumps or moves from it realistically, currently it kinda jolts
+// weirdly". So now it is a leap, and it is made before the blow lands where the blow can be seen coming: a weapon about
+// to reach it, a shot a tenth of a second away, a body that hurts to touch closing in. (A blow it could not see coming
+// starts the same leap as it lands.) The leap is its own running turned to one side and sped up and slowed again over
+// a quarter of a second (the speed follows half a sine wave), so nothing about it is sudden but the turn; while it is
+// in the air nothing lands on it; and as it comes down it looses an arrow at whoever struck. Its arrows are its own
+// (they are not turned aside by a weapon).
 function p11arrow(f,t,m,k,lead){
   const A=f.s.ar,d=gap(t,f)||1,L=lead?d/380*.6:0,an=datan2(t.y+t.vy*L-f.y,t.x+t.vx*L-f.x)+(lead?(m.rnd()-.5)*.12:0);
   A.push({x:f.x+dcos(an)*f.r,y:f.y+dsin(an)*f.r,vx:dcos(an)*380,vy:dsin(an)*380,an,k});
   if(A.length>12)A.shift();
   m.events.push({k:'shot',x:f.x,y:f.y,i:f.i});
 }
+// (bx,by): the way straight away from the danger. It leaps off to one side of that, whichever has more room to land.
+function p11leap(f,src,m,bx,by,struck){
+  const S=f.s,sd=m.rnd()<.5?1:-1;
+  let best=-1e9,ux=bx,uy=by;
+  for(let n=0;n<4;n++){
+    const a=(n<2?.95:1.9)*(n%2?-sd:sd),c=dcos(a),s=dsin(a),x=bx*c-by*s,y=bx*s+by*c;
+    const sc=Math.min(40,f.x+x*64,f.y+y*64,AW-f.x-x*64,AW-f.y-y*64)+(n<2?16:0);      // room to land; it would sooner go away from the danger than back past it
+    if(sc>best){best=sc;ux=x;uy=y}
+  }
+  S.lp=0;S.ux=ux;S.uy=uy;S.src=src;S.fix=struck?[f.x,f.y]:null;
+  f.vx=ux*f.speed;f.vy=uy*f.speed;f.kx=0;f.ky=0;
+  m.events.push({k:'fx',n:'leaves',x:f.x,y:f.y,num:6,jit:f.r,i:f.i});
+  m.events.push({k:'text',x:f.x,y:f.y-f.r,txt:'Dodged',col:'#c8f5dc',i:f.i});
+  p11snd(m,'whoosh',f,f.i,.8);
+}
+const P11_LEAP=.27;                                        // how long it is in the air
 BEHAVE.elf={
-  init(f){const S=f.s;S.ar=[];S.t=.8;S.dg=1;S.undo=null},
+  init(f){const S=f.s;S.ar=[];S.t=.8;S.dg=1;S.lp=-1;S.ux=1;S.uy=0;S.src=null;S.fix=null;S.wd=1e9;S.bd=1e9},
+  fast:f=>f.s.lp>=0?1+.8*dsin(3.1416*Math.min(1,f.s.lp)):1,
   tick(f,e,m,rage){
     const D=FIGHTERS.elf,S=f.s,A=S.ar;
-    if(S.undo){f.vx=S.undo[0];f.vy=S.undo[1];f.kx=S.undo[2];f.ky=S.undo[3];S.undo=null}   // the blow it stepped out of does not throw it either
-    if(S.dg>0)S.dg-=DT;
+    if(S.lp>=0){
+      // A blow that reached it in the air did nothing, but the game still threw it: that step is taken back before it
+      // is ever drawn, and the leap goes on along its own line.
+      if(S.fix){const sl=1+.8*dsin(3.1416*Math.min(1,S.lp));f.x=p11clamp(S.fix[0]+S.ux*f.speed*sl*DT,f.r);f.y=p11clamp(S.fix[1]+S.uy*f.speed*sl*DT,f.r);S.fix=null}
+      if((f.x<=f.r+.01&&S.ux<0)||(f.x>=AW-f.r-.01&&S.ux>0))S.ux=-S.ux;      // off a wall, the leap turns with it
+      if((f.y<=f.r+.01&&S.uy<0)||(f.y>=AW-f.r-.01&&S.uy>0))S.uy=-S.uy;
+      f.vx=S.ux*f.speed;f.vy=S.uy*f.speed;f.kx=0;f.ky=0;
+      S.lp+=DT/P11_LEAP;
+      if(S.lp>=1){                                        // it lands, and turns to shoot
+        S.lp=-1;S.dg=5.5*dpow(.76,f.sig)/f.spdMul;S.wd=1e9;S.bd=1e9;
+        const t=S.src&&!S.src.gone&&S.src.hp>0?S.src:e;S.src=null;
+        if(!t.gone&&t.hp>0)p11arrow(f,t,m,1.5,false);
+      }
+    }else if(S.dg>0)S.dg-=DT;
+    else if(!e.gone&&e.hp>0&&e.stunT<=0){                  // ready: it watches for a blow
+      const need=f.max*.05/m.len,dx=f.x-e.x,dy=f.y-e.y,d=Math.sqrt(dx*dx+dy*dy)||1;
+      let go=0,bx=dx/d,by=dy/d,wd=1e9;
+      const G=segs(e);                                    // the rival's weapon, about to reach it
+      for(let k=0;k<G.length&&k<e.arms.length;k++){
+        const g=G[k];
+        if((g[6]?e.xcd:e.cd)>.06||!(g[5]*e.dmgMul>=need))continue;
+        let w=distPS(f.x,f.y,g[0],g[1],g[2],g[3])-WEAPON_HALF;
+        if(g[4]){const w2=distPS(f.x,f.y,g[7],g[8],g[9],g[10])-g[4];if(w2<w)w=w2}
+        if(w<wd)wd=w;
+      }
+      if(wd<f.r+13&&wd<S.wd-.4)go=1;
+      S.wd=wd;
+      const H=BEHAVE[e.key],bd=d-e.r-f.r;                 // a body that hurts to touch, closing in
+      if(!go&&H&&H.touch&&e.cd<=.06&&bd<11&&bd<S.bd-.4)go=1;
+      S.bd=bd;
+      if(!go)for(const q of m.bullets){                    // a shot that will be on it within a tenth of a second
+        if(q.own===f.i||!(q.d*e.dmgMul>=need))continue;
+        const rx=f.x-q.x,ry=f.y-q.y,v2=q.vx*q.vx+q.vy*q.vy||1,t=(rx*q.vx+ry*q.vy)/v2;
+        if(t<0||t>.11)continue;
+        const cx=rx-q.vx*t,cy=ry-q.vy*t;
+        if(cx*cx+cy*cy<(f.r+4)*(f.r+4)){const v=Math.sqrt(v2);go=1;bx=q.vx/v;by=q.vy/v;break}
+      }
+      if(go)p11leap(f,e,m,bx,by,false);
+    }
     S.t-=DT;
-    if(S.t<=0&&!e.gone){S.t=D.cd/f.spdMul;p11arrow(f,e,m,.8,true)}
+    if(S.t<=0&&!e.gone&&S.lp<0){S.t=D.cd/f.spdMul;p11arrow(f,e,m,.8,true)}
     for(let i=A.length-1;i>=0;i--){
       const q=A[i];
       q.x+=q.vx*DT;q.y+=q.vy*DT;
@@ -107,17 +222,10 @@ BEHAVE.elf={
   },
   guard(f,src,dmg,m){
     const S=f.s;
-    if(S.dg>0||!(dmg>=f.max*.05)||f.stunT>0||f.hp<=0||!src||src===f)return 1;      // it does not waste a sidestep on a scratch
-    S.dg=7*dpow(.76,f.sig)/f.spdMul;
-    let ux=f.x-src.x,uy=f.y-src.y;const d=Math.sqrt(ux*ux+uy*uy)||1;ux/=d;uy/=d;
-    // a body and a half to one side, at right angles to where the blow came from: the side with more room
-    const ox=f.x,oy=f.y,r=f.r,ax=p11clamp(ox-uy*34,r),ay=p11clamp(oy+ux*34,r),bx=p11clamp(ox+uy*34,r),by=p11clamp(oy-ux*34,r);
-    const da=dhyp(ax-ox,ay-oy),db=dhyp(bx-ox,by-oy),side=da>db+1?0:db>da+1?1:m.rnd()<.5?0:1;
-    f.x=side?bx:ax;f.y=side?by:ay;
-    S.undo=[f.vx,f.vy,f.kx,f.ky];
-    m.events.push({k:'fx',n:'leaves',x:ox,y:oy,num:7,jit:r,i:f.i});
-    m.events.push({k:'text',x:f.x,y:f.y-r,txt:'Dodged',col:'#c8f5dc',i:f.i});
-    if(!src.gone&&src.hp>0)p11arrow(f,src,m,1.5,false);
+    if(S.lp>=0){if(!S.fix)S.fix=[f.x,f.y];return 0}                                // in the air: nothing lands
+    if(S.dg>0||!(dmg>=f.max*.05/m.len)||f.stunT>0||f.hp<=0||!src||src===f)return 1;      // it does not waste a leap on a scratch
+    const dx=f.x-src.x,dy=f.y-src.y,d=Math.sqrt(dx*dx+dy*dy)||1;
+    p11leap(f,src,m,dx/d,dy/d,true);
     return 0;
   }};
 
@@ -151,29 +259,118 @@ BEHAVE.dwarf={
       if(q.x<3||q.x>AW-3||q.y<3||q.y>AW-3){
         m.events.push({k:'fx',n:'sparks',x:p11clamp(q.x,2),y:p11clamp(q.y,2),num:7,col:'#ffe2a0',dir:datan2(-q.vy,-q.vx),spread:2,lo:60,hi:200,i:f.i});
         m.events.push({k:'fx',n:'shake',r:1.5});
+        p11snd(m,'thump',q,f.i,.6);
         B.splice(i,1);
       }
     }
   },
   touch:f=>dhyp(f.kx,f.ky)>120?FIGHTERS.dwarf.dmg*.6:0};
 
-// Adventurer: experience. One point for every blow it lands and every blow it takes; three points are a level (six
-// levels at most), and each level makes it hit harder, move and swing faster, and mends it a little.
-function p11xp(f,m){
+// Adventurer: experience, from fighting (see P11_XP). The owner, of the first version
+// (each level only made its numbers bigger): "It should have visible improvements on level ups, maybe get a shield,
+// bigger sword, a magic ability, pet.. something like that". So each level is a thing it now carries, and each works:
+//   level 2  a round shield on the arm opposite its sword: a blow that comes in on the shield does nothing
+//   level 3  a greatsword: a third longer, and it hits a quarter harder
+//   level 4  a crystal that circles it and flies at the rival every three seconds
+//   level 5  a little drake (a companion, see above) that runs out to nip the rival and comes back
+// It starts with a short plain sword and nothing else. Its own upgrade makes the levels come sooner.
+// Experience: three fifths of a point a second for being in the fight, a point for each blow it lands, half a point for a blow it
+// takes (one in half a second at most). So against a slow heavy hitter and against a quick one the levels come at much
+// the same pace: about 5, 10, 17 and 26 seconds in, so most fights see the sword and the spell and a long one the pet.
+const P11_XP=[3.5,4.5,6,10];                              // points from one level to the next: to levels 2, 3, 4 and 5
+function p11level(f,m){
   const S=f.s;
-  if(S.lv>=6||f.hp<=0)return;
-  if(++S.xp<3)return;
-  S.xp=0;S.lv++;
-  const g=1+.35*f.sig,h=Math.min(f.max*.03*g,f.max-f.hp);
-  f.dmgMul*=1+.09*g;f.speed*=1+.05*g;f.spin*=1+.05*g;m.renorm(f);
-  if(h>.05){f.hp+=h;m.events.push({k:'heal',x:f.x,y:f.y,dmg:h,i:f.i})}
+  S.xp=Math.max(0,S.xp-S.need[S.lv-1]);S.lv++;S.at[S.lv]=m.t;
+  if(S.lv===3){S.grow=0;const A=f.arms[0];if(A&&!A.extra)A.dmg*=1.25}
+  if(S.lv===4){S.orb=0;S.ct=1}
+  if(S.lv===5){
+    const a=m.rnd()*P11_TAU;
+    m.spawn(f,p11clamp(f.x+dcos(a)*(f.r+9),9),p11clamp(f.y+dsin(a)*(f.r+9),9),{kind:'p11pet',r:8,hp:999,dmg:0,sp:0,home:0,life:9999,wear:0,grace:9});
+    const q=m.minions[m.minions.length-1];
+    q.vx=0;q.vy=0;q.st=0;q.tt=0;q.nt=.6;q.stag=0;q.wcd=0;
+  }
   m.events.push({k:'text',x:f.x,y:f.y-f.r,txt:'Level '+S.lv,col:'#ffd76a',big:true,i:f.i});
   m.events.push({k:'fx',n:'holy',x:f.x,y:f.y,r:f.r+12,col:'#ffd76a',i:f.i});
+  p11snd(m,'levelup',f,f.i);
+}
+function p11xp(f,m,n){
+  const S=f.s;
+  if(S.lv>=5||f.hp<=0)return;
+  S.xp+=n;
+  if(S.xp>=S.need[S.lv-1])p11level(f,m);
 }
 BEHAVE.hero={
-  init(f){f.s.xp=0;f.s.lv=1},
-  dealt(f,v,dmg,m){p11xp(f,m)},
-  hurt(f,src,dmg,m){p11xp(f,m)}};
+  init(f,m){
+    const S=f.s,A=f.arms[0];
+    S.xp=0;S.lv=1;S.at=[0,0,0,0,0,0];S.cl=0;S.grow=1;S.l0=S.wl=A?A.l:0;S.orb=0;S.oa=0;S.ct=0;S.b=[];
+    S.need=P11_XP.map(n=>n*(1-.24*f.sig)*m.len);       // (a longer fight, higher up a climb: the levels keep their place in it)S.xl=0;
+  },
+  tick(f,e,m,rage){
+    const D=FIGHTERS.hero,S=f.s,B=S.b;
+    if(S.cl>0)S.cl-=DT;
+    if(S.xl>0)S.xl-=DT;
+    p11xp(f,m,.6*DT);
+    if(S.grow<1){                                         // the greatsword grows out of the old one
+      S.grow=Math.min(1,S.grow+DT/.4);
+      const A=f.arms[0];if(A&&!A.extra&&A.l===S.wl)A.l=S.wl=S.l0*(1+.35*p11ease(S.grow));     // (only while its reach is still what this set it to: a hex may have taken its sword)
+    }
+    if(S.lv>=4){                                          // the crystal: it circles, flies, and another grows
+      S.oa+=2.4*DT;
+      if(S.orb<1)S.orb=Math.min(1,S.orb+DT/.9);
+      S.ct-=DT;
+      if(S.ct<=0&&S.orb>=1&&!e.gone){
+        S.ct=3/f.spdMul;S.orb=0;
+        const x=f.x+dcos(S.oa)*(f.r+9),y=f.y+dsin(S.oa)*(f.r+9),d=dhyp(e.x-x,e.y-y)||1,L=d/300*.5,an=datan2(e.y+e.vy*L-y,e.x+e.vx*L-x);
+        B.push({x,y,vx:dcos(an)*300,vy:dsin(an)*300,an});
+        if(B.length>6)B.shift();
+        p11snd(m,'cast',f,f.i,.7);
+      }
+    }
+    for(let i=B.length-1;i>=0;i--){
+      const q=B[i];
+      q.x+=q.vx*DT;q.y+=q.vy*DT;
+      if(!e.gone&&dhyp(q.x-e.x,q.y-e.y)<e.r+4){
+        m.events.push({k:'fx',n:'shards',x:q.x,y:q.y,num:6,col:'#d58cf5',dir:q.an+3.1416,spread:2,size:2.2,i:f.i});
+        m.events.push({k:'fx',n:'stars',x:q.x,y:q.y,num:4,col:'#f0c8ff',lo:30,hi:100,i:f.i});
+        m.hurt(e,D.dmg*.8*f.dmgMul*rage,f);B.splice(i,1);continue;
+      }
+      if(q.x<0||q.x>AW||q.y<0||q.y>AW){m.events.push({k:'ping',x:p11clamp(q.x,0),y:p11clamp(q.y,0),i:f.i});B.splice(i,1)}
+    }
+    for(const q of m.minions){                            // the drake
+      if(q.own!==f.i||q.kind!=='p11pet')continue;
+      q.hp=999;
+      if(p11struck(q,f,e,m))q.st=2;                        // batted away: it goes back to its master's side first
+      if(q.nt>0)q.nt-=DT;
+      const c=dcos(f.aim),s=dsin(f.aim);
+      let tx=f.x+s*(f.r+q.r+7)-c*5,ty=f.y-c*(f.r+q.r+7)-s*5,vmax=260,acc=1100;
+      if(q.st===0){if(q.nt<=0&&!e.gone&&q.stag<=0&&gap(e,f)<150){q.st=1;q.tt=2.5}}
+      else if(q.st===1){
+        q.tt-=DT;tx=e.x;ty=e.y;vmax=320;acc=1500;
+        if(e.gone||q.tt<=0)q.st=2;
+        else if(q.stag<=0&&dhyp(q.x-e.x,q.y-e.y)<e.r+q.r+4){   // the nip
+          const dx=q.x-e.x,dy=q.y-e.y,d=Math.sqrt(dx*dx+dy*dy)||1;
+          q.vx=dx/d*210;q.vy=dy/d*210;q.st=2;q.nt=1.5;
+          m.events.push({k:'fx',n:'sparks',x:e.x+dx/d*e.r,y:e.y+dy/d*e.r,num:4,col:'#ffb070',lo:50,hi:150,i:f.i});
+          m.hurt(e,D.dmg*.4*f.dmgMul*rage,f);
+        }
+      }else if(q.nt<=0&&dhyp(q.x-tx,q.y-ty)<14)q.st=0;
+      p11steer(q,f,tx,ty,vmax,acc);
+    }
+  },
+  guard(f,src,dmg,m){
+    const S=f.s;
+    if(S.lv<2||!src||src===f||f.hp<=0||src.gone)return 1;
+    const c=-dcos(f.ang),s=-dsin(f.ang),dx=src.x-f.x,dy=src.y-f.y,d=Math.sqrt(dx*dx+dy*dy)||1;      // the shield is opposite the sword
+    if((dx*c+dy*s)/d<.82)return 1;                        // within about 35 degrees of its middle
+    if(S.cl<=0){
+      const sx=f.x+c*f.r,sy=f.y+s*f.r;
+      m.events.push({k:'parry',x:sx,y:sy});
+      m.events.push({k:'fx',n:'sparks',x:sx,y:sy,num:6,col:'#ecc27a',dir:datan2(dy,dx),spread:1.8,i:f.i});
+    }
+    S.cl=.18;return 0;
+  },
+  dealt(f,v,dmg,m){p11xp(f,m,1)},
+  hurt(f,src,dmg,m){if(f.s.xl<=0){f.s.xl=.5;p11xp(f,m,.5)}}};
 
 // Witch: the hex. A slow green flame that bends towards the rival. If it lands the rival is a toad for a couple of
 // seconds: small, slow, unarmed, and nothing it does to her counts. She runs it down and stamps on it.
@@ -188,6 +385,7 @@ function p11hex(f,e,m){
   m.events.push({k:'text',x:e.x,y:e.y-e.r-S.dr,txt:'Hexed',col:'#a8f08a',big:true,i:f.i});
   m.events.push({k:'fx',n:'stars',x:e.x,y:e.y,num:9,col:'#8fe06a',jit:e.r,lo:30,hi:110,i:f.i});
   m.events.push({k:'fx',n:'shards',x:e.x,y:e.y,num:6,col:'#5a9e3a',jit:e.r,lo:40,hi:120,size:2,i:f.i});
+  p11snd(m,'croak',e,f.i);
 }
 function p11unhex(f,e,m){
   const S=f.s;
@@ -196,6 +394,7 @@ function p11unhex(f,e,m){
   if(S.arms)for(const q of S.arms){if(q[0].l===.01)q[0].l=q[1];if(q[0].head===0)q[0].head=q[2]}
   S.arms=null;
   m.events.push({k:'fx',n:'stars',x:e.x,y:e.y,num:7,col:'#8fe06a',jit:e.r,lo:30,hi:110,i:f.i});
+  p11snd(m,'pop',e,f.i,.7);
 }
 BEHAVE.witch={
   init(f){const S=f.s;S.hx=null;S.ht=3;S.toad=0;S.dr=0;S.arms=null},
@@ -229,7 +428,7 @@ BEHAVE.witch={
       S.ht=6/f.spdMul;
       const c=dcos(f.aim),s=dsin(f.aim);
       S.hx={x:f.x+c*f.r,y:f.y+s*f.r,vx:c*210,vy:s*210,t:0};
-      m.events.push({k:'shot',x:f.x,y:f.y,i:f.i});
+      p11snd(m,'cast',f,f.i,1.2,.6);                       // the hex: the same spell sound as her bolts, deeper and bigger
     }
   },
   guard:f=>f.s.toad>0?0:1,
@@ -237,20 +436,51 @@ BEHAVE.witch={
 
 // Cultist: a summoning. The chant fills on its own (six seconds); a blow that lands on the Cultist sets it back a
 // second (one blow in a second and a half at most counts, so a quick weapon slows the rite but cannot stop it). When
-// it is full a fiend rises beside the Cultist and hunts the rival: it bites up to six times, and the rival's weapons
-// and shots can kill it.
+// it is full a fiend rises beside the Cultist and hunts the rival. The owner, of the first fiend (which hurt by
+// bumping): "The summoned fiend should have a little dagger or claws or something not just bump for damage". So the
+// fiend carries a dagger that turns round it as a fighter's weapon does, and the dagger is all that hurts: it strikes
+// when the blade reaches the rival's body (and stops on it, as a fighter's does), the blow throws the two apart, and
+// the fiend comes on again. Its body does nothing. It strikes six times at most (more in the longer fights high on a
+// climb), and the rival's weapons and shots can kill it.
+const P11_FL=15,P11_FSPIN=5.4;                             // the dagger's reach beyond the fiend's rim, and how fast it turns
 BEHAVE.cultist={
-  init(f,m){const S=f.s;S.p=0;S.lock=0;S.need=(6-1.1*f.sig)*m.len;S.n=0},
-  tick(f,e,m){
-    const S=f.s;
+  init(f,m){const S=f.s;S.p=0;S.lock=0;S.need=(6-1.1*f.sig)*m.len;S.n=0;S.lit=0},
+  tick(f,e,m,rage){
+    const D=FIGHTERS.cultist,S=f.s;
+    for(const q of m.minions){                            // the fiends' daggers
+      if(q.own!==f.i||q.kind!=='fiend')continue;
+      q.cd=9;                                             // the game's bite on touching is never ready
+      if(q.scd>0)q.scd-=DT;
+      q.ang+=P11_FSPIN*q.dir*DT;
+      if(e.gone||q.hp<=0)continue;
+      const dep=t=>{const an=q.ang+t,c=dcos(an),s=dsin(an);return e.r+WEAPON_HALF-distPS(e.x,e.y,q.x+c*q.r,q.y+s*q.r,q.x+c*(q.r+P11_FL),q.y+s*(q.r+P11_FL))};
+      if(!(dep(0)>0))continue;
+      // as the game does for a fighter's weapon: it is turned back out the way it came, to rest on the surface
+      const cr=dcos(q.ang)*(e.y-q.y)-dsin(q.ang)*(e.x-q.x),way=cr>0?-1:cr<0?1:-q.dir;
+      let lo=0,hi=0;
+      for(let t=.05;t<2;t*=2){if(dep(way*t)<=0){hi=t;break}lo=t}
+      if(hi){for(let i=0;i<6;i++){const mid=(lo+hi)/2;if(dep(way*mid)<=0)hi=mid;else lo=mid}q.ang+=way*hi}
+      if(q.scd>0)continue;
+      q.scd=.55;q.dir=-q.dir;q.hp-=q.wear;
+      const dx=e.x-q.x,dy=e.y-q.y,d=Math.sqrt(dx*dx+dy*dy)||1;
+      m.hurt(e,D.dmg*1.6*f.dmgMul*rage,f);
+      m.shove(e,dx/d,dy/d,KICK*.45);
+      q.vx=-dx/d*q.sp;q.vy=-dy/d*q.sp;                     // it is pushed back, and turns to come on again
+    }
     if(S.lock>0)S.lock-=DT;
     S.p+=DT*f.spdMul;
+    const lit=Math.min(5,Math.floor(S.p/S.need*6));       // the candles lit so far; the chant is heard as the first, third and fifth catch
+    if(lit>S.lit&&(lit===1||lit===3||lit===5))p11snd(m,'chant',f,f.i,lit===5?.9:.55);
+    S.lit=lit;
     if(S.p<S.need)return;
-    S.p=0;S.n++;
+    S.p=0;S.n++;S.lit=0;
     const hp=f.max*.6*(1+.3*f.sig),a=m.rnd()*P11_TAU,x=p11clamp(f.x+dcos(a)*(f.r+15),15),y=p11clamp(f.y+dsin(a)*(f.r+15),15);
-    m.spawn(f,x,y,{kind:'fiend',r:15,hp,dmg:FIGHTERS.cultist.dmg*1.6,sp:150,home:500,life:14,wear:hp/6,grace:.4});
+    m.spawn(f,x,y,{kind:'fiend',r:13,hp,dmg:0,sp:150,home:500,life:14*m.len,wear:hp/(6*m.len),grace:.4});      // (in a longer fight the chant is longer, and so is the fiend's work)
+    const q=m.minions[m.minions.length-1];
+    q.ang=m.rnd()*P11_TAU;q.dir=m.rnd()<.5?1:-1;q.scd=.3;
     m.events.push({k:'text',x:f.x,y:f.y-f.r,txt:'It rises',col:'#ff6a5a',big:true,i:f.i});
     m.events.push({k:'fx',n:'explode',x,y,r:17,i:f.i});
+    p11snd(m,'dark',q,f.i);
   },
   hurt(f,src,dmg,m){
     const S=f.s;
@@ -258,14 +488,29 @@ BEHAVE.cultist={
     S.lock=1.5;S.p=Math.max(0,S.p-1);
   }};
 
-// King: the crown. Whoever wears it hits 60% harder. A blow worth 8% of the wearer's health knocks it off; it lands a
-// little way off, both fighters turn and go for it, and the first body to reach it wears it.
+// King: the crown. The owner, of the first version (the crown only made its wearer hit 60% harder): "Make it a more
+// dramatic looking buff like maybe he has guards and abilities and clearly much stronger when he has the crown on. But
+// obviously make sure he's balanced still". So the crown is now three things at once:
+//   - its wearer hits 60% harder (as before);
+//   - the King's sword is a gilded greatsword while he wears it, and shrinks to a short plain blade the moment he does
+//     not (three fifths of the reach: A.l is the real reach, eased over a third of a second);
+//   - two royal guards serve whoever wears it. They stand at the wearer's front, one each side, facing the other
+//     fighter. A guard jabs its blade at the other fighter when it comes within reach, and the other fighter's weapon
+//     does not pass a guard: it is parried (it turns back, as when two weapons clash), which knocks that guard down for
+//     three and a half seconds. So two blows are turned, and then the wearer is open until a guard is up again.
+// Blows knock the crown off: on the King, once he has taken 18% of his health since he put it on (one heavy blow, or
+// a few light ones: the first version asked for one blow of 8%, which a Gunner's every shot was and a Tesla's never);
+// on anyone else it sits loosely, and 10% does it. It lands a little way off, both fighters turn and go
+// for it, the guards kneel where they are, and the first body to reach it wears it: the guards get up and run to their
+// new master. Without it the King is a plain fighter with a short sword.
 // f.s.on: who wears it (0 or 1), -1 loose, -2 on its way back to the King (his own upgrade).
+const P11_GR=8.5,P11_GL=17,P11_JAB=.26;                    // a guard's radius, its blade's reach beyond that, how long a jab takes
 function p11crownTo(f,w,m){
   const S=f.s;
-  S.on=w.i;S.back=0;S.k=w===f?1.6+.12*f.sig:1.6;w.dmgMul*=S.k;
-  if(w!==f||m.t-S.said>2.5){S.said=m.t;m.events.push({k:'text',x:w.x,y:w.y-w.r,txt:'Crowned',col:'#ffd76a',big:w!==f,i:w.i})}
-  m.events.push({k:'fx',n:'stars',x:w.x,y:w.y-w.r*.8,num:5,col:'#ffd76a',lo:20,hi:70,i:f.i});
+  S.on=w.i;S.back=0;S.acc=0;S.k=w===f?1.6+.12*f.sig:1.6;w.dmgMul*=S.k;
+  if(w!==f||m.t-S.said>2.5){S.said=m.t;m.events.push({k:'text',x:w.x,y:w.y-w.r,txt:'Crowned',col:'#ffd76a',big:true,i:w.i})}
+  m.events.push({k:'fx',n:'stars',x:w.x,y:w.y-w.r*.8,num:7,col:'#ffd76a',lo:20,hi:80,i:f.i});
+  p11snd(m,'crown',w,f.i);
 }
 function p11crownOff(f,w,m){
   const S=f.s,a=m.rnd()*P11_TAU,d=30+m.rnd()*20;
@@ -273,19 +518,32 @@ function p11crownOff(f,w,m){
   S.on=-1;S.t=0;S.x0=w.x;S.y0=w.y;
   S.x=p11clamp(w.x+dcos(a)*d,12);S.y=p11clamp(w.y+dsin(a)*d,12);
   m.events.push({k:'fx',n:'sparks',x:w.x,y:w.y-w.r*.7,num:6,col:'#ffe9a8',lo:60,hi:170,i:f.i});
+  p11snd(m,'tin',w,f.i,.9,.8);
 }
 BEHAVE.king={
-  init(f){const S=f.s;S.on=f.i;S.t=0;S.back=0;S.said=-9;S.x=S.x0=f.x;S.y=S.y0=f.y;S.k=1.6+.12*f.sig;f.dmgMul*=S.k},
-  tick(f,e,m){
-    const S=f.s;
+  init(f){
+    const S=f.s,A=f.arms[0];
+    S.on=f.i;S.t=0;S.back=0;S.acc=0;S.said=-9;S.x=S.x0=f.x;S.y=S.y0=f.y;S.k=1.6+.12*f.sig;f.dmgMul*=S.k;
+    S.l0=S.wl=A?A.l:0;S.sw=1;S.g=[];
+    for(let j=0;j<2;j++){const sd=j?-1:1;S.g.push({x:p11clamp(f.x+(f.i?-18:18),P11_GR),y:p11clamp(f.y+sd*(f.r+P11_GR+4),P11_GR),sd,an:f.i?3.1416:0,dn:0,j:-1,jc:.8+.4*j,pc:0,hit:0,kx:0,ky:0})}
+  },
+  tick(f,e,m,rage){
+    const D=FIGHTERS.king,S=f.s;
+    // the sword: a greatsword under the crown, a short blade without it
+    const tg=S.on===f.i?1:0;
+    if(S.sw!==tg)S.sw=tg>S.sw?Math.min(1,S.sw+DT/.35):Math.max(0,S.sw-DT/.35);
+    const A0=f.arms[0];
+    if(A0&&!A0.extra&&A0.l===S.wl)A0.l=S.wl=S.l0*(.6+.4*p11ease(S.sw));      // (only while its reach is still what this set it to: a hex may have taken his sword)
+    // the crown
     if(S.on===-1){
       S.t+=DT;
-      if(S.t<.4)return;
-      const who=dhyp(S.x-f.x,S.y-f.y)<f.r+5?f:!e.gone&&e.hp>0&&dhyp(S.x-e.x,S.y-e.y)<e.r+5?e:null;
-      if(who){p11crownTo(f,who,m);return}
-      for(let n=0;n<2;n++){                                 // a crown on the floor: both of them go straight for it
-        const w=n?e:f,d=dhyp(S.x-w.x,S.y-w.y);
-        if(d>1&&!w.gone&&w.stunT<=0){w.vx=(S.x-w.x)/d*w.speed;w.vy=(S.y-w.y)/d*w.speed}
+      if(S.t>=.4){
+        const who=dhyp(S.x-f.x,S.y-f.y)<f.r+5?f:!e.gone&&e.hp>0&&dhyp(S.x-e.x,S.y-e.y)<e.r+5?e:null;
+        if(who)p11crownTo(f,who,m);
+        else for(let n=0;n<2;n++){                         // a crown on the floor: both of them go straight for it
+          const w=n?e:f,d=dhyp(S.x-w.x,S.y-w.y);
+          if(d>1&&!w.gone&&w.stunT<=0){w.vx=(S.x-w.x)/d*w.speed;w.vy=(S.y-w.y)/d*w.speed}
+        }
       }
     }else if(S.on===-2){
       S.t+=DT;
@@ -294,87 +552,245 @@ BEHAVE.king={
       S.back+=DT;
       if(S.back>=5-f.sig){e.dmgMul/=S.k;S.on=-2;S.t=0;S.x0=e.x;S.y0=e.y}
     }
+    // the guards
+    const w=S.on===0||S.on===1?m.f[S.on]:null,o=w?m.f[1-w.i]:null;
+    for(const q of S.g){
+      if(q.dn>0)q.dn-=DT;
+      if(q.jc>0)q.jc-=DT;
+      if(q.pc>0)q.pc-=DT;
+      if(q.kx||q.ky){q.x=p11clamp(q.x+q.kx*DT,P11_GR);q.y=p11clamp(q.y+q.ky*DT,P11_GR);q.kx*=.86;q.ky*=.86;if(q.kx*q.kx+q.ky*q.ky<4){q.kx=0;q.ky=0}}
+      if(!w){q.j=-1;continue}                              // no crown on a head: they kneel where they are
+      const dx=o.x-w.x,dy=o.y-w.y,d=Math.sqrt(dx*dx+dy*dy)||1,ux=dx/d,uy=dy/d,R=w.r+P11_GR+4;
+      // its post: at the wearer's front, 50 degrees to its own side of the line to the other fighter
+      p11go(q,p11clamp(w.x+(ux*.64-uy*.77*q.sd)*R,P11_GR),p11clamp(w.y+(uy*.64+ux*.77*q.sd)*R,P11_GR),(q.dn>0?110:300)*DT);
+      for(let n=0;n<2;n++){                                // a guard is never inside a fighter
+        const b=m.f[n];if(b.gone)continue;
+        const bx=q.x-b.x,by=q.y-b.y,bd=Math.sqrt(bx*bx+by*by)||1,BR=b.r+P11_GR;
+        if(bd<BR){q.x=p11clamp(b.x+bx/bd*BR,P11_GR);q.y=p11clamp(b.y+by/bd*BR,P11_GR)}
+      }
+      if(o.gone){q.j=-1;continue}
+      const gx=o.x-q.x,gy=o.y-q.y,gd=Math.sqrt(gx*gx+gy*gy)||1;
+      if(q.dn<=0)q.an=p11turn(q.an,datan2(gy,gx),9*DT);   // it faces the other fighter
+      if(q.j>=0){                                         // a jab: out and back, landing at its furthest
+        q.j+=DT;
+        if(!q.hit&&q.j>=P11_JAB*.4){
+          q.hit=1;
+          if(gd<o.r+P11_GR+P11_GL+5){m.hurt(o,D.dmg*.3*f.dmgMul*rage,w);m.shove(o,gx/gd,gy/gd,KICK*.3)}
+        }
+        if(q.j>=P11_JAB)q.j=-1;
+      }else if(q.dn<=0&&q.jc<=0&&gd<o.r+P11_GR+P11_GL+1){q.j=0;q.hit=0;q.jc=1.2}
+      if(q.dn>0||q.pc>0||o.pcd>0||o.stunT>0)continue;
+      const G=segs(o);                                    // the other fighter's weapon does not pass it
+      for(let k=0;k<G.length;k++){
+        const g=G[k];
+        if(distPS(q.x,q.y,g[0],g[1],g[2],g[3])<P11_GR+WEAPON_HALF||(g[4]&&distPS(q.x,q.y,g[7],g[8],g[9],g[10])<P11_GR+g[4])){
+          const ax=g[2]-g[0],ay=g[3]-g[1],al=Math.sqrt(ax*ax+ay*ay)||1;
+          q.kx=-ay/al*o.dir*90+gx/gd*-60;q.ky=ax/al*o.dir*90+gy/gd*-60;      // it is knocked a step the way the blade was going
+          o.dir*=-1;o.pcd=.25;q.pc=.5;q.dn=3.5;q.j=-1;
+          m.events.push({k:'parry',x:q.x+gx/gd*P11_GR,y:q.y+gy/gd*P11_GR});
+          break;
+        }
+      }
+    }
   },
-  hurt(f,src,dmg,m){if(f.s.on===f.i&&f.hp>0&&dmg>=f.max*.08)p11crownOff(f,f,m)},
-  dealt(f,v,dmg,m){if(f.s.on===v.i&&v.hp>0&&dmg>=v.max*.08)p11crownOff(f,v,m)}};
+  hurt(f,src,dmg,m){const S=f.s;if(S.on===f.i&&f.hp>0){S.acc+=dmg;if(S.acc>=f.max*.18/m.len)p11crownOff(f,f,m)}},      // (/m.len: the same blows on any rung of a climb)
+  dealt(f,v,dmg,m){const S=f.s;if(S.on===v.i&&v.hp>0){S.acc+=dmg;if(S.acc>=v.max*.1/m.len)p11crownOff(f,v,m)}}};
 
-// Houndmaster: a spear, and a hound that never stops running at the rival. The rival's weapons and shots can kill the
-// hound; four seconds later the next one answers the whistle.
+// Houndmaster: a spear, and a hound (a companion, see above: solid to its master, to the rival and to the rival's
+// weapon). The owner, of the first version (a hound that only ran at the rival and bit): "Make something more
+// interesting about the mechanic it feels basic". So now:
+//   - the hound walks at its master's side until the whistle (every three seconds or so);
+//   - on the whistle it runs the rival down and clamps onto its side. While it holds, the rival drags it and covers
+//     three tenths less ground, the hound worries at it (small bites), the master turns towards it, and the master's
+//     own blows land two fifths harder;
+//   - the rival shakes it off by striking it (its weapon reaches anything on its rim within a turn); otherwise it lets
+//     go after a couple of seconds. Each strike costs the hound a good part of its health; if it dies, the next one
+//     answers the whistle four seconds later.
+// q.st: 0 at heel, 1 running in, 2 holding on.
+const P11_HELD=1.4;
 BEHAVE.hound={
-  init(f){f.s.t=.5;f.s.n=0},
-  tick(f,e,m){
-    const D=FIGHTERS.hound,S=f.s,want=f.sig>=1?2:1,have=mine(f,m,'hound');
+  init(f){const S=f.s;S.t=.5;S.n=0;S.wt=1.5;S.buff=0;S.bite=0},
+  tick(f,e,m,rage){
+    const D=FIGHTERS.hound,S=f.s,want=f.sig>=1?2:1,tough=1+.25*Math.max(0,f.sig-1);
+    let have=0,grip=0,heel=0,out=0;
+    if(S.wt>0&&S.wt<50)S.wt-=DT*f.spdMul;
+    const c=dcos(f.aim),s=dsin(f.aim);
+    for(const q of m.minions){
+      if(q.own!==f.i||q.kind!=='hound')continue;
+      have++;
+      const hit=p11struck(q,f,e,m);
+      if(hit){                                            // struck by the rival's weapon: it yelps, and lets go
+        q.hp-=Math.min(hit*e.dmgMul,q.hp0*.3);
+        if(q.st===2)q.st=0;
+        p11snd(m,'bark',q,f.i,.6,1.7);
+      }
+      if(q.hp<q.seen){if(q.st===2&&!hit){q.st=0;q.stag=.3}q.seen=q.hp}       // shot off it
+      if(q.st===2){                                       // holding on
+        q.tt-=DT;q.bt-=DT;
+        if(e.gone||e.hp<=0||q.tt<=0){                     // it lets go, and drops off
+          q.st=0;q.vx=dcos(q.ga)*110;q.vy=dsin(q.ga)*110;
+        }else{
+          grip++;
+          // where the rival will be once it has moved this step (it moves after this, when it is the second fighter)
+          let ex=e.x,ey=e.y;
+          if(e.i>f.i&&e.stunT<=0){ex=p11clamp(ex+(e.vx*(e.slowT>0?.6:1)+e.kx)*DT,e.r);ey=p11clamp(ey+(e.vy*(e.slowT>0?.6:1)+e.ky)*DT,e.r)}
+          q.x=p11clamp(ex+dcos(q.ga)*(e.r+q.r-1.5),q.r);q.y=p11clamp(ey+dsin(q.ga)*(e.r+q.r-1.5),q.r);q.vx=0;q.vy=0;
+          if(q.bt<=0){q.bt=.6;S.bite=1;m.hurt(e,D.dmg*.2*q.bk*f.dmgMul/(S.buff||1)*rage,f);S.bite=0}
+          continue;
+        }
+      }
+      let tx=f.x-s*q.side*(f.r+q.r+7)-c*6,ty=f.y+c*q.side*(f.r+q.r+7)-s*6,vmax=290,acc=1200;
+      if(q.st===1){                                       // running in
+        q.tt-=DT;tx=e.x;ty=e.y;vmax=340;acc=1500;
+        if(e.gone||e.hp<=0||q.tt<=0)q.st=0;
+        else if(q.stag<=0&&dhyp(q.x-e.x,q.y-e.y)<e.r+q.r+5){     // it has it
+          q.st=2;q.tt=(2.2+.5*Math.max(0,f.sig-1));q.bt=.6;q.ga=datan2(q.y-e.y,q.x-e.x);q.vx=0;q.vy=0;grip++;
+          m.events.push({k:'text',x:e.x,y:e.y-e.r,txt:'Held',col:'#f0dca4',i:f.i});
+          m.events.push({k:'fx',n:'shards',x:(q.x+e.x)/2,y:(q.y+e.y)/2,num:5,col:'#f3ead6',lo:50,hi:140,size:1.8,i:f.i});
+          S.bite=1;m.hurt(e,D.dmg*.5*q.bk*f.dmgMul/(S.buff||1)*rage,f);S.bite=0;
+          continue;
+        }
+        out++;
+      }else if(q.stag<=0&&dhyp(q.x-tx,q.y-ty)<40)heel++;else out++;
+      p11steer(q,f,tx,ty,vmax,acc);
+    }
+    out+=grip;
+    // the whistle
+    if(S.wt>=50&&out===0)S.wt=2.4;                         // they are back: the next whistle is a few seconds off
+    if(S.wt<=0&&heel>0&&!e.gone&&e.hp>0){
+      S.wt=99;
+      for(const q of m.minions)if(q.own===f.i&&q.kind==='hound'&&q.st===0){q.st=1;q.tt=4}
+      m.events.push({k:'text',x:f.x,y:f.y-f.r,txt:'Whistle',col:'#f0dca4',i:f.i});
+      p11snd(m,'rise',f,f.i,.5,1.9);                       // the whistle (no whistle in the library: a rising tone, played high)
+      p11snd(m,'bark',f,f.i);
+    }
+    // a held rival: it covers less ground, the master turns towards it, and the master's blows land harder
+    if(grip&&!S.buff){S.buff=P11_HELD;f.dmgMul*=S.buff}
+    else if(!grip&&S.buff){f.dmgMul/=S.buff;S.buff=0}
+    if(grip&&!e.gone){
+      if(e.stunT<=0){e.x-=e.vx*.3*DT;e.y-=e.vy*.3*DT}
+      const d=gap(e,f)||1;f.vx+=(e.x-f.x)/d*520*DT;f.vy+=(e.y-f.y)/d*520*DT;m.renorm(f);
+    }
+    // a hound short: the next one comes
     if(have>=want){S.t=4;return}
     S.t-=DT;
     if(S.t>0)return;
     S.t=S.n<want?.5:4;
-    const a=m.rnd()*P11_TAU;
-    m.spawn(f,p11clamp(f.x+dcos(a)*(f.r+11),11),p11clamp(f.y+dsin(a)*(f.r+11),11),{kind:'hound',r:11,hp:f.max*.22*(1+.25*f.sig),dmg:D.dmg*.55*(1+.22*Math.max(0,f.sig-1))*(have?.6:1),sp:215-20*have,home:600-170*have,life:999,wear:0,grace:.3});   // a second hound is the smaller of the pair: a weaker bite, and a wider line so the two do not sit on top of each other
-    if(S.n>=want)m.events.push({k:'text',x:f.x,y:f.y-f.r,txt:'Whistle',col:'#f0dca4',i:f.i});
+    const a=m.rnd()*P11_TAU,hp=f.max*.5*tough;
+    m.spawn(f,p11clamp(f.x+dcos(a)*(f.r+11),11),p11clamp(f.y+dsin(a)*(f.r+11),11),{kind:'hound',r:11,hp,dmg:0,sp:0,home:0,life:9999,wear:0,grace:9});
+    const q=m.minions[m.minions.length-1];
+    q.vx=0;q.vy=0;q.st=0;q.tt=0;q.bt=0;q.ga=0;q.stag=0;q.wcd=0;q.hp0=hp;q.seen=hp;q.side=have?-1:1;q.bk=(have?.6:1)*(1+.22*Math.max(0,f.sig-1));
+    if(S.n>=want)p11snd(m,'bark',q,f.i,.7);
     S.n++;
+  },
+  dealt(f,v,dmg,m){                                       // the master's blow on a held rival
+    if(f.s.buff&&!f.s.bite&&dmg>=v.max*.06){
+      m.events.push({k:'fx',n:'sparks',x:v.x,y:v.y,num:9,col:'#ff9a6a',lo:80,hi:230,i:f.i});
+      m.events.push({k:'text',x:v.x,y:v.y-v.r,txt:'Pinned',col:'#ffb08a',big:true,i:f.i});
+    }
   }};
 
-// Portal Mage: two linked portals on the floor. A fighter whose middle comes onto one is at once on the other, moving
-// as it was (and cannot go back through for a moment, nor until it has stepped off). The rival comes out hurt. The
-// Mage's own shots go through too, once, and come out heading for the rival. Every few seconds the portals move: one
-// to where the Mage is heading, the other to where the rival is heading (or far away, when those are close together).
-const P11_PR=13;
-function p11place(f,e,m){
-  const S=f.s,P=S.p,lo=30,hi=AW-30,cl=v=>Math.min(hi,Math.max(lo,v));
-  const fs=dhyp(f.vx,f.vy)||1,es=dhyp(e.vx,e.vy)||1;
-  P[0].x=cl(f.x+f.vx/fs*70);P[0].y=cl(f.y+f.vy/fs*70);
-  let bx=cl(e.x+e.vx/es*70),by=cl(e.y+e.vy/es*70),ok=!e.gone&&dhyp(bx-P[0].x,by-P[0].y)>=110;
-  for(let k=0;k<14&&!ok;k++){
-    bx=lo+m.rnd()*(hi-lo);by=lo+m.rnd()*(hi-lo);
-    ok=dhyp(bx-P[0].x,by-P[0].y)>=110&&dhyp(bx-f.x,by-f.y)>=40&&dhyp(bx-e.x,by-e.y)>=40;
+// Portal Mage: two linked portals. The owner, of the first version (two portals lying about the floor that anything
+// could wander through): "Portals feel a little pointless like how are they good for the portal mage, needs something
+// to be more obviously useful and interesting". So the portals are now his weapon and his way out, and nobody else's:
+//   - one portal is always at his side, in front of him; the other keeps to the rival's back, turning with it;
+//   - every bolt he throws goes into the near one and bursts out of the far one, a few steps from the rival's back
+//     (too close for a weapon to turn it aside: the bolts are his own, not the game's plain shots);
+//   - when the rival gets within reach of him (and no more often than every five and a half seconds) he steps through. The far
+//     portal shuts and opens again across the arena; he slides into the near one, sinking, and rises out of the far
+//     one (about a second in all, and nothing can touch him while he is between the two). The portal he came out of
+//     is now the one at his side, and the one he left goes after the rival's back.
+// f.s.st: 0 fighting, 1 the far portal is moving, 2 he sinks, 3 he is between, 4 he rises. f.s.k: how much of him shows.
+const P11_PR=13,P11_BOLT=250;                             // a portal's size, and how fast his bolts fly
+function p11far(f,e){                                      // the corner or wall-middle furthest from the rival (and not where he already is)
+  let bx=AW/2,by=AW/2,bd=-1;
+  for(let n=0;n<8;n++){
+    const x=n<4?(n%2?AW-46:46):n<6?AW/2:n===6?46:AW-46,y=n<4?(n<2?46:AW-46):n===4?46:n===5?AW-46:AW/2;
+    const d=Math.min(dhyp(x-e.x,y-e.y),dhyp(x-f.x,y-f.y)+40);
+    if(d>bd){bd=d;bx=x;by=y}
   }
-  if(!ok){bx=P[0].x<AW/2?AW-40:40;by=P[0].y<AW/2?AW-40:40}       // the far corner is always far enough
-  P[1].x=bx;P[1].y=by;
-  S.born=m.t;S.out[0]=S.out[1]=0;                                    // nobody goes through until they have been clear of both
+  return [bx,by];
 }
 BEHAVE.portal={
   init(f,m){
-    const S=f.s;
-    S.p=[{x:0,y:0},{x:0,y:0}];S.lock=[0,0];S.out=[0,0];S.born=0;S.t=(7-1.2*f.sig)/f.spdMul;
-    p11place(f,m.f[1-f.i],m);
+    const S=f.s,e=m.f[1-f.i],a=datan2(e.y-f.y,e.x-f.x),b=datan2(-e.vy,-e.vx);
+    S.near=0;S.st=0;S.tt=0;S.esc=3;S.x0=f.x;S.y0=f.y;S.k=1;S.b=[];
+    S.p=[{x:p11clamp(f.x+dcos(a)*(f.r+20),P11_PR),y:p11clamp(f.y+dsin(a)*(f.r+20),P11_PR),a:0,open:0,pu:0},
+         {x:p11clamp(e.x+dcos(b)*(e.r+19),P11_PR),y:p11clamp(e.y+dsin(b)*(e.r+19),P11_PR),a:b,open:0,pu:0}];
   },
+  fast:f=>f.s.st>=2?0:1,
   tick(f,e,m,rage){
-    const D=FIGHTERS.portal,S=f.s,P=S.p;
-    f.timer-=DT;
-    if(f.timer<=0){f.timer=D.cd/f.spdMul;if(!e.gone)m.shoot(f,D.dmg*.6)}
-    S.t-=DT;
-    if(S.t<=0){
-      S.t=(7-1.2*f.sig)/f.spdMul;
-      p11place(f,e,m);
-      m.events.push({k:'fx',n:'stars',x:P[0].x,y:P[0].y,num:4,col:'#8fe9f5',jit:10,i:f.i});
-      m.events.push({k:'fx',n:'stars',x:P[1].x,y:P[1].y,num:4,col:'#ffb45a',jit:10,i:f.i});
+    const D=FIGHTERS.portal,S=f.s,P=S.p,N=P[S.near],F=P[1-S.near];
+    for(const p of P)if(p.pu>0)p.pu-=DT;
+    if(S.st<2){                                           // the near portal: at his side, towards the rival
+      p11go(N,p11clamp(f.x+dcos(f.aim)*(f.r+20),P11_PR),p11clamp(f.y+dsin(f.aim)*(f.r+20),P11_PR),330*DT);
+      if(N.open<1)N.open=Math.min(1,N.open+DT/.25);
     }
-    for(let n=0;n<2;n++){
-      const w=n?e:f;
-      if(S.lock[w.i]>0)S.lock[w.i]-=DT;
-      if(w.gone||w.hp<=0)continue;
-      const k=dhyp(w.x-P[0].x,w.y-P[0].y)<P11_PR?0:dhyp(w.x-P[1].x,w.y-P[1].y)<P11_PR?1:-1;
-      if(k<0){S.out[w.i]=1;continue}
-      if(!S.out[w.i]||S.lock[w.i]>0||w.stunT>0)continue;
-      const o=P[1-k];
-      for(let j=0;j<2;j++){                                // a burst of sparks at both ends
-        const p=j?o:P[k],col=(j?1-k:k)?'#ffb45a':'#8fe9f5';
-        m.events.push({k:'fx',n:'flash',x:p.x,y:p.y,r:20,i:f.i});
-        m.events.push({k:'fx',n:'stars',x:p.x,y:p.y,num:7,col,jit:12,lo:30,hi:110,i:f.i});
-        m.events.push({k:'fx',n:'sparks',x:p.x,y:p.y,num:8,col,lo:70,hi:190,i:f.i});
+    if(S.st===0){
+      if(!e.gone){                                        // the far portal: at the rival's back
+        F.a=p11turn(F.a,datan2(-e.vy,-e.vx),5*DT);
+        p11go(F,p11clamp(e.x+dcos(F.a)*(e.r+19),P11_PR),p11clamp(e.y+dsin(F.a)*(e.r+19),P11_PR),420*DT);
       }
-      w.x=p11clamp(o.x,w.r);w.y=p11clamp(o.y,w.r);
-      S.lock[w.i]=.9;S.out[w.i]=0;
-      if(w===e)m.hurt(e,D.dmg*.8*(1+.3*f.sig)*f.dmgMul*rage,f);
+      if(F.open<1)F.open=Math.min(1,F.open+DT/.25);
+      f.timer-=DT;
+      if(f.timer<=0){
+        f.timer=D.cd/f.spdMul;
+        if(!e.gone&&F.open>=1&&N.open>=1){                // a bolt, thrown into the near portal
+          const dx=N.x-f.x,dy=N.y-f.y,d=Math.sqrt(dx*dx+dy*dy)||1;
+          S.b.push({x:f.x+dx/d*f.r,y:f.y+dy/d*f.r,vx:dx/d*P11_BOLT,vy:dy/d*P11_BOLT,ph:0,t:0});
+          if(S.b.length>8)S.b.shift();
+          m.events.push({k:'shot',x:f.x,y:f.y,i:f.i});
+        }
+      }
+      if(S.esc>0)S.esc-=DT*f.spdMul;
+      else if(!e.gone&&e.hp>0&&gap(e,f)<f.r+e.r+40){S.st=1;S.tt=0}      // too close: he is leaving
+    }else{
+      S.tt+=DT;
+      if(S.st===1){                                       // the far portal shuts at the rival's back
+        F.open=Math.max(0,1-S.tt/.2);
+        if(S.tt>=.2){
+          const q=p11far(f,e);F.x=q[0];F.y=q[1];F.open=0;
+          S.st=2;S.tt=0;S.x0=f.x;S.y0=f.y;f.gone=true;f.kx=0;f.ky=0;
+          p11snd(m,'warp',f,f.i);
+        }
+      }else if(S.st===2){                                 // it opens again far off, and he slides into the near one
+        F.open=Math.min(1,S.tt/.22);
+        const p=p11ease(S.tt/.3);
+        f.x=p11clamp(S.x0+(N.x-S.x0)*p,P11_PR);f.y=p11clamp(S.y0+(N.y-S.y0)*p,P11_PR);S.k=1-p;f.kx=0;f.ky=0;
+        if(S.tt>=.3){S.st=3;S.tt=0;S.k=0;N.pu=.25}
+      }else if(S.st===3){                                 // between the two: out of sight
+        f.x=p11clamp(F.x,f.r);f.y=p11clamp(F.y,f.r);f.kx=0;f.ky=0;
+        if(S.tt>=.12){S.st=4;S.tt=0;F.pu=.25;p11snd(m,'warp',F,f.i,.8,1.25)}
+      }else{                                              // he rises out of the far one
+        S.k=p11ease(S.tt/.3);f.kx=0;f.ky=0;
+        if(S.tt>=.3){
+          S.st=0;S.k=1;f.gone=false;S.near=1-S.near;S.esc=5.5-.9*f.sig;f.timer=.4;
+          P[1-S.near].a=datan2(P[1-S.near].y-e.y,P[1-S.near].x-e.x);      // the one he left starts from where it lies
+          m.renorm(f);
+        }
+      }
     }
-    for(const q of m.bullets){
-      if(q.own!==f.i||q.p11)continue;
-      const k=dhyp(q.x-P[0].x,q.y-P[0].y)<P11_PR?0:dhyp(q.x-P[1].x,q.y-P[1].y)<P11_PR?1:-1;
-      if(k<0)continue;
-      const o=P[1-k],sp=dhyp(q.vx,q.vy)||330;
-      q.p11=1;q.x=o.x;q.y=o.y;
-      if(!e.gone){const d=dhyp(e.x-o.x,e.y-o.y)||1;q.vx=(e.x-o.x)/d*sp;q.vy=(e.y-o.y)/d*sp}
-      m.events.push({k:'fx',n:'stars',x:o.x,y:o.y,num:3,col:k?'#8fe9f5':'#ffb45a',i:f.i});
+    const B=S.b;                                          // his bolts: into the near portal, out of the far one
+    for(let i=B.length-1;i>=0;i--){
+      const q=B[i];
+      q.t+=DT;
+      if(q.ph===0){                                       // on its way in: it keeps to the portal as the portal moves with him
+        const dx=N.x-q.x,dy=N.y-q.y,d=Math.sqrt(dx*dx+dy*dy);
+        if(S.st>=2||q.t>.6){B.splice(i,1);continue}        // he has gone through himself: it is lost
+        if(d>P11_BOLT*DT){q.vx=dx/d*P11_BOLT;q.vy=dy/d*P11_BOLT;q.x+=q.vx*DT;q.y+=q.vy*DT;continue}
+        q.ph=1;q.t=0;q.x=F.x;q.y=F.y;N.pu=.2;F.pu=.2;
+        const ex=e.x-F.x,ey=e.y-F.y,ed=Math.sqrt(ex*ex+ey*ey)||1;
+        q.vx=ex/ed*P11_BOLT*1.6;q.vy=ey/ed*P11_BOLT*1.6;      // out it comes, fast enough to catch a rival running from it
+        m.events.push({k:'fx',n:'stars',x:N.x,y:N.y,num:3,col:S.near?'#ffb45a':'#8fe9f5',jit:6,i:f.i});
+        m.events.push({k:'fx',n:'sparks',x:F.x,y:F.y,num:6,col:S.near?'#8fe9f5':'#ffb45a',dir:datan2(ey,ex),spread:1.2,lo:70,hi:190,i:f.i});
+        continue;
+      }
+      q.x+=q.vx*DT;q.y+=q.vy*DT;
+      if(!e.gone&&dhyp(q.x-e.x,q.y-e.y)<e.r+4){
+        m.events.push({k:'fx',n:'shards',x:q.x,y:q.y,num:5,col:'#bff4ff',dir:datan2(-q.vy,-q.vx),spread:2,size:2,i:f.i});
+        m.hurt(e,D.dmg*(1+.12*f.sig)*f.dmgMul*rage,f);B.splice(i,1);continue;
+      }
+      if(q.t>.7||q.x<0||q.x>AW||q.y<0||q.y>AW)B.splice(i,1);
     }
   }};
 
@@ -382,7 +798,8 @@ BEHAVE.portal={
 // Drawn the way the game's current art is (brawl-parts*.js): the ball and its emblem are the game's; weapons are the
 // model pictures in art/weapons, set into the ball's side; minions are small balls of the same painted stone; fire is
 // the engine's real fire (FX.flame); things on the floor are solid objects with a hard shadow. Flat colours, hard
-// edges, no glow, no smoke, no dotted lines, no ring round an area. Everything draws with g, the current context.
+// edges, no glow, no smoke, no dotted lines, no ring round an area, nothing drawn behind a thing in flight. Everything
+// draws with g, the current context.
 // This file loads before brawl-art.js on the page, so nothing here may touch ART when the file is read: p11setup()
 // does that the first time something is drawn (and when the page has finished loading).
 let p11ready=false,p11crownImg=null,p11crownSh=null;
@@ -391,9 +808,13 @@ function p11setup(){
   if(p11ready||!p11art())return;
   p11ready=true;
   try{
-    if(ART.HELD)Object.assign(ART.HELD,{goblin:'knife',orc:'axe2',hero:'sword1',cultist:'dagger',king:'sword1',hound:'spear'});
+    // The Adventurer's and the King's swords change with what they have, so this file draws them itself (their `over`).
+    if(ART.HELD)Object.assign(ART.HELD,{goblin:'knife',orc:'axe2',cultist:'dagger',hound:'spear'});
     if(ART.register){ART.register('gun2',[194,126,170,17,8]);ART.register('wstaff',[206,82,150,9,8])}
-    if(ART.use){ART.use('elf',['bow','arrow']);ART.use('dwarf',['gun2']);ART.use('witch',['wstaff','ice'])}
+    if(ART.use){
+      ART.use('elf',['bow','arrow']);ART.use('dwarf',['gun2']);ART.use('witch',['wstaff','ice']);
+      ART.use('hero',['sword1','sword2','shield','crystal']);ART.use('portal',['ice']);ART.use('king',['sword2','sword4']);ART.use('cultist',['dagger']);
+    }
   }catch(err){}
 }
 try{
@@ -410,11 +831,14 @@ function p11pic(name,x,y,an,len,o){
   const T=p11art()?ART.strip(name):null;if(!T)return false;
   const a=g.globalAlpha;ART.drawAt(g,T,x,y,an,len,a,o);p11ink(a);return true;
 }
-// a model picture set into the ball's side, like an arm's weapon
-function p11held(f,name,an,len){
+// a model picture set into a ball's side, like an arm's weapon (b: anything with x, y and r); tint colours it
+function p11held(b,name,an,len,tint,wide){
   p11setup();
   const T=p11art()?ART.strip(name):null;if(!T)return false;
-  const a=g.globalAlpha;ART.drawHeld(g,f.x,f.y,f.r,T,an,len,a,f.poison?.36:0);p11ink(a);return true;
+  const a=g.globalAlpha;
+  if(tint||wide)ART.drawAt(g,T,b.x+Math.cos(an)*b.r*.9,b.y+Math.sin(an)*b.r*.9,an,len+b.r*.1,a,{cut:b,ball:b,lift:b.r*.5,tint:tint||null,wide:wide||1});      // as drawHeld places it
+  else ART.drawHeld(g,b.x,b.y,b.r,T,an,len,a,0);
+  p11ink(a);return true;
 }
 // a small ball of the fighters' own painted stone, with an emblem (or none, for a key that has no emblem)
 function p11ball(x,y,r,key,col){
@@ -439,6 +863,8 @@ function p11glint(x,y,s){
   g.moveTo(x,y-s);g.lineTo(x+s*.22,y-s*.22);g.lineTo(x+s,y);g.lineTo(x+s*.22,y+s*.22);g.lineTo(x,y+s);g.lineTo(x-s*.22,y+s*.22);g.lineTo(x-s,y);g.lineTo(x-s*.22,y-s*.22);
   g.closePath();g.fill();
 }
+// the plain steel blade the game draws where there are no pictures (the tests)
+function p11blade(f,A,an){if(typeof turned==='function'&&typeof steelBlade==='function'){turned(f,an);steelBlade(f.r,A.l,2.3);g.restore()}}
 
 // ----- Goblin: gold coins -----
 // A coin seen from above: a dark gold rim, a bright face, a raised edge that catches the lamp, a stamped mark and a
@@ -494,10 +920,23 @@ LOOKS.orc={
     for(let n=FX.due(f.i,'p11o',2+2*f.s.n,dt);n>0;n--){const a=Math.random()*P11_TAU;FX.embers(f.x+Math.cos(a)*f.r*.95,f.y+Math.sin(a)*f.r*.95,1,Math.random()<.4?'#ffd27a':'#ff7a2a',{life:.5})}
   }};
 
-// ----- Elf: the bow, and its arrows -----
+// ----- Elf: the leap, the bow, and its arrows -----
+// In the air it is drawn a little higher up the screen and a touch larger, over a hard shadow that stays on the floor
+// where it really is: `back` runs before the game draws the ball, inside the save the game makes for this fighter, so
+// what it does to the canvas holds for the ball, the bow and nothing else.
+const P11_HOP=12;
+const p11hop=f=>f.s.lp>=0?Math.sin(Math.PI*Math.min(1,f.s.lp))*P11_HOP:0;
 LOOKS.elf={
+  under(f,m){
+    const h=p11hop(f);
+    if(h>0)p11shadow(f.x+2+h*.55,f.y+3+h*.7,f.r*(.96-h*.014),f.r*(.8-h*.014),.5);
+  },
+  back(f){
+    const h=p11hop(f);
+    if(h>0){const k=1+h*.007;g.translate(f.x,f.y-h);g.scale(k,k);g.translate(-f.x,-f.y)}
+  },
   over(f,m){                                              // the bow, held across its front towards the rival; an arrow on the string just before it looses
-    const a=f.aim,c=Math.cos(a),s=Math.sin(a),r=f.r,nock=f.s.t<.4;
+    const a=f.aim,c=Math.cos(a),s=Math.sin(a),r=f.r,nock=f.s.t<.4||f.s.lp>=.35;
     if(!p11pic('bow',f.x+c*(r+3),f.y+s*(r+3),a+1.5708,38,{mid:true,ball:f,wide:1.15})){
       g.strokeStyle='#b9803a';g.lineWidth=1.6;g.lineCap='round';g.beginPath();g.arc(f.x,f.y,r+5,a-.7,a+.7);g.stroke();
     }
@@ -524,8 +963,34 @@ LOOKS.dwarf={
     for(const q of f.s.b)p11ball(q.x,q.y,6,'p11shot','#3a3d42');
   }};
 
-// ----- Adventurer: nothing but its sword; the word and the burst say when it levels up -----
-LOOKS.hero={};
+// ----- Adventurer: what it has earned -----
+// Its sword (a short broad blade, then the greatsword), the shield opposite it, the crystal circling it and in flight.
+// Each new thing grows into place over a third of a second from the moment of the level.
+const p11since=(f,m,lv)=>p11ease((((m&&m.t)||0)-(f.s.at[lv]||0))/.3);
+LOOKS.hero={
+  arm(f,A,x1,y1,x2,y2,an){if(!p11art())p11blade(f,A,an)},
+  over(f,m){
+    const S=f.s,r=f.r,A=f.arms[0];
+    if(A&&!A.extra&&A.l>.02)p11held(f,S.lv>=3?'sword2':'sword1',f.ang*A.rate+A.a,A.l);
+    if(S.lv>=2){                                          // the shield, on the arm opposite the sword
+      const a=f.ang+Math.PI,R=r*.5*p11since(f,m,2),cx=f.x+Math.cos(a)*r*.95,cy=f.y+Math.sin(a)*r*.95;
+      if(R>.5){
+        if(!p11pic('shield',cx,cy,0,R*2.04,{ball:f,lift:4})){g.fillStyle='#b98a4a';g.strokeStyle='#5a3d1c';g.lineWidth=1;g.beginPath();g.arc(cx,cy,R,0,P11_TAU);g.fill();g.stroke()}
+        if(S.cl>0){const al=g.globalAlpha;g.globalAlpha=al*.5;g.fillStyle='#fff';g.beginPath();g.arc(cx,cy,R*.98,0,P11_TAU);g.fill();g.globalAlpha=al}      // it rings
+      }
+    }
+    if(S.lv>=4&&S.orb>.05){                               // the crystal, circling
+      const k=p11ease(S.orb),x=f.x+Math.cos(S.oa)*(r+9),y=f.y+Math.sin(S.oa)*(r+9);
+      if(p11pic('crystal',x,y,S.oa+1.5708,10*k,{mid:true,lift:5,ball:f}))p11glint(x-1.5,y-2,(1.6+.7*Math.sin(p11now()*6))*k);
+      else{g.fillStyle='#c46ae6';g.beginPath();g.moveTo(x,y-4*k);g.lineTo(x+3*k,y);g.lineTo(x,y+4*k);g.lineTo(x-3*k,y);g.closePath();g.fill()}
+    }
+  },
+  top(f,m){                                               // the crystal in flight
+    for(const q of f.s.b){
+      if(p11pic('crystal',q.x,q.y,q.an,11,{mid:true,lift:6}))p11glint(q.x-1.5,q.y-2,2);
+      else{g.fillStyle='#c46ae6';g.beginPath();g.arc(q.x,q.y,3,0,P11_TAU);g.fill()}
+    }
+  }};
 
 // ----- Witch: her staff, the hex, and the toad -----
 // A toad carries nothing: while the hex holds, what the rival's class draws on and round its own ball (a bow, a
@@ -593,13 +1058,27 @@ LOOKS.cultist={
     }
   }};
 if(typeof MINION_LOOKS!=='undefined'){
-  // the fiend: a ball of painted stone in dark red, with the Demon's emblem
-  MINION_LOOKS.fiend=function(q,t){p11ball(q.x,q.y,q.r,'demon','#8a1620')};
-  // the hound: a little ball in its master's colour with a wolf's head on it
-  MINION_LOOKS.hound=function(q,t){p11ball(q.x,q.y,q.r,'houndpet',q.col||'#8b6b4a')};
+  // the fiend: a ball of painted stone in dark red with the Demon's emblem, and its dagger set into its side
+  MINION_LOOKS.fiend=function(q,t){
+    p11ball(q.x,q.y,q.r,'demon','#8a1620');
+    if(typeof q.ang==='number'&&!p11held(q,'dagger',q.ang,P11_FL)){
+      const c=Math.cos(q.ang),s=Math.sin(q.ang);
+      g.strokeStyle='#d7dde2';g.lineWidth=2;g.lineCap='round';g.beginPath();g.moveTo(q.x+c*q.r,q.y+s*q.r);g.lineTo(q.x+c*(q.r+P11_FL),q.y+s*(q.r+P11_FL));g.stroke();
+    }
+  };
+  // the hound: a little ball in its master's colour with a wolf's head on it. While it holds on it is drawn pressed
+  // into the rival's side (the rival's ball is drawn over it), worrying at it from side to side.
+  MINION_LOOKS.hound=function(q,t){
+    let x=q.x,y=q.y;
+    const e=q.st===2&&typeof MATCH!=='undefined'&&MATCH&&MATCH.f?MATCH.f[1-q.own]:null;
+    if(e){const dx=e.x-x,dy=e.y-y,d=Math.hypot(dx,dy)||1,tug=Math.sin(t*17)*1.4;x+=dx/d*3.5-dy/d*tug;y+=dy/d*3.5+dx/d*tug}
+    p11ball(x,y,q.r,'houndpet',q.col||'#8b6b4a');
+  };
+  // the Adventurer's drake: a little orange ball with a dragon on it
+  MINION_LOOKS.p11pet=function(q,t){p11ball(q.x,q.y,q.r,'dragon','#e0703a')};
 }
 
-// ----- King: the crown -----
+// ----- King: the crown, the greatsword, the guards -----
 // The crown is the picture the daily video puts on its winner (art/ui/crown-v1.webp). w is its width; with `floor` it
 // lies on the floor and throws a hard shadow.
 function p11crownPic(){
@@ -626,16 +1105,34 @@ function p11crown(x,y,w,rot,lift){
   }
   g.restore();g.globalAlpha=al;
 }
+const P11_GOLD='#ffcf5a',P11_GUARD='#b8922e';
 LOOKS.king={
-  under(f,m){                                             // the crown lying on the floor
-    const S=f.s;
-    if(S.on===-1&&S.t>=.35)p11crown(S.x,S.y,19,.12,1.8);
+  arm(f,A,x1,y1,x2,y2,an){if(!p11art())p11blade(f,A,an)},
+  under(f,m){
+    const S=f.s,up=S.on===0||S.on===1;
+    if(S.on===-1&&S.t>=.35)p11crown(S.x,S.y,19,.12,1.8);    // the crown lying on the floor
+    // the guards: small gold balls with the King's mark, each with a slim sword. Standing, the sword points at the other
+    // fighter and darts out in a jab; kneeling (no crown on a head, or knocked down) it is smaller, its sword lowered.
+    // (Drawn before the fighters, so a fighter's name is never under a guard.)
+    for(const q of S.g){
+      const ok=up&&q.dn<=0,R=ok?P11_GR:P11_GR*.84,ext=q.j>=0?6*Math.sin(Math.PI*Math.min(1,q.j/P11_JAB)):0;
+      const b={x:q.x,y:q.y,r:R},an=ok?q.an:q.an+1.9*q.sd;
+      p11ball(q.x,q.y,R,'king',P11_GUARD);
+      if(!p11held(b,'sword4',an,(ok?P11_GL:P11_GL*.8)+ext)){
+        const c=Math.cos(an),s=Math.sin(an);
+        g.strokeStyle='#d7dde2';g.lineWidth=1.4;g.lineCap='round';g.beginPath();g.moveTo(q.x+c*R,q.y+s*R);g.lineTo(q.x+c*(R+P11_GL+ext),q.y+s*(R+P11_GL+ext));g.stroke();
+      }
+    }
+  },
+  over(f,m){                                              // his sword: gilded while he wears the crown, plain steel when he does not
+    const A=f.arms[0];
+    if(A&&!A.extra&&A.l>.02)p11held(f,'sword2',f.ang*A.rate+A.a,A.l,f.s.on===f.i?P11_GOLD:null);
   },
   top(f,m){
-    const S=f.s;
-    if(S.on===0||S.on===1){                               // worn: small, on top of the wearer's ball
+    const S=f.s,up=S.on===0||S.on===1,al=g.globalAlpha;
+    if(up){                                               // worn: small, on top of the wearer's ball
       const w=m.f[S.on];
-      if(w&&w.hp>0){const al=g.globalAlpha;if(w.gone)g.globalAlpha=al*.2;p11crown(w.x,w.y-w.r*.78,w.r*.9,0,0);g.globalAlpha=al}
+      if(w&&w.hp>0){if(w.gone)g.globalAlpha=al*.2;p11crown(w.x,w.y-w.r*.78,w.r*.9,0,0);g.globalAlpha=al}
     }else if(S.on===-1&&S.t<.35){                         // knocked off: it tumbles through the air
       const p=S.t/.35,h=Math.sin(p*Math.PI)*16,x=S.x0+(S.x-S.x0)*p,gy=S.y0+(S.y-S.y0)*p;
       p11crown(x,gy-h-(1-p)*f.r*.7,19,.12+(1-p)*4,2+h*.5);
@@ -648,7 +1145,7 @@ LOOKS.king={
 // ----- Houndmaster: its spear is the game's; the hound is drawn above (MINION_LOOKS.hound) -----
 LOOKS.hound={};
 
-// ----- Portal Mage: the two portals -----
+// ----- Portal Mage: the two portals, and the Mage going through -----
 // A portal is a hole in the floor with three curved blades of light turning round it: dark in the middle, flat colour,
 // hard edges. cols = [blade, its bright edge, the dark of the hole].
 function p11portal(x,y,r,rot,cols,open){
@@ -669,13 +1166,31 @@ function p11portal(x,y,r,rot,cols,open){
 const P11_CYAN=['#2fb6d0','#b4f3fb','#0d2a36'],P11_ORANGE=['#f0862a','#ffe0a0','#3a1a08'];
 LOOKS.portal={
   under(f,m){
-    const S=f.s,t=p11now(),open=((m&&m.t)||0)-S.born;
-    p11portal(S.p[0].x,S.p[0].y,P11_PR+3,t*2.6,P11_CYAN,open/.25);
-    p11portal(S.p[1].x,S.p[1].y,P11_PR+3,-t*2.6+1,P11_ORANGE,open/.25);
+    const S=f.s,t=p11now();
+    for(let n=0;n<2;n++){
+      const p=S.p[n];
+      if(p.open>.02)p11portal(p.x,p.y,(P11_PR+3)*(1+.9*Math.max(0,p.pu)),(n?-1:1)*t*2.6+n,n?P11_ORANGE:P11_CYAN,p.open);      // it swells for a moment as something goes through
+    }
+  },
+  back(f){                                                // while he is going through, the game's own picture of him is not shown: `top` draws him
+    if(f.s.st>=2){g.translate(f.x,f.y);g.scale(.0001,.0001);g.translate(-f.x,-f.y)}
+  },
+  top(f,m){
+    const S=f.s,t=p11now();
+    for(const q of S.b){                                  // a bolt: a pale shard turning over, with its shadow
+      if(p11pic('ice',q.x,q.y,t*9+q.x*.05,6.6,{tint:q.ph?'#ffd9a0':'#a8f1ff',lift:4,snap:true}))p11glint(q.x-1.6,q.y-2,2.4);
+      else{g.fillStyle=q.ph?'#ffd9a0':'#a8f1ff';g.beginPath();g.moveTo(q.x,q.y-4);g.lineTo(q.x+3,q.y);g.lineTo(q.x,q.y+4);g.lineTo(q.x-3,q.y);g.closePath();g.fill()}
+    }
+    if(S.st<2||!(S.k>.03))return;                         // sinking into one portal, rising out of the other
+    const r=f.r*S.k,col=f.col||FIGHTERS.portal.color;
+    let pic=null;
+    if(p11art()){try{pic=ART.pictureOf(f,col)}catch(err){pic=null}}
+    if(pic){const a=g.globalAlpha;ART.drawBall(g,pic,f.x,f.y,r,a,false,true);p11ink(a)}
+    else p11ball(f.x,f.y,r,'portal',col);
   }};
 
 // Every class of this pack calls p11setup() when it is drawn (its `back` runs each frame), so the pictures its arms
-// carry are named even where nothing else of its own is drawn (the Adventurer, the Houndmaster).
+// carry are named even where nothing else of its own is drawn (the Houndmaster).
 for(const p11k of ['goblin','orc','elf','dwarf','hero','witch','cultist','king','hound','portal']){
   const L=LOOKS[p11k],was=L.back;
   L.back=was?function(f){p11setup();return was.call(this,f)}:function(){p11setup()};

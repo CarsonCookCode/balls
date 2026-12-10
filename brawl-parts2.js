@@ -71,13 +71,12 @@
     drawShot=function(q,match){
       const T=ART.strip('round'),sp=Math.hypot(q.vx,q.vy);
       if(!T||!(sp>1))return was(q,match);
-      // until it has left the fighter that fired it, it is inside the ball or the gun and is not drawn; its tracer never reaches back onto them
+      // until it has left the fighter that fired it, it is inside the ball or the gun and is not drawn
       const o=match.f[q.own],out=o&&o.hp>0?Math.hypot(q.x-o.x,q.y-o.y)-o.r:99;
       if(out<(o&&o.key==='blaster'?13:o&&o.side?9:3))return;
-      const a=g.globalAlpha,big=q.heavy?1.35:1,ux=q.vx/sp,uy=q.vy/sp,len=7.6*big,tl=Math.max(0,Math.min(15*big,sp*.035*big,out-len*.42-1)),bx=q.x-ux*len*.42,by=q.y-uy*len*.42;
-      g.lineCap='butt';g.strokeStyle='#fff3cf';g.globalAlpha=a*.5;g.lineWidth=1.1*big;g.beginPath();g.moveTo(bx,by);g.lineTo(bx-ux*tl,by-uy*tl);g.stroke();
-      g.globalAlpha=a*.28;g.lineWidth=2.2*big;g.beginPath();g.moveTo(bx,by);g.lineTo(bx-ux*tl*.45,by-uy*tl*.45);g.stroke();
-      g.globalAlpha=a;
+      // The user (2026-12-11): "These bullets the airstream that comes behind them, it doesn't look good wherever it's
+      // used, fix". So a shot is the round alone, with its small shadow: no tracer line behind it.
+      const a=g.globalAlpha,big=q.heavy?1.35:1,ux=q.vx/sp,uy=q.vy/sp,len=8.4*big;
       ART.drawAt(g,T,q.x,q.y,Math.atan2(uy,ux),len,a,{lift:4,snap:true});
       resetInk(a);
     };

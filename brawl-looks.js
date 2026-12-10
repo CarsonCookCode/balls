@@ -659,11 +659,9 @@ const MINION_LOOKS={
     g.strokeStyle=q.col;g.lineWidth=.6;g.globalAlpha=.8;disc(x,y,r*1.18);g.stroke();g.globalAlpha=1;
   },
 };
-// A plain shot: a hot ball with a short streak. A global function so a later drawing file can replace it (Build 94).
+// A plain shot: a hot ball (no streak behind it: the user asked for that gone, 2026-12-11). A global function so a later drawing file can replace it (Build 94).
 function drawShot(q,match){
   const col=match.f[q.own]?match.f[q.own].col:'#ffcf7a',big=q.heavy?1.35:1;
-  g.strokeStyle=col;g.globalAlpha=.6;g.lineWidth=2.2*big;g.beginPath();g.moveTo(q.x-q.vx*.04,q.y-q.vy*.04);g.lineTo(q.x,q.y);g.stroke();
-  g.strokeStyle='#fff1c9';g.globalAlpha=.7;g.lineWidth=.9*big;g.beginPath();g.moveTo(q.x-q.vx*.026,q.y-q.vy*.026);g.lineTo(q.x,q.y);g.stroke();
   if(LIVE)FX.glow(g,q.x,q.y,10*big,col,.85);else{g.globalAlpha=.35;g.fillStyle='#ffb347';disc(q.x,q.y,5.2);g.fill()}
   g.globalAlpha=1;g.fillStyle='#fff1c9';g.strokeStyle=EDGE;g.lineWidth=.45;disc(q.x,q.y,2.8*big);g.fill();g.stroke();
 }

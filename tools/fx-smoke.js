@@ -50,10 +50,26 @@ this.__fight=(ka,kb,mode,seed)=>{
   for(let k=0;k<20;k++){FX.update(1/30);FX.ambient(match,1/30);draw()}
   for(const f of match.f)for(const k of ['x','y','hp','r','vx','vy','ang'])if(!Number.isFinite(f[k]))throw new Error(ka+' v '+kb+': '+k+' is '+f[k]);
   if(!match.over)throw new Error(ka+' v '+kb+' did not end');
-  return {t:match.t,ev,peak};
+  return {t:match.t,ev,peak,steps,end:match.f.map(f=>[f.hp,f.x,f.y].join(',')).join('|')};
 };this.__R=ROSTER;`, ctx);
 const all = ctx.__R, keys = (arg('keys') || all.join(',')).split(',').filter(k => all.includes(k));
 const per = +arg('fights') || 4;
+// Drawing must never decide a fight (a climb is proved by playing it again on another phone, which draws at its own
+// pace, and tools/stamp.js fingerprints only the part of a class pack above its art line). So every fight here is also
+// played with the rules alone, with nothing drawn, and must end the same to the last decimal.
+const { files: pageFiles } = require('./loadbrawl'), { rules: rulesOnly } = require('./stamp');
+const extraFiles = (process.env.BRAWL_EXTRA || '').split(',').filter(Boolean);
+const bare = new Function([...pageFiles(), ...extraFiles.filter(f => !pageFiles().includes(f))].filter(f => /^brawl-(sim|pack\d*|boons\d*)\.js$/.test(f))
+  .map(f => rulesOnly(fs.readFileSync(require('path').join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n'))).join('\n;\n') +
+  ';return {makeBuild,canTake,addUpgrade,UP_IDS,UPGRADES,createMatch}')();
+function bareFight(ka, kb, mode, seed) {
+  const S = bare, A = S.makeBuild(ka, seed % 3, seed % 3), B = S.makeBuild(kb, (seed + 1) % 3, (seed + 2) % 3);
+  if (mode === 1) for (let n = 0; n < 3; n++) if (S.canTake(A, 'sig')) S.addUpgrade(A, 'sig');
+  if (mode === 2) for (const b of [A, B]) for (const id of S.UP_IDS) for (let n = 0; n < S.UPGRADES[id].max && n < 3; n++) if (S.canTake(b, id)) S.addUpgrade(b, id);
+  const m = S.createMatch(A, B, seed * 7919 + 1); let steps = 0;
+  while (!m.over && steps < 7000) { m.step(); m.events.length = 0; steps++; }
+  return { steps, end: m.f.map(f => [f.hp, f.x, f.y].join(',')).join('|') };
+}
 let n = 0, peak = 0; const seen = {}, byKey = {};
 for (const k of keys) {
   byKey[k] = {};
@@ -61,6 +77,8 @@ for (const k of keys) {
     const rival = all[(all.indexOf(k) * 7 + j * 13 + mode * 5 + 3) % all.length];
     let r;
     try { r = ctx.__fight(k, rival, mode, 100 + n); } catch (e) { console.log('FAILED ' + k + ' v ' + rival + ' (mode ' + mode + '): ' + (e && e.stack || e)); process.exit(1); }
+    const q = bareFight(k, rival, mode, 100 + n);
+    if (q.steps !== r.steps || q.end !== r.end) { console.log('FAILED ' + k + ' v ' + rival + ' (mode ' + mode + '): drawing changed the fight. Drawn: ' + r.steps + ' steps, ' + r.end + '. Rules alone: ' + q.steps + ' steps, ' + q.end); process.exit(1); }
     n++; if (r.peak > peak) peak = r.peak;
     for (const x in r.ev) { seen[x] = (seen[x] || 0) + r.ev[x]; if (/^fx:/.test(x)) byKey[k][x] = (byKey[k][x] || 0) + r.ev[x]; }
   }

@@ -1,4 +1,4 @@
-// Emblems for the candidate units (brawl-pack9.js to brawl-pack13.js; second round, after the review of 2026-12-11), shown only on the review page units.html.
+// Emblems for the 47 units of brawl-pack9.js to brawl-pack13.js, which joined the game in Build 113 (they were candidates on the review page units.html until then).
 // Same source, licence and treatment as brawl-emblems.js: icons from game-icons.net by the artists named in `by`,
 // used under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), recoloured and centred by their own outline.
 // The review page lists the artists at its foot. A unit that goes into the game takes its entry to brawl-emblems.js

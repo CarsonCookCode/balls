@@ -1,6 +1,7 @@
-// The new-units review page (units.html). Not part of the game: nothing in index.html loads this, and the candidate
-// packs it shows (brawl-pack9.js to brawl-pack13.js, brawl-emblems2.js) are loaded by this page only, so the game, its
-// rules fingerprint and its ladder are untouched.
+// The new-units review page (units.html). Since Build 113 (the user, 2026-12-11: "Add all of these to the game") the 47
+// units it shows are in the game: brawl-pack9.js to brawl-pack13.js and brawl-emblems2.js are loaded by index.html too,
+// and their sounds are in the game's one sound file. The page stays as a place to watch any of them fight any fighter
+// and to leave a mark or a note. What follows is how it came about.
 //
 // The user (2026-12-11): "Create a page with 50 more possible units. I want the units to be cool and straightforward.
 // I don't like things like duck, or bowling ball. Should be less goofy and more interesting. But still can have very
@@ -70,10 +71,8 @@
 
   // ----- sound -----
   // The game's way of playing sound (brawl-app.js: one file of takes laid end to end, a slice played per sound), with
-  // two files: the game's (SFX, brawl-sfx.js) and the new units' (SFX2, units-sfx.js). A name is looked up in the new
-  // units' file first. Sound starts at the first tap: a browser will not let a page make sound before one.
+  // the game's one file (SFX, brawl-sfx.js), which has held the new units' sounds too since Build 113. Sound starts at the first tap: a browser will not let a page make sound before one.
   const BANKS=[];
-  if(typeof SFX2!=='undefined'&&typeof SFX2_FILE!=='undefined')BANKS.push({map:SFX2,url:SFX2_FILE,lead:typeof SFX2_LEAD!=='undefined'?SFX2_LEAD:.03,raw:null,buf:null,busy:false});
   if(typeof SFX!=='undefined'&&typeof SFX_FILE!=='undefined')BANKS.push({map:SFX,url:SFX_FILE,lead:typeof SFX_LEAD!=='undefined'?SFX_LEAD:.03,raw:null,buf:null,busy:false});
   let actx=null,bus=null,voices=0,stale=false,quiet=false;const sndLast={},sndPrev={};
   function decodeAll(){
@@ -123,11 +122,11 @@
   // Who sounds like what among the fighters already in the game: a copy of HIT_KINDS, HIT_VOL and SHOT_SFX in
   // brawl-app.js (which cannot be loaded here because it starts the game). A new unit uses its own row's sfx.
   const HIT_KINDS={slash:'blade leech pirate',katana:'samurai',dagger:'twin',axe:'fury viking mimic',heavy:'mace jugger',punch:'spikes jester blaster',
-    slam:'ghost snow drum frog snail penguin medusa roomba void dice tornado tide quake fisher',metal:'turtle spartan smith railgun',clunk:'clock engineer emperor gladiator',
+    slam:'ghost snow drum frog snail penguin medusa void dice tornado tide quake fisher',metal:'turtle spartan smith railgun',clunk:'clock engineer emperor gladiator',
     thorn:'bramble cactus archer',goo:'spider plague mushroom moth chef',buzz:'chainsaw',sting:'bees',knock:'yoyo',spark:'netrunner drone battery',
-    touch:'duck firefly candle painter pharaoh comet beacon',glass:'wizard',soft:'mirror',wood:'necro hunter','':'miner volcano tesla magnet'};
+    touch:'duck firefly candle painter pharaoh comet beacon',glass:'wizard',soft:'mirror',wood:'necro','':'miner volcano tesla magnet'};
   const HIT_SFX={};for(const snd in HIT_KINDS)for(const k of HIT_KINDS[snd].split(' '))HIT_SFX[k]=snd;
-  const HIT_VOL={archer:.7,blaster:.8},SHOT_SFX={blaster:'gun',cowboy:'revolver',railgun:'rail',archer:'loose',wizard:'cast',hunter:'whoosh',pirate:'whoosh',tide:'wave'};
+  const HIT_VOL={archer:.7,blaster:.8},SHOT_SFX={blaster:'gun',cowboy:'revolver',railgun:'rail',archer:'loose',wizard:'cast',pirate:'whoosh',tide:'wave'};
   const LOUD_SHOT={gun:1,revolver:1,rail:1,rifle:1,cannon:1,mg:1,launch:1};
   function hitSound(e){
     if(e.ind){sfx('tick',.6);return}
@@ -319,7 +318,7 @@
     const names=Object.keys(by).sort();
     if(!names.length)return;
     const NICE={lorc:'Lorc',delapouite:'Delapouite',skoll:'Skoll',sbed:'Sbed',faithtoken:'Faithtoken',cathelineau:'Cathelineau',darkzaitzev:'DarkZaitzev','caro-asercion':'Caro Asercion','john-colburn':'John Colburn','john-redman':'John Redman',lucasms:'Lucas','carl-olsen':'Carl Olsen',quoting:'Quoting',guard13007:'Guard13007','heavenly-dog':'HeavenlyDog','pierre-leducq':'Pierre Leducq','viscious-speed':'Viscious Speed',zeromancer:'Zeromancer',aussiesim:'Aussiesim',felbrigg:'Felbrigg','kier-heyl':'Kier Heyl','various-artists':'various artists',willdabeast:'Willdabeast',zajkonur:'Zajkonur',spencerdub:'SpencerDub',andymeneely:'Andy Meneely',priorblue:'PriorBlue',irongamer:'Irongamer',generalace135:'GeneralAce135','pepijn-poolman':'Pepijn Poolman',rihlsul:'Rihlsul',starseeker:'Starseeker','lord-berandas':'Lord Berandas',catsu:'Catsu',sparker:'Sparker',seregacthtuf:'Seregacthtuf'};
-    $('credit').innerHTML='Emblems from <a href="https://game-icons.net" rel="noopener">game-icons.net</a>, used under <a href="https://creativecommons.org/licenses/by/3.0/" rel="noopener">CC BY 3.0</a>, by '+names.map(n=>(NICE[n]||n)+' ('+by[n].join(', ')+')').join('; ')+'. Weapons and parts as credited on the game’s <a href="credits.html">credits page</a>. Sounds: public-domain packs and others listed in <a href="sfx/CREDITS-units.txt">the sound credits</a>; the whip crack is “Whip sound” by Mike Koenig, <a href="https://creativecommons.org/licenses/by/3.0/" rel="noopener">CC BY 3.0</a>, trimmed.';
+    $('credit').innerHTML='Emblems from <a href="https://game-icons.net" rel="noopener">game-icons.net</a>, used under <a href="https://creativecommons.org/licenses/by/3.0/" rel="noopener">CC BY 3.0</a>, by '+names.map(n=>(NICE[n]||n)+' ('+by[n].join(', ')+')').join('; ')+'. Weapons and parts as credited on the game’s <a href="credits.html">credits page</a>. Sounds: public-domain packs and others listed in <a href="sfx/CREDITS.txt">the sound credits</a>; the whip crack is “Whip sound” by Mike Koenig, <a href="https://creativecommons.org/licenses/by/3.0/" rel="noopener">CC BY 3.0</a>, trimmed.';
   }
 
   // ----- still frames, for checking art -----

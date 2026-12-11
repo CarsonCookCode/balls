@@ -9,7 +9,21 @@ From opengameart.org, licence checked 2026-11-26:
   Magic Spell SFX, by JaggedStone: https://opengameart.org/content/magic-spell-sfx
   Electricity Sound Effects, by BMacZero: https://opengameart.org/content/electricity-sound-effects-0
   Electricity Game Sound Pack, by faxcorp: https://opengameart.org/content/electricity-game-sound-pack
-  100 CC0 SFX #2, by rubberduck: https://opengameart.org/content/100-cc0-sfx-2
+  100 CC0 SFX and 100 CC0 SFX #2, by rubberduck: https://opengameart.org/content/100-cc0-sfx https://opengameart.org/content/100-cc0-sfx-2
+  80 CC0 creature SFX, by rubberduck: https://opengameart.org/content/80-cc0-creature-sfx
+  CC0 Deep Monster Roar: https://opengameart.org/content/cc0-deep-monster-roar
+  Dog sounds: https://opengameart.org/content/dog-sounds
+  Thwack Sounds: https://opengameart.org/content/thwack-sounds
+  Frog Croaks: https://opengameart.org/content/frog-croaks
+  Creepy Incoherent Chanting: https://opengameart.org/content/creepy-incoherent-chanting
+  Their Coming (generic horn sound): https://opengameart.org/content/their-coming-generic-horn-sound
+  Level up, power up, Coin get (13 Sounds): https://opengameart.org/content/level-up-power-up-coin-get-13-sounds
+  Swishes Sound Pack: https://opengameart.org/content/swishes-sound-pack
+  Wolf Monster Sound: https://opengameart.org/content/wolf-monster-sound
+
+From Wikimedia Commons:
+  Wolf howls (public domain): https://commons.wikimedia.org/wiki/File:Wolf_howls.ogg
+  Whip sound, by Mike Koenig, used under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), trimmed and levelled: https://commons.wikimedia.org/wiki/File:Whip-sound.ogg
 
 From the Sonniss #GameAudioGDC bundle (sonniss.com/gameaudiogdc), used under its licence: some sounds inside brawl.mp3 only. They are licensed for use in this game and are not offered for reuse.
 

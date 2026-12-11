@@ -1,10 +1,11 @@
 // ---------- Page ----------
-const BUILD='Build 112';   // bump on every deploy so the phone shows which version is loaded
+const BUILD='Build 113';   // bump on every deploy so the phone shows which version is loaded
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 // thirty colours to choose from; a fighter that has not been given one wears its class colour (me.color = -1)
-const PALETTE=ROSTER.slice(0,30).map(k=>FIGHTERS[k].color);
+const PALETTE=ROSTER.slice(0,29).map(k=>FIGHTERS[k].color);
+PALETTE.splice(21,0,'#c98b4b');   // the place of the Boomerang (removed in Build 113), so a colour saved as a place in this list stays the same colour
 const okColor=c=>/^#[0-9a-fA-F]{6}$/.test(c||"");
 const BOTS=14;           // house fighters on each day's ladder until real players fill it
 // mode: 'make' (two taps: a fighter and its first upgrade; then a name), 'fight', 'pick' (choose an upgrade), 'over', 'board' (today's ladder), 'duel'
@@ -235,19 +236,20 @@ const HIT_KINDS={
   slash:'blade leech pirate',                                              // swords (and, for now, the Vampire)
   katana:'samurai',dagger:'twin',axe:'fury viking mimic',
   heavy:'mace jugger',punch:'spikes jester blaster',
-  slam:'ghost snow drum frog snail penguin medusa roomba void dice tornado tide quake fisher',   // body slams
+  slam:'ghost snow drum frog snail penguin medusa void dice tornado tide quake fisher',   // body slams
   metal:'turtle spartan smith railgun',                                    // armour and shells
   clunk:'clock engineer emperor gladiator',                           // clockwork and machines
   thorn:'bramble cactus archer',goo:'spider plague mushroom moth chef',buzz:'chainsaw',sting:'bees',knock:'yoyo',
   spark:'netrunner drone battery',touch:'duck firefly candle painter pharaoh comet beacon',
-  glass:'wizard',soft:'mirror',wood:'necro hunter','':'miner volcano tesla magnet',
+  glass:'wizard',soft:'mirror',wood:'necro','':'miner volcano tesla magnet',
 };
 const HIT_SFX={};
 for(const [snd,who] of Object.entries(HIT_KINDS))for(const k of who.split(' '))HIT_SFX[k]=snd;
 const HIT_VOL={archer:.7,blaster:.8};
 // each ranged weapon has a voice of its own (these come before a class's own sfx.shot): a pistol for the Gunner, a revolver for
 // the Cowboy, an energy pulse for the Railgun, a soft release for the bow
-const SHOT_SFX={blaster:'gun',cowboy:'revolver',railgun:'rail',archer:'loose',wizard:'cast',hunter:'whoosh',pirate:'whoosh',tide:'wave'};
+const SHOT_SFX={blaster:'gun',cowboy:'revolver',railgun:'rail',archer:'loose',wizard:'cast',pirate:'whoosh',tide:'wave'};
+const LOUD_SHOT={gun:1,revolver:1,rail:1,rifle:1,cannon:1,mg:1,launch:1};   // guns are louder than thrown and cast things
 const UI_SFX={weapon:'place',str:'place',size:'place',others:'page',back:'page',col:'click',new:'page',start:'page',up:'coins',fight:'draw',arm:'latch',tip:'page',duel:'draw',recduel:'draw',board:'open',closeboard:'page'};
 function hitSound(e){
   if(e.ind){sfx('tick',.6);return}
@@ -301,6 +303,7 @@ function onEvents(ev){
       // (no shake for a hit, however heavy: the user approved the hit as the review page showed it, which had none)
       hitSound(e);
     }else if(e.k==='heal'){say(e.x,e.y,'+'+Math.max(1,Math.round(e.dmg)),'#7ddc5a')}
+    else if(e.k==='snd'){sfx(e.n,e.v==null?.8:e.v,e.r||1)}       // a class voicing its own mechanic (the 47 units of Build 113): a name in brawl-sfx.js, volume, rate
     else if(e.k==='block'){say(e.x,e.y,'Blocked','#bcd4ff');sfx('block',.8)}
     else if(e.k==='wall'){sfx('wall',.5)}
     else if(e.k==='revive'){say(e.x,e.y,'Second life','#ffd447',true);sfx('toll',1)}
@@ -310,7 +313,7 @@ function onEvents(ev){
       let dr=false;if(match)for(const f of match.f)if(f.key==='drum'&&f.hp>0&&Math.hypot(e.x-f.x,e.y-f.y)<f.r*.6)dr=true;
       if(dr)sfx('drum',.8);else sfx('soft',.4);
     }
-    else if(e.k==='shot'){const sk=match&&e.i>=0?match.f[e.i].key:'',n=SHOT_SFX[sk]||(FIGHTERS[sk]&&FIGHTERS[sk].sfx&&FIGHTERS[sk].sfx.shot)||'whoosh';sfx(n,n==='loose'?.8:n==='gun'||n==='revolver'||n==='rail'?.75:.6,n==='loose'?1.2:1)}
+    else if(e.k==='shot'){const sk=match&&e.i>=0?match.f[e.i].key:'',n=SHOT_SFX[sk]||(FIGHTERS[sk]&&FIGHTERS[sk].sfx&&FIGHTERS[sk].sfx.shot)||'whoosh';sfx(n,n==='loose'?.8:LOUD_SHOT[n]?.75:.6,n==='loose'?1.2:1)}
     else if(e.k==='mine'){sfx('latch',.6)}
     else if(e.k==='boom'){if(!FX.off)shake=Math.max(shake,4);sfx('boom',.9)}
     else if(e.k==='zap'){

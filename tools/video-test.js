@@ -35,7 +35,7 @@ players.forEach(([pid, name, key, c], i) => {
   bests.push(best.cleared);
   data[pid] = { [best.seed.toString(36)]: { n: name, k: key, s: best.str, z: best.size, c, u: best.build.ups, r: best.cleared, t: t += 60000, v: S.RULES, p: Climb.proof(best) } };
 });
-data['zzzzzzzzzzzzzzzz'] = { fake: { n: 'Cheater', k: 'bomb', s: 2, z: 2, c: '#26282c', u: ['tougher', 'sharper'], r: 99, t: t += 60000, v: S.RULES, p: '{"s":1,"f":[[0,0,0],[0,0,-1]]}' } };
+data['zzzzzzzzzzzzzzzz'] = { fake: { n: 'Cheater', k: 'bomb', s: 2, z: 1, c: '#26282c', u: ['tougher', 'sharper'], r: 99, t: t += 60000, v: S.RULES, p: '{"s":1,"f":[[0,0,0],[0,0,-1]]}' } };
 const db = http.createServer((req, res) => {
   const ok = req.url.split('?')[0] === '/climbs/' + DAY + '.json';
   res.writeHead(ok ? 200 : 404, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }); res.end(ok ? JSON.stringify(data) : 'null');
@@ -54,7 +54,10 @@ db.listen(0, '127.0.0.1', async () => {
       const file = path.join(out, meta.file), head = fs.readFileSync(file).subarray(0, 12), kind = head.readUInt32BE(0) === 0x1a45dfa3 ? 'webm' : head.toString('latin1', 4, 8) === 'ftyp' ? 'mp4' : '?';
       if (kind === '?') bad('the file does not start like a video');
       if (meta.bytes < 800000) bad('the video is suspiciously small: ' + meta.bytes + ' bytes');
-      if (!(meta.seconds >= 12 && meta.seconds <= 175)) bad('the video is ' + meta.seconds + ' seconds long');
+      // How long the duel runs depends on who the pretend day's two best are and how high they stand: a best of three on
+      // rung 16 has reached 200 s (Build 113). The bound only catches a recording that never ends; the daily job
+      // (tools/daily.js) notes any real video over 100 s for the person who approves it.
+      if (!(meta.seconds >= 12 && meta.seconds <= 260)) bad('the video is ' + meta.seconds + ' seconds long');
       if (!meta.sound) bad('the game\'s sound was not running, so the video is silent');
       if (!Array.isArray(meta.rejected) || meta.rejected.length !== 1 || meta.rejected[0].id !== 'zzzzzz') bad('the made-up climb was not refused: ' + JSON.stringify(meta.rejected));
       const text = meta.title + ' ' + meta.description;

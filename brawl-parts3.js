@@ -329,9 +329,6 @@
       p2star(q.x,q.y-11,3+S_(q.t*60)*1.2,P2.GOLD_HI);
     }
   });
-  set('hunter','top',function(f){                         // the boomerang in the air, with no circle round it
-    const b=f.s.b;if(b)p2boomerang(b.x,b.y,b.rot,7+2*f.sig);
-  });
   set('moth','top',function(f,m){                         // dust hanging round the rival it has blinded: the motes alone
     if(!(f.s.dust>0)||!m)return;
     const e=m.f[1-f.i],t=now();

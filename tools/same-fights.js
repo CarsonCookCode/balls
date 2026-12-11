@@ -2,7 +2,7 @@
 // the winner, the length and both fighters' health to the last decimal. Usage: node samefights.js [fights]
 const fs = require('fs'), cp = require('child_process');
 const R = 'C:/repos/balls/';
-const SIM = ['brawl-sim.js', 'brawl-pack2.js', 'brawl-pack3.js', 'brawl-pack4.js', 'brawl-pack5.js', 'brawl-pack6.js', 'brawl-pack7.js', 'brawl-pack8.js', 'brawl-boons.js'];
+const SIM = ['brawl-sim.js', 'brawl-pack2.js', 'brawl-pack3.js', 'brawl-pack4.js', 'brawl-pack5.js', 'brawl-pack6.js', 'brawl-pack7.js', 'brawl-pack8.js', 'brawl-pack9.js', 'brawl-pack10.js', 'brawl-pack11.js', 'brawl-pack12.js', 'brawl-pack13.js', 'brawl-boons.js'];
 const old = SIM.map(f => cp.execSync('git show HEAD:' + f, { cwd: R, maxBuffer: 1 << 26 }).toString()).join('\n;\n');
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : null;   // --only brawl-pack3.js: take just that file from the working tree
 const now = SIM.map(f => !ONLY || f === ONLY ? fs.readFileSync(R + f, 'utf8') : cp.execSync('git show HEAD:' + f, { cwd: R, maxBuffer: 1 << 26 }).toString()).join('\n;\n');

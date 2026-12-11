@@ -11,10 +11,8 @@
 // licence (https://sonniss.com/gdc-bundle-license/) allows them inside a game, which is what this built file is, and
 // forbids supplying them as sounds: never publish them as separate clips (the public picker page must not use them).
 //
-//   node tools/sfx-build.js --set units
-// builds a SECOND file, sfx/units.mp3 with units-sfx.js (SFX2), for the candidate units' review page (units.html): the
-// sounds the 50 new units need that the game's file does not have (UNIT_GROUPS below). The game does not load it. When
-// units go into the game, move their groups up into GROUPS and rebuild the game's file.
+// Build 113 put the 47 new units into the game, and their sounds (UNIT_GROUPS below) into this one file: there is no
+// second file any more, and the review page units.html plays from this one.
 //
 // To change the sound of something: edit GROUPS below (several takes per sound keep repeats from grating),
 // run this script, and bump the ?v= on brawl-sfx.js in index.html.
@@ -35,7 +33,6 @@ const seg = (lib, name, at, len) => ({ sn: lib, name, at, len });
 // Options (also usable on sn(...) through Object.assign): takes (cut that many single takes), at + len (stretches),
 // best: seconds (the loudest stretch of that length in a long recording), af (an ffmpeg audio filter applied first).
 const lf = (file, o) => Object.assign({ lib: file }, o || {});
-const SET = process.argv.includes('--set') ? process.argv[process.argv.indexOf('--set') + 1] : 'game';
 // name: { g: playback gain, cap: longest it may run (seconds), gap: shortest time between two plays, files }
 const GROUPS = {
   // blows, by what is doing the hitting
@@ -102,7 +99,7 @@ const GROUPS = {
   door:    { g: .75, cap: .7,  gap: .4,  files: ['rpg-audio/doorClose_1', 'rpg-audio/doorClose_4'] },
 };
 
-// The candidate units' own sounds (the review page, round two, 2026-12-11). Chosen by name, length and loudness: I
+// The sounds of the 47 units that joined in Build 113 (they were candidates on the review page until then). Chosen by name, length and loudness: I
 // cannot hear them, so every one is a guess for the user's ear to judge. Sources: the library's public-domain packs,
 // more public-domain packs from opengameart.org fetched that day (each folder has a LICENCE-NOTE.txt), two files from
 // Wikimedia Commons (a wolf's howl, public domain; a whip crack by Mike Koenig, CC BY 3.0, credited), and the Sonniss
@@ -146,7 +143,6 @@ const UNIT_GROUPS = {
   croak:   { g: .65, cap: .5,  gap: .2,  files: [lf('oga/frog-croaks/croak_01_0.mp3'), lf('oga/frog-croaks/croak_03.mp3'), lf('oga/frog-croaks/croak_04.mp3')] },
   gulp:    { g: .65, cap: .5,  gap: .2,  files: [lf('oga/creature-80/eat_01.ogg'), lf('oga/creature-80/eat_02.ogg'), lf('oga/creature-80/eat_03.ogg')] },
   timber:  { g: .75, cap: 1.5, gap: .6,  files: [Object.assign(sn('Lumberjack', 'Tree Crack and Fall'), { best: 1.5 })] },
-  warp:    { g: .4,  cap: .5,  gap: .2,  files: ['digital-audio/phaseJump1', 'digital-audio/phaseJump3'] },
   wail:    { g: .55, cap: .9,  gap: .4,  files: og('rpg-artisticdude', 'shade1', 'shade5', 'shade9') },
   flap:    { g: .6,  cap: .4,  gap: .2,  files: og('rpg-artisticdude', 'cloth-heavy', 'cloth') },   // heavy cloth snapping: the nearest thing in the library to a wingbeat
   crown:   { g: .5,  cap: .9,  gap: .5,  files: og('rpg-artisticdude', 'metal-ringing') },
@@ -243,8 +239,8 @@ function tidy(x, cap) {
 }
 const parts = [new Float32Array(Math.round(.25 * RATE))], map = {};
 let pos = parts[0].length, takes = 0;
-const UNITS_SET = SET === 'units', TABLE = UNITS_SET ? UNIT_GROUPS : GROUPS, STEM = UNITS_SET ? 'units' : 'brawl';
-if (SET !== 'game' && !UNITS_SET) throw new Error('unknown --set ' + SET);
+for (const n in UNIT_GROUPS) { if (GROUPS[n]) throw new Error('two sounds are called ' + n); GROUPS[n] = UNIT_GROUPS[n]; }
+const TABLE = GROUPS, STEM = 'brawl';
 for (const [name, G] of Object.entries(TABLE)) {
   map[name] = { g: G.g, gap: G.gap, v: [] };
   for (const y of clips(G)) {
@@ -265,16 +261,7 @@ fs.writeFileSync(wav, Buffer.concat([head, pcm]));
 const r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', wav, '-codec:a', 'libmp3lame', '-b:a', '80k', '-ac', '1', '-ar', String(RATE), mp3], { encoding: 'utf8' });
 fs.unlinkSync(wav);
 if (r.status !== 0) throw new Error('ffmpeg could not write the mp3: ' + r.stderr);
-if (UNITS_SET) {
-  fs.writeFileSync(path.join(OUT, 'sfx', 'CREDITS-units.txt'), 'units.mp3 holds the sounds of the candidate units on the review page (units.html). It is assembled mostly from public-domain (Creative Commons Zero) sound effects.\n\nFrom opengameart.org, licences checked 2026-12-11 (all CC0):\n  150 Combat Sound Effects, compiled by untamedpixels: https://opengameart.org/content/150-combat-sound-effects\n  RPG Sound Pack, by artisticdude: https://opengameart.org/content/rpg-sound-pack\n  80 CC0 RPG SFX and 80 CC0 creature SFX, by rubberduck: https://opengameart.org/content/80-cc0-rpg-sfx https://opengameart.org/content/80-cc0-creature-sfx\n  CC0 Deep Monster Roar: https://opengameart.org/content/cc0-deep-monster-roar\n  Dog sounds: https://opengameart.org/content/dog-sounds\n  Thwack Sounds: https://opengameart.org/content/thwack-sounds\n  Frog Croaks: https://opengameart.org/content/frog-croaks\n  Creepy Incoherent Chanting: https://opengameart.org/content/creepy-incoherent-chanting\n  Their Coming (generic horn sound): https://opengameart.org/content/their-coming-generic-horn-sound\n  Level up, power up, Coin get (13 Sounds): https://opengameart.org/content/level-up-power-up-coin-get-13-sounds\n  Swishes Sound Pack: https://opengameart.org/content/swishes-sound-pack\n  100 CC0 SFX and 100 CC0 SFX #2, by rubberduck: https://opengameart.org/content/100-cc0-sfx https://opengameart.org/content/100-cc0-sfx-2\n  Wolf Monster Sound: https://opengameart.org/content/wolf-monster-sound\n\nFrom Wikimedia Commons:\n  Wolf howls (public domain): https://commons.wikimedia.org/wiki/File:Wolf_howls.ogg\n  Whip sound, by Mike Koenig, used under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), trimmed and levelled: https://commons.wikimedia.org/wiki/File:Whip-sound.ogg\n\nFrom the Sonniss #GameAudioGDC bundle (sonniss.com/gameaudiogdc), used under its licence: some sounds inside units.mp3 only. They are licensed for use in this game and are not offered for reuse.\n\nFrom Kenney (www.kenney.nl): Casino Audio, Digital Audio, Sci-fi Sounds.\n');
-  fs.writeFileSync(path.join(OUT, 'units-sfx.js'),
-    '// Generated by tools/sfx-build.js --set units. Where each of the candidate units\' sounds sits inside sfx/units.mp3 (same shape as brawl-sfx.js).\n' +
-    "const SFX2_FILE='sfx/units.mp3?h=" + require('crypto').createHash('md5').update(fs.readFileSync(mp3)).digest('hex').slice(0, 8) + "',SFX2_LEAD=" + LEAD + ';\nconst SFX2=' + JSON.stringify(map).replace(/"(\w+)":/g, '$1:') + ';\n');
-  console.log(Object.keys(TABLE).length + ' sounds, ' + takes + ' takes, ' + (total / RATE).toFixed(1) + ' s, ' + Math.round(fs.statSync(mp3).size / 1024) + ' KB -> sfx/units.mp3');
-  for (const [n, M] of Object.entries(map)) console.log('  ' + n.padEnd(9) + M.v.map(v => v[1].toFixed(2)).join(' '));
-  process.exit(0);
-}
-fs.writeFileSync(path.join(OUT, 'sfx', 'CREDITS.txt'), 'brawl.mp3 is assembled mostly from public-domain (Creative Commons Zero) sound effects.\n\nFrom opengameart.org, licence checked 2026-11-26:\n  20 Sword Sound Effects (Attacks and Clashes), by StarNinjas: https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes\n  150 Combat Sound Effects, compiled by untamedpixels (its LICENSES.txt names each source): https://opengameart.org/content/150-combat-sound-effects\n  RPG Sound Pack, by artisticdude: https://opengameart.org/content/rpg-sound-pack\n  80 CC0 RPG SFX, by rubberduck: https://opengameart.org/content/80-cc0-rpg-sfx\n  and, checked 2026-12-11 (all CC0):\n  Magic Spell SFX, by JaggedStone: https://opengameart.org/content/magic-spell-sfx\n  Electricity Sound Effects, by BMacZero: https://opengameart.org/content/electricity-sound-effects-0\n  Electricity Game Sound Pack, by faxcorp: https://opengameart.org/content/electricity-game-sound-pack\n  100 CC0 SFX #2, by rubberduck: https://opengameart.org/content/100-cc0-sfx-2\n\nFrom the Sonniss #GameAudioGDC bundle (sonniss.com/gameaudiogdc), used under its licence: some sounds inside brawl.mp3 only. They are licensed for use in this game and are not offered for reuse.\n\nFrom Kenney (www.kenney.nl):\nPacks used: Impact Sounds, RPG Audio, Interface Sounds, UI Audio, Digital Audio, Sci-fi Sounds, Casino Audio.\n');
+fs.writeFileSync(path.join(OUT, 'sfx', 'CREDITS.txt'), 'brawl.mp3 is assembled mostly from public-domain (Creative Commons Zero) sound effects.\n\nFrom opengameart.org, licence checked 2026-11-26:\n  20 Sword Sound Effects (Attacks and Clashes), by StarNinjas: https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes\n  150 Combat Sound Effects, compiled by untamedpixels (its LICENSES.txt names each source): https://opengameart.org/content/150-combat-sound-effects\n  RPG Sound Pack, by artisticdude: https://opengameart.org/content/rpg-sound-pack\n  80 CC0 RPG SFX, by rubberduck: https://opengameart.org/content/80-cc0-rpg-sfx\n  and, checked 2026-12-11 (all CC0):\n  Magic Spell SFX, by JaggedStone: https://opengameart.org/content/magic-spell-sfx\n  Electricity Sound Effects, by BMacZero: https://opengameart.org/content/electricity-sound-effects-0\n  Electricity Game Sound Pack, by faxcorp: https://opengameart.org/content/electricity-game-sound-pack\n  100 CC0 SFX and 100 CC0 SFX #2, by rubberduck: https://opengameart.org/content/100-cc0-sfx https://opengameart.org/content/100-cc0-sfx-2\n  80 CC0 creature SFX, by rubberduck: https://opengameart.org/content/80-cc0-creature-sfx\n  CC0 Deep Monster Roar: https://opengameart.org/content/cc0-deep-monster-roar\n  Dog sounds: https://opengameart.org/content/dog-sounds\n  Thwack Sounds: https://opengameart.org/content/thwack-sounds\n  Frog Croaks: https://opengameart.org/content/frog-croaks\n  Creepy Incoherent Chanting: https://opengameart.org/content/creepy-incoherent-chanting\n  Their Coming (generic horn sound): https://opengameart.org/content/their-coming-generic-horn-sound\n  Level up, power up, Coin get (13 Sounds): https://opengameart.org/content/level-up-power-up-coin-get-13-sounds\n  Swishes Sound Pack: https://opengameart.org/content/swishes-sound-pack\n  Wolf Monster Sound: https://opengameart.org/content/wolf-monster-sound\n\nFrom Wikimedia Commons:\n  Wolf howls (public domain): https://commons.wikimedia.org/wiki/File:Wolf_howls.ogg\n  Whip sound, by Mike Koenig, used under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), trimmed and levelled: https://commons.wikimedia.org/wiki/File:Whip-sound.ogg\n\nFrom the Sonniss #GameAudioGDC bundle (sonniss.com/gameaudiogdc), used under its licence: some sounds inside brawl.mp3 only. They are licensed for use in this game and are not offered for reuse.\n\nFrom Kenney (www.kenney.nl):\nPacks used: Impact Sounds, RPG Audio, Interface Sounds, UI Audio, Digital Audio, Sci-fi Sounds, Casino Audio.\n');
 fs.writeFileSync(path.join(OUT, 'brawl-sfx.js'),
   '// Generated by tools/sfx-build.js. Where each sound sits inside sfx/brawl.mp3: name -> gain, shortest gap between plays, and its takes as [start, length] in seconds.\n' +
   "const SFX_FILE='sfx/brawl.mp3?h=" + require('crypto').createHash('md5').update(fs.readFileSync(mp3)).digest('hex').slice(0, 8) + "',SFX_LEAD=" + LEAD + ';\nconst SFX=' + JSON.stringify(map).replace(/"(\w+)":/g, '$1:') + ';\n');

@@ -281,17 +281,6 @@
   };
   set('laser','under',was=>was?solid(was):function(){});
   set('railgun','under',was=>was?solid(was):function(){});
-  // Roomba: its reach is the grit it draws across the floor (it was a dotted ring and arcs of air)
-  set('roomba','under',()=>function(f){
-    const R=f.s.rad||f.r+30,t=now(),al=g.globalAlpha;
-    for(let k=0;k<20;k++){
-      const u=(t*.5+k*.6180339)%1,an=k*2.39996+u*1.3+t*.2,d=f.r+3+(R-f.r-3)*(1-u),x=f.x+C(an)*d,y=f.y+S_(an)*d,z=k%3?1.05:1.5;
-      g.globalAlpha=al*Math.min(1,u*6)*Math.min(1,(1-u)*4)*.85;
-      g.fillStyle=k%2?'#a9a69e':'#cdbd9c';g.fillRect(x-z,y-z*.7,z*2,z*1.4);
-      g.fillStyle='rgba(0,0,0,.35)';g.fillRect(x-z+.5,y+z*.7,z*2,.5);
-    }
-    g.globalAlpha=al;
-  });
   // Void: the well is its darkness, with no dotted edge and no arcs winding round it
   set('void','under',was=>function(f,m){
     try{

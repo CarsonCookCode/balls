@@ -323,7 +323,7 @@ void main(){
   // name -> [width, height] of its picture. Every picture was made at 170 pixels of reach, with a tenth of that
   // behind the grip.
   const STRIPS={sword4:[194,58],sword3:[194,66],sword2:[194,102],sword1:[194,84],axe2:[194,176],bat:[194,52],dagger:[194,68],knife:[194,68],scythe:[194,254],cutlass:[194,92],tentacle:[194,124],spear:[194,32],wrench:[194,74],crystal:[194,186],hammer:[194,156],rifle:[194,226],clock:[194,40],pincer:[194,116],yoyo:[96,96],ballr:[96,96],ballb:[96,96],
-    katana:[194,52],staff:[194,114],axe:[194,144],trident:[194,136],raygun:[194,208],cleaver:[194,104],cane:[194,108],arrow:[194,76],bow:[194,122],boomerang:[194,130]};         // the last ten: Build 91, drawn by brawl-parts.js
+    katana:[194,52],staff:[194,114],axe:[194,144],trident:[194,136],raygun:[194,208],cleaver:[194,104],cane:[194,108],arrow:[194,76],bow:[194,122]};         // the last ten: Build 91, drawn by brawl-parts.js
   // PARTS (Build 92): the rest of what fighters carry and wear, drawn by brawl-parts.js. These are small and many, so
   // each says its own scale and they are fetched only for a fight that needs them (USES), never all at the start:
   //   name:[frame width, frame height, pixels to one model unit, where the model's origin is across the frame, frames]
@@ -331,8 +331,8 @@ void main(){
   const PARTS={
     stick:[124,28,110,4.4,8],rod:[146,58,130,9.1,8],float:[56,84,44,27.28,1],railgun:[160,60,140,12.6,8],pod:[44,72,60,21.6,1],bowl:[72,72,64,35.84,8],
     drone:[88,88,40,44,8],horn:[114,102,90,18,8],leg:[94,52,80,9.6,8],sleg:[94,56,80,9.6,8],spike:[48,40,44,1.76,8],spine:[44,14,40,1.6,8],
-    thorn:[44,32,40,1.6,8],plate:[44,70,110,-88,8],bumper:[54,128,60,-18,8],tail:[106,50,90,5.4,8],wing:[56,104,48,2.4,8],snake:[110,54,90,5.4,8],
-    frogleg:[76,50,56,34.72,8],stalk:[76,34,64,2.56,8],casket:[70,64,56,34.72,1],post:[94,94,40,46.4,1],postcap:[52,52,40,25.6,1],ice:[88,88,36,43.92,8],
+    thorn:[44,32,40,1.6,8],plate:[44,70,110,-88,8],tail:[106,50,90,5.4,8],wing:[56,104,48,2.4,8],snake:[110,54,90,5.4,8],
+    frogleg:[76,50,56,34.72,8],stalk:[76,34,64,2.56,8],casket:[70,64,56,34.72,1],ice:[88,88,36,43.92,8],
     cap:[82,98,36,40.32,1],saw:[172,82,140,23.8,8],saw2:[172,82,140,23.8,8],die1:[56,56,44,27.28,1],die2:[56,56,44,27.28,1],die3:[56,56,44,27.28,1],
     die4:[56,56,44,27.28,1],die5:[56,56,44,27.28,1],die6:[56,56,44,27.28,1],shield:[110,107,96,57.6,1],flask0:[68,45,60,36,8],flask1:[68,45,60,36,8],
     flask2:[68,45,60,36,8],pie:[73,69,64,38.4,1],mine:[64,76,56,33.6,1],revolver:[96,85,84,8.4,8],duckling:[64,41,56,33.6,8],missile:[73,31,64,38.4,8],
@@ -341,13 +341,13 @@ void main(){
   Object.assign(STRIPS,PARTS);
   // the pictures a class's own drawing uses (brawl-parts.js), so they can be fetched before its fight starts
   const USES={
-    archer:['bow','arrow'],hunter:['boomerang'],wizard:['staff'],samurai:['katana'],viking:['axe'],gladiator:['trident'],
+    archer:['bow','arrow'],wizard:['staff'],samurai:['katana'],viking:['axe'],gladiator:['trident'],
     plague:['cane'],laser:['raygun'],chef:['cleaver','pie'],drum:['stick'],cowboy:['revolver'],fisher:['rod','float'],
     chainsaw:['saw','saw2'],spartan:['shield'],railgun:['railgun'],mech:['pod','missile'],alchemist:['flask0','flask1','flask2'],bowler:['bowl'],
     dice:['die1','die2','die3','die4','die5','die6'],drone:['drone'],duck:['duckling'],miner:['mine'],jester:['casket'],mime:['glove'],
     bull:['horn'],crab:['leg'],spider:['sleg'],spikes:['spike'],cactus:['spine'],bramble:['thorn'],
-    turtle:['plate'],smith:['plate'],roomba:['bumper'],cat:['tail'],moth:['wing'],medusa:['snake'],
-    frog:['frogleg'],snail:['stalk'],bumper:['post','postcap'],glacier:['ice'],mushroom:['cap']
+    turtle:['plate'],smith:['plate'],cat:['tail'],moth:['wing'],medusa:['snake'],
+    frog:['frogleg'],snail:['stalk'],glacier:['ice'],mushroom:['cap']
   };
   const uses=key=>USES[key]||[];
   // Other drawing files (brawl-parts2.js and later) add pictures of their own without editing the tables above:

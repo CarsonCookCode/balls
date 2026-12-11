@@ -4,17 +4,16 @@
 
 // ---------- simulation ----------
 // As in brawl-sim.js, dmg is each class's single damage dial and f.sig (0-3) is the level of its signature upgrade.
-FIGHTERS.archer ={name:'Archer',    color:'#a3b86c',hp:100,speed:165,spin:0,  dmg:5.79,long:-0.225,long3:-0.364,cd:1.1,arms:[],desc:'Shoots faster the longer the fight lasts. Arrows that miss stick in the wall as spikes.',sig:['Full quiver','Speeds up sooner; stuck arrows last longer']};
-FIGHTERS.hunter ={name:'Boomerang',    color:'#c98b4b',hp:100,speed:175,spin:0,  dmg:13.21,long:0.085,long3:0.084, cd:.7, arms:[],desc:'Throws a boomerang that hits on the way out and on the way back.',sig:['Heavy boomerang','Bigger, flies further, hits harder']};
-FIGHTERS.beacon ={name:'Lighthouse',color:'#ffe08a',hp:100,speed:150,spin:1.9,dmg:6.83,long:0.018,long3:0.055,  cd:.2, arms:[],desc:'Sweeps beams of light around the arena.',sig:['Brighter lamp','One more beam']};
-FIGHTERS.jugger ={name:'Juggernaut',color:'#b5453c',hp:100,speed:150,spin:0,  dmg:27.41,long:0.07,long3:0.119, cd:.5, arms:[],desc:'Winds up, then charges in a straight line. Walls stop it cold.',sig:['Unstoppable','Charges again sooner, and hits harder']};
-FIGHTERS.drum   ={name:'Drummer',   color:'#9a8cff',hp:100,speed:160,spin:0,  dmg:9.52,long:0.032,long3:0.063, cd:1,  arms:[],desc:'Beats out shockwaves that hurt as the ring passes.',sig:['Bass drum','Shockwaves travel further']};
-FIGHTERS.volcano={name:'Volcano',   color:'#e8703a',hp:100,speed:155,spin:0,  dmg:10.27,long:0.058,long3:0.071, cd:.9, arms:[],desc:'The floor rumbles, then erupts under the rival.',sig:['Bigger eruptions','Wider craters']};
-FIGHTERS.jester ={name:'Jester',    color:'#f04f9a',hp:100,speed:185,spin:5.5,dmg:11.44,long:0.001,long3:0.022, cd:.4, arms:[{a:0,l:15,head:5,d:.6},{a:Math.PI,l:15,head:5,d:.6}],desc:'Swaps places with the rival and leaves a surprise behind.',sig:['More tricks','Swaps places more often']};
-FIGHTERS.turtle ={name:'Turtle',    color:'#3fa57a',hp:100,speed:150,spin:0,  dmg:15.12,long:0.033,long3:0.032, cd:.45,arms:[],desc:'A shell that halves hits from the front while it rams.',sig:['Thicker shell','The shell covers more of it']};
-FIGHTERS.pirate ={name:'Pirate',    color:'#4a7fd1',hp:100,speed:165,spin:5.2,dmg:19.41,long:0.043,long3:0.06, cd:.4, arms:[{a:0,l:24,d:.6}],desc:'Hooks the rival from across the arena and reels itself in.',sig:['Longer chain','The hook reaches further and comes round sooner']};
-FIGHTERS.wizard ={name:'Wizard',    color:'#6f5bd6',hp:100,speed:160,spin:0,  dmg:15.51,long:0.08,long3:0.06, cd:1.1,arms:[],desc:'Casts a different spell every time: fire, frost or a vanishing act.',sig:['Quick hands','Casts faster']};
-ROSTER.push('archer','hunter','beacon','jugger','drum','volcano','jester','turtle','pirate','wizard');
+FIGHTERS.archer ={name:'Archer',    color:'#a3b86c',hp:100,speed:165,spin:0,  dmg:5.66,long:-0.229,long3:-0.362,cd:1.1,arms:[],desc:'Shoots faster the longer the fight lasts. Arrows that miss stick in the wall as spikes.',sig:['Full quiver','Speeds up sooner; stuck arrows last longer']};
+FIGHTERS.beacon ={name:'Lighthouse',color:'#ffe08a',hp:100,speed:150,spin:1.9,dmg:6.73,long:0.032,long3:0.05,  cd:.2, arms:[],desc:'Sweeps beams of light around the arena.',sig:['Brighter lamp','One more beam']};
+FIGHTERS.jugger ={name:'Juggernaut',color:'#b5453c',hp:100,speed:150,spin:0,  dmg:28.11,long:0.017,long3:0.044, cd:.5, arms:[],desc:'Winds up, then charges in a straight line. Walls stop it cold.',sig:['Unstoppable','Charges again sooner, and hits harder']};
+FIGHTERS.drum   ={name:'Drummer',   color:'#9a8cff',hp:100,speed:160,spin:0,  dmg:9.25,long:0.063,long3:0.072, cd:1,  arms:[],desc:'Beats out shockwaves that hurt as the ring passes.',sig:['Bass drum','Shockwaves travel further']};
+FIGHTERS.volcano={name:'Volcano',   color:'#e8703a',hp:100,speed:155,spin:0,  dmg:10.51,long:0.032,long3:0.044, cd:.9, arms:[],desc:'The floor rumbles, then erupts under the rival.',sig:['Bigger eruptions','Wider craters']};
+FIGHTERS.jester ={name:'Jester',    color:'#f04f9a',hp:100,speed:185,spin:5.5,dmg:10.55,long:0.028,long3:0.063, cd:.4, arms:[{a:0,l:15,head:5,d:.6},{a:Math.PI,l:15,head:5,d:.6}],desc:'Swaps places with the rival and leaves a surprise behind.',sig:['More tricks','Swaps places more often']};
+FIGHTERS.turtle ={name:'Turtle',    color:'#3fa57a',hp:100,speed:150,spin:0,  dmg:14.53,long:0.08,long3:0.102, cd:.45,arms:[],desc:'A shell that halves hits from the front while it rams.',sig:['Thicker shell','The shell covers more of it']};
+FIGHTERS.pirate ={name:'Pirate',    color:'#4a7fd1',hp:100,speed:165,spin:5.2,dmg:18.73,long:0.067,long3:0.038, cd:.4, arms:[{a:0,l:24,d:.6}],desc:'Hooks the rival from across the arena and reels itself in.',sig:['Longer chain','The hook reaches further and comes round sooner']};
+FIGHTERS.wizard ={name:'Wizard',    color:'#6f5bd6',hp:100,speed:160,spin:0,  dmg:14.72,long:0.05,long3:0.08, cd:1.1,arms:[],desc:'Casts a different spell every time: fire, frost or a vanishing act.',sig:['Quick hands','Casts faster']};
+ROSTER.push('archer','beacon','jugger','drum','volcano','jester','turtle','pirate','wizard');
 
 const p2clamp=(v,r)=>Math.min(AW-r,Math.max(r,v));
 // distance from (x,y) along the unit direction (c,s) to the arena wall
@@ -56,33 +55,6 @@ BEHAVE.archer={
     if(stuck>6+3*f.sig){const k=A.findIndex(q=>q.stuck);if(k>=0){m.events.push({k:'fx',n:'dust',x:A[k].tx,y:A[k].ty,num:2,i:f.i});A.splice(k,1)}}
   }};
 
-// Hunter: one boomerang. It flies out, slows, turns round and comes home, and can hit once in each direction.
-BEHAVE.hunter={
-  init(f){f.s.b=null;f.s.t=.6},
-  tick(f,e,m,rage){
-    const D=FIGHTERS.hunter,S=f.s;
-    if(!S.b){
-      S.t-=DT;
-      if(S.t<=0&&!e.gone){
-        const d=gap(e,f)||1,lead=d/330*.5;
-        S.b={x:f.x,y:f.y,an:datan2(e.y+e.vy*lead-f.y,e.x+e.vx*lead-f.x),t:0,back:0,hit:0,rot:0};
-        m.events.push({k:'shot',x:f.x,y:f.y,i:f.i});
-      }
-      return;
-    }
-    const b=S.b,size=7+2*f.sig;
-    b.t+=DT;b.rot+=16*DT;
-    if(!b.back){
-      const sp=340*Math.max(.25,1-b.t/(.75+.12*f.sig));       // slows as it reaches the far end of its flight
-      b.x+=dcos(b.an)*sp*DT;b.y+=dsin(b.an)*sp*DT;
-      if(b.t>.62+.1*f.sig||b.x<size||b.x>AW-size||b.y<size||b.y>AW-size){b.back=1;b.hit=0;b.x=p2clamp(b.x,size);b.y=p2clamp(b.y,size);m.events.push({k:'fx',n:'wave',x:b.x,y:b.y,r0:3,r:size*2.4,life:.24,col:'#f0dca4',w:1.6,i:f.i})}
-    }else{
-      const d=dhyp(f.x-b.x,f.y-b.y)||1;
-      b.x+=(f.x-b.x)/d*400*DT;b.y+=(f.y-b.y)/d*400*DT;
-      if(d<f.r+8||b.t>5){m.events.push({k:'fx',n:'stars',x:b.x,y:b.y,num:3,col:'#f0dca4',lo:10,hi:50,i:f.i});m.events.push({k:'fx',n:'wave',x:b.x,y:b.y,r0:size*1.6,r:3,life:.2,col:'#f0dca4',w:1.4,i:f.i});S.b=null;S.t=D.cd/f.spdMul;return}
-    }
-    if(!b.hit&&!e.gone&&dhyp(b.x-e.x,b.y-e.y)<e.r+size){b.hit=1;m.events.push({k:'fx',n:'slash',x:b.x,y:b.y,dir:b.back?datan2(f.y-b.y,f.x-b.x):b.an,r:size*2.6,col:'#f0dca4',i:f.i});m.events.push({k:'fx',n:'shards',x:b.x,y:b.y,num:4,col:'#c9a877',size:2,i:f.i});m.hurt(e,D.dmg*(1+.22*f.sig)*f.dmgMul*rage,f)}
-  }};
 
 // Lighthouse: beams from its body to the walls, turning slowly. Every wall it bounces off reverses the sweep.
 BEHAVE.beacon={
@@ -316,7 +288,7 @@ BEHAVE.wizard={
 //   crest(fg,bg)                 the emblem, drawn with the origin at the medallion centre and the enamel field at radius 1
 //   arm(f,A,x1,y1,x2,y2,an)      one of its weapon arms, in arena units
 //   under(f,m) / back(f) / over(f,m)   what it puts on the floor, behind the medallion, or on top of everything
-//   top(f,m)                     what must show above BOTH fighters: arrows, boomerang, hook and spells in flight
+//   top(f,m)                     what must show above BOTH fighters: arrows, hook and spells in flight
 //   amb(f,e,m,dt)                called every frame by the effects engine (brawl-fx.js): the class's continuous sparks and smoke
 // The floor is dark stone, so everything here is steel, gold, wood and warm light. All of it draws with g, the current context.
 const P2={
@@ -325,7 +297,7 @@ const P2={
   CRIMSON:typeof CRIMSON!=='undefined'?CRIMSON:'#8f2732',CRIMSON_LO:typeof CRIMSON_LO!=='undefined'?CRIMSON_LO:'#5e1820',
   STEEL:typeof STEEL!=='undefined'?STEEL:'#d7dde2',STEEL_LO:typeof STEEL_LO!=='undefined'?STEEL_LO:'#8b959d',
   WOOD:typeof WOOD!=='undefined'?WOOD:'#6f4d30',LEATHER:typeof LEATHER!=='undefined'?LEATHER:'#3a2a1e',
-  ASH:'#c9a877',        // pale carved wood: arrow shafts, drumsticks, the boomerang
+  ASH:'#c9a877',        // pale carved wood: arrow shafts, drumsticks
   LAMP:'255,224,150',   // warm lantern light, as an r,g,b triple for glows
 };
 const P2_TAU=6.2832;
@@ -367,13 +339,6 @@ function p2arrow(hx,hy,an,len,head){
   }
   if(head){g.beginPath();g.moveTo(hx+c*4.5,hy+s*4.5);g.lineTo(hx-c*2-s*2.7,hy-s*2+c*2.7);g.lineTo(hx-c*2+s*2.7,hy-s*2-c*2.7);g.closePath();p2solid(P2.STEEL)}
 }
-// a carved wooden boomerang
-function p2boomerang(x,y,rot,size){
-  const L=size*1.5,c1=dcos(rot),s1=dsin(rot),c2=dcos(rot+1.9),s2=dsin(rot+1.9);
-  g.beginPath();g.moveTo(x+c1*L,y+s1*L);g.lineTo(x,y);g.lineTo(x+c2*L,y+s2*L);p2rod(P2.ASH,size*.55);
-  g.strokeStyle='rgba(255,240,205,.55)';g.lineWidth=.8;g.beginPath();g.moveTo(x+c1*L*.85,y+s1*L*.85);g.lineTo(x,y);g.lineTo(x+c2*L*.85,y+s2*L*.85);g.stroke();
-  g.fillStyle=P2.GOLD;for(const p of [[c1,s1],[c2,s2]]){p2disc(x+p[0]*L,y+p[1]*L,size*.2);g.fill()}
-}
 
 LOOKS.archer={
   crest(fg){                                              // a drawn bow, arrow on the string
@@ -403,40 +368,6 @@ LOOKS.archer={
     }
   }};
 
-LOOKS.hunter={
-  crest(fg,bg){                                           // a boomerang, mid-spin, with the arc it has just flown
-    g.lineCap='round';g.lineJoin='round';
-    g.save();g.rotate(-.5);
-    g.fillStyle=fg;g.beginPath();
-    g.moveTo(-.62,.3);g.quadraticCurveTo(-.5,-.34,0,-.5);g.quadraticCurveTo(.5,-.34,.62,.3);
-    g.quadraticCurveTo(.52,.4,.4,.3);g.quadraticCurveTo(.34,-.1,0,-.2);g.quadraticCurveTo(-.34,-.1,-.4,.3);g.quadraticCurveTo(-.52,.4,-.62,.3);
-    g.closePath();g.fill();
-    g.strokeStyle=bg;g.lineWidth=.05;                       // the painted bands near each tip
-    for(const s of [-1,1]){g.beginPath();g.moveTo(s*.6,.08);g.lineTo(s*.4,.1);g.stroke();g.beginPath();g.moveTo(s*.52,-.1);g.lineTo(s*.35,-.04);g.stroke()}
-    g.restore();
-    g.strokeStyle=fg;g.lineWidth=.045;g.globalAlpha=.55;
-    g.beginPath();g.arc(0,.05,.72,.5,1.5);g.stroke();
-    g.beginPath();g.arc(0,.05,.72,2.2,2.9);g.stroke();
-    g.globalAlpha=1;
-  },
-  over(f){                                                // the boomerang: in the air, or waiting in hand
-    if(!f.s.b)p2boomerang(f.x+dcos(f.aim+1.3)*(f.r+7),f.y+dsin(f.aim+1.3)*(f.r+7),f.aim-.95,6);
-  },
-  top(f){                                                 // in the air, over both fighters
-    const b=f.s.b;
-    if(!b)return;
-    const size=7+2*f.sig;
-    p2lite(b.x,b.y,size*2.4,'#f0dca4',.35);
-    g.strokeStyle='rgba(201,168,119,.22)';g.lineWidth=2;p2disc(b.x,b.y,size*1.5);g.stroke();   // the blur of its spin
-    p2boomerang(b.x,b.y,b.rot,size);
-  },
-  amb(f,e,m,dt){
-    const b=f.s.b;
-    if(!b||!p2on(m))return;
-    const size=7+2*f.sig;
-    for(let n=FX.due(f.i,'bm',16,dt);n>0;n--){const a=Math.random()*P2_TAU;FX.sparks(b.x+dcos(a)*size*1.4,b.y+dsin(a)*size*1.4,1,'#f0dca4',{dir:a+1.57,spread:.5,lo:20,hi:70,life:.22,size:1})}
-    if(b.back)for(let n=FX.due(f.i,'bd',6,dt);n>0;n--)FX.dust(b.x,b.y,1,'#d8c8a8',{lo:4,hi:18,life:.3,size:2.6});
-  }};
 
 LOOKS.beacon={
   crest(fg,bg){                                           // a lighthouse, lamp lit

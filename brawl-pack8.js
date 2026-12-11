@@ -4,17 +4,16 @@
 
 // ---------- simulation ----------
 // As in brawl-sim.js, dmg is each class's single damage dial and f.sig (0-3) is the level of its signature upgrade.
-FIGHTERS.chef   ={name:'Chef',      color:'#3d5a80',hp:100,speed:165,spin:0,  dmg:9.11,long:0.012,long3:0.023,cd:1.15,arms:[],desc:'Throws cleavers. Every third throw is a pie in the face, and the rival misses.',sig:['Second helping','Throws faster, and a pie blinds for longer'],sfx:{hit:'soft',shot:'whoosh'}};
-FIGHTERS.smith  ={name:'Blacksmith',color:'#5c6770',hp:100,speed:155,spin:4.1,dmg:25.9,long:0.057,long3:0.078,cd:.6, arms:[{a:0,l:30,head:3.8,hs:[.873,-.327,.873,.327]}],desc:'Every hammer blow forges a plate of armour onto itself.',sig:['Thicker plate','One more plate, worn from the start, and each stops more'],sfx:{hit:'iron'}};
-FIGHTERS.fisher ={name:'Fisher',    color:'#1f7a8c',hp:100,speed:165,spin:0,  dmg:26,long:0.059,long3:0.087,cd:.4,arms:[],desc:'Casts a line across the arena. Cross it and you are tangled.',sig:['Heavy tackle','A longer line, a longer tangle and a harder hit'],sfx:{hit:'thump',shot:'loose'}};
-FIGHTERS.balloon={name:'Balloon',   color:'#e5383b',hp:100,speed:170,spin:0,  dmg:35.49,long:0.063,long3:0.098,cd:.5, arms:[],desc:'Swells up as it goes. Touch it when it is full and it bursts.',sig:['Bigger bang','A wider burst, and it swells faster'],sfx:{hit:'pop'}};
-FIGHTERS.yoyo   ={name:'Yo-yo',     color:'#ff9f1c',hp:100,speed:175,spin:0,  dmg:14.29,long:0.074,long3:0.065,cd:.45,arms:[{a:0,l:46,head:6}],desc:'Flicks a yo-yo out on a long string and snaps it back.',sig:['Longer string','The yo-yo reaches further and comes round sooner'],sfx:{hit:'tin',shot:'whoosh'}};
-FIGHTERS.bowler ={name:'Bowler',    color:'#2f5d50',hp:100,speed:160,spin:0,  dmg:17.69,long:0.048,long3:0.049,cd:1.5,arms:[],desc:'Rolls a heavy ball down a lane. Stand in it and you are a pin.',sig:['Heavier ball','A bigger, harder ball, bowled more often'],sfx:{hit:'wood',shot:'whoosh'}};
-FIGHTERS.bumper ={name:'Bumper',    color:'#b5179e',hp:100,speed:170,spin:0,  dmg:15.95,long:0.03,long3:0.005,cd:1.5,arms:[],desc:'Scatters pinball bumpers that fling the rival about.',sig:['Multiball','More bumpers on the table'],sfx:{hit:'bell'}};
-FIGHTERS.bomb   ={name:'Bomb',      color:'#26282c',hp:100,speed:180,spin:0,  dmg:52.42,long:0.261,long3:0.516,cd:1,  arms:[],desc:'A fuse burns down, then it blows up. Then it lights the fuse again.',sig:['Bigger charge','A wider blast and a shorter fuse'],sfx:{hit:''}};
-FIGHTERS.candle ={name:'Candle',    color:'#8a5a2b',hp:100,speed:170,spin:0,  dmg:7.7,long:0.196,long3:0.396, cd:.32,arms:[],desc:'Melts away as it burns, and burns hotter the lower it gets.',sig:['Tall flame','A wider glow that relights sooner'],sfx:{hit:'tick'}};
-FIGHTERS.mime   ={name:'Mime',      color:'#5e548e',hp:100,speed:165,spin:0,  dmg:8.47,long:0.052,long3:0.023,cd:1.5,arms:[],desc:'Builds invisible walls for the rival to walk into.',sig:['Glass box','Wider walls, built more often'],sfx:{hit:'glass'}};
-ROSTER.push('chef','smith','fisher','balloon','yoyo','bowler','bumper','bomb','candle','mime');
+FIGHTERS.chef   ={name:'Chef',      color:'#3d5a80',hp:100,speed:165,spin:0,  dmg:8.72,long:0.041,long3:0.042,cd:1.15,arms:[],desc:'Throws cleavers. Every third throw is a pie in the face, and the rival misses.',sig:['Second helping','Throws faster, and a pie blinds for longer'],sfx:{hit:'soft',shot:'whoosh'}};
+FIGHTERS.smith  ={name:'Blacksmith',color:'#5c6770',hp:100,speed:155,spin:4.1,dmg:26.02,long:0.068,long3:0.077,cd:.6, arms:[{a:0,l:30,head:3.8,hs:[.873,-.327,.873,.327]}],desc:'Every hammer blow forges a plate of armour onto itself.',sig:['Thicker plate','One more plate, worn from the start, and each stops more'],sfx:{hit:'iron'}};
+FIGHTERS.fisher ={name:'Fisher',    color:'#1f7a8c',hp:100,speed:165,spin:0,  dmg:25.73,long:0.039,long3:0.064,cd:.4,arms:[],desc:'Casts a line across the arena. Cross it and you are tangled.',sig:['Heavy tackle','A longer line, a longer tangle and a harder hit'],sfx:{hit:'thump',shot:'loose'}};
+FIGHTERS.balloon={name:'Balloon',   color:'#e5383b',hp:100,speed:170,spin:0,  dmg:36.76,long:0.023,long3:0.036,cd:.5, arms:[],desc:'Swells up as it goes. Touch it when it is full and it bursts.',sig:['Bigger bang','A wider burst, and it swells faster'],sfx:{hit:'pop'}};
+FIGHTERS.yoyo   ={name:'Yo-yo',     color:'#ff9f1c',hp:100,speed:175,spin:0,  dmg:14.59,long:0.078,long3:0.08,cd:.45,arms:[{a:0,l:46,head:6}],desc:'Flicks a yo-yo out on a long string and snaps it back.',sig:['Longer string','The yo-yo reaches further and comes round sooner'],sfx:{hit:'tin',shot:'whoosh'}};
+FIGHTERS.bowler ={name:'Bowler',    color:'#2f5d50',hp:100,speed:160,spin:0,  dmg:18.22,long:0.06,long3:0.077,cd:1.5,arms:[],desc:'Rolls a heavy ball down a lane. Stand in it and you are a pin.',sig:['Heavier ball','A bigger, harder ball, bowled more often'],sfx:{hit:'wood',shot:'whoosh'}};
+FIGHTERS.bomb   ={name:'Bomb',      color:'#26282c',hp:100,speed:180,spin:0,  dmg:53.61,long:0.223,long3:0.477,cd:1,  arms:[],desc:'A fuse burns down, then it blows up. Then it lights the fuse again.',sig:['Bigger charge','A wider blast and a shorter fuse'],sfx:{hit:''}};
+FIGHTERS.candle ={name:'Candle',    color:'#8a5a2b',hp:100,speed:170,spin:0,  dmg:7.62,long:0.201,long3:0.384, cd:.32,arms:[],desc:'Melts away as it burns, and burns hotter the lower it gets.',sig:['Tall flame','A wider glow that relights sooner'],sfx:{hit:'tick'}};
+FIGHTERS.mime   ={name:'Mime',      color:'#5e548e',hp:100,speed:165,spin:0,  dmg:8.64,long:0.043,long3:0.028,cd:1.5,arms:[],desc:'Builds invisible walls for the rival to walk into.',sig:['Glass box','Wider walls, built more often'],sfx:{hit:'glass'}};
+ROSTER.push('chef','smith','fisher','balloon','yoyo','bowler','bomb','candle','mime');
 
 const p8clamp=(v,r)=>Math.min(AW-r,Math.max(r,v));
 // the angle from f to where e will be when something moving at sp gets there (k = how much of the lead to trust)
@@ -249,49 +248,6 @@ BEHAVE.bowler={
     if(S.t<=0&&!e.gone){S.lane={t:.45,an:f.aim};m.events.push({k:'fx',n:'wave',x:f.x,y:f.y,r0:f.r+14,r:f.r+2,life:.3,col:'#f3ead6',w:1.6,i:f.i})}   // it takes aim
   }};
 
-// Bumper: pinball bumpers appear around the arena. The rival is hurt and flung by each one it touches; a bumper wears
-// out after a few hits or a while.
-BEHAVE.bumper={
-  init(f){f.s.b=[];f.s.t=.4},
-  tick(f,e,m,rage){
-    const D=FIGHTERS.bumper,S=f.s,B=S.b;
-    S.t-=DT;
-    if(S.t<=0){
-      S.t=D.cd/f.spdMul;
-      if(B.length<3+f.sig){
-        let bx=AW/2,by=AW/2,best=-1;
-        for(let n=0;n<7;n++){
-          const x=24+m.rnd()*(AW-48),y=24+m.rnd()*(AW-48);
-          let d=Math.min(dhyp(x-f.x,y-f.y),e.gone?999:dhyp(x-e.x,y-e.y)-e.r);
-          for(const q of B)d=Math.min(d,dhyp(x-q.x,y-q.y));
-          if(d>best){best=d;bx=x;by=y}
-        }
-        B.push({x:bx,y:by,r:10,cd:.3,life:11,hits:0,lit:0,age:0});
-        m.events.push({k:'ring',x:bx,y:by,r0:22,r:8,life:.3,w:2,i:f.i});
-        m.events.push({k:'fx',n:'tele',x:bx,y:by,r:12,i:f.i});
-      }
-    }
-    for(let i=B.length-1;i>=0;i--){
-      const q=B[i];
-      q.life-=DT;q.age+=DT;if(q.cd>0)q.cd-=DT;if(q.lit>0)q.lit-=DT;
-      if(!e.gone){
-        const dx=e.x-q.x,dy=e.y-q.y,d=Math.sqrt(dx*dx+dy*dy)||.01;
-        if(d<e.r+q.r){
-          e.x=p8clamp(q.x+dx/d*(e.r+q.r),e.r);e.y=p8clamp(q.y+dy/d*(e.r+q.r),e.r);
-          if(q.cd<=0){
-            q.cd=.45;q.lit=.25;q.hits++;
-            m.events.push({k:'fx',n:'wave',x:q.x,y:q.y,r0:q.r,r:q.r+20,life:.28,col:'#ff9ae6',w:3,fill:.3,i:f.i});   // it lights and kicks
-            m.events.push({k:'fx',n:'flash',x:q.x,y:q.y,r:24,col:'#ff9ae6',life:.16,i:f.i});
-            m.events.push({k:'fx',n:'sparks',x:q.x+dx/d*q.r,y:q.y+dy/d*q.r,num:9,col:'#ffd76a',dir:datan2(dy,dx),spread:2.2,lo:90,hi:260,i:f.i});
-            m.events.push({k:'fx',n:'stars',x:q.x,y:q.y,num:3,col:'#ffffff',i:f.i});
-            m.hurt(e,D.dmg*f.dmgMul*rage,f);
-            if(e.stunT<=0)m.knock(e,q);
-          }
-        }
-      }
-      if(q.life<=0||q.hits>=4){m.events.push({k:'pop',x:q.x,y:q.y,i:f.i});m.events.push({k:'fx',n:'shatter',x:q.x,y:q.y,num:8,col:'#c9a45c',r:12,i:f.i});B.splice(i,1)}
-    }
-  }};
 
 // Bomb: the fuse burns down and it explodes, hurting a rival more the nearer it is and costing itself a little. Every hit it
 // takes shakes the fuse shorter, so whoever is beating on it is usually standing right there when it goes.
@@ -659,32 +615,6 @@ LOOKS.bowler={
     }
   }};
 
-LOOKS.bumper={
-  amb(f,e,m,dt){                                          // the table twinkles; a worn-out bumper sputters
-    if(m.over)return;
-    for(const q of f.s.b){
-      for(let n=FX.due(f.i,'twinkle',.9,dt);n>0;n--){const a=Math.random()*P8_TAU;FX.stars(q.x+dcos(a)*q.r,q.y+dsin(a)*q.r,1,'#ffd6f5',{lo:0,hi:8,size:2.6,life:.35})}
-      if(q.life<1.5||q.hits>=3)for(let n=FX.due(f.i,'sputter',5,dt);n>0;n--)FX.sparks(q.x,q.y,1,'#ffd76a',{lo:30,hi:110,life:.22,size:1,grav:120});
-    }
-  },
-  crest(fg,bg){                                           // a pinball bumper seen from above
-    g.fillStyle=fg;g.beginPath();
-    for(let k=0;k<16;k++){const a=k/16*P8_TAU-1.5708,q=k%2?.48:.7;g.lineTo(dcos(a)*q,dsin(a)*q)}
-    g.closePath();g.fill();
-    g.fillStyle=bg;g.beginPath();g.arc(0,0,.34,0,P8_TAU);g.fill();
-    g.fillStyle=fg;g.beginPath();g.arc(0,0,.18,0,P8_TAU);g.fill();
-  },
-  under(f){
-    for(const q of f.s.b){
-      const k=Math.min(1,q.age/.25),r=q.r*(.4+.6*k),lit=q.lit>0;
-      if(lit){p8glow(q.x,q.y,r+14,'255,220,240',.7);p8light(q.x,q.y,r+22,'#ff9ae6',.7)}
-      g.fillStyle='rgba(0,0,0,.4)';p8disc(q.x+.8,q.y+1.6,r+1);g.fill();
-      p8disc(q.x,q.y,r+1);p8solid(P8.GOLD);
-      p8star(q.x,q.y,r,lit?'#ffffff':P8.IVORY,12);
-      p8gem(q.x,q.y,r*.55,lit?'#ff9ae6':f.col||'#b5179e');
-      if(q.life<1.5||q.hits>=3){g.strokeStyle='rgba(9,11,13,.7)';g.lineWidth=.8;g.beginPath();g.moveTo(q.x-r*.5,q.y-r*.3);g.lineTo(q.x,q.y+r*.1);g.lineTo(q.x+r*.4,q.y-r*.5);g.stroke()}
-    }
-  }};
 
 LOOKS.bomb={
   amb(f,e,m,dt){                                          // the fuse spits and smokes; near the end the whole thing seethes

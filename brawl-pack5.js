@@ -5,16 +5,15 @@
 // ---------- simulation ----------
 // As in brawl-sim.js, dmg is each class's single damage dial and f.sig (0-3) is the level of its signature upgrade.
 // cd is the pause between body or weapon hits; the bigger abilities keep their own timers.
-FIGHTERS.netrunner={name:'Netrunner',  color:'#6a4fb0',hp:100,speed:170,spin:0,  dmg:10.69,long:0.08,long3:0.1,cd:.5, arms:[],desc:'Sends data packets that jam the rival’s weapons, then rushes in.',sig:['Deep hack','Weapons stay jammed for longer'],sfx:{hit:'tick',shot:'cast'}};
-FIGHTERS.drone    ={name:'Drone Pilot',color:'#4fa8a0',hp:100,speed:165,spin:0,  dmg:5.67,long:0.088,long3:0.123, cd:1.5,arms:[],desc:'Harmless itself. Its drones circle it and fire in bursts.',sig:['Bigger swarm','One more drone'],sfx:{hit:'tick',shot:'pop'}};
-FIGHTERS.mech     ={name:'Mech',       color:'#7d8b57',hp:100,speed:130,spin:0,  dmg:31.29,long:0.041,long3:0.071,cd:.8, arms:[],desc:'Slow and heavy. Marks the floor, then a missile lands there.',sig:['Salvo','One more missile in every volley'],sfx:{hit:'',shot:'whoosh'}};
-FIGHTERS.laser    ={name:'Laser',      color:'#d43b3b',hp:100,speed:170,spin:0,  dmg:11.56,long:0.108,long3:0.109, cd:1.5,arms:[],desc:'Stops, charges, then burns a beam right across the arena.',sig:['Overcharge','A wider beam that burns for longer'],sfx:{hit:''}};
-FIGHTERS.railgun  ={name:'Railgun',    color:'#3f6fd8',hp:100,speed:160,spin:0,  dmg:39.49,long:-0.005,long3:0.048,cd:2.55,arms:[],desc:'Takes aim for a second, then one shot that really hurts.',sig:['Capacitors','Reloads sooner and locks on later'],sfx:{hit:'iron',shot:'gun'}};
-FIGHTERS.engineer ={name:'Engineer',   color:'#d98a2b',hp:100,speed:165,spin:4.4,dmg:11.95,long:0.031,long3:-0.006,cd:.5, arms:[{a:0,l:16,d:.6}],desc:'Builds little turrets. Each one takes three knocks to break.',sig:['Better turrets','One more turret, and they all shoot faster'],sfx:{hit:'metal',shot:'pop'}};
-FIGHTERS.battery  ={name:'Battery',    color:'#8fbf2f',hp:100,speed:185,spin:0,  dmg:24.35,long:0.364,long3:0.66,cd:.5, arms:[],desc:'Stores every hit it takes and gives it back on the next touch.',sig:['Bigger cells','A stronger discharge'],sfx:{hit:'punch'}};
-FIGHTERS.chainsaw ={name:'Chainsaw',   color:'#c9562e',hp:100,speed:165,spin:0,  dmg:7.88,long:0.002,long3:0.017, cd:.5, arms:[],desc:'Cuts faster the longer it stays on you. A hard hit knocks it loose.',sig:['Bigger engine','Revs up sooner and cuts faster'],sfx:{hit:'tin'}};
-FIGHTERS.roomba   ={name:'Roomba',     color:'#8e9aa6',hp:100,speed:175,spin:0,  dmg:14.75,long:0.109,long3:0.129,cd:.45,arms:[],desc:'Bumps and turns. Its vacuum eats traps, shots and minions to heal.',sig:['Stronger suction','Pulls harder, reaches further, heals more and bumps harder'],sfx:{hit:'thump'}};
-ROSTER.push('netrunner','drone','mech','laser','railgun','engineer','battery','chainsaw','roomba');
+FIGHTERS.netrunner={name:'Netrunner',  color:'#6a4fb0',hp:100,speed:170,spin:0,  dmg:11.07,long:0.039,long3:0.072,cd:.5, arms:[],desc:'Sends data packets that jam the rival’s weapons, then rushes in.',sig:['Deep hack','Weapons stay jammed for longer'],sfx:{hit:'tick',shot:'cast'}};
+FIGHTERS.drone    ={name:'Drone Pilot',color:'#4fa8a0',hp:100,speed:165,spin:0,  dmg:5.71,long:0.065,long3:0.095, cd:1.5,arms:[],desc:'Harmless itself. Its drones circle it and fire in bursts.',sig:['Bigger swarm','One more drone'],sfx:{hit:'tick',shot:'pop'}};
+FIGHTERS.mech     ={name:'Mech',       color:'#7d8b57',hp:100,speed:130,spin:0,  dmg:32.29,long:0.041,long3:0.067,cd:.8, arms:[],desc:'Slow and heavy. Marks the floor, then a missile lands there.',sig:['Salvo','One more missile in every volley'],sfx:{hit:'',shot:'whoosh'}};
+FIGHTERS.laser    ={name:'Laser',      color:'#d43b3b',hp:100,speed:170,spin:0,  dmg:12,long:0.042,long3:0.069, cd:1.5,arms:[],desc:'Stops, charges, then burns a beam right across the arena.',sig:['Overcharge','A wider beam that burns for longer'],sfx:{hit:''}};
+FIGHTERS.railgun  ={name:'Railgun',    color:'#3f6fd8',hp:100,speed:160,spin:0,  dmg:38.14,long:0.026,long3:0.032,cd:2.55,arms:[],desc:'Takes aim for a second, then one shot that really hurts.',sig:['Capacitors','Reloads sooner and locks on later'],sfx:{hit:'iron',shot:'gun'}};
+FIGHTERS.engineer ={name:'Engineer',   color:'#d98a2b',hp:100,speed:165,spin:4.4,dmg:11.82,long:0.001,long3:0.01,cd:.5, arms:[{a:0,l:16,d:.6}],desc:'Builds little turrets. Each one takes three knocks to break.',sig:['Better turrets','One more turret, and they all shoot faster'],sfx:{hit:'metal',shot:'pop'}};
+FIGHTERS.battery  ={name:'Battery',    color:'#8fbf2f',hp:100,speed:185,spin:0,  dmg:24.24,long:0.387,long3:0.713,cd:.5, arms:[],desc:'Stores every hit it takes and gives it back on the next touch.',sig:['Bigger cells','A stronger discharge'],sfx:{hit:'punch'}};
+FIGHTERS.chainsaw ={name:'Chainsaw',   color:'#c9562e',hp:100,speed:165,spin:0,  dmg:7.58,long:0.013,long3:0.025, cd:.5, arms:[],desc:'Cuts faster the longer it stays on you. A hard hit knocks it loose.',sig:['Bigger engine','Revs up sooner and cuts faster'],sfx:{hit:'tin'}};
+ROSTER.push('netrunner','drone','mech','laser','railgun','engineer','battery','chainsaw');
 
 const P5_TAU=6.2832;
 const p5clamp=(v,r)=>Math.min(AW-r,Math.max(r,v));
@@ -316,68 +315,6 @@ BEHAVE.chainsaw={
       m.knock(f,src);
     }
   }};
-
-// Roomba: bounces off walls in a new direction each time and rams. Whatever the rival leaves lying about within reach
-// of its vacuum (shots, minions, mines, paint, webs, thorns, trails...) is swallowed and turned into health, and a
-// rival inside the suction is drawn towards it.
-// Other packs can make their own floor litter edible by adding the name of the list in their f.s here.
-const P5_FLOOR={points:['mines','trail','vents','boxes','im','tu'],lines:['webs','thorns']};
-BEHAVE.roomba={
-  init(f){f.s.eat=0;f.s.got=0;f.s.rad=f.r+30},
-  bounce(f,m,x,y,nx,ny){
-    const a=datan2(ny,nx)+(m.rnd()-.5)*2.3;
-    f.vx=dcos(a)*f.speed;f.vy=dsin(a)*f.speed;
-  },
-  tick(f,e,m){
-    const S=f.s,R=f.r+30+8*f.sig;
-    S.rad=R;
-    if(S.got>0)S.got-=DT;
-    if(!e.gone&&e.stunT<=0&&gap(e,f)<R+e.r*.5){             // the suction bends the rival's path towards it
-      const d=gap(e,f)||1,pull=(240+170*f.sig)*DT;
-      e.vx+=(f.x-e.x)/d*pull;e.vy+=(f.y-e.y)/d*pull;m.renorm(e);
-    }
-    if(S.eat>0){S.eat-=DT;return}
-    let ate=0;
-    const B=m.bullets,N=m.minions,P=m.paint,es=e.s||{};
-    for(let i=B.length-1;i>=0&&!ate;i--){                  // a shot is swallowed about half the time; the rest get through
-      const q=B[i];
-      if(q.own===f.i||q.p5||dhyp(q.x-f.x,q.y-f.y)>=R)continue;
-      if(m.rnd()<.5){B.splice(i,1);ate=1}else q.p5=1;
-    }
-    for(let i=N.length-1;i>=0&&!ate;i--)if(N[i].own!==f.i&&dhyp(N[i].x-f.x,N[i].y-f.y)<R){N[i].hp=0;N[i].life=0;ate=1}
-    for(const k of P5_FLOOR.points){
-      const A=es[k];
-      if(ate||!Array.isArray(A))continue;
-      let n=0;
-      for(let i=A.length-1;i>=0&&n<8;i--){const q=A[i];if(q&&dhyp(q.x-f.x,q.y-f.y)<R){A.splice(i,1);n++}}
-      if(n)ate=1;
-    }
-    if(!ate&&Array.isArray(es.arrows))for(let i=es.arrows.length-1;i>=0&&!ate;i--){const q=es.arrows[i];if(q&&q.stuck&&dhyp(q.x-f.x,q.y-f.y)<R){es.arrows.splice(i,1);ate=1}}
-    for(const k of P5_FLOOR.lines){
-      const A=es[k];
-      if(ate||!Array.isArray(A))continue;
-      for(let i=A.length-1;i>=0&&!ate;i--){
-        const q=A[i];if(!q)continue;
-        const hit=q.x1!==undefined?distPS(f.x,f.y,q.x1,q.y1,q.x2,q.y2)<f.r+6:distPS(f.x,f.y,q.x,q.y,q.tx,q.ty)<R*.8;
-        if(hit){A.splice(i,1);ate=1}
-      }
-    }
-    if(!ate){
-      let n=0;
-      const x0=Math.max(0,((f.x-R)/PC)|0),x1=Math.min(GP-1,((f.x+R)/PC)|0),y0=Math.max(0,((f.y-R)/PC)|0),y1=Math.min(GP-1,((f.y+R)/PC)|0);
-      for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(P[y*GP+x]===e.i&&dhyp((x+.5)*PC-f.x,(y+.5)*PC-f.y)<R){P[y*GP+x]=-1;n++}
-      if(n>=2)ate=1;
-    }
-    if(ate){
-      S.eat=.5-.08*f.sig;S.got=.35;
-      m.events.push({k:'fx',n:'wave',x:f.x,y:f.y,r0:R,r:f.r,life:.3,col:'#bfe6c9',w:2.2,i:f.i});                      // gulp
-      m.events.push({k:'fx',n:'stars',x:f.x,y:f.y,num:5,col:'#9be86a',jit:f.r,i:f.i});
-      const h=Math.min(f.max*(.03+.015*f.sig),f.max-f.hp);
-      if(h>.05){f.hp+=h;m.events.push({k:'heal',x:f.x,y:f.y,dmg:h,i:f.i})}
-    }
-  },
-  touch:f=>FIGHTERS.roomba.dmg*(1+.12*f.sig),
-  dealt(f,v,dmg,m){m.knock(v,f)}};
 
 // ---------- art ----------
 // Machines, drawn like everything else here: a gold-ringed medallion with an ivory crest. What sets this pack apart is
@@ -759,43 +696,3 @@ LOOKS.chainsaw={
     if(rev>.08)for(let n=FX.due(f.i,'p5ce',1+6*rev,dt);n>0;n--)FX.smoke(ex,ey,1,'#6b6258',{lo:8,hi:26,life:.5,size:2.6,dir:S.an+Math.PI,spread:1});   // exhaust
   }};
 
-LOOKS.roomba={
-  crest(fg,bg){                                           // the robot from above: bumper, button, dust bin
-    g.fillStyle=fg;g.beginPath();g.arc(0,0,.62,0,P5_TAU);g.fill();
-    g.strokeStyle=bg;g.lineWidth=.06;g.lineCap='round';g.beginPath();g.arc(0,0,.49,Math.PI*1.12,Math.PI*1.88);g.stroke();
-    g.fillStyle=bg;g.beginPath();g.arc(0,.02,.2,0,P5_TAU);g.fill();g.fillRect(-.28,.36,.56,.07);
-    g.fillStyle='#7ddc5a';g.beginPath();g.arc(0,.02,.09,0,P5_TAU);g.fill();
-  },
-  under(f){                                               // the reach of the vacuum, and the air being drawn in
-    const R=f.s.rad||f.r+30,t=p5now();
-    g.strokeStyle='rgba(205,218,228,.3)';g.lineWidth=.9;g.setLineDash([3,5]);g.lineDashOffset=t*24;p5disc(f.x,f.y,R);g.stroke();g.setLineDash([]);g.lineDashOffset=0;
-    g.strokeStyle='rgba(205,218,228,.38)';g.lineWidth=1;g.lineCap='round';
-    for(let k=0;k<4;k++){
-      const u=1-((t*.9+k*.25)%1),a=k*1.571+t*1.3,r0=f.r+2+(R-f.r-2)*u;
-      g.beginPath();g.arc(f.x,f.y,r0,a,a+.55);g.stroke();
-    }
-    if(f.s.got>0)p5glow(f.x,f.y,f.r+12,'125,220,90',.5*Math.min(1,f.s.got/.35));
-  },
-  back(f){                                                // the bumper, on the side it is heading towards
-    const a=datan2(f.vy,f.vx),R=f.r+2.6;
-    g.lineCap='round';g.beginPath();g.arc(f.x,f.y,R,a-1.15,a+1.15);g.strokeStyle=P5.EDGE;g.lineWidth=5.6;g.stroke();
-    g.strokeStyle='#59626b';g.lineWidth=3.8;g.stroke();
-    g.strokeStyle='rgba(255,255,255,.3)';g.lineWidth=.8;g.beginPath();g.arc(f.x,f.y,R+1.2,a-1,a+1);g.stroke();
-    if(f.s.got>0)p5lite(f.x,f.y,f.r*2,'#7ddc5a',.5*Math.min(1,f.s.got/.35));
-  },
-  amb(f,e,m,dt){
-    const S=f.s,R=S.rad||f.r+30;
-    if(m.over||f.gone)return;
-    for(let n=FX.due(f.i,'p5va',8,dt);n>0;n--){           // dust off the floor, drawn into the vacuum
-      const a=p5rnd()*P5_TAU,d=R*(.65+p5rnd()*.35);
-      FX.seek(f.x+dcos(a)*d,f.y+dsin(a)*d,f.i,1,'#cfd8e0',0,0,{jit:1,life:.7,size:1});
-    }
-    if(!e.gone&&e.hp>0&&e.stunT<=0&&dhyp(e.x-f.x,e.y-f.y)<R+e.r*.5){   // the rival is in the suction: it streams towards the Roomba
-      const d=dhyp(f.x-e.x,f.y-e.y)||1,ux=(f.x-e.x)/d,uy=(f.y-e.y)/d;
-      for(let n=FX.due(f.i,'p5vr',9,dt);n>0;n--){
-        const off=(p5rnd()-.5)*e.r*1.6,x=e.x+ux*e.r*.8-uy*off,y=e.y+uy*e.r*.8+ux*off;
-        if(p5rnd()<.5)FX.seek(x,y,f.i,1,'#eef3f6',0,0,{jit:1,life:.6,size:1.1});else{const l=8+p5rnd()*12;FX.line(x,y,x+ux*l,y+uy*l,'#eef3f6',1,.18)}
-      }
-    }
-    if(S.got>0)for(let n=FX.due(f.i,'p5vg',12,dt);n>0;n--){const a=p5rnd()*P5_TAU;FX.stars(f.x+dcos(a)*f.r,f.y+dsin(a)*f.r,1,'#9be86a',{lo:4,hi:30,size:2.6,life:.4,grav:-30})}
-  }};

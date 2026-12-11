@@ -49,13 +49,6 @@
       if(!loose('arrow',hx-c*len,hy-s*len,an,head?len+4.5:len/.85,head?null:{upto:.85}))was(hx,hy,an,len,head);
     };
   }
-  if(typeof p2boomerang==='function'){                    // (x,y) is its elbow; its arms lie at rot and rot+1.9
-    const was=p2boomerang;
-    p2boomerang=function(x,y,rot,size){
-      const span=size*2.44,mid=rot+.95;
-      if(!loose('boomerang',x+Math.cos(mid)*span*.3,y+Math.sin(mid)*span*.3,mid-QUARTER,span,{mid:true}))was(x,y,rot,size);
-    };
-  }
   if(typeof p4axe==='function'){                          // Viking: (x,y) is the middle of the shaft, size is half its length
     const was=p4axe;
     p4axe=function(x,y,rot,size){if(!loose('axe',x,y,rot,size*2.5,{mid:true}))was(x,y,rot,size)};
@@ -231,16 +224,6 @@
     for(const s of [-1,1]){const a=f.aim+s*.55;loose('glove',f.x+C(a)*(f.r+4.5),f.y+S_(a)*(f.r+4.5),a,10.5,{flip:s<0,ball:f,lift:f.r*.4})}
   });
 
-  swap('bumper','under',was=>function(f,m){               // pinball posts: a gold base, a toothed ring and a cap in the fighter's colour
-    if(!ready('post','postcap'))return was.call(this,f,m);
-    for(const q of f.s.b){
-      const k=Math.min(1,q.age/.25),r=q.r*(.4+.6*k),lit=q.lit>0;
-      if(lit){p8glow(q.x,q.y,r+14,'255,220,240',.7);p8light(q.x,q.y,r+22,'#ff9ae6',.7)}
-      loose('post',q.x,q.y,0,(r+1)/1.06,{lift:1.6});
-      loose('postcap',q.x,q.y,0,(r+1)/1.06,{flat:true,tint:lit?'#ff9ae6':f.col||'#b5179e'});
-      if(q.life<1.5||q.hits>=3){g.strokeStyle='rgba(9,11,13,.7)';g.lineWidth=.8;g.beginPath();g.moveTo(q.x-r*.5,q.y-r*.3);g.lineTo(q.x,q.y+r*.1);g.lineTo(q.x+r*.4,q.y-r*.5);g.stroke()}   // worn out: it cracks, as before
-    }
-  });
   swap('glacier','under',was=>function(f,m){              // blocks of ice, cracking as they are hit
     if(!ready('ice'))return was.call(this,f,m);
     for(const q of f.s.ice){
@@ -328,11 +311,6 @@
       const a=-1.5708+k*TAU/max,w=Math.min(1.1,TAU/max*.42),m=Math.max(1,Math.round(2*w/.5));
       for(let j=0;j<m;j++)loose('plate',f.x,f.y,a-w+(j+.5)*2*w/m,R,{lift:3});
     }
-  });
-  swap('roomba','back',was=>function(f){                  // the bumper, on the side it is heading towards
-    if(!ready('bumper'))return was.call(this,f);
-    loose('bumper',f.x,f.y,Math.atan2(f.vy,f.vx),(f.r+2.6)/1.025,{lift:3});
-    if(f.s.got>0)p5lite(f.x,f.y,f.r*2,'#7ddc5a',.5*Math.min(1,f.s.got/.35));
   });
   swap('cat','back',was=>function(f){
     if(!ready('tail'))return was.call(this,f);

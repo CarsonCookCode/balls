@@ -11,17 +11,22 @@
 // daily reset (midnight UTC).
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), cp = require('child_process');
 const ROOT = path.join(__dirname, '..');
-const FILES = ['brawl-sim.js', 'brawl-pack2.js', 'brawl-pack3.js', 'brawl-pack4.js', 'brawl-pack5.js', 'brawl-pack6.js', 'brawl-pack7.js', 'brawl-pack8.js', 'brawl-boons.js', 'brawl-proof.js'];
+const FILES = ['brawl-sim.js', 'brawl-pack2.js', 'brawl-pack3.js', 'brawl-pack4.js', 'brawl-pack5.js', 'brawl-pack6.js', 'brawl-pack7.js', 'brawl-pack8.js', 'brawl-pack9.js', 'brawl-pack10.js', 'brawl-pack11.js', 'brawl-pack12.js', 'brawl-pack13.js', 'brawl-boons.js', 'brawl-proof.js'];
 const LINE = /const RULES='[0-9a-f]*';/;
+// A class pack may keep its drawing below a line that says `// ---------- art ----------`. Drawing never decides a fight
+// (tools/fx-smoke.js checks that), so only what stands above that line is fingerprinted and checked: a change to how a
+// class looks does not restart the ladder, and drawing code may use the browser's own maths.
+const ART_MARK = '// ---------- art ----------';
+const rules = s => { const c = s.indexOf(ART_MARK); return c > 0 ? s.slice(0, c) : s; };
 function fingerprint(read) {
   const h = crypto.createHash('sha256');
-  for (const f of FILES) h.update(f + '\n' + read(f).replace(/\r\n/g, '\n').replace(LINE, "const RULES='';") + '\n');
+  for (const f of FILES) h.update(f + '\n' + rules(read(f).replace(/\r\n/g, '\n')).replace(LINE, "const RULES='';") + '\n');
   return h.digest('hex').slice(0, 10);
 }
 const fromDisk = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const fromCommit = c => f => cp.execFileSync('git', ['show', c + ':' + f], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26, stdio: ['ignore', 'pipe', 'ignore'] });
 const written = read => { const m = /const RULES='([0-9a-f]*)';/.exec(read('brawl-proof.js')); return m ? m[1] : ''; };
-module.exports = { FILES, fingerprint, fromDisk, fromCommit, written };
+module.exports = { FILES, ART_MARK, rules, fingerprint, fromDisk, fromCommit, written };
 if (require.main === module) {
   const at = process.argv.indexOf('--at');
   if (at > 0) { console.log(written(fromCommit(process.argv[at + 1]))); process.exit(0); }
@@ -29,7 +34,7 @@ if (require.main === module) {
   if (process.argv.includes('--check')) {
     let bad = 0;
     for (const f of FILES) {
-      const code = fromDisk(f).replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');          // comments may name them
+      const code = rules(fromDisk(f)).replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');          // comments may name them
       const hits = code.match(/Math\.(sin|cos|tan|atan2|atan|asin|acos|hypot|pow|exp|log|log2|log10|cbrt|sinh|cosh|tanh)\b/g);
       if (hits) { bad++; console.log(f + ' uses ' + [...new Set(hits)].join(', ') + ': these can differ between devices'); }
       if (/\*\*/.test(code)) { bad++; console.log(f + ' uses ** (powers can differ between devices): use dpow'); }

@@ -5,10 +5,13 @@ From opengameart.org, licence checked 2026-11-26:
   150 Combat Sound Effects, compiled by untamedpixels (its LICENSES.txt names each source): https://opengameart.org/content/150-combat-sound-effects
   RPG Sound Pack, by artisticdude: https://opengameart.org/content/rpg-sound-pack
   80 CC0 RPG SFX, by rubberduck: https://opengameart.org/content/80-cc0-rpg-sfx
+  and, checked 2026-12-11 (all CC0):
+  Magic Spell SFX, by JaggedStone: https://opengameart.org/content/magic-spell-sfx
+  Electricity Sound Effects, by BMacZero: https://opengameart.org/content/electricity-sound-effects-0
+  Electricity Game Sound Pack, by faxcorp: https://opengameart.org/content/electricity-game-sound-pack
+  100 CC0 SFX #2, by rubberduck: https://opengameart.org/content/100-cc0-sfx-2
 
 From the Sonniss #GameAudioGDC bundle (sonniss.com/gameaudiogdc), used under its licence: some sounds inside brawl.mp3 only. They are licensed for use in this game and are not offered for reuse.
 
 From Kenney (www.kenney.nl):
 Packs used: Impact Sounds, RPG Audio, Interface Sounds, UI Audio, Digital Audio, Sci-fi Sounds, Casino Audio.
-
-The announcer in the daily videos (voice.mp3): the round calls from Kenney's Voiceover Pack: Fighter (www.kenney.nl, CC0), lowered and roughened. Built by tools/voice-build.js --pack kenney --style gritty.

@@ -18,6 +18,9 @@
 // (the game's own sound file plus sfx/units.mp3 for the new units: see tools/sfx-build.js --set units), shows under each
 // unit what the user said last time and what was changed (units-notes.js), and keeps this round's marks apart from the
 // first round's (localStorage "dk.units2", play-log entries `unitfb2`, same shape as before).
+// Round three (2026-12-11, after the user's second notes, on 18 units, mostly about sound; Anubis and the Portal Mage
+// were marked "leave out" and are gone): the units they wrote about are listed first, under "Changed this round",
+// each with their note and the answer; marks are kept apart again ("dk.units3", play-log entries `unitfb3`).
 // units.html?sheet=key,key&vs=blade&t=3,7,11&sig=0 draws still frames of each unit's fight instead (for checking art
 // with tools/shot.js; the page's title becomes "sheet ready"). ?all=1 lists every fighter, not only the new ones.
 (function(){
@@ -26,10 +29,12 @@
   const cv=$('cv'),ctx=cv.getContext('2d'),A=AW;
   const fx={floats:[],sparks:[],rings:[],bolts:[],live:true},floats=fx.floats,bolts=fx.bolts;
   const BASE=typeof BASE_ROSTER!=='undefined'?BASE_ROSTER:[];
-  const UNITS=Q.get('all')?ROSTER.slice():ROSTER.filter(k=>BASE.indexOf(k)<0);
+  const NOTED=k=>typeof UNIT_NOTES!=='undefined'&&!!UNIT_NOTES[k];
+  const NEW=ROSTER.filter(k=>BASE.indexOf(k)<0);
+  const UNITS=Q.get('all')?ROSTER.slice():NEW.filter(NOTED).concat(NEW.filter(k=>!NOTED(k)));     // the units changed this round come first
   let m=null,acc=0,last=0,slow=false,overFor=0,seed=(Date.now()%9000)+17,shake=0,index=0,wins=[0,0],counted=false;
   let store={fb:{},vs:'blade',up:false};
-  const STORE='dk.units2',LOGAS='unitfb2';
+  const STORE='dk.units3',LOGAS='unitfb3';
   try{const s=JSON.parse(localStorage.getItem(STORE)||'null');if(s&&typeof s==='object')store=Object.assign(store,s);if(!store.fb||typeof store.fb!=='object')store.fb={}}catch(err){}
   const keep=()=>{try{localStorage.setItem(STORE,JSON.stringify(store))}catch(err){}};
   if(!FIGHTERS[store.vs])store.vs='blade';
@@ -352,7 +357,9 @@
   try{if(typeof Net!=='undefined')Net.init()}catch(err){}
   fillVs();credits();
   const list=$('list');
+  const head=t=>{const h=document.createElement('h3');h.textContent=t;list.appendChild(h)},nChanged=UNITS.filter(NOTED).length;
   UNITS.forEach((k,i)=>{
+    if(nChanged&&!Q.get('all')){if(i===0)head('Changed this round ('+nChanged+')');else if(i===nChanged)head('Not changed ('+(UNITS.length-nChanged)+')')}
     const b=document.createElement('button');b.type='button';b.textContent=FIGHTERS[k].name;
     b.addEventListener('click',()=>{show(i);window.scrollTo({top:0,behavior:'smooth'})});
     list.appendChild(b);chips.push(b);

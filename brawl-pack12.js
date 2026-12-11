@@ -15,13 +15,13 @@
 // to the side as half the arm's length.
 FIGHTERS.assassin   ={name:'Assassin',   color:'#3d4a5c',hp:100,speed:210,spin:6.8,dmg:5.57,long:0,long3:0,cd:.5,arms:[{a:0,l:23}],desc:'Every hit leaves a dagger in its rival and each dagger makes the next hit worse, until a blow on the Assassin knocks them all out.',sig:['Deep cuts','Every dagger adds more, and one more of them stays in when the rest are knocked out'],sfx:{hit:'dagger'}};
 FIGHTERS.duelist    ={name:'Duelist',    color:'#4a90a4',hp:78,speed:175,spin:5.2,dmg:17.54,long:0,long3:0,cd:.4, arms:[{a:0,l:34}],desc:'Stands on guard as its rival closes, turns aside the first blow to meet its sword, and answers with a lunge.',sig:['Flourish','A harder riposte, ready sooner'],sfx:{hit:'slash'}};
-FIGHTERS.execut     ={name:'Executioner',color:'#7a2e2e',hp:100,speed:150,spin:3,  dmg:22.85,long:0,long3:0,cd:.65,arms:[{a:0,l:36,head:3.6,hs:[.56,.19,.86,.5]}],desc:'Slow and heavy. A rival under 40% of its health is condemned, and dies to the next chop.',sig:['Sharp edge','Condemns from a little higher'],sfx:{hit:'chop'}};
+FIGHTERS.execut     ={name:'Executioner',color:'#7a2e2e',hp:100,speed:150,spin:3,  dmg:22.85,long:0,long3:0,cd:.65,arms:[{a:0,l:36,head:3.6,hs:[.56,.19,.86,.5]}],desc:'Slow and heavy. A rival under 40% of its health is condemned, and dies to the next chop.',sig:['Sharp edge','Condemns from a little higher'],sfx:{hit:'heavy'}};
 FIGHTERS.jack       ={name:'Lumberjack', color:'#b5483a',hp:100,speed:165,spin:4,  dmg:8.42,long:0,long3:0,cd:.4, arms:[{a:0,l:30,head:3,hs:[.56,.19,.86,.5]}],desc:'Plants trees as it goes, then fells them across the arena onto its rival.',sig:['Timber','Trees grow faster and fall harder'],sfx:{hit:'chop'}};
 FIGHTERS.lasher     ={name:'Lasher',     color:'#a23b4b',hp:100,speed:170,spin:3.6,dmg:8.99,long:0,long3:0,cd:.5, arms:[],desc:'A long whip whose tip cracks hard enough to throw a rival across the arena.',sig:['Long lash','A longer whip and a harder crack'],sfx:{hit:'slap'}};
 FIGHTERS.blademaster={name:'Blademaster',color:'#c8ccdc',hp:100,speed:165,spin:0,  dmg:7.78,long:0,long3:0,cd:.5, arms:[],desc:'Four swords float round it. One after another they fly out to strike and come back.',sig:['Fifth sword','One more sword'],sfx:{hit:'slash',shot:'whoosh'}};
 FIGHTERS.starknight ={name:'Star Knight',color:'#2fa8e0',hp:100,speed:175,spin:5,  dmg:13.09,long:0,long3:0,cd:.35,arms:[{a:0,l:34}],desc:'A sword of light that turns shots back at whoever fired them, and a wave of force that throws rivals at the wall.',sig:['Mastery','Pushes more often and harder'],sfx:{hit:'saberhit'}};
 FIGHTERS.darklord   ={name:'Dark Lord',  color:'#453a5e',hp:100,speed:165,spin:4.4,dmg:11.88,long:0,long3:0,cd:.4, arms:[{a:0,l:32}],desc:'Seizes its rival from across the arena, holds it helpless, then hurls it at the wall.',sig:['Tighter grip','Holds longer and more often'],sfx:{hit:'saberhit'}};
-FIGHTERS.blueguy    ={name:'Blue Guy',   color:'#2f6bff',hp:120,speed:170,spin:0,  dmg:8.03,long:0,long3:0,cd:.5, arms:[],desc:'Winds up and charges headlong, fists flying: a hit is a flurry that sends its rival flying, a miss ends at the wall seeing stars.',sig:['Wild swings','Charges sooner and punches harder'],sfx:{hit:'punch'}};
+FIGHTERS.blueguy    ={name:'Blue Guy',   color:'#2f6bff',hp:120,speed:170,spin:0,  dmg:8.03,long:0,long3:0,cd:.5, arms:[],desc:'Winds up and charges headlong, fists flying: a hit is a flurry that sends its rival flying, a miss ends at the wall seeing stars.',sig:['Wild swings','Charges sooner and punches harder'],sfx:{hit:'slap'}};
 FIGHTERS.fatman     ={name:'Fat Man',    color:'#e6a15c',hp:115,speed:125,spin:0,  dmg:8.7,long:0,long3:0,cd:.5, arms:[],desc:'Huge and heavy. Whatever runs into his belly bounces off hurt, and every pie he eats makes him bigger.',sig:['Second helping','More health, and a harder bounce'],sfx:{hit:'thump'}};
 ROSTER.push('assassin','duelist','execut','jack','lasher','blademaster','starknight','darklord','blueguy','fatman');
 
@@ -634,7 +634,7 @@ BEHAVE.blueguy={
     if(S.ph===0){
       const a=datan2(f.vy,f.vx)+dsin(m.t*4.3+f.i*2)*.035;      // it swaggers: its path weaves a little as it roams
       f.vx=dcos(a)*f.speed;f.vy=dsin(a)*f.speed;
-      if((S.t-=DT)<=0&&there){S.ph=1;S.pt=.42;p12snd(m,f,'rise',.45,1.6)}
+      if((S.t-=DT)<=0&&there){S.ph=1;S.pt=.42;p12snd(m,f,'swish',.9,.7)}
     }else if(S.ph===1){
       const d=gap(e,f)||1;
       S.dx=(e.x-f.x)/d;S.dy=(e.y-f.y)/d;
@@ -642,7 +642,7 @@ BEHAVE.blueguy={
       if((S.pt-=DT)<=0){
         const lead=Math.min(.35,d/460)*.3,tx=e.x+(e.vx+e.kx)*lead-f.x,ty=e.y+(e.vy+e.ky)*lead-f.y,td=dhyp(tx,ty)||1;
         S.dx=tx/td;S.dy=ty/td;f.vx=S.dx*f.speed;f.vy=S.dy*f.speed;                 // and goes (it is all but standing still as it turns)
-        S.ph=2;S.pt=1.1;p12snd(m,f,'whoosh',.8,.8);
+        S.ph=2;S.pt=1.1;p12snd(m,f,'grunt',.9,1);
       }
     }else if(S.ph===2){
       if(there)p12steer(f,e.x,e.y,.45);
@@ -688,7 +688,7 @@ BEHAVE.blueguy={
     m.events.push({k:'fx',n:'shards',x,y,num:9,col:'#9a968c',dir:datan2(ny,nx),spread:2.2,lo:60,hi:200,i:f.i});
     m.events.push({k:'fx',n:'flash',x,y,r:18,i:f.i});
     m.events.push({k:'fx',n:'shake',r:3.5});
-    p12snd(m,f,'slam',1,1);
+    p12snd(m,f,'bonk',1,1);p12snd(m,f,'ooh',.8,1);
   },
   guard:f=>f.s.ph===4?1.5:f.s.ph===2||f.s.ph===3?.7:1,   // dazed it is hurt half as much again; running in and punching it hardly feels a blow
   touch:f=>f.s.ph===0?FIGHTERS.blueguy.dmg*.35:0};

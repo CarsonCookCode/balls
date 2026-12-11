@@ -9,11 +9,13 @@
 // Round 2 (the owner's review of the first page): the Marine is the Grenadier, the Admiral is the Galleon, the Marshal
 // is gone, the Robot has rocket fists, the Ace no longer leaves the arena, and every class says what it sounds like
 // (sfx on its row, and {k:'snd'} events at the moments of its mechanic, which only the review page reads).
+// Round 3 (the review with sound): the Soldier's rifle reports once for every round, and the Captain heals on its
+// ground, shows each thing the ground gives it on itself, and has a standard of real cloth and a fence of posts and rope.
 FIGHTERS.slapper  ={name:'Slapper',  color:'#f08a6b',hp:100,speed:185,spin:5.2,  dmg:14.29,long:0,long3:0,cd:.4, arms:[{a:0,l:24,head:7.5,hs:[.4,0,.82,0]}],desc:'One open hand. Its slap sends the rival flying, and the wall they hit is what hurts.',sig:['Backhand','A harder slap and a harder slam'],sfx:{hit:'slap'}};
 FIGHTERS.grenadier={name:'Grenadier',color:'#4a6b3a',hp:100,speed:165,spin:0,    dmg:20.4,long:0,long3:0,cd:1.9,arms:[],desc:'Lobs grenades from a launcher. They bounce and roll about the floor before they blow.',sig:['Frag','A bigger, harder blast'],sfx:{hit:'',shot:'launch'}};
 FIGHTERS.soldier  ={name:'Soldier',  color:'#5d6d7e',hp:100,speed:165,spin:.0001,dmg:9.29,long:0,long3:0,cd:.8, arms:[{a:0,l:33}],desc:'Empties its magazine in bursts, then fixes its bayonet, levels it and charges.',sig:['Veteran','Harder charges; a fourth shot'],sfx:{hit:'punch',shot:'rifle'}};
 FIGHTERS.centurion={name:'Centurion',color:'#b8443a',hp:100,speed:170,spin:4.6,  dmg:13.42,long:0,long3:0,cd:.35,arms:[{a:0,l:24}],desc:'Throws heavy javelins that stick in its rival and slow it down, then closes in with a short sword.',sig:['Triarius','One more javelin; they stay in longer and come back sooner'],sfx:{hit:'slash',shot:'whoosh'}};
-FIGHTERS.captain  ={name:'Captain',  color:'#3a7bd5',hp:100,speed:170,spin:4.5,  dmg:21.25,long:0,long3:0,cd:.42,arms:[{a:0,l:28}],desc:'Plants its standard and ropes off the ground round it. On that ground its sword is half as long again, hits far harder, and blows glance off it.',sig:['Colours','More ground, a stronger rally; plants again sooner'],sfx:{hit:'slash'}};
+FIGHTERS.captain  ={name:'Captain',  color:'#3a7bd5',hp:72,speed:170,spin:4.5,  dmg:20.59,long:0,long3:0,cd:.42,arms:[{a:0,l:28}],desc:'Plants its standard and fences off the ground round it. On that ground it heals, its sword grows and hits far harder, and it raises a shield.',sig:['Colours','More ground, a stronger rally and faster healing; plants again sooner'],sfx:{hit:'slash'}};
 FIGHTERS.general  ={name:'General',  color:'#7a6a3a',hp:100,speed:155,spin:0,    dmg:27,long:0,long3:0,cd:3.6,arms:[],desc:'Sounds the horn and its soldiers come at the rival in a line, a column, a wedge, a pincer or a skirmish, never the same twice running.',sig:['Reserves','One more soldier in each formation'],sfx:{hit:'slash'}};
 FIGHTERS.galleon  ={name:'Galleon',  color:'#20506b',hp:100,speed:160,spin:0,    dmg:23.14,long:0,long3:0,cd:2.2,arms:[],desc:'A ship of the line. It comes broadside-on to its rival and fires every cannon down both flanks: ahead of it and astern are safe.',sig:['Gun deck','One more cannon on each side'],sfx:{hit:'heavy'}};
 FIGHTERS.ace      ={name:'Ace',      color:'#d9a441',hp:100,speed:205,spin:0,    dmg:16.66,long:0,long3:0,cd:.4, arms:[],desc:'A fighter plane. It never stops flying: it banks round the floor, lines its rival up and strafes it, then pulls away and comes round again.',sig:['Ace of aces','Longer bursts, and sooner'],sfx:{hit:'tick'}};
@@ -23,6 +25,7 @@ ROSTER.push('slapper','grenadier','soldier','centurion','captain','general','gal
 const p13clamp=(v,r)=>Math.min(AW-r,Math.max(r,v));
 const P13_RIFLE=.72;                                       // the Soldier's rifle is this share of its arm; the rest is the bayonet
 const P13_FIST=9;                                          // how big the Robot's fist is, for what it hits
+const P13_HEAL=4;                                          // the health the Captain regains each second on its own ground (one more for each level of its upgrade)
 // an angle brought into -PI..PI (the turn from one heading to another)
 function p13wrap(d){d=d%6.283185307179586;return d>D_PI?d-6.283185307179586:d<-D_PI?d+6.283185307179586:d}
 const p13turn=(d,lim)=>d>lim?lim:d<-lim?-lim:d;            // a turn, no faster than lim
@@ -112,7 +115,7 @@ BEHAVE.grenadier={
   }};
 
 // Soldier: one drill, always in the same order. (0) It fires its magazine: three bursts, each only when the rifle has
-// swung round onto the rival. (1) The magazine is empty: it slows almost to a halt and fixes its bayonet, which slides
+// swung round onto the rival; the rounds of a burst leave six steps (0.1 s) apart, each with its own report. (1) The magazine is empty: it slows almost to a halt and fixes its bayonet, which slides
 // out along the barrel to the arm's full reach (S.out). (2) It levels the point at the rival and draws the rifle back
 // (S.pull), standing. (3) It runs straight at the rival, point first, turning only a little; the run ends when the
 // bayonet goes home, when it meets a wall, or after a second. (4) It pulls up, unfixes and reloads. The bare muzzle is
@@ -141,9 +144,7 @@ BEHAVE.soldier={
         S.gap-=DT;
         if(S.gap<=0){
           S.gap=.09;S.left--;
-          m.shoot(f,D.dmg*.45);
-          // one report for the burst, not one for every round
-          if(S.left<S.n-1){const ev=m.events[m.events.length-1];if(ev&&ev.k==='shot'&&ev.i===f.i)m.events.pop()}
+          m.shoot(f,D.dmg*.45);                                // (which also says {k:'shot'}: the report, one for every round)
           // the round leaves by the muzzle, along the barrel (unless the rival is inside the rifle's reach, where the
           // barrel is resting against it: then it is fired from the hip, as m.shoot has it)
           const q=m.bullets[m.bullets.length-1];
@@ -241,35 +242,44 @@ BEHAVE.centurion={
     }
   }};
 
-// Captain: where the standard stands is where it fights. The ground round the pole (S.R) is roped off. It holds that
-// ground for a few seconds at a time, then sallies out at its rival and comes back to its colours. On that ground it
-// is rallied (S.k comes up to 1 in a quarter of a second and falls away as fast): its sword grows nearly half as long
-// again and three fifths stronger, and blows land an eighth lighter. (A second blade was tried for the rally: two long
-// blades fence everything off, its fights ran long and its damage dial had to be halved.) A rival that runs into the
-// pole knocks the standard down, and until a new one is planted the Captain is an ordinary swordsman wandering the
-// floor.
+// Captain: where the standard stands is where it fights. The ground round the pole (S.R) is fenced off with posts and
+// rope. It holds that ground for a few seconds at a time, then sallies out at its rival and comes back to its colours.
+// On that ground, and only there, three things are true, each with its own sign on the Captain:
+//   it heals (so much a second: the numbers rise from it twice a second, and stop the step it leaves);
+//   its sword is nearly half as long again and three fifths stronger (S.k brings that in over a quarter of a second,
+//   and the blade is drawn gilded by as much);
+//   it carries a shield, turned towards its rival (S.sh, which only turns so fast): a blow from that side lands a
+//   quarter lighter and rings on the shield; one from behind it lands whole.
+// (A second blade was tried for the rally: two long blades fence everything off, its fights ran long and its damage
+// dial had to be halved.) A rival that runs into the pole knocks the standard down, and until a new one is planted the
+// Captain is an ordinary swordsman wandering the floor. What it pays for the healing and the shield is its health: 72
+// where the others have 100 (with full health its fights ran to 30 seconds and its sword had to be blunted by a third),
+// so off its ground it hits as before and falls sooner.
+// For the drawing only: S.w is the wind in the cloth (it picks up when the Captain steps on and dies away slowly), and
+// each standard carries ph, how far its ripple has run, so the ripple never jumps when the wind changes.
 BEHAVE.captain={
   init(f){
     const S=f.s;
-    S.b=null;S.fall=null;S.t=1.5;S.in=0;S.k=0;S.word=-9;S.R=68+8*f.sig;S.hold=0;S.sally=0;S.l=[];S.d=[];
+    S.b=null;S.fall=null;S.t=1.5;S.in=0;S.k=0;S.w=0;S.word=-9;S.snap=-9;S.R=64+6*f.sig;S.hold=0;S.sally=0;S.l=[];S.d=[];
+    S.sh=datan2(f.vy,f.vx);S.clang=-9;S.heal=0;S.ht=0;S.away=9;S.was=9;
     for(const a of f.arms){S.l.push(a.l);S.d.push(a.dmg)}
   },
   tick(f,e,m,rage){
     const S=f.s;
-    if(S.fall){S.fall.t-=DT;if(S.fall.t<=0)S.fall=null}
+    if(S.fall){S.fall.t-=DT;S.fall.ph+=DT*2.2;if(S.fall.t<=0)S.fall=null}
     if(!S.b){
       S.t-=DT;
-      // planted where it stands, once it stands where there is room for the pole and its ground
-      if(S.t<=0&&f.x>52&&f.x<AW-52&&f.y>62&&f.y<AW-46){
-        S.b={x:f.x,y:f.y,age:0,wind:f.x>AW*.6?-1:1};
+      // planted where it stands, once it stands where the whole fence will fit on the floor
+      if(S.t<=0&&f.x>S.R*.95+5&&f.x<AW-S.R*.95-5&&f.y>S.R+11&&f.y<AW-S.R-4){
+        S.b={x:f.x,y:f.y,age:0,wind:f.x>AW*.5?-1:1,ph:0};
         m.events.push({k:'snd',n:'wood',x:f.x,y:f.y,i:f.i,v:1,r:.8});
         m.events.push({k:'fx',n:'shards',x:f.x,y:f.y,num:5,col:'#8f8a80',lo:30,hi:100,i:f.i});
       }
     }else{
       const B=S.b;
-      B.age+=DT;
+      B.age+=DT;B.ph+=DT*(2.2+11*S.w);
       if(B.age>.6&&!e.gone&&dhyp(e.x-B.x,e.y-B.y)<e.r+4){
-        S.fall={x:B.x,y:B.y,t:.95,way:e.x>=B.x?-1:1,wind:B.wind};S.b=null;S.t=4-.6*f.sig;
+        S.fall={x:B.x,y:B.y,t:.95,way:e.x>=B.x?-1:1,wind:B.wind,ph:B.ph,w:S.w};S.b=null;S.t=4-.6*f.sig;
         m.events.push({k:'text',x:B.x,y:B.y-30,txt:'Banner down',col:'#ffd9d2',i:e.i});
         m.events.push({k:'fx',n:'shards',x:B.x,y:B.y,num:6,col:'#8a6a44',lo:40,hi:130,i:f.i});
         m.events.push({k:'snd',n:'timber',x:B.x,y:B.y,i:f.i,v:.8,r:1.3});
@@ -296,16 +306,38 @@ BEHAVE.captain={
         f.vx=dcos(h)*f.speed;f.vy=dsin(h)*f.speed;
       }
     }else S.sally=0;
-    if(inR&&!S.in&&m.t-S.word>2.5){
-      S.word=m.t;p13snd(m,f,'horn',.9);
-      m.events.push({k:'text',x:f.x,y:f.y-f.r,txt:'Rallied',col:'#d6e6ff',i:f.i});
+    S.away=inR?0:S.away+DT;
+    if(inR&&!S.in&&S.was>.5){                             // it steps onto its ground (not just back over the rope it brushed): the cloth cracks out, and (not too often) the horn
+      if(m.t-S.snap>1){S.snap=m.t;p13snd(m,f,'flagsnap',.9)}
+      if(m.t-S.word>2.5){
+        S.word=m.t;p13snd(m,f,'horn',.9);
+        m.events.push({k:'text',x:f.x,y:f.y-f.r,txt:'Rallied',col:'#d6e6ff',big:true,i:f.i});
+      }
     }
-    S.in=inR?1:0;
+    // it heals there: the health comes every step, the number that says so twice a second
+    if(inR&&f.hp>0&&f.hp<f.max){const h=Math.min(f.max-f.hp,(P13_HEAL+f.sig)*DT);f.hp+=h;S.heal+=h}
+    if(S.ht>0)S.ht-=DT;
+    if(inR&&S.heal>=1&&S.ht<=0){m.events.push({k:'heal',x:f.x,y:f.y,dmg:S.heal,i:f.i});S.heal=0;S.ht=.5}
+    if(!inR)S.heal=0;                                     // (no number once it has left)
+    S.in=inR?1:0;S.was=S.away;
     S.k=Math.max(0,Math.min(1,S.k+(inR?DT/.26:-DT/.2)));
+    S.w=Math.max(0,Math.min(1,S.w+(inR?DT/.4:-DT/.9)));
+    if(!e.gone)S.sh+=p13turn(p13wrap(f.aim-S.sh)*10*DT,6*DT);      // the shield comes round to face its rival
     const u=p13ease(S.k);
     for(let k=0;k<f.arms.length&&k<S.l.length;k++){const a=f.arms[k];if(a.extra)continue;a.l=S.l[k]*(1+.45*u);a.dmg=S.d[k]*(1+(.6+.15*f.sig)*u)}
   },
-  guard(f){return f.s.in?.88-.05*f.sig:1}};
+  guard(f,src,dmg,m){
+    const S=f.s;
+    if(!S.in||!src||src===f)return 1;
+    if(Math.abs(p13wrap(datan2(src.y-f.y,src.x-f.x)-S.sh))>1.3)return 1;      // round the side of the shield
+    if(m.t-S.clang>.4){
+      S.clang=m.t;
+      const sx=f.x+dcos(S.sh)*(f.r+3),sy=f.y+dsin(S.sh)*(f.r+3);
+      m.events.push({k:'fx',n:'sparks',x:sx,y:sy,num:5,col:'#ecc27a',dir:S.sh,spread:1.8,lo:60,hi:170,i:f.i});
+      m.events.push({k:'snd',n:'clang',x:sx,y:sy,i:f.i,v:.45,r:1.15});
+    }
+    return .8-.05*f.sig;
+  }};
 
 // General: it does not fight. Every few seconds it sounds the horn and a formation steps in through a wall (never the
 // wall its rival is nearest, never the same wall or the same formation twice running), dresses for a second and comes
@@ -606,9 +638,9 @@ function p13setup(){
   if(p13ready)return true;
   if(typeof ART==='undefined'||!ART||!ART.ok)return false;
   p13ready=true;
-  if(ART.HELD){ART.HELD.centurion='sword1';ART.HELD.captain='sword1'}
+  if(ART.HELD)ART.HELD.centurion='sword1';
   if(ART.use){ART.use('slapper',['glove']);ART.use('grenadier',['gun2']);ART.use('soldier',['rifle','knife']);ART.use('centurion',['arrow','stick','sword1']);
-    ART.use('captain',['sword1']);ART.use('general',['spear'])}
+    ART.use('captain',['sword1','shield']);ART.use('general',['spear'])}
   return true;
 }
 if(typeof window!=='undefined'&&window&&typeof window.addEventListener==='function')window.addEventListener('load',p13setup);
@@ -813,103 +845,268 @@ LOOKS.centurion={
     g.restore();
   }};
 
-// Captain: the standard and its ground. (Its sword is drawn by the game, at whatever length the rally has it.)
-// The standard is a wooden pole planted in the floor (it stands up the screen, like everything that stands), a gilt
-// point on top, and a cloth in the Captain's colour with a pale cross. The cloth is a row of strips: each takes the
-// light or the shade as the ripple runs along it. Left alone it hangs and stirs; when the Captain is rallied (snap, 0
-// to 1) it stands straight out and cracks. o: lean (0 standing, 1 down) and way (to which side it falls), wind (which
-// way the cloth flies), up (seconds since it was planted: it is raised, then unfurls), shadow (also on the floor).
+// Captain: the standard, its fenced ground, and the three things the ground gives it, each drawn on the Captain itself:
+// a longer sword that turns to gold, a shield on the side its rival is on, and (from the page) the green numbers of its
+// healing. The game is seen from above, but a thing that stands is drawn standing: a point h above the floor is drawn
+// P13_UP*h up the screen, and throws its shadow P13_SH*h away from the lamp. Nothing here has an outline: like the
+// model pictures, a thing is told from the floor by its lit side, its shaded side and its shadow.
+const P13_UP=.9,P13_SH=.58,P13_POLE=54;
+const P13_RGB={};
+function p13rgb(hex){let c=P13_RGB[hex];if(!c){const n=parseInt(String(hex).slice(1),16)||0;c=P13_RGB[hex]=[(n>>16)&255,(n>>8)&255,n&255]}return c}
+// a colour ([r,g,b]) with k of the lamp on it: under 1 it darkens (and cools a little), over 1 it pales
+function p13tone(c,k){
+  let r,gr,b;
+  if(k<=1){r=c[0]*k*(.88+.12*k);gr=c[1]*k*(.93+.07*k);b=c[2]*k}
+  else{const q=Math.min(1,(k-1)*.85);r=c[0]+(255-c[0])*q;gr=c[1]+(255-c[1])*q;b=c[2]+(255-c[2])*q}
+  return 'rgb('+(r|0)+','+(gr|0)+','+(b|0)+')';
+}
+// a polygon added to the current path, always wound the same way (so that shapes which overlap fill as one shadow)
+function p13wind(P){
+  let a=0;for(let k=0;k<P.length;k++){const p=P[k],q=P[(k+1)%P.length];a+=p[0]*q[1]-q[0]*p[1]}
+  if(a<0)P=P.slice().reverse();
+  g.moveTo(P[0][0],P[0][1]);for(let k=1;k<P.length;k++)g.lineTo(P[k][0],P[k][1]);g.closePath();
+}
+// a round wooden rod from (x1,y1) to (x2,y2) on the screen, w1 and w2 its half-widths: c = its colour on the lamp's
+// side, in the middle and on the far side
+function p13rod(x1,y1,x2,y2,w1,w2,c){
+  const s=(-(y2-y1)*P13_LX+(x2-x1)*P13_LY)>=0?1:-1;
+  p13quad(x1,y1,x2,y2,w1,w2,-1,1);g.fillStyle=c[1];g.fill();
+  p13quad(x1,y1,x2,y2,w1,w2,s*.12,s*.8);g.fillStyle=c[0];g.fill();
+  p13quad(x1,y1,x2,y2,w1,w2,-s*.3,-s);g.fillStyle=c[2];g.fill();
+}
+const P13_WOOD=['#c79b62','#99703f','#5a3d23'],P13_GILT=['#f7de8e','#dcb04a','#a87a26'],P13_CORD=['#e3cc9c','#b9965f','#77603a'];
+// The standard: a wooden pole planted in a stone socket, a gilt point, and a cloth in the Captain's colour with a pale
+// cross. The cloth is worked out as cloth: six lines of short links of fixed length run from the pole to its free edge
+// (its top edge, its bottom edge and four between), each link turned from the one before by the ripple (which runs
+// from the pole outwards, bigger towards the free edge, o.ph far along, a little later lower down so the folds lie
+// aslant) and tipped down by its own weight: hardly at all in a stiff breeze, in a deepening curve when the air is
+// light. Each patch between four links is lit by the way it really faces: the lamp is beyond the cloth, so a patch
+// turned to let the light through is bright and one turned edge-on to it is dark. o: w (the wind, 0 a light air to
+// 1 a stiff breeze), ph, wind (which way it flies), up (seconds since it was planted: it is raised, then unfurls),
+// lean (0 standing to 1 down) and way (to which side it falls), shadow (draw what is on the floor too: its shadow and
+// the socket).
+const P13_TONES={};
+function p13cloth(key,c,k){                                // p13tone, in sixty-fourths, each made once
+  const T=P13_TONES[key]||(P13_TONES[key]=[]),q=k<0?0:k>1.6?102:Math.round(k*64);
+  return T[q]||(T[q]=p13tone(c,q/64));
+}
 function p13banner(x,y,col,o){
-  const t=p13now(),a=o.lean*o.way*1.45,ux=Math.sin(a),uy=-Math.cos(a),vx=Math.cos(a)*o.wind,vy=Math.sin(a)*o.wind,al=g.globalAlpha,sn=o.snap;
-  const H=50*(.3+.7*p13ease(o.up/.25)),fur=p13ease((o.up-.12)/.45)*(1-o.lean*.3),N=10,Lc=36*fur*(.66+.34*sn),sp=3+9*sn,amp=1+2.9*sn;
-  const at=(h,s)=>[x+ux*h+vx*s,y+uy*h+vy*s];
-  const top=[],bot=[];
-  for(let j=0;j<=N;j++){
-    const u=j/N,w=Math.sin(t*sp-j*.95)*amp*u,dr=(1-sn)*u*(.4+.6*u)*17*(1-o.lean);       // the ripple, and how far the cloth hangs when the wind is light
-    top.push([H*.97+w-dr,u*Lc]);bot.push([H*.5+w*.85-dr*1.35,u*Lc*(.93+.07*sn)]);
+  const al=g.globalAlpha,lean=o.lean,a=lean*o.way*1.5,sa=Math.sin(a),ca=Math.cos(a),wd=o.wind,W=o.w*(1-lean),ph=o.ph;
+  const H=P13_POLE*(.25+.75*p13ease(o.up/.3)),fur=p13ease((o.up-.15)/.5),N=32,M=5,hc=20,Lc=37*fur,ds=Lc/N,kap=.5-.17*W,lag=1.7*(1-W)+.5*W,turn=p13ease((lean-.55)/.45)*1.5708;
+  const G=[],dip=[];
+  for(let i=0;i<=M;i++){
+    const v=i/M,h0=H-1.4-v*hc,P=[],D=[];
+    let X=x+sa*h0,Y=y,Z=ca*h0;
+    P.push([X,Y,Z]);
+    for(let j=0;j<N;j++){
+      const u=(j+.5)/N,s=u*Lc,A=(.3+.34*u)*(1-W)+(.16+.7*Math.pow(u,1.1))*W,p1=kap*s-ph-v*lag;
+      const rip=A*Math.sin(p1)+A*.3*Math.sin(kap*1.9*s-ph*1.63+1.3-v*lag*.6);
+      const droop=Math.min(1.5,(1.28+.09*Math.sin(ph*.45))*Math.pow(u,1.3)*(1-W)+(.05+.1*u+.05*u*Math.sin(ph*.6+2*u))*W+lean*1.1);
+      const th=rip*(1-.6*lean)+turn,dz=Math.sin(droop)*ds;
+      let run=Math.cos(droop)*ds;
+      if(Z-dz<.25){const fall=Math.max(0,Z-.25);run=Math.sqrt(Math.max(0,ds*ds-fall*fall))*.85;Z=.25}else Z-=dz;      // a link that reaches the floor lies on it
+      X+=Math.cos(th)*wd*run;Y+=Math.sin(th)*run;
+      P.push([X,Y,Z]);D.push(.085*Math.min(1,A/.5)*Math.cos(p1));
+    }
+    G.push(P);dip.push(D);
   }
-  const edge=fn=>{                                         // its outline: along the top, the notch of the swallowtail, back along the bottom
-    g.beginPath();
-    for(let j=0;j<=N;j++){const p=fn(top[j][0],top[j][1]);if(j)g.lineTo(p[0],p[1]);else g.moveTo(p[0],p[1])}
-    let p=fn((top[N][0]+bot[N][0])/2,top[N][1]*.82);g.lineTo(p[0],p[1]);
-    for(let j=N;j>=0;j--){p=fn(bot[j][0],bot[j][1]);g.lineTo(p[0],p[1])}
-    g.closePath();
-  };
-  // a point of the cloth: j along it (0 at the pole, N at the fly), v down it (0 top, 1 bottom)
-  const cp=(j,v)=>{const i=Math.min(N-1,Math.floor(j)),q=j-i,A=top[i],B=top[i+1],C=bot[i],D=bot[i+1];return at((A[0]+(B[0]-A[0])*q)*(1-v)+(C[0]+(D[0]-C[0])*q)*v,(A[1]+(B[1]-A[1])*q)*(1-v)+(C[1]+(D[1]-C[1])*q)*v)};
-  if(o.shadow){                                            // on the floor, thrown away from the lamp; it shortens as the pole comes down
-    const k=.6*(1-o.lean*.8),fl=(h,s)=>[x+P13_KX*h*k+vx*s*.92+ux*h*o.lean*.8,y+P13_KY*h*k+vy*s*.92+uy*h*o.lean*.8];
-    g.globalAlpha=al*.42;g.fillStyle='#000000';g.strokeStyle='#000000';
-    const p0=fl(0,0),p1=fl(H,0);g.lineWidth=2.2;g.lineCap='butt';g.beginPath();g.moveTo(p0[0],p0[1]);g.lineTo(p1[0],p1[1]);g.stroke();
-    if(fur>.02){edge(fl);g.fill()}
-    g.globalAlpha=al;
-    // the hole it stands in, and the chips round it
-    g.fillStyle='#0b0d10';g.beginPath();g.ellipse(x,y+.3,3.1,1.7,0,0,P13_TAU);g.fill();
-    g.fillStyle='#8f8a80';for(let k2=0;k2<4;k2++){const ca=k2*1.9+.6,cx=x+Math.cos(ca)*4.6,cy=y+.4+Math.sin(ca)*2.3;g.beginPath();g.rect(cx-.8,cy-.6,1.7,1.2);g.fill()}
+  const scr=p=>[p[0],p[1]-p[2]*P13_UP],fl=p=>[p[0]+P13_KX*p[2]*P13_SH,p[1]+P13_KY*p[2]*P13_SH];
+  if(o.shadow){
+    g.globalAlpha=al*.4;g.fillStyle='#000000';g.beginPath();
+    const s0=fl([x,y,0]),s1=fl([x+sa*(H+5),y,ca*(H+5)]),dx=s1[0]-s0[0],dy=s1[1]-s0[1],d=Math.hypot(dx,dy)||1,px=-dy/d,py=dx/d;
+    p13wind([[s0[0]+px*1.5,s0[1]+py*1.5],[s1[0]+px*.3,s1[1]+py*.3],[s1[0]-px*.3,s1[1]-py*.3],[s0[0]-px*1.5,s0[1]-py*1.5]]);
+    if(fur>.02){const P=[];for(let j=0;j<=N;j++)P.push(fl(G[0][j]));for(let j=N;j>=0;j--)P.push(fl(G[M][j]));p13wind(P)}
+    g.fill();g.globalAlpha=al;
+    // the stone socket it is planted in
+    g.fillStyle='#4c4a46';g.beginPath();g.ellipse(x+.6,y+.7,5.2,3,0,0,P13_TAU);g.fill();
+    g.fillStyle='#8d8a82';g.beginPath();g.ellipse(x,y,5,2.8,0,0,P13_TAU);g.fill();
+    g.fillStyle='#b6b2a8';g.beginPath();g.ellipse(x-.55,y-.45,4.1,2.1,0,0,P13_TAU);g.fill();
+    g.fillStyle='#17191c';g.beginPath();g.ellipse(x,y,2.4,1.3,0,0,P13_TAU);g.fill();
   }
-  // the pole, and its point
-  const P0=at(0,0),P1=at(H,0),P2=at(H+4.6,0),P3=at(H+1.2,1.5),P4=at(H+1.2,-1.5);
-  p13bar(P0[0],P0[1],P1[0],P1[1],1.35,1.15,'#8a623c');
-  p13poly([P2,P3,at(H-.6,0),P4]);g.fillStyle='#e0b94e';g.fill();g.strokeStyle='#0b0d10';g.lineWidth=.5;g.lineJoin='miter';g.stroke();
-  if(fur<=.02){g.globalAlpha=al;return}
-  // the cloth
-  edge(at);g.fillStyle=col;g.fill();
-  g.save();edge(at);g.clip();
-  g.fillStyle='#f3ead6';                                   // the cross: a bar along it and a bar down it, a third of the way out
-  g.beginPath();for(let j=0;j<=N;j++){const p=cp(j,.4);if(j)g.lineTo(p[0],p[1]);else g.moveTo(p[0],p[1])}for(let j=N;j>=0;j--){const p=cp(j,.6);g.lineTo(p[0],p[1])}g.closePath();g.fill();
-  p13poly([cp(2.7,0),cp(4.1,0),cp(4.1,1),cp(2.7,1)]);g.fill();
-  for(let j=0;j<N;j++){                                    // the folds: each strip lit or shaded by which way it is turned
-    const fold=Math.cos(t*sp-(j+.5)*.95)*(.35+.65*j/N);
-    if(fold>-.12&&fold<.3)continue;
-    g.fillStyle=fold>=.3?'rgba(255,255,255,.2)':fold<-.5?'rgba(0,0,0,.36)':'rgba(0,0,0,.2)';
-    p13poly([cp(j,-.2),cp(j+1,-.2),cp(j+1,1.2),cp(j,1.2)]);g.fill();
+  // the cloth, patch by patch: from the pole outwards, and down each band
+  if(fur>.02){
+    const C=p13rgb(col),IV=[243,234,214],ext=al<.999?0:.3,Q=G.map(P=>P.map(scr)),j0=Math.round(N*.25),j1=Math.round(N*.41);
+    for(let j=0;j<N;j++)for(let i=0;i<M;i++){
+      const a0=G[i][j],a1=G[i][j+1],b0=G[i+1][j],b1=G[i+1][j+1];
+      // which way the patch faces (across its two diagonals), turned to the viewer, and the lamp on it
+      const ux=b1[0]-a0[0],uy=b1[1]-a0[1],uz=b1[2]-a0[2],vx=b0[0]-a1[0],vy=b0[1]-a1[1],vz=b0[2]-a1[2];
+      let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const nl=Math.hypot(nx,ny,nz)||1;
+      if(ny*.67+nz*.74<0){nx=-nx;ny=-ny;nz=-nz}
+      const b=(-.5015*nx-.602*ny+.622*nz)/nl,L=Math.max(.4,(.93+1.55*(.95*Math.max(0,b)+.98*Math.max(0,-b)-.585-dip[i][j]))*(1-.02*i)),iv=i===2||(j>=j0&&j<j1);
+      const T0=Q[i][j],B0=Q[i+1][j];let T1=Q[i][j+1],B1=Q[i+1][j+1],B0e=B0;
+      if(ext){
+        if(j<N-1){const dx=T1[0]-T0[0],dy=T1[1]-T0[1],d=Math.hypot(dx,dy)||1,ex=B1[0]-B0[0],ey=B1[1]-B0[1],e2=Math.hypot(ex,ey)||1;T1=[T1[0]+dx/d*ext,T1[1]+dy/d*ext];B1=[B1[0]+ex/e2*ext,B1[1]+ey/e2*ext]}
+        if(i<M-1){B0e=[B0[0],B0[1]+ext];B1=[B1[0],B1[1]+ext]}
+      }
+      g.beginPath();g.moveTo(T0[0],T0[1]);g.lineTo(T1[0],T1[1]);g.lineTo(B1[0],B1[1]);g.lineTo(B0e[0],B0e[1]);g.closePath();
+      g.fillStyle=iv?p13cloth('iv',IV,L):p13cloth(col,C,L);g.fill();
+    }
+    // its upper edge catches the light, its lower edge is in its own shade
+    g.lineJoin='round';g.lineCap='butt';
+    g.strokeStyle='rgba(255,255,255,.32)';g.lineWidth=.45;g.beginPath();for(let j=0;j<=N;j++){const p=Q[0][j];if(j)g.lineTo(p[0],p[1]+.2);else g.moveTo(p[0],p[1]+.2)}g.stroke();
+    g.strokeStyle='rgba(0,0,0,.36)';g.lineWidth=.55;g.beginPath();for(let j=0;j<=N;j++){const p=Q[M][j];if(j)g.lineTo(p[0],p[1]-.25);else g.moveTo(p[0],p[1]-.25)}g.stroke();
   }
-  g.restore();
-  edge(at);g.strokeStyle='rgba(9,11,13,.9)';g.lineWidth=.55;g.lineJoin='round';g.stroke();
-  for(const v of [.06,.5,.94]){const p=cp(0,v);g.fillStyle='#e0d3b0';g.beginPath();g.rect(p[0]-.9,p[1]-.7,1.8,1.4);g.fill()}      // the ties that hold it to the pole
+  // the pole, the cords that tie the cloth to it, and its gilt point
+  const P0=[x,y],P1=scr([x+sa*H,y,ca*H]),ax=P1[0]-P0[0],ay=P1[1]-P0[1],at=h=>[P0[0]+ax*h/H,P0[1]+ay*h/H];
+  p13rod(P0[0],P0[1],P1[0],P1[1],1.65,1.4,P13_WOOD);
+  if(fur>.02)for(const h of [H-2.4,H-11.4,H-20.4]){const A=at(h-.9),Bq=at(h+.9);p13rod(A[0],A[1],Bq[0],Bq[1],1.95,1.95,P13_CORD)}
+  const c0=at(H-1),c1=at(H+.9),f0=at(H+.9),f1=at(H+3.2),f2=at(H+7.6),pl=Math.hypot(ax,ay)||1,qx=-ay/pl,qy=ax/pl,sd=(qx*P13_LX+qy*P13_LY)>=0?1:-1;
+  p13rod(c0[0],c0[1],c1[0],c1[1],2.3,2.3,P13_GILT);
+  p13poly([f0,[f1[0]+qx*sd*2.4,f1[1]+qy*sd*2.4],f2]);g.fillStyle=P13_GILT[0];g.fill();
+  p13poly([f0,[f1[0]-qx*sd*2.4,f1[1]-qy*sd*2.4],f2]);g.fillStyle=P13_GILT[2];g.fill();
   g.globalAlpha=al;
 }
-// Its ground: the field round the pole painted in its colour (worn thin, the bricks showing through), and stakes with a
-// rope run round them. k is how rallied the Captain is (the paint stands out), grow how far it has been set up (0 to 1).
-function p13ground(x,y,R,col,k,grow){
-  if(grow<=.01)return;
-  const al=g.globalAlpha,N=10,P=[];
-  for(let j=0;j<N;j++){const a=j/N*P13_TAU+.31;P.push([x+Math.cos(a)*R,y+Math.sin(a)*R])}
-  g.globalAlpha=al*grow*(.11+.25*k);g.fillStyle=col;p13poly(P);g.fill();
-  g.globalAlpha=al*grow*(.1+.42*k);g.fillStyle='#f3ead6';                // the cross of its colours, laid across the field
-  g.beginPath();g.rect(x-R*.92,y-R*.09,R*1.84,R*.18);g.rect(x-R*.09,y-R*.92,R*.18,R*1.84);g.fill();
-  const hgt=6.5*grow;
-  g.globalAlpha=al*grow*.4;g.strokeStyle='#000000';g.lineCap='butt';    // shadows: the rope's, then each stake's
-  g.lineWidth=1;g.beginPath();for(let j=0;j<=N;j++){const p=P[j%N];if(j)g.lineTo(p[0]+P13_KX*hgt*.7,p[1]+P13_KY*hgt*.7-hgt*.25);else g.moveTo(p[0]+P13_KX*hgt*.7,p[1]+P13_KY*hgt*.7-hgt*.25)}g.stroke();
-  g.lineWidth=2.6;g.beginPath();for(const p of P){g.moveTo(p[0],p[1]);g.lineTo(p[0]+P13_KX*hgt*.8,p[1]+P13_KY*hgt*.8)}g.stroke();
-  g.globalAlpha=al*grow;
-  g.lineJoin='round';g.strokeStyle='#17120c';g.lineWidth=1.9;           // the rope, from stake top to stake top
-  g.beginPath();for(let j=0;j<=N;j++){const p=P[j%N];if(j)g.lineTo(p[0],p[1]-hgt);else g.moveTo(p[0],p[1]-hgt)}g.stroke();
-  g.strokeStyle='#d8c394';g.lineWidth=1;g.stroke();
-  for(const p of P){                                       // the stakes
-    p13bar(p[0],p[1],p[0],p[1]-hgt-1.6,1.5,1.5,'#7a5634');
-    g.fillStyle='#c9a877';g.beginPath();g.rect(p[0]-1.5,p[1]-hgt-2.2,3,1.2);g.fill();
+// The floor of its ground, painted: the bricks inside the fence carry the Captain's colour and a pale cross, as paint
+// carries on a brick floor that is walked on: on the faces of the bricks and not in the joints or the moss, lit and
+// shaded as each brick is, and worn away in patches. It is made a brick's own way (the floor in brawl-looks.js is a
+// picture of one square to a unit, so this is too, laid over it square for square), once for each place a standard is
+// planted, and kept with the fighter.
+const P13_FIELDS=typeof WeakMap!=='undefined'?new WeakMap():null;
+function p13field(f,bx,by,R,col){
+  if(!P13_FIELDS||typeof document==='undefined')return null;
+  const id=bx.toFixed(2)+'|'+by.toFixed(2)+'|'+R+'|'+col;
+  let F=P13_FIELDS.get(f);if(F&&F.id===id)return F.ok?F:null;
+  F={id,ok:false};P13_FIELDS.set(f,F);
+  try{
+    const x0=Math.floor(bx-R),y0=Math.floor(by-R),n=Math.ceil(R*2)+2,K=4,a=document.createElement('canvas'),b=document.createElement('canvas');
+    a.width=a.height=n;b.width=b.height=n*K;
+    const c=a.getContext('2d'),im=c.createImageData(n,n),d=im.data,C=p13rgb(col),IV=[236,226,203];
+    // the floor's own sums (brickFloor in brawl-looks.js): which brick a square is in, its joints, its moss, its tone
+    const hash=(x,y,s)=>{let h=(Math.imul(x|0,374761393)+Math.imul(y|0,668265263)+Math.imul(s|0,982451653))|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
+    const noise=(x,y,s)=>{const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);
+      return (hash(xi,yi,s)*(1-sx)+hash(xi+1,yi,s)*sx)*(1-sy)+(hash(xi,yi+1,s)*(1-sx)+hash(xi+1,yi+1,s)*sx)*sy};
+    const BW=26,BH=13,TONE=[.5,.64,.79,.94,1.1],ap=R*Math.cos(.31416)-3.4,cw=R*.1,EC=[],ES=[];
+    for(let k=0;k<10;k++){EC.push(Math.cos((k+.5)*.62832+.3142));ES.push(Math.sin((k+.5)*.62832+.3142))}
+    for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+      const X=x0+i,Y=y0+j,dx=X+.5-bx,dy=Y+.5-by;
+      if(X<0||Y<0||X>=AW||Y>=AW)continue;
+      let far=-1e9;for(let k=0;k<10;k++){const q=dx*EC[k]+dy*ES[k];if(q>far)far=q}
+      if(far>ap)continue;
+      const edge=far>ap-2.6;                                // its border: a pale line along the fence
+      const row=Math.floor(Y/BH),ox=row%2?BW/2:0,lx=(X+ox)%BW,ly=Y%BH,brick=Math.floor((X+ox)/BW)+row*31;
+      const joint=lx===0||ly===0,near=lx<=1||ly<=1||lx>=BW-1||ly>=BH-1,damp=noise(X/34,Y/34,21)*.75+noise(X/7,Y/7,22)*.25;
+      if(joint||hash(X,Y,31)>.99||(damp>.6&&((near&&hash(X,Y,9)>.35)||(damp>.7&&hash(X,Y,8)>.62))))continue;
+      // worn: in patches, along the edges of the bricks, in chips, and off a brick here and there altogether
+      const wear=noise(X/15,Y/15,77)*.5+noise(X/4.5,Y/4.5,78)*.32+hash(X,Y,79)*.18;
+      if(wear>(edge?.68:near?.54:.64)||(!edge&&hash(brick,9,80)<.05))continue;
+      let k=1+Math.floor(hash(brick,5,72)*2.4)+Math.floor((noise(X/6,Y/6,3)-.5)*1.8+hash(X,Y,5)*.9-.35);
+      if(lx===1||ly===1)k++;if(lx===BW-1||ly===BH-1)k--;
+      const t=TONE[k<0?0:k>4?4:k],P=edge||Math.abs(dx)<cw||Math.abs(dy)<cw?IV:C,o=(j*n+i)*4;
+      const gy=(P[0]+P[1]+P[2])/3*.14;                      // (paint on a floor is a little duller than cloth)
+      d[o]=Math.min(255,(P[0]*.86+gy)*t*.9);d[o+1]=Math.min(255,(P[1]*.86+gy)*t*.9);d[o+2]=Math.min(255,(P[2]*.86+gy)*t*.92);d[o+3]=255;
+    }
+    c.putImageData(im,0,0);
+    const cb=b.getContext('2d');cb.imageSmoothingEnabled=false;cb.drawImage(a,0,0,n*K,n*K);
+    F.cv=b;F.x0=x0;F.y0=y0;F.n=n;F.ok=true;
+    return F;
+  }catch(err){return null}
+}
+// The fence round it: ten squared posts, each turned so that one corner faces the viewer (a lit face, a shaded face
+// and its top), with a rope tied to each and sagging between them. A fighter crossing the rope treads it down.
+// grow: how far it has been set up (the posts rise out of the floor).
+function p13fence(m,bx,by,R,grow){
+  const al=g.globalAlpha,N=10,hp=11*grow,hr=hp*.72,P=[],spans=[];
+  for(let j=0;j<N;j++){const a=j/N*P13_TAU+.3142;P.push([bx+Math.cos(a)*R,by+Math.sin(a)*R])}
+  for(let j=0;j<N;j++){
+    const A=P[j],B=P[(j+1)%N],ex=B[0]-A[0],ey=B[1]-A[1],L=Math.hypot(ex,ey)||1,sag=Math.min(4.4,L*.1)*grow,tread=[],pts=[];
+    if(m&&m.f)for(const q of m.f){
+      if(q.hp<=0||q.gone)continue;
+      const t=((q.x-A[0])*ex+(q.y-A[1])*ey)/(L*L),d=Math.hypot(A[0]+ex*t-q.x,A[1]+ey*t-q.y);
+      if(t>-.3&&t<1.3&&d<q.r+2)tread.push([t,p13ease(Math.min(1,1.5*(1-d/(q.r+2)))),(q.r+7)/L]);
+    }
+    for(let k=0;k<=14;k++){
+      const t=k/14;let z=hr-4*sag*t*(1-t);
+      if(k>0&&k<14)for(const p of tread){const w=1-Math.abs(t-p[0])/p[2];if(w>0)z*=1-p[1]*p13ease(w)}
+      pts.push([A[0]+ex*t,A[1]+ey*t,Math.max(.3,z)]);
+    }
+    spans.push(pts);
   }
+  // shadows on the floor: the ropes', then the posts'
+  g.globalAlpha=al*.4;g.strokeStyle='#000000';g.fillStyle='#000000';g.lineCap='butt';g.lineJoin='round';g.lineWidth=1.1;
+  g.beginPath();for(const pts of spans)for(let k=0;k<pts.length;k++){const p=pts[k],sx=p[0]+P13_KX*p[2]*P13_SH,sy=p[1]+P13_KY*p[2]*P13_SH;if(k)g.lineTo(sx,sy);else g.moveTo(sx,sy)}g.stroke();
+  g.beginPath();for(const p of P)p13wind([[p[0]-1.4,p[1]+.9],[p[0]+1.9,p[1]-.6],[p[0]+1.9+P13_KX*hp*P13_SH,p[1]-.6+P13_KY*hp*P13_SH],[p[0]-1.4+P13_KX*hp*P13_SH,p[1]+.9+P13_KY*hp*P13_SH]]);g.fill();
+  g.globalAlpha=al;
+  // the ropes
+  const line=(dy)=>{g.beginPath();for(const pts of spans)for(let k=0;k<pts.length;k++){const p=pts[k],sy=p[1]-p[2]*P13_UP+dy;if(k)g.lineTo(p[0],sy);else g.moveTo(p[0],sy)}g.stroke()};
+  g.strokeStyle=P13_CORD[2];g.lineWidth=1.75;line(.12);
+  g.strokeStyle=P13_CORD[1];g.lineWidth=1.2;line(0);
+  g.strokeStyle=P13_CORD[0];g.lineWidth=.42;line(-.3);
+  // the posts, the furthest first
+  const w=2.5,hh=w*.5;
+  for(const p of P.slice().sort((A,B)=>A[1]-B[1])){
+    const x=p[0],y=p[1],ty=y-hp*P13_UP,ry=y-hr*P13_UP;
+    p13poly([[x-w,ty],[x,ty+hh],[x,y+hh],[x-w,y]]);g.fillStyle='#b78b57';g.fill();                      // the face the lamp is on
+    p13poly([[x,ty+hh],[x+w,ty],[x+w,y],[x,y+hh]]);g.fillStyle='#674829';g.fill();                      // the face in shade
+    p13poly([[x-w,ry-.8],[x,ry+hh-.8],[x,ry+hh+.9],[x-w,ry+.9]]);g.fillStyle=P13_CORD[0];g.fill();      // the rope round it
+    p13poly([[x,ry+hh-.8],[x+w,ry-.8],[x+w,ry+.9],[x,ry+hh+.9]]);g.fillStyle=P13_CORD[2];g.fill();
+    p13poly([[x-w,ty],[x,ty-hh],[x+w,ty],[x,ty+hh]]);g.fillStyle='#dcbd8c';g.fill();                    // its top
+  }
+  g.globalAlpha=al;
+}
+function p13ground(f,m,bx,by,R,col,grow){
+  if(grow<=.01)return;
+  const al=g.globalAlpha,F=p13field(f,bx,by,R,col);
+  if(F){g.save();g.beginPath();g.arc(bx,by,(R+2)*grow,0,P13_TAU);g.clip();g.imageSmoothingEnabled=true;g.globalAlpha=al*.92;g.drawImage(F.cv,F.x0,F.y0,F.n,F.n);g.restore()}
+  g.globalAlpha=al;
+  p13fence(m,bx,by,R,grow);
+}
+// the Captain's sword: the game's broad blade at the arm's length, and over it the same blade gilded, by as much as it is rallied
+function p13sword(f,an,len,u){
+  const al=g.globalAlpha;
+  if(!p13held(f,'sword1',an,len))return false;
+  if(u>.02){g.globalAlpha=al*u*.9;p13held(f,'sword1',an,len,{tint:'#ffd874',flat:true});g.globalAlpha=al}
+  return true;
+}
+// its shield: the round bronze shield with the Captain's own colours on its face, on the side S.sh; u = how far it is raised
+function p13shield(f,col,u){
+  const S=f.s,r=f.r,c=Math.cos(S.sh),s=Math.sin(S.sh),R=r*.5*(.3+.7*u),cx=f.x+c*r*(.66+.3*u),cy=f.y+s*r*(.66+.3*u),al=g.globalAlpha,C=p13rgb(col),rd=R*.63;
+  if(!p13loose('shield',cx,cy,0,R*2.04,{ball:f,lift:4})){g.fillStyle='#c9973f';g.beginPath();g.arc(cx,cy,R,0,P13_TAU);g.fill()}
+  g.save();g.beginPath();g.arc(cx,cy,rd,0,P13_TAU);g.clip();
+  g.fillStyle=p13tone(C,.72);g.fillRect(cx-rd,cy-rd,rd*2,rd*2);
+  g.fillStyle=p13tone(C,1.02);g.beginPath();g.arc(cx-rd*.3,cy-rd*.36,rd*.92,0,P13_TAU);g.fill();
+  g.fillStyle='#f3ead6';g.fillRect(cx-rd,cy-rd*.2,rd*2,rd*.4);g.fillRect(cx-rd*.2,cy-rd,rd*.4,rd*2);
+  g.fillStyle='rgba(0,0,0,.22)';g.beginPath();g.rect(cx-rd,cy-rd,rd*2,rd*2);g.arc(cx-rd*.3,cy-rd*.36,rd*.92,0,P13_TAU,true);g.fill('evenodd');
+  g.restore();
+  g.strokeStyle='rgba(60,38,10,.6)';g.lineWidth=.5;g.beginPath();g.arc(cx,cy,rd,0,P13_TAU);g.stroke();
+  const rb=Math.max(.5,R*.15);                              // its boss
+  g.fillStyle='#a87a26';g.beginPath();g.arc(cx+rb*.12,cy+rb*.16,rb,0,P13_TAU);g.fill();
+  g.fillStyle='#e6c05c';g.beginPath();g.arc(cx,cy,rb*.88,0,P13_TAU);g.fill();
+  g.fillStyle='#fbeab0';g.beginPath();g.arc(cx-rb*.26,cy-rb*.3,rb*.36,0,P13_TAU);g.fill();
   g.globalAlpha=al;
 }
 LOOKS.captain={
   under(f,m){
     p13setup();
     const S=f.s,col=f.col||FIGHTERS.captain.color;
-    if(S.b){p13ground(S.b.x,S.b.y,S.R,col,S.k,p13ease(S.b.age/.4));p13banner(S.b.x,S.b.y,col,{lean:0,way:1,wind:S.b.wind,snap:S.k,up:S.b.age,shadow:true})}
+    if(S.b){p13ground(f,m,S.b.x,S.b.y,S.R,col,p13ease(S.b.age/.4));p13banner(S.b.x,S.b.y,col,{lean:0,way:1,wind:S.b.wind,w:S.w,ph:S.b.ph,up:S.b.age,shadow:true})}
     if(S.fall){                                            // knocked down: it topples, lies a moment and is gone; its ground goes with it
       const u=Math.min(1,(.95-S.fall.t)/.5),al=g.globalAlpha;
-      p13ground(S.fall.x,S.fall.y,S.R,col,0,1-p13ease(u*1.5));
-      g.globalAlpha=al*Math.min(1,S.fall.t/.3);p13banner(S.fall.x,S.fall.y,col,{lean:u*u,way:S.fall.way,wind:S.fall.wind,snap:0,up:9,shadow:true});g.globalAlpha=al;
+      p13ground(f,m,S.fall.x,S.fall.y,S.R,col,1-p13ease(u*1.5));
+      g.globalAlpha=al*Math.min(1,S.fall.t/.3);p13banner(S.fall.x,S.fall.y,col,{lean:u*u,way:S.fall.way,wind:S.fall.wind,w:S.fall.w,ph:S.fall.ph,up:9,shadow:true});g.globalAlpha=al;
+    }
+  },
+  arm(){},                                                 // its sword is drawn in over(), after the ball, like every held weapon
+  over(f,m){
+    const S=f.s,u=p13ease(S.k),col=f.col||FIGHTERS.captain.color;
+    if(u>.02)p13shield(f,col,u);
+    for(const A of f.arms){
+      if(A.extra)continue;
+      const an=f.ang*A.rate+A.a;
+      if(p13sword(f,an,A.l,u))continue;
+      g.save();g.translate(f.x,f.y);g.rotate(an);          // no pictures (the tests): a plain blade
+      g.fillStyle=u>.5?'#e6c15a':'#d7dde2';g.strokeStyle='#090b0d';g.lineWidth=.6;g.beginPath();g.rect(f.r-2,-2.2,A.l+2,4.4);g.fill();g.stroke();
+      g.restore();
     }
   },
   top(f,m){                                                // the standard again, over any ball that is standing behind it
     const B=f.s.b;if(!B||!m||!m.f)return;
+    let any=false;for(const q of m.f)if(q.hp>0&&!q.gone&&q.y<=B.y-2&&q.y+q.r>B.y-P13_POLE-10&&Math.abs(q.x-B.x)<q.r+42)any=true;
+    if(!any)return;
     g.save();p13names(m,B.y-2);
-    p13banner(B.x,B.y,f.col||FIGHTERS.captain.color,{lean:0,way:1,wind:B.wind,snap:f.s.k,up:B.age,shadow:false});
+    p13banner(B.x,B.y,f.col||FIGHTERS.captain.color,{lean:0,way:1,wind:B.wind,w:f.s.w,ph:B.ph,up:B.age,shadow:false});
     g.restore();
   },
-  amb(f,e,m,dt){                                           // rallied: a glint now and then on its blade
+  amb(f,e,m,dt){                                           // rallied: a glint now and then on its gilded blade
     if(m.over||f.gone||typeof FX==='undefined'||!FX.stars||!(f.s.k>=1))return;
     for(let n=FX.due(f.i,'p13cp',3,dt);n>0;n--){const A=f.arms[(Math.random()*f.arms.length)|0];if(!A||A.extra)continue;const an=f.ang*A.rate+A.a,d=f.r+A.l*(.45+Math.random()*.55);FX.stars(f.x+Math.cos(an)*d,f.y+Math.sin(an)*d,1,'#ffffff',{lo:0,hi:6,size:3.4,life:.3})}
   }};

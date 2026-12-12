@@ -21,6 +21,7 @@
 // --exact   render the video frame by frame instead of recording it live: every frame exactly 1/60 s after the last,
 //           none dropped or repeated, read off the canvas uncompressed, with the sound rendered to match (see
 //           tools/exact-page.js). Slower than real time; needs ffmpeg. The live recording stays the default here.
+// --width N  the video's width in pixels: 1080 (default), 1440 or 2160 (the page then draws the same frame at 1440 x 2560 or 2160 x 3840)
 // Chrome is found from --chrome, the CHROME_PATH environment variable, or the usual install places.
 // Uses only what Node 22+ has built in (it speaks to Chrome over its DevTools socket directly).
 const fs = require('fs'), os = require('os'), path = require('path'), http = require('http'), cp = require('child_process');
@@ -29,6 +30,7 @@ const ROOT = path.join(__dirname, '..');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 && process.argv[i + 1] !== undefined ? process.argv[i + 1] : d; };
 const EXACT = process.argv.includes('--exact');
 const DAY = arg('day', ''), OUT = path.resolve(arg('out', 'out')), MIN = Math.max(0, Math.min(2, +arg('min', 1) || 0)), TIMEOUT = (+arg('timeout', EXACT ? 1500 : 420) || 420) * 1000;
+const VW = [1440, 2160].includes(+arg('width', 1080)) ? +arg('width', 1080) : 1080, VH = VW / 9 * 16;
 const say = (...a) => console.log('[duel-video]', ...a);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.mp3': 'audio/mpeg', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json' };
@@ -146,7 +148,7 @@ function words(day, d) {
   if (ex) {
     if (!av.has()) { meta.reason = 'the frame-exact video needs ffmpeg'; return done(1); }
     // RGB to video colours by the HD rule (BT.709), said in the file, so every player shows the game's own colours
-    ex.ff = cp.spawn(process.env.FFMPEG_PATH || 'ffmpeg', ['-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', '1080x1920', '-r', '60', '-i', 'pipe:0',
+    ex.ff = cp.spawn(process.env.FFMPEG_PATH || 'ffmpeg', ['-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', VW + 'x' + VH, '-r', '60', '-i', 'pipe:0',
       '-vf', 'scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int,format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-crf', '12',
       '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', ex.video], { stdio: ['pipe', 'ignore', 'pipe'] });
     ex.ff.stderr.on('data', d => { ex.err += d; });
@@ -160,11 +162,11 @@ function words(day, d) {
     const parts = []; req.on('data', c => { ex.bytes += c.length; parts.push(c); }); req.on('error', bad);
     req.on('end', () => { ex.frames++; ex.held.push(Buffer.concat(parts)); if (ex.held.length <= HOLD) return ok(); ex.piped++; if (ex.ff.stdin.write(ex.held.shift())) ok(); else ex.ff.stdin.once('drain', ok); });
   }));
-  const HOLD = 48;
+  const HOLD = VW > 1440 ? 40 : 48;
   const srv = await serve(dir, arg('db', null), sink), profile = fs.mkdtempSync(path.join(os.tmpdir(), 'duel-king-chrome-'));
   let page = null, code = 0;
   try {
-    page = await openPage(findChrome(), profile, 'http://127.0.0.1:' + srv.address().port + '/?video=' + DAY + '&min=' + MIN, ex ? require('./exact-page').script : '');
+    page = await openPage(findChrome(), profile, 'http://127.0.0.1:' + srv.address().port + '/?video=' + DAY + '&min=' + MIN + (VW !== 1080 ? '&vw=' + VW : ''), ex ? require('./exact-page').script : '');
     // 2. wait for the page to finish
     const t0 = Date.now(); let st = null, last = '';
     for (;;) {
@@ -191,7 +193,7 @@ function words(day, d) {
       ex.ff.stdin.end(); await ex.ended;
       const out = path.join(OUT, st.file.name.replace(/[^A-Za-z0-9._-]/g, '-').replace(/.[a-z0-9]+$/i, '') + '.mp4'), secs = x && x.keep / 60;
       if (!x || !x.done || x.error) { meta.reason = 'the frame-exact video failed: ' + (x ? x.error || 'it did not finish' : 'no report from the page'); code = 1; }
-      else if (!fits || ex.bytes !== x.sent * 1080 * 1920 * 4 || !fs.existsSync(ex.video)) { meta.reason = 'frames went missing on the way to ffmpeg (' + ex.bytes + ' bytes and ' + ex.frames + ' frames for ' + x.sent + ' sent, ' + x.keep + ' to keep, ' + ex.piped + ' passed on) ' + ex.err.trim().split('\n').slice(-1)[0]; code = 1; }
+      else if (!fits || x.w !== VW || x.h !== VH || ex.bytes !== x.sent * VW * VH * 4 || !fs.existsSync(ex.video)) { meta.reason = 'frames went missing on the way to ffmpeg (' + ex.bytes + ' bytes and ' + ex.frames + ' frames for ' + x.sent + ' sent, ' + x.keep + ' to keep, ' + ex.piped + ' passed on) ' + ex.err.trim().split('\n').slice(-1)[0]; code = 1; }
       else if (!x.sound || !fs.existsSync(ex.sound)) { meta.reason = 'the frame-exact video has no sound'; code = 1; }
       else {
         // the picture is copied as it is
@@ -201,7 +203,7 @@ function words(day, d) {
         if (n !== x.keep) { meta.reason = 'the finished video has ' + n + ' frames where ' + x.keep + ' were expected ' + String(r.stderr || '').trim().split('\n').slice(-1)[0]; code = 1; }
         else {
           const d = Object.assign({}, st.duel, { a_b: [st.duel.a, st.duel.b] });
-          Object.assign(meta, { ok: true, file: path.basename(out), bytes: fs.statSync(out).size, seconds: Math.round(secs), type: 'video/mp4', duel: st.duel, exact: { frames: x.keep, peak: x.peak }, sync: { fixed: true, exact: true, startMs: 0, endMs: 0 } }, words(DAY, d));
+          Object.assign(meta, { ok: true, file: path.basename(out), bytes: fs.statSync(out).size, seconds: Math.round(secs), type: 'video/mp4', duel: st.duel, width: VW, height: VH, exact: { frames: x.keep, peak: x.peak }, sync: { fixed: true, exact: true, startMs: 0, endMs: 0 } }, words(DAY, d));
           delete meta.slow;                                  // real time does not matter here: every frame is 1/60 s after the last
           say('rendered ' + x.keep + ' frames exactly (' + (secs).toFixed(1) + ' s), sound on the same clock');
         }

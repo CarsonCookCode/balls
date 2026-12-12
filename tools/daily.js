@@ -16,12 +16,13 @@
 // The line-up: videos/queue.json is a list the owner asked for, [{"pair":"archer,wizard"}, ...]. A plain run (no --pair,
 // --kind or --from) makes the first one not yet used instead of choosing for itself, and marks it used when the video
 // is ready. When the list is used up, plain runs go back to the day's real duel or a showcase picked by the day.
+//   --width 1080     the old size; the default is 1440 (the frame drawn at 1440 x 2560, see brawl-video.js)
 //   --live           record the page live, as the first videos were, instead of rendering it frame by frame (see
 //                    tools/duel-video.js --exact; live recording drops frames and is softer, but takes a third of the time)
 //   --out <folder>   where the videos go (default: videos/ in this repo, which git ignores). Each run gets <day>/take-N.
 //
-// Each take holds: the full video (MP4, 1080x1920), upload.mp4 (the same video squeezed under 10 MB, the most the
-// browser upload route takes), ladder.json (the copy of the ladder it was made from) and post.json:
+// Each take holds: the full video (MP4, 1440x2560: this is the one to upload, with tools/pick-file.ps1), upload.mp4
+// (a 1080-wide copy squeezed under 10 MB, the most the browser tool's own upload takes: a fallback only), ladder.json (the copy of the ladder it was made from) and post.json:
 //   {ok, day, kind, take, file, upload, uploadBytes, vmaf, seconds, title, description, duel, notes}
 // notes lists anything the reviewer should know (a 2-0 walkover, a very short or very long video, a soft copy).
 //
@@ -34,6 +35,7 @@ const UP_MAX = 9.9e6, UP_AIM = 9.6e6, AUDIO = 96000;      // bytes the upload co
 const DAY = arg('day', new Date(Date.now() - 86400000).toISOString().slice(0, 10));
 // inside the repo (and in .gitignore), because the browser upload tool may only read files under the project folder
 const OUT = path.resolve(arg('out', path.join(ROOT, 'videos')));
+const WIDTH = arg('width', '1440') === '1080' || process.argv.includes('--live') ? '1080' : arg('width', '1440') === '2160' ? '2160' : '1440';
 const LIVE = process.argv.includes('--live'), DRY = process.argv.includes('--dry'), LOOSE = process.argv.includes('--loose'), FROM = arg('from', '') ? path.resolve(arg('from', '')) : '';
 // the owner's line-up: the next matchup they asked for, when this run was not told what to make
 const QUEUE = path.join(OUT, 'queue.json');
@@ -133,7 +135,7 @@ function serve(day, data) {
 }
 async function record(day, data, min, out) {
   const db = await serve(day, data);
-  await new Promise(r => cp.spawn(process.execPath, [path.join(__dirname, 'duel-video.js'), '--day', day, '--out', out, '--min', String(min), '--db', 'http://127.0.0.1:' + db.address().port, ...(LIVE ? [] : ['--exact'])], { stdio: 'inherit', cwd: ROOT }).on('exit', r));
+  await new Promise(r => cp.spawn(process.execPath, [path.join(__dirname, 'duel-video.js'), '--day', day, '--out', out, '--min', String(min), '--db', 'http://127.0.0.1:' + db.address().port, '--width', WIDTH, ...(LIVE ? [] : ['--exact'])], { stdio: 'inherit', cwd: ROOT }).on('exit', r));
   db.close();
   try { return JSON.parse(fs.readFileSync(path.join(out, 'meta.json'), 'utf8')); } catch (e) { return { ok: false, reason: 'the recorder wrote no result' }; }
 }
@@ -143,14 +145,14 @@ function squeeze(full, up, seconds, notes) {
   if (fs.statSync(full).size <= UP_MAX) { fs.copyFileSync(full, up); return { bytes: fs.statSync(up).size, vmaf: 100 }; }
   let rate = Math.min(4000, Math.floor((UP_AIM * 8 / seconds - AUDIO) / 1000 * .985));
   for (let tries = 0; tries < 3; tries++) {
-    const r = ff(['-y', '-v', 'error', '-i', full, '-c:v', 'libsvtav1', '-preset', '3', '-b:v', rate + 'k', '-svtav1-params', 'rc=1:tune=0', '-g', '240', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', AUDIO / 1000 + 'k', '-movflags', '+faststart', up]);
+    const r = ff(['-y', '-v', 'error', '-i', full, '-vf', 'scale=1080:1920:flags=lanczos', '-c:v', 'libsvtav1', '-preset', '3', '-b:v', rate + 'k', '-svtav1-params', 'rc=1:tune=0', '-g', '240', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', AUDIO / 1000 + 'k', '-movflags', '+faststart', up]);
     if (r.status !== 0 || !fs.existsSync(up)) throw new Error('ffmpeg could not make the upload copy: ' + String(r.stderr).split('\n').filter(l => !/^Svt\[/.test(l)).slice(-3).join(' '));
     if (fs.statSync(up).size <= UP_MAX) break;
     rate = Math.floor(rate * .92);
   }
   const bytes = fs.statSync(up).size;
   if (bytes > UP_MAX) throw new Error('the upload copy is still over the limit: ' + bytes + ' bytes');
-  const q = /VMAF score: ([\d.]+)/.exec(ff(['-i', up, '-i', full, '-lavfi', '[0:v][1:v]libvmaf=n_threads=8:n_subsample=5', '-f', 'null', '-']).stderr || '');
+  const q = /VMAF score: ([\d.]+)/.exec(ff(['-i', up, '-i', full, '-lavfi', '[1:v]scale=1080:1920:flags=lanczos[ref];[0:v][ref]libvmaf=n_threads=8:n_subsample=5', '-f', 'null', '-']).stderr || '');
   const vmaf = q ? +(+q[1]).toFixed(1) : null;
   if (rate < 700) notes.push('a long video: the upload copy is squeezed hard (' + rate + ' kbit/s)');
   if (vmaf !== null && vmaf < 90) notes.push('the upload copy is visibly softer than the full video (quality ' + vmaf + ' of 100)');

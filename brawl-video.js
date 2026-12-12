@@ -23,6 +23,11 @@
   'use strict';
   // the gilded palette; names kept from the first version of this file (PAPER is ivory, SUN is bright gold)
   const W=1080,H=1920,INK='#231a12',PAPER='#f3ead6',SUN='#f0dca4',GOLD_C='#c9a45c',GOLD_LO_C='#7a5d2b',EDGE_C='#090b0d';
+  // The frame is laid out in 1080 x 1920 units. K is how many canvas pixels each unit gets: 1 when a player records in
+  // their browser, 4/3 when tools/duel-video.js asks for a 1440-wide video (?vw=1440). YouTube gives a 1440p upload a
+  // stream with about two and a half times the bits of its 1080p one (measured 2026-12-12), and a phone's screen is
+  // wider than 1080 pixels, so the daily video is drawn at that size, not scaled up to it.
+  const K=(()=>{try{const m=/[?&]vw=(\d{3,4})(?:&|$)/.exec(location.search||''),w=m?+m[1]:1080;return w===1440||w===2160?w/1080:1}catch(e){return 1}})();
   const DISPLAY="Cinzel, 'Times New Roman', serif",TEXT="'Cormorant Garamond', Georgia, 'Times New Roman', serif";
   // WebM first: Chrome's MP4 recording kept only a fraction of a second once an audio track was attached (seen in a real
   // recording, 2026-11-25). Safari cannot record WebM, so it falls through to MP4, which is its native format.
@@ -109,7 +114,7 @@
   }
 
   function drawBackground(){
-    c.setTransform(1,0,0,1,0,0);
+    c.setTransform(K,0,0,K,0,0);
     c.globalAlpha=1;c.setLineDash([]);
     Orn.backdrop(c,0,0,W,H);
     // a hairline of gold tooling round the edge, like a book cover
@@ -162,12 +167,12 @@
     const lab=f.label,gone=f.gone;
     try{
       f.label='';f.gone=false;
-      c.save();c.setTransform(k,0,0,k,cx-f.x*k,cy-f.y*k);
+      c.save();c.setTransform(k*K,0,0,k*K,(cx-f.x*k)*K,(cy-f.y*k)*K);
       if(alpha!==undefined)c.globalAlpha=alpha;
-      g=c;MATCH=match;NOW=match.t;PX=k;LIVE=false;
+      g=c;MATCH=match;NOW=match.t;PX=k*K;LIVE=false;
       drawFighter(f,false);
     }catch(err){failNote=failNote||String(err&&err.message||err)}
-    finally{f.label=lab;f.gone=gone;c.restore();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.setLineDash([])}
+    finally{f.label=lab;f.gone=gone;c.restore();c.setTransform(K,0,0,K,0,0);c.globalAlpha=1;c.setLineDash([])}
   }
   // The ending. The winner is still bouncing about the arena (the page carries it on, see coast in brawl-app.js). A
   // crown drops onto it and is worn: its band sits over the top of the ball, and the fighter's name, which the arena
@@ -208,13 +213,13 @@
   function drawArenaBox(){
     const s=AS/AW,k=(typeof calm!=='undefined'&&calm)?0:(typeof shake==='number'?shake:0);
     const ox=(Math.random()-.5)*k*s*.6,oy=(Math.random()-.5)*k*s*.6;
-    c.setTransform(s,0,0,s,AX+ox,AY+oy);
+    c.setTransform(s*K,0,0,s*K,(AX+ox)*K,(AY+oy)*K);
     // in the ending the winner's name is drawn above its crown (drawCrownRide), not where the crown sits
     const wf=state==='ending'?fighter(winnerIs()):null,lab=wf?wf.label:'';
     if(wf)wf.label='';
     try{(typeof drawSmooth==='function'?drawSmooth:drawArena)(c,typeof match!=='undefined'?match:null,-1,fx)}catch(e){failNote=failNote||String(e&&e.message||e)}
     finally{if(wf)wf.label=lab}
-    c.setTransform(1,0,0,1,0,0);
+    c.setTransform(K,0,0,K,0,0);
     c.globalAlpha=1;c.setLineDash([]);c.lineCap='butt';
   }
   // a crimson band across the arena, for the call before each round. `open` 0..1 is how far it has opened.
@@ -297,13 +302,14 @@
     }catch(e){}
   }
   function makeCanvas(){
-    cv=document.createElement('canvas');cv.width=W;cv.height=H;
+    cv=document.createElement('canvas');cv.width=Math.round(W*K);cv.height=Math.round(H*K);
     cv.setAttribute('aria-hidden','true');
     // kept in the page but out of sight: some browsers only capture frames from a canvas that is attached
     cv.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';
     document.body.appendChild(cv);
     c=cv.getContext('2d');
     if(!c)throw new Error('no 2d canvas');
+    c.setTransform(K,0,0,K,0,0);
   }
   function makeRecorder(){
     try{stream=cv.captureStream(60)}catch(e){stream=cv.captureStream(30)}
@@ -471,7 +477,7 @@
       v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='metadata';v.src=fileUrl;
       card.appendChild(v);
       const mb=blob.size/1048576;
-      card.appendChild(el('p','bcMeta','margin:0;text-align:center;font-style:italic;color:#5a4630',Math.round(secs)+' seconds · '+(mb>=10?Math.round(mb):mb.toFixed(1))+' MB · '+ext.toUpperCase()+' · 1080 × 1920'));
+      card.appendChild(el('p','bcMeta','margin:0;text-align:center;font-style:italic;color:#5a4630',Math.round(secs)+' seconds · '+(mb>=10?Math.round(mb):mb.toFixed(1))+' MB · '+ext.toUpperCase()+' · '+Math.round(W*K)+' × '+Math.round(H*K)));
       if(cutShort)card.appendChild(el('p','bcNote','margin:0;text-align:center;font-weight:700','The recording was cut short because the page went out of view. The video ends there.'));
       const save=el('a','bcSave',BTN,'Save video');save.href=fileUrl;save.download=name;save.setAttribute('download',name);
       row.appendChild(save);

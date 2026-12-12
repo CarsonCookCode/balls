@@ -17,7 +17,8 @@
 // The result is left in window.__exact for the tool.
 function inPage() {
   if (window.__exact) return;
-  const FPS = 60, RATE = 48000, MAX_S = 300, W = 1080, H = 1920;
+  const FPS = 60, RATE = 48000, MAX_S = 300;
+  let W = 1080, H = 1920, KK = 1;          // the video canvas's real size, read when it is first seen (1440 x 2560 with ?vw=1440)
   const X = window.__exact = { on: false, ticks: 0, tick0: -1, f1: -1, k0: -1, f2: -1, keep: 0, sent: 0, audio: false, done: false, error: '' };
   const real = { raf: window.requestAnimationFrame.bind(window), st: window.setTimeout.bind(window), ct: window.clearTimeout.bind(window), now: performance.now.bind(performance), date: Date.now.bind(Date) };
   let vt = 0, vt0 = 0, date0 = 0, rafQ = [], tid = 1e9, cv = null, cx = null, off = null, offResume = null, offSuspend = null, rendering = null;
@@ -65,7 +66,7 @@ function inPage() {
     await p;
   }
   // is the sync mark (a white square in the top-left corner) on this frame?
-  function marked() { const d = cx.getImageData(24, 24, 16, 16).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] + d[i + 1] + d[i + 2]; return s / (d.length / 4 * 3) > 170; }
+  function marked() { const d = cx.getImageData(Math.round(24 * KK), Math.round(24 * KK), Math.round(16 * KK), Math.round(16 * KK)).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += d[i] + d[i + 1] + d[i + 2]; return s / (d.length / 4 * 3) > 170; }
 
   async function begin() {
     X.on = true; vt0 = vt = real.now() + 100; date0 = real.date() + 100;
@@ -88,7 +89,7 @@ function inPage() {
         const now = cv && window.Broadcast && Broadcast.stats ? Broadcast.stats().frames : 0;
         if (cv && now > drawn && X.f2 < 0) {
           const d = now - 1; drawn = now;
-          if (X.tick0 < 0) { X.tick0 = X.ticks - d; cx = cv.getContext('2d'); }
+          if (X.tick0 < 0) { X.tick0 = X.ticks - d; cx = cv.getContext('2d'); W = cv.width; H = cv.height; KK = W / 1080; X.w = W; X.h = H; }
           const C = Broadcast.CLAP;
           if (X.f1 < 0) { if (marked()) { X.f1 = d; X.k0 = Math.ceil((d / FPS + (C.lead - C.at) + .02) * FPS - 1e-6); } }
           else if (d >= X.k0) {

@@ -4,16 +4,15 @@
 
 // ---------- simulation ----------
 // As in brawl-sim.js, dmg is each class's single damage dial and f.sig (0-3) is the level of its signature upgrade.
-FIGHTERS.archer ={name:'Archer',    color:'#a3b86c',hp:100,speed:165,spin:0,  dmg:5.66,long:-0.229,long3:-0.362,cd:1.1,arms:[],desc:'Shoots faster the longer the fight lasts. Arrows that miss stick in the wall as spikes.',sig:['Full quiver','Speeds up sooner; stuck arrows last longer']};
-FIGHTERS.beacon ={name:'Lighthouse',color:'#ffe08a',hp:100,speed:150,spin:1.9,dmg:6.73,long:0.032,long3:0.05,  cd:.2, arms:[],desc:'Sweeps beams of light around the arena.',sig:['Brighter lamp','One more beam']};
-FIGHTERS.jugger ={name:'Juggernaut',color:'#b5453c',hp:100,speed:150,spin:0,  dmg:28.11,long:0.017,long3:0.044, cd:.5, arms:[],desc:'Winds up, then charges in a straight line. Walls stop it cold.',sig:['Unstoppable','Charges again sooner, and hits harder']};
-FIGHTERS.drum   ={name:'Drummer',   color:'#9a8cff',hp:100,speed:160,spin:0,  dmg:9.25,long:0.063,long3:0.072, cd:1,  arms:[],desc:'Beats out shockwaves that hurt as the ring passes.',sig:['Bass drum','Shockwaves travel further']};
-FIGHTERS.volcano={name:'Volcano',   color:'#e8703a',hp:100,speed:155,spin:0,  dmg:10.51,long:0.032,long3:0.044, cd:.9, arms:[],desc:'The floor rumbles, then erupts under the rival.',sig:['Bigger eruptions','Wider craters']};
-FIGHTERS.jester ={name:'Jester',    color:'#f04f9a',hp:100,speed:185,spin:5.5,dmg:10.55,long:0.028,long3:0.063, cd:.4, arms:[{a:0,l:15,head:5,d:.6},{a:Math.PI,l:15,head:5,d:.6}],desc:'Swaps places with the rival and leaves a surprise behind.',sig:['More tricks','Swaps places more often']};
-FIGHTERS.turtle ={name:'Turtle',    color:'#3fa57a',hp:100,speed:150,spin:0,  dmg:14.53,long:0.08,long3:0.102, cd:.45,arms:[],desc:'A shell that halves hits from the front while it rams.',sig:['Thicker shell','The shell covers more of it']};
-FIGHTERS.pirate ={name:'Pirate',    color:'#4a7fd1',hp:100,speed:165,spin:5.2,dmg:18.73,long:0.067,long3:0.038, cd:.4, arms:[{a:0,l:24,d:.6}],desc:'Hooks the rival from across the arena and reels itself in.',sig:['Longer chain','The hook reaches further and comes round sooner']};
-FIGHTERS.wizard ={name:'Wizard',    color:'#6f5bd6',hp:100,speed:160,spin:0,  dmg:14.72,long:0.05,long3:0.08, cd:1.1,arms:[],desc:'Casts a different spell every time: fire, frost or a vanishing act.',sig:['Quick hands','Casts faster']};
-ROSTER.push('archer','beacon','jugger','drum','volcano','jester','turtle','pirate','wizard');
+FIGHTERS.archer ={name:'Archer',    color:'#a3b86c',hp:100,speed:165,spin:0,  dmg:5.75,long:-0.216,long3:-0.343,cd:1.1,arms:[],desc:'Shoots faster the longer the fight lasts. Arrows that miss stick in the wall as spikes.',sig:['Full quiver','Speeds up sooner; stuck arrows last longer']};
+FIGHTERS.beacon ={name:'Lighthouse',color:'#ffe08a',hp:100,speed:150,spin:1.9,dmg:6.92,long:0.037,long3:0.038,  cd:.2, arms:[],desc:'Sweeps beams of light around the arena.',sig:['Brighter lamp','One more beam']};
+FIGHTERS.jugger ={name:'Juggernaut',color:'#b5453c',hp:100,speed:150,spin:0,  dmg:27.62,long:0.039,long3:0.042, cd:.5, arms:[],desc:'Winds up, then charges in a straight line. Walls stop it cold.',sig:['Unstoppable','Charges again sooner, and hits harder']};
+FIGHTERS.drum   ={name:'Drummer',   color:'#9a8cff',hp:100,speed:160,spin:0,  dmg:9.31,long:0.04,long3:0.072, cd:1,  arms:[],desc:'Beats out shockwaves that hurt as the ring passes.',sig:['Bass drum','Shockwaves travel further']};
+FIGHTERS.volcano={name:'Volcano',   color:'#e8703a',hp:100,speed:155,spin:0,  dmg:10.76,long:0.024,long3:0.026, cd:.9, arms:[],desc:'The floor rumbles, then erupts under the rival.',sig:['Bigger eruptions','Wider craters']};
+FIGHTERS.jester ={name:'Jester',    color:'#f04f9a',hp:100,speed:185,spin:5.5,dmg:11.11,long:-0.004,long3:0.036, cd:.4, arms:[{a:0,l:15,head:5,d:.6},{a:Math.PI,l:15,head:5,d:.6}],desc:'Swaps places with the rival and leaves a surprise behind.',sig:['More tricks','Swaps places more often']};
+FIGHTERS.pirate ={name:'Pirate',    color:'#4a7fd1',hp:100,speed:165,spin:5.2,dmg:18.46,long:0.039,long3:0.058, cd:.4, arms:[{a:0,l:24,d:.6}],desc:'Hooks the rival from across the arena and reels itself in.',sig:['Longer chain','The hook reaches further and comes round sooner']};
+FIGHTERS.wizard ={name:'Wizard',    color:'#6f5bd6',hp:100,speed:160,spin:0,  dmg:14.99,long:0.045,long3:0.054, cd:1.1,arms:[],desc:'Casts a different spell every time: fire, frost or a vanishing act.',sig:['Quick hands','Casts faster']};
+ROSTER.push('archer','beacon','jugger','drum','volcano','jester','pirate','wizard');
 
 const p2clamp=(v,r)=>Math.min(AW-r,Math.max(r,v));
 // distance from (x,y) along the unit direction (c,s) to the arena wall
@@ -173,25 +172,6 @@ BEHAVE.jester={
     }
   }};
 
-// Turtle: hits that come from the side it is heading towards mostly bounce off the shell. It fights by ramming.
-BEHAVE.turtle={
-  init(f){f.s.clang=0;f.s.arc=1.35+.4*f.sig;f.s.head=datan2(f.vy,f.vx)},
-  // The heading is noted every step before bodies collide: by the time a ramming hit is scored the turtle has already
-  // bounced away, and the shell must count for the side it was facing when it was hit.
-  tick(f){if(f.s.clang>0)f.s.clang-=DT;f.s.head=datan2(f.vy,f.vx)},
-  guard(f,src,dmg,m){
-    let d=Math.abs(f.s.head-datan2(src.y-f.y,src.x-f.x))%6.2832;
-    if(d>Math.PI)d=6.2832-d;
-    if(d<f.s.arc){
-      f.s.clang=.18;
-      const a=datan2(src.y-f.y,src.x-f.x),sx=f.x+dcos(a)*(f.r+5),sy=f.y+dsin(a)*(f.r+5);     // where the blow lands on the shell
-      m.events.push({k:'fx',n:'sparks',x:sx,y:sy,num:7,col:'#d7dde2',dir:a,spread:1.8,lo:90,hi:240,life:.22,i:f.i});m.events.push({k:'fx',n:'wave',x:sx,y:sy,r0:2,r:15,life:.2,col:'#ffffff',w:1.6,i:f.i});m.events.push({k:'fx',n:'stars',x:sx,y:sy,num:1,col:'#ffffff',lo:0,hi:6,life:.22,size:5,i:f.i});
-      return .5;
-    }
-    return 1;
-  },
-  touch:()=>FIGHTERS.turtle.dmg,
-  dealt(f,v,dmg,m){m.events.push({k:'fx',n:'wave',x:(f.x+v.x)/2,y:(f.y+v.y)/2,r0:4,r:22,life:.24,w:2.4,i:f.i});m.events.push({k:'fx',n:'dust',x:(f.x+v.x)/2,y:(f.y+v.y)/2,num:4,i:f.i});m.knock(v,f)}};
 
 // Pirate: a cutlass for close work, and a hook. If the hook lands, the pirate hauls itself in at speed and hits on arrival.
 BEHAVE.pirate={
@@ -569,35 +549,6 @@ LOOKS.jester={
   },
   arm(f,A,x1,y1,x2,y2){p2gem(x2,y2,5.2,A.a?'#2f6fb5':'#b5303f')}};   // the balls it juggles: no handle
 
-LOOKS.turtle={
-  crest(fg,bg){                                           // a shell
-    g.lineJoin='round';g.lineCap='round';g.fillStyle=fg;
-    g.beginPath();g.ellipse(0,.02,.56,.62,0,0,P2_TAU);g.fill();
-    g.strokeStyle=bg;g.lineWidth=.05;
-    const H=[[0,-.26],[.24,-.12],[.24,.16],[0,.3],[-.24,.16],[-.24,-.12]];
-    g.beginPath();g.moveTo(H[0][0],H[0][1]);for(let k=1;k<6;k++)g.lineTo(H[k][0],H[k][1]);g.closePath();g.stroke();
-    g.beginPath();
-    for(const p of H){const dx=p[0],dy=p[1]-.02,t=.9/Math.sqrt(dx*dx/.3136+dy*dy/.3844);g.moveTo(p[0],p[1]);g.lineTo(dx*t,.02+dy*t)}
-    g.stroke();
-  },
-  back(f){                                                // a guard of steel plates on the side it is heading towards
-    const a=f.s.head,arc=f.s.arc||1.35,x=f.x,y=f.y,R=f.r+4.5,n=5,hot=f.s.clang>0;
-    if(hot){p2glow(x+dcos(a)*R,y+dsin(a)*R,f.r*.9,'255,255,255',.5);p2lite(x+dcos(a)*R,y+dsin(a)*R,f.r*1.5,'#eaf2ff',.6)}
-    g.lineCap='butt';
-    for(let k=0;k<n;k++){
-      const a0=a-arc+k*2*arc/n+.035,a1=a-arc+(k+1)*2*arc/n-.035;
-      g.beginPath();g.arc(x,y,R,a0,a1);g.strokeStyle=P2.EDGE;g.lineWidth=8.4;g.stroke();
-      g.strokeStyle=hot?'#ffffff':k%2?P2.STEEL_LO:P2.STEEL;g.lineWidth=6.2;g.stroke();
-    }
-    g.strokeStyle='rgba(255,255,255,.4)';g.lineWidth=.8;g.beginPath();g.arc(x,y,R+2.3,a-arc+.05,a+arc-.05);g.stroke();
-    g.fillStyle=P2.GOLD;
-    for(let k=0;k<n;k++){const t=a-arc+(k+.5)*2*arc/n;p2disc(x+dcos(t)*R,y+dsin(t)*R,1.05);g.fill()}
-  },
-  amb(f,e,m,dt){
-    if(!p2on(m)||f.gone)return;
-    const arc=f.s.arc||1.35;
-    for(let n=FX.due(f.i,'tg',2.5,dt);n>0;n--){const t=f.s.head+(Math.random()*2-1)*arc;FX.stars(f.x+dcos(t)*(f.r+4.5),f.y+dsin(t)*(f.r+4.5),1,'#eaf2ff',{lo:0,hi:5,size:2.8,life:.3})}
-  }};
 
 LOOKS.pirate={
   crest(fg,bg){                                           // skull and crossed bones, one eye patched

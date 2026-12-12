@@ -4,15 +4,13 @@
 
 // ---------- simulation ----------
 // As in brawl-sim.js, dmg is each class's single damage dial and f.sig (0-3) is the level of its signature upgrade.
-FIGHTERS.void   ={name:'Void',     color:'#3b3160',hp:100,speed:120,spin:0,  dmg:13.03,long:0.05,long3:0.084,cd:.35, arms:[],desc:'A dark well. Whatever drifts too close is dragged in and hurt.',sig:['Event horizon','Its pull reaches further and drags harder'],sfx:{hit:'thump',shot:'whoosh'}};
-FIGHTERS.dice   ={name:'Dice',     color:'#b8323a',hp:100,speed:175,spin:0,  dmg:16.29,long:-0.017,long3:-0.062,cd:.5, arms:[],desc:'Rolls a die every couple of seconds. A six is a heavy blow; a one hurts itself.',sig:['Loaded dice','Ones turn into sixes more and more often'],sfx:{hit:'thump',shot:'tick'}};
-FIGHTERS.monk   ={name:'Monk',     color:'#e2953a',hp:100,speed:125,spin:0,  dmg:10.36,long:0.015,long3:0.035, cd:.6, arms:[],desc:'Does nothing while calm. Touch it and all that calm comes out as one palm strike.',sig:['Deeper calm','Calm builds faster and runs deeper'],sfx:{hit:'heavy',shot:'whoosh'}};
-FIGHTERS.gravity={name:'Gravity',  color:'#6f9a3c',hp:100,speed:165,spin:0,  dmg:9.74,long:0.043,long3:0.062,cd:.6, arms:[],desc:'Tilts the floor. The rival slides to a wall and it drops on them there.',sig:['Heavier','The floor tilts more often and it lands harder'],sfx:{hit:'heavy',shot:'whoosh'}};
-FIGHTERS.mimic  ={name:'Mimic',    color:'#9a6a3c',hp:100,speed:180,spin:0,  dmg:14.07,long:0.886,long3:1.595,cd:.5, arms:[],desc:'Becomes a copy of whoever it fights, with its own strength and upgrades.',sig:['Perfect copy','Its copy has the rival’s own upgrade, one level for each'],sfx:{hit:'chop',shot:'whoosh'}};
-ROSTER.push('void','dice','monk','gravity','mimic');
+FIGHTERS.void   ={name:'Void',     color:'#3b3160',hp:100,speed:120,spin:0,  dmg:12.72,long:0.053,long3:0.104,cd:.35, arms:[],desc:'A dark well. Whatever drifts too close is dragged in and hurt.',sig:['Event horizon','Its pull reaches further and drags harder'],sfx:{hit:'thump',shot:'whoosh'}};
+FIGHTERS.monk   ={name:'Monk',     color:'#e2953a',hp:100,speed:125,spin:0,  dmg:10.33,long:0.044,long3:0.051, cd:.6, arms:[],desc:'Does nothing while calm. Touch it and all that calm comes out as one palm strike.',sig:['Deeper calm','Calm builds faster and runs deeper'],sfx:{hit:'heavy',shot:'whoosh'}};
+FIGHTERS.gravity={name:'Gravity',  color:'#6f9a3c',hp:100,speed:165,spin:0,  dmg:9.18,long:0.079,long3:0.1,cd:.6, arms:[],desc:'Tilts the floor. The rival slides to a wall and it drops on them there.',sig:['Heavier','The floor tilts more often and it lands harder'],sfx:{hit:'heavy',shot:'whoosh'}};
+FIGHTERS.mimic  ={name:'Mimic',    color:'#9a6a3c',hp:100,speed:180,spin:0,  dmg:13.65,long:1.437,long3:2.186,cd:.5, arms:[],desc:'Becomes a copy of whoever it fights, with its own strength and upgrades.',sig:['Perfect copy','Its copy has the rival’s own upgrade, one level for each'],sfx:{hit:'chop',shot:'whoosh'}};
+ROSTER.push('void','monk','gravity','mimic');
 
 const p6clamp=(v,r)=>Math.min(AW-r,Math.max(r,v));
-const p6knock={dealt(f,v,dmg,m){m.knock(v,f)}};
 // How squarely two bodies have just met, from .7 (a graze) to 1.3 (head on). Classes that fight by ramming scale their
 // touch by it, so a fight does not hinge on one fixed number landing one time more or less.
 function p6square(f,e){
@@ -47,40 +45,6 @@ BEHAVE.void={
   }};
 
 
-// Dice: a roll every couple of seconds. 1 hurts itself, 2 mends it a little, 3 makes it quick for a while,
-// 4 throws one pip, 5 throws three, 6 is a heavy blow that lands wherever the rival is.
-const P6_ROLL=2.1;
-BEHAVE.dice={
-  init(f){f.s.t=1.2;f.s.face=0;f.s.show=0;f.s.quick=0},
-  tick(f,e,m,rage){
-    const D=FIGHTERS.dice,S=f.s;
-    if(S.show>0)S.show-=DT;
-    if(S.quick>0)S.quick-=DT;
-    S.t-=DT;
-    if(S.t>0||e.gone)return;
-    S.t=P6_ROLL/f.spdMul;
-    let n=1+((m.rnd()*6)|0);
-    if(n===1&&m.rnd()<.3*f.sig)n=6;
-    S.face=n;S.show=1.3;
-    m.events.push({k:'text',x:f.x,y:f.y-f.r-6,txt:String(n),big:n===6||n===1,i:f.i});
-    if(n===1){m.events.push({k:'fx',n:'dark',x:f.x,y:f.y,r:f.r+10,col:'#ff5a6a',i:f.i});m.events.push({k:'fx',n:'smoke',x:f.x,y:f.y,num:3,jit:f.r,i:f.i})}
-    else if(n===2)m.events.push({k:'fx',n:'stars',x:f.x,y:f.y,num:6,col:'#b5ecae',jit:f.r*1.6,grav:-50,i:f.i});
-    else if(n===3){m.events.push({k:'fx',n:'wave',x:f.x,y:f.y,r0:f.r,r:f.r+22,life:.3,col:'#fff1cf',w:2.4,i:f.i});m.events.push({k:'fx',n:'sparks',x:f.x,y:f.y,num:10,col:'#fff1cf',i:f.i})}
-    else if(n<6)m.events.push({k:'fx',n:'stars',x:f.x,y:f.y-f.r,num:n===5?5:3,col:'#f3ead6',jit:10,i:f.i});
-    else{m.events.push({k:'fx',n:'confetti',x:e.x,y:e.y,num:12,i:f.i});m.events.push({k:'fx',n:'stars',x:e.x,y:e.y,num:9,col:'#ffd76a',hi:150,i:f.i});m.events.push({k:'fx',n:'scorch',x:e.x,y:e.y,r:22,i:f.i});m.events.push({k:'fx',n:'shake',r:4,i:f.i})}
-    if(n===1)m.hurt(f,D.dmg*.7,e,true);
-    else if(n===2){const h=Math.min(f.max*.05,f.max-f.hp);if(h>.05){f.hp+=h;m.events.push({k:'heal',x:f.x,y:f.y,dmg:h,i:f.i})}}
-    else if(n===3)S.quick=2.5;
-    else if(n===4)m.shoot(f,D.dmg*.7);
-    else if(n===5)for(let k=0;k<3;k++)m.shoot(f,D.dmg*.45);
-    else{
-      m.events.push({k:'blast',x:e.x,y:e.y,r:34,i:f.i});
-      m.hurt(e,D.dmg*2.4*f.dmgMul*rage,f);m.knock(e,f);
-    }
-  },
-  fast:f=>f.s.quick>0?1.6:1,
-  touch:f=>FIGHTERS.dice.dmg*(f.s.quick>0?.7:.35),
-  dealt:p6knock.dealt};
 
 
 // Monk: calm rises every second it is left alone and halves whenever it is hit. Body contact spends all of it in one strike.
@@ -240,44 +204,6 @@ function p6shed(v,t,n){
   for(let k=0;k<n;k++){const u=(t*1.4+k*.23)%1,s=2*(1-u);g.fillRect(v.x+dsin(k*2.3+v.i)*v.r*.75-s/2,v.y+v.r*.35+u*15,s,s)}
 }
 
-// the pips on each face of a die, on a 3 by 3 grid
-const P6_PIPS=[[],[[0,0]],[[-1,-1],[1,1]],[[-1,-1],[0,0],[1,1]],[[-1,-1],[1,-1],[-1,1],[1,1]],[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]];
-LOOKS.dice={
-  crest(fg,bg){                                           // the five
-    g.fillStyle=fg;g.beginPath();if(g.roundRect)g.roundRect(-.56,-.56,1.12,1.12,.2);else g.rect(-.56,-.56,1.12,1.12);g.fill();
-    g.fillStyle=bg;for(const p of P6_PIPS[5]){g.beginPath();g.arc(p[0]*.28,p[1]*.28,.1,0,P6_TAU);g.fill()}
-  },
-  back(f){
-    if(!(f.s.quick>0))return;                             // rolled a three: streaks behind it
-    const sp=dhyp(f.vx,f.vy)||1,ux=f.vx/sp,uy=f.vy/sp;
-    g.strokeStyle='rgba(243,234,214,.5)';g.lineWidth=1.1;g.lineCap='round';g.beginPath();
-    for(let k=-1;k<=1;k++){const ox=-uy*k*f.r*.6,oy=ux*k*f.r*.6;g.moveTo(f.x+ox-ux*(f.r+4),f.y+oy-uy*(f.r+4));g.lineTo(f.x+ox-ux*(f.r+16-Math.abs(k)*5),f.y+oy-uy*(f.r+16-Math.abs(k)*5))}
-    g.stroke();
-  },
-  over(f){                                                // the die itself, beside it, showing the last roll
-    const S=f.s,n=S.face||0,fresh=Math.max(0,S.show||0),s=5.5+(fresh>1?(fresh-1)*8:0),right=f.x<AW-f.r-18;
-    const x=f.x+(right?1:-1)*(f.r+s+4),y=Math.max(s+2,f.y-f.r*.35);
-    g.save();g.translate(x,y);g.rotate(fresh>1?(fresh-1)*9:0);
-    g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.rect(-s+.8,-s+1.4,s*2,s*2);g.fill();
-    g.fillStyle=n===6?P6.GOLD_HI:P6.IVORY;g.strokeStyle=P6.EDGE;g.lineWidth=.7;g.lineJoin='round';
-    g.beginPath();if(g.roundRect)g.roundRect(-s,-s,s*2,s*2,s*.3);else g.rect(-s,-s,s*2,s*2);g.fill();g.stroke();
-    g.fillStyle=n===1?'#b3313f':P6.EDGE;
-    for(const p of P6_PIPS[n]){g.beginPath();g.arc(p[0]*s*.52,p[1]*s*.52,s*(n===1?.26:.17),0,P6_TAU);g.fill()}
-    g.restore();
-    if(fresh>.6&&(n===6||n===1)&&typeof FX!=='undefined'&&typeof LIVE!=='undefined'&&LIVE)FX.glow(g,x,y,s*3,n===6?'#ffd76a':'#ff5a6a',Math.min(.7,(fresh-.6)*1.2));
-  },
-  amb(f,e,m,dt){
-    const S=f.s;
-    if(f.gone)return;
-    if(S.quick>0){                                        // a three: it tears along
-      const sp=dhyp(f.vx,f.vy)||1,bx=-f.vx/sp,by=-f.vy/sp;
-      for(let n=FX.due(f.i,'p6dq',12,dt);n>0;n--){const off=(Math.random()-.5)*f.r*1.7,x=f.x+bx*f.r*.7-by*off,y=f.y+by*f.r*.7+bx*off,l=10+Math.random()*14;FX.line(x,y,x+bx*l,y+by*l,'#fff1cf',1,.2)}
-    }
-    if(S.show>1){                                         // the die is still tumbling
-      const right=f.x<AW-f.r-18,x=f.x+(right?1:-1)*(f.r+10),y=Math.max(8,f.y-f.r*.35);
-      for(let n=FX.due(f.i,'p6dr',16,dt);n>0;n--)FX.stars(x,y,1,S.face===6?'#ffd76a':S.face===1?'#ff5a6a':'#f3ead6',{lo:10,hi:50,size:2.6,life:.35,jit:8});
-    }
-  }};
 
 
 LOOKS.monk={

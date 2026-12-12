@@ -117,7 +117,7 @@ async function look(g) {
   assert(!html.includes('<img') && !html.includes('undefined') && !/sh1t|Liar|Thief|Greedy|Old|Late/.test(html) && new Set(A.ctx.__net.rivals().map(p => p.id)).size === 2 && / · you/.test(html), 'ladder HTML is safe and filtered, and holds two other players and you');
   assert(rows.every((r, i) => !i || rows[i - 1].cleared >= r.cleared), 'ladder sorted');
   // a phone that only checks (the setting the site starts with) still shows the entries, and records each verdict
-  const D = boot('check'); await settle(); make(D, 'duck', 'Dee'); D.tick(40); await look(D);
+  const D = boot('check'); await settle(); make(D, 'cat', 'Dee'); D.tick(40); await look(D);
   const dn = D.ctx.__s().filter(r => r.player).map(r => r.e.name).sort();
   assert(dn.includes('Liar') && !dn.includes('Greedy') && dn.includes('Bo') && dn.includes('Ana') && !dn.includes('Thief') && !dn.includes('Old') && !dn.includes('Late'), 'check-only shows unproven entries but never copies, other rules or other days: ' + dn.join());
   const vf = logged.filter(x => x.e === 'vfy' && x.pid === D.p().netId);

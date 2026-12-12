@@ -4,50 +4,19 @@
 
 // ---------- simulation ----------
 // As in brawl-sim.js, dmg is each class's single damage dial and f.sig (0-3) is the level of its signature upgrade.
-FIGHTERS.duck    ={name:'Duck',    color:'#e3b23c',hp:100,speed:165,spin:0,dmg:12.42,long:0.059,long3:0.075,   cd:.8, arms:[],desc:'Leads a line of ducklings that peck. Its quack shoves rivals away.',sig:['Bigger brood','One more duckling in the line'],sfx:{hit:'tick'}};
-FIGHTERS.cat     ={name:'Cat',     color:'#f0895a',hp:100,speed:175,spin:0,dmg:20.29,long:0.111,long3:0.152,  cd:.5, arms:[],desc:'Crouches, then pounces. A blow that would finish it costs a spare life instead.',sig:['Nine lives','One more spare life, and it pounces sooner'],sfx:{hit:'slash'}};
-FIGHTERS.frog    ={name:'Frog',    color:'#6cc24a',hp:100,speed:170,spin:0,dmg:15.35,long:0.018,long3:0.067,  cd:1.6,arms:[],desc:'Hops about, then snaps out its tongue and yanks the rival in for a bite.',sig:['Longer tongue','The tongue reaches further and is ready sooner'],sfx:{hit:'thump',shot:'loose'}};
-FIGHTERS.crab    ={name:'Crab',    color:'#e0563f',hp:100,speed:175,spin:0,dmg:8.36,long:0.073,long3:0.121,  cd:.55,arms:[{a:-.5,l:15,head:5.2,hs:[.33,-.04,.66,-.04]},{a:.5,l:15,head:5.2,hs:[.33,-.04,.66,-.04]}],desc:'Scuttles in straight lines. Heavy pincers in front, a hard shell behind.',sig:['Bigger claws','Larger pincers that pinch harder'],sfx:{hit:'chop'}};
-FIGHTERS.bull    ={name:'Bull',    color:'#a5482f',hp:100,speed:160,spin:0,dmg:20.44,long:0.051,long3:0.05,  cd:.5, arms:[],desc:'Charges whenever the rival is dead ahead. Hitting it only makes it angrier.',sig:['Sharper horns','Gores harder and shakes off a crash sooner'],sfx:{hit:'heavy'}};
-FIGHTERS.snail   ={name:'Snail',   color:'#b08a5a',hp:100,speed:115,spin:0,dmg:22.46,long:0.049,long3:0.067,  cd:.45,arms:[],desc:'Slow, on a trail of slowing slime. Hit it and it becomes a spinning shell.',sig:['Harder shell','Spins for longer and hits harder'],sfx:{hit:'thump'}};
-FIGHTERS.moth    ={name:'Moth',    color:'#b9a6d9',hp:100,speed:185,spin:0,dmg:10.78,long:0.041,long3:0.094,  cd:.6, arms:[],desc:'Flutters after its rival and sheds dust that makes their hits miss.',sig:['Thicker dust','The dust blinds for longer'],sfx:{hit:'soft'}};
-FIGHTERS.octopus ={name:'Octopus', color:'#d0679d',hp:100,speed:165,spin:3.4,dmg:11.45,long:0.028,long3:0.042,cd:.3, arms:[{a:.7854,l:15},{a:2.3562,l:15},{a:3.927,l:15},{a:5.4978,l:15}],desc:'A whirl of short arms. Hit it and it hides in a cloud of ink.',sig:['More ink','A bigger cloud, more often, that hides it for longer'],sfx:{hit:'punch'}};
-FIGHTERS.penguin ={name:'Penguin', color:'#3b4a6b',hp:100,speed:150,spin:0,dmg:8.31,long:0.017,long3:0.05,  cd:.5, arms:[],desc:'Slides faster with every wall it bounces off, and slams harder the faster it goes.',sig:['Waxed belly','Builds speed faster, to a higher top speed'],sfx:{hit:'thump'}};
-ROSTER.push('duck','cat','frog','crab','bull','snail','moth','octopus','penguin');
+FIGHTERS.cat     ={name:'Cat',     color:'#f0895a',hp:100,speed:175,spin:0,dmg:19.93,long:0.074,long3:0.134,  cd:.5, arms:[],desc:'Crouches, then pounces. A blow that would finish it costs a spare life instead.',sig:['Nine lives','One more spare life, and it pounces sooner'],sfx:{hit:'slash'}};
+FIGHTERS.frog    ={name:'Frog',    color:'#6cc24a',hp:100,speed:170,spin:0,dmg:15.33,long:0.038,long3:0.068,  cd:1.6,arms:[],desc:'Hops about, then snaps out its tongue and yanks the rival in for a bite.',sig:['Longer tongue','The tongue reaches further and is ready sooner'],sfx:{hit:'thump',shot:'loose'}};
+FIGHTERS.crab    ={name:'Crab',    color:'#e0563f',hp:100,speed:175,spin:0,dmg:8.15,long:0.087,long3:0.098,  cd:.55,arms:[{a:-.5,l:15,head:5.2,hs:[.33,-.04,.66,-.04]},{a:.5,l:15,head:5.2,hs:[.33,-.04,.66,-.04]}],desc:'Scuttles in straight lines. Heavy pincers in front, a hard shell behind.',sig:['Bigger claws','Larger pincers that pinch harder'],sfx:{hit:'chop'}};
+FIGHTERS.bull    ={name:'Bull',    color:'#a5482f',hp:100,speed:160,spin:0,dmg:21.12,long:0.02,long3:0.017,  cd:.5, arms:[],desc:'Charges whenever the rival is dead ahead. Hitting it only makes it angrier.',sig:['Sharper horns','Gores harder and shakes off a crash sooner'],sfx:{hit:'heavy'}};
+FIGHTERS.snail   ={name:'Snail',   color:'#b08a5a',hp:100,speed:115,spin:0,dmg:22.59,long:0.061,long3:0.06,  cd:.45,arms:[],desc:'Slow, on a trail of slowing slime. Hit it and it becomes a spinning shell.',sig:['Harder shell','Spins for longer and hits harder'],sfx:{hit:'thump'}};
+FIGHTERS.moth    ={name:'Moth',    color:'#b9a6d9',hp:100,speed:185,spin:0,dmg:10.5,long:0.071,long3:0.109,  cd:.6, arms:[],desc:'Flutters after its rival and sheds dust that makes their hits miss.',sig:['Thicker dust','The dust blinds for longer'],sfx:{hit:'soft'}};
+ROSTER.push('cat','frog','crab','bull','snail','moth');
 
 const p3clamp=(v,r)=>Math.min(AW-r,Math.max(r,v));
 // signed difference between two angles, in -PI..PI
 function p3turn(a,b){let d=(a-b)%6.2832;if(d>Math.PI)d-=6.2832;else if(d<-Math.PI)d+=6.2832;return d}
 function p3head(f,e,sp){const d=gap(e,f)||1;f.vx=(e.x-f.x)/d*sp;f.vy=(e.y-f.y)/d*sp}
 
-// Duck: ducklings walk the path the duck walked, a few steps apart, and peck whatever they touch. The quack is a shove.
-const P3_DUCK_GAP=7;       // simulation steps between one duckling and the next
-BEHAVE.duck={
-  init(f){f.s.path=[];f.s.kids=[];for(let k=0;k<3+f.sig;k++)f.s.kids.push({x:f.x,y:f.y,a:0,cd:0});f.s.q=2.2;f.s.quack=0},
-  tick(f,e,m,rage){
-    const D=FIGHTERS.duck,S=f.s,P=S.path,K=S.kids;
-    P.push(f.x,f.y);
-    if(P.length>2*P3_DUCK_GAP*(K.length+1))P.splice(0,2);
-    for(let k=0;k<K.length;k++){
-      const q=K[k],i=Math.max(0,P.length-2-2*P3_DUCK_GAP*(k+1)),dx=P[i]-q.x,dy=P[i+1]-q.y;
-      if(dx*dx+dy*dy>.05)q.a=datan2(dy,dx);
-      q.x+=dx*.4;q.y+=dy*.4;
-      if(q.cd>0)q.cd-=DT;
-      else if(!e.gone&&dhyp(q.x-e.x,q.y-e.y)<e.r+5){
-        q.cd=D.cd/f.spdMul;
-        m.events.push({k:'fx',n:'leaves',x:q.x,y:q.y,num:2,col:'#f4d35e',lo:20,hi:70,i:f.i});m.events.push({k:'fx',n:'sparks',x:q.x,y:q.y,num:3,col:'#fff1c9',lo:40,hi:110,life:.2,i:f.i});   // a peck: down and a glint
-        m.hurt(e,D.dmg*f.dmgMul*rage,f);
-      }
-    }
-    if(S.quack>0)S.quack-=DT;
-    S.q-=DT;
-    if(S.q<=0&&!e.gone&&gap(e,f)<62+e.r){
-      S.q=3/f.spdMul;S.quack=.45;
-      m.events.push({k:'blast',x:f.x,y:f.y,r:62,i:f.i});m.events.push({k:'text',x:f.x,y:f.y-f.r,txt:'Quack!',i:f.i});
-      m.events.push({k:'fx',n:'leaves',x:f.x,y:f.y,num:8,col:'#f3ead6',lo:60,hi:170,jit:f.r,i:f.i});m.events.push({k:'fx',n:'squash',dir:f.aim,r:.13,i:f.i});      // feathers fly
-      m.hurt(e,D.dmg*1.5*f.dmgMul*rage,f);m.knock(e,f);
-    }
-  }};
 
 // Cat: roam, crouch, pounce. Spare lives: a direct hit that would finish it is dodged instead, and it is out of reach for a moment.
 // (Poison and other damage that is not a hit can still finish it.)
@@ -290,66 +259,7 @@ BEHAVE.moth={
     return 0;
   }};
 
-// Octopus: four whirling arms. A hit makes it squirt ink: it jets away inside a cloud that hides it (anything that
-// strikes from a distance misses, and close hits land weaker), and the blot it leaves behind slows the rival.
-BEHAVE.octopus={
-  init(f){f.s.ink=null;f.s.cd=1.2;f.s.jet=0;f.s.hid=0;f.s.hidMax=1},
-  tick(f,e){
-    const S=f.s,I=S.ink;
-    if(S.cd>0)S.cd-=DT;
-    if(S.jet>0)S.jet-=DT;
-    if(S.hid>0)S.hid-=DT;
-    if(I){
-      I.t+=DT;
-      if(I.t>I.life)S.ink=null;
-      else if(!e.gone&&dhyp(e.x-I.x,e.y-I.y)<I.r+e.r*.5)e.slowT=Math.max(e.slowT,.3);
-    }
-  },
-  hurt(f,src,dmg,m){
-    const S=f.s;
-    if(S.cd>0||f.hp<=0)return;
-    S.cd=Math.max(2.4,4.4-.6*f.sig)/f.spdMul;S.hidMax=S.hid=1.5+.5*f.sig;S.jet=.35;
-    S.ink={x:f.x,y:f.y,r:42+9*f.sig,t:0,life:2.6+.5*f.sig};
-    const d=gap(src,f)||1;f.vx=(f.x-src.x)/d*f.speed;f.vy=(f.y-src.y)/d*f.speed;
-    m.events.push({k:'fade',x:f.x,y:f.y,i:f.i});
-    m.events.push({k:'fx',n:'smoke',x:f.x,y:f.y,num:10,col:'#17132e',jit:f.r*1.6,lo:10,hi:60,size:6,life:.9,i:f.i});m.events.push({k:'fx',n:'splash',x:f.x,y:f.y,num:12,col:'#17132e',i:f.i});      // the squirt
-    m.events.push({k:'fx',n:'drops',x:f.x,y:f.y,num:10,col:'#2a2450',lo:60,hi:200,size:2,i:f.i});
-  },
-  fast:f=>f.s.jet>0?2.2:1,
-  guard(f,src,dmg,m){
-    if(f.s.hid<=0)return 1;
-    const far=gap(src,f)>src.r+f.r+34;
-    if(!(f.s.fxMiss>m.t)){                                // (fxMiss only paces the effect) the blow lands in ink
-      f.s.fxMiss=m.t+.45;
-      m.events.push({k:'fx',n:'smoke',x:f.x,y:f.y,num:4,col:'#17132e',jit:f.r,lo:10,hi:50,size:4.5,life:.6,i:f.i});
-      if(far)m.events.push({k:'text',x:f.x,y:f.y-f.r,txt:'Miss',i:f.i});
-    }
-    return far?0:.6;
-  }};
 
-// Penguin: every wall adds speed, and the slam scales with it. Landing the slam spends all of it.
-BEHAVE.penguin={
-  init(f){f.s.n=0;f.s.slam=0},
-  bounce(f,m,x,y,nx,ny){
-    const S=f.s,was=S.n;
-    S.n=Math.min(5+f.sig,S.n+1+.34*f.sig);
-    f.speed=f.base*(1+.16*S.n);m.renorm(f);
-    const a=datan2(ny,nx);                             // ice sprays off the wall, more the faster it is going
-    m.events.push({k:'fx',n:'sparks',x:x+nx*3,y:y+ny*3,num:3+S.n,col:'#dff6ff',dir:a,spread:2.2,lo:60,hi:150+30*S.n,life:.26,i:f.i});m.events.push({k:'fx',n:'flakes',x:x+nx*6,y:y+ny*6,num:2+S.n,jit:12,i:f.i});
-    if(S.n>was&&S.n>=5+f.sig){m.events.push({k:'fx',n:'wave',x:f.x,y:f.y,r0:f.r,r:f.r+18,w:2.2,life:.3,col:'#bfe9ff',fill:.2,i:f.i});m.events.push({k:'fx',n:'stars',x:f.x,y:f.y,num:5,col:'#eaf7ff',jit:f.r*1.6,i:f.i})}      // top speed
-  },
-  touch(f){f.s.slam=1;return FIGHTERS.penguin.dmg*(1+.45*f.s.n)},
-  dealt(f,v,dmg,m){
-    const S=f.s;
-    if(!S.slam)return;
-    S.slam=0;
-    if(S.n>0){
-      const x=(f.x+v.x)/2,y=(f.y+v.y)/2;                 // the slam: all that speed, spent as ice
-      m.events.push({k:'fx',n:'frost',x,y,r:14+S.n*4,num:4+2*S.n,i:f.i});m.events.push({k:'fx',n:'wave',x,y,r0:5,r:20+S.n*7,w:2+S.n*.4,life:.3,col:'#bfe9ff',fill:.25,i:f.i});
-      if(S.n>=3){m.events.push({k:'fx',n:'shatter',x,y,num:6+2*S.n,col:'#eaf7ff',r:16,i:f.i});m.events.push({k:'fx',n:'shake',r:1.5+S.n*.6,i:f.i})}
-      m.knock(v,f);S.n=0;f.speed=f.base;m.renorm(f);
-    }
-  }};
 
 
 // ---------- art ----------
@@ -389,42 +299,7 @@ function p3star(x,y,r,col){
   g.beginPath();for(let k=0;k<8;k++){const a=k/8*P3_TAU-1.5708,q=k%2?r*.38:r;g.lineTo(x+dcos(a)*q,y+dsin(a)*q)}
   g.closePath();g.fillStyle=col;g.fill();
 }
-// a duckling walking along angle a
-function p3duckling(x,y,a,peck){
-  const c=dcos(a),s=dsin(a),hx=x+c*(4+peck*2),hy=y+s*(4+peck*2);
-  g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(x+.4,y+1.6,4.6,3.8,0,0,P3_TAU);g.fill();
-  p3disc(x,y,4.3);p3solid(P3.DOWN);
-  g.beginPath();g.moveTo(hx+c*4.6,hy+s*4.6);g.lineTo(hx+c*1.6-s*1.7,hy+s*1.6+c*1.7);g.lineTo(hx+c*1.6+s*1.7,hy+s*1.6-c*1.7);g.closePath();p3solid(P3.BEAK);
-  p3disc(hx,hy,2.7);p3solid('#f8e08a');
-  g.fillStyle=P3.EDGE;p3disc(hx+c*.8-s*1.1,hy+s*.8+c*1.1,.55);g.fill();p3disc(hx+c*.8+s*1.1,hy+s*.8-c*1.1,.55);g.fill();
-}
 
-LOOKS.duck={
-  crest(fg,bg){                                           // the duck from the style sheet
-    g.fillStyle=fg;
-    g.beginPath();g.ellipse(-.06,.22,.5,.32,0,0,P3_TAU);g.fill();
-    g.beginPath();g.moveTo(-.5,.1);g.lineTo(-.72,-.1);g.lineTo(-.38,0);g.closePath();g.fill();
-    g.beginPath();g.arc(.26,-.24,.27,0,P3_TAU);g.fill();
-    g.fillStyle=P3.BEAK;g.beginPath();g.moveTo(.46,-.3);g.lineTo(.8,-.2);g.lineTo(.46,-.1);g.closePath();g.fill();
-    g.fillStyle=bg;g.beginPath();g.arc(.32,-.3,.05,0,P3_TAU);g.fill();
-    g.strokeStyle=bg;g.lineWidth=.05;g.lineCap='round';g.beginPath();g.moveTo(-.28,.2);g.quadraticCurveTo(-.05,.36,.2,.2);g.stroke();
-  },
-  back(f){                                                // the brood, last in line first
-    const K=f.s.kids,cd=FIGHTERS.duck.cd/f.spdMul;
-    for(let k=K.length-1;k>=0;k--){const q=K[k];p3duckling(q.x,q.y,q.a,q.cd>cd*.7?1:0)}
-  },
-  over(f){                                                // the quack, as three arcs leaving its bill
-    if(!(f.s.quack>0))return;
-    const p=1-f.s.quack/.45,a=f.aim;
-    g.lineCap='round';g.strokeStyle='rgba(243,234,214,'+(.9*(1-p)).toFixed(3)+')';g.lineWidth=1.6;
-    for(let k=0;k<3;k++){g.beginPath();g.arc(f.x,f.y,f.r+6+k*7+p*14,a-.55,a+.55);g.stroke()}
-  },
-  amb(f,e,m,dt){                                          // little feet kick up dust; the quack blows a cone of air
-    const K=f.s.kids;
-    if(f.gone)return;
-    for(let n=p3due(f,'dk',3,dt);n>0;n--){const q=K[(Math.random()*K.length)|0];if(q)FX.dust(q.x,q.y+3,1,'#d9cfb4',{lo:4,hi:14,size:2.2,life:.35})}
-    if(f.s.quack>0)for(let n=p3due(f,'qk',28,dt);n>0;n--){const a=f.aim+p3r1()*.55,d=f.r+4+Math.random()*12;FX.sparks(f.x+dcos(a)*d,f.y+dsin(a)*d,1,'#fff1c9',{dir:a,spread:.25,lo:130,hi:280,life:.22,size:1})}
-  }};
 
 LOOKS.cat={
   crest(fg,bg){                                           // a cat's face
@@ -676,80 +551,5 @@ LOOKS.moth={
     if(S.dust>0&&e.hp>0&&!e.gone)for(let n=p3due(f,'me',13,dt);n>0;n--){const a=Math.random()*P3_TAU;FX.embers(e.x+dcos(a)*(e.r+3),e.y+dsin(a)*(e.r+3),1,'#f4e6aa',{lo:2,hi:12,life:.5,size:1.3,grav:28})}
   }};
 
-LOOKS.octopus={
-  crest(fg,bg){                                           // an octopus
-    g.lineCap='round';g.lineJoin='round';g.fillStyle=fg;g.strokeStyle=fg;
-    g.beginPath();g.ellipse(0,-.2,.46,.44,0,0,P3_TAU);g.fill();
-    g.lineWidth=.12;g.beginPath();
-    for(let k=-2;k<=2;k++){g.moveTo(k*.17,.12);g.quadraticCurveTo(k*.3-.12,.42,k*.34,.56);g.quadraticCurveTo(k*.36+.1,.7,k*.36+.16,.56)}
-    g.stroke();
-    g.fillStyle=bg;for(const s of [-1,1]){g.beginPath();g.ellipse(s*.18,-.14,.07,.11,0,0,P3_TAU);g.fill()}
-  },
-  arm(f,A,x1,y1,x2,y2,an){                                // a tentacle, curling as it whirls
-    const col=p3tone(p3col(f),-.1),w=dsin(p3now()*7+A.a*2)*5,mx=(x1+x2)/2-dsin(an)*w,my=(y1+y2)/2+dcos(an)*w;
-    g.beginPath();g.moveTo(x1,y1);g.quadraticCurveTo(mx,my,x2,y2);p3rod(col,3.8);
-    p3disc(x2,y2,2.3);p3solid(p3tone(p3col(f),.3));
-    g.fillStyle='rgba(243,234,214,.8)';p3disc((x1+mx)/2,(y1+my)/2,.8);g.fill();p3disc((x2+mx)/2,(y2+my)/2,.8);g.fill();
-  },
-  under(f){                                               // the blot it left on the floor
-    const I=f.s.ink;
-    if(!I)return;
-    const p=Math.max(0,1-I.t/I.life),a=Math.min(1,p*2.2);
-    p3glow(I.x,I.y,I.r*1.15,'10,9,22',.85*a);
-    g.fillStyle='rgba(10,9,22,'+(.5*a).toFixed(3)+')';
-    for(let k=0;k<6;k++){const an=k*1.047+I.x*.1;p3disc(I.x+dcos(an)*I.r*.5,I.y+dsin(an)*I.r*.5,I.r*.3);g.fill()}
-  },
-  over(f){                                                // the ink it is hiding in
-    const S=f.s;
-    if(!(S.hid>0))return;
-    const a=Math.min(1,S.hid/(S.hidMax||1)*1.6),t=p3now();
-    for(let k=0;k<6;k++){const an=k*1.047+t*1.3;p3glow(f.x+dcos(an)*f.r*.7,f.y+dsin(an)*f.r*.7,f.r*.95,'12,10,26',.6*a)}
-  },
-  amb(f,e,m,dt){
-    const S=f.s,I=S.ink,r=f.r,u=p3dir(f),INK='#17132e';
-    if(I){                                                // the blot seethes, and clings to a rival standing in it
-      const k=Math.max(0,1-I.t/I.life);
-      for(let n=p3due(f,'ib',1+4*k,dt);n>0;n--){const a=Math.random()*P3_TAU,d=Math.random()*I.r*.8;FX.bubbles(I.x+dcos(a)*d,I.y+dsin(a)*d,1,'#4a4380',{life:.6,size:1.4})}
-      if(!e.gone&&e.hp>0&&dhyp(e.x-I.x,e.y-I.y)<I.r+e.r*.5)for(let n=p3due(f,'ie',10,dt);n>0;n--)FX.drops(e.x+p3r1()*e.r*.8,e.y+e.r*.5,1,INK,{dir:-1.57,spread:1.6,lo:20,hi:70,size:1.8});
-    }
-    if(S.hid>0)for(let n=p3due(f,'ih',9,dt);n>0;n--)FX.smoke(f.x+p3r1()*r,f.y+p3r1()*r,1,INK,{lo:4,hi:18,size:4,life:.6});      // the cloud it hides in
-    if(S.jet>0)for(let n=p3due(f,'ij',34,dt);n>0;n--)FX.drops(f.x-u[0]*r,f.y-u[1]*r,1,INK,{dir:datan2(-u[1],-u[0]),spread:.9,lo:60,hi:170,size:2,grav:0});      // jetting away
-  }};
 
-LOOKS.penguin={
-  crest(fg,bg){                                           // a penguin
-    g.lineJoin='round';g.fillStyle=fg;
-    for(const s of [-1,1]){g.beginPath();g.ellipse(s*.5,.12,.1,.34,-s*.3,0,P3_TAU);g.fill()}
-    g.beginPath();g.ellipse(0,.04,.42,.62,0,0,P3_TAU);g.fill();
-    g.fillStyle=bg;
-    g.beginPath();g.moveTo(-.42,-.02);g.quadraticCurveTo(-.4,-.66,0,-.66);g.quadraticCurveTo(.4,-.66,.42,-.02);     // the dark hood, dipping to a widow's peak
-    g.quadraticCurveTo(.3,-.36,.14,-.34);g.quadraticCurveTo(.04,-.34,0,-.2);g.quadraticCurveTo(-.04,-.34,-.14,-.34);g.quadraticCurveTo(-.3,-.36,-.42,-.02);g.fill();
-    g.strokeStyle=fg;g.lineWidth=.07;g.beginPath();g.ellipse(0,.04,.42,.62,0,Math.PI,P3_TAU);g.stroke();
-    g.fillStyle=fg;for(const s of [-1,1]){g.beginPath();g.arc(s*.17,-.42,.055,0,P3_TAU);g.fill()}
-    g.fillStyle=P3.BEAK;
-    g.beginPath();g.moveTo(-.09,-.2);g.lineTo(.09,-.2);g.lineTo(0,-.04);g.closePath();g.fill();
-    for(const s of [-1,1]){g.beginPath();g.ellipse(s*.2,.68,.15,.06,0,0,P3_TAU);g.fill()}
-  },
-  back(f){                                                // the faster it slides, the longer the spray behind it
-    const n=f.s.n;
-    if(!(n>0))return;
-    const sp=dhyp(f.vx,f.vy)||1,ux=f.vx/sp,uy=f.vy/sp,r=f.r,L=r+6+n*7;
-    const q=g.createLinearGradient(f.x,f.y,f.x-ux*L,f.y-uy*L);q.addColorStop(0,'rgba(200,232,255,'+Math.min(.6,.18+n*.08).toFixed(3)+')');q.addColorStop(1,'rgba(200,232,255,0)');
-    g.fillStyle=q;g.beginPath();g.moveTo(f.x-uy*r*.8,f.y+ux*r*.8);g.lineTo(f.x-ux*L,f.y-uy*L);g.lineTo(f.x+uy*r*.8,f.y-ux*r*.8);g.closePath();g.fill();
-    g.strokeStyle='rgba(235,247,255,.7)';g.lineWidth=1;g.lineCap='round';g.beginPath();
-    for(let k=-1;k<=1;k+=2){const ox=-uy*k*r*.55,oy=ux*k*r*.55;g.moveTo(f.x+ox-ux*(r+3),f.y+oy-uy*(r+3));g.lineTo(f.x+ox-ux*(r+5+n*4),f.y+oy-uy*(r+5+n*4))}
-    g.stroke();
-  },
-  over(f){                                                // near top speed: frost glints on the rim
-    const n=f.s.n;
-    if(n<4)return;
-    const t=p3now();
-    for(let k=0;k<3;k++){const a=t*3+k*2.094;p3star(f.x+dcos(a)*(f.r+3),f.y+dsin(a)*(f.r+3),2.4,'#eaf7ff')}
-  },
-  amb(f,e,m,dt){                                          // the faster the slide, the more ice it throws behind
-    const n0=f.s.n,r=f.r,u=p3dir(f);
-    if(!(n0>0)||f.gone)return;
-    for(let n=p3due(f,'pg',3*n0,dt);n>0;n--)FX.flakes(f.x-u[0]*r+p3r1()*r*.7,f.y-u[1]*r+p3r1()*r*.7,1,'#dff6ff',{lo:4,hi:26,life:.5});
-    if(n0>=3)for(let n=p3due(f,'ps',2.5*n0,dt);n>0;n--){const off=p3r1()*r*.85,x=f.x-u[0]*r*.6-u[1]*off,y=f.y-u[1]*r*.6+u[0]*off,l=10+Math.random()*16;FX.line(x,y,x-u[0]*l,y-u[1]*l,'#eaf7ff',1,.2)}
-  }};
 

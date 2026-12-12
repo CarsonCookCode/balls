@@ -4,17 +4,15 @@
 
 // ---------- simulation ----------
 // dmg is each class's single damage dial; f.sig (0-3) is the level of its signature upgrade.
-FIGHTERS.tornado  ={name:'Tornado',    color:'#8fb4c9',hp:100,speed:185,spin:0,  dmg:25.58,long:0.042,long3:0.041,cd:2.4,arms:[],desc:'Whirls the rival round, then hurls them at a wall.',sig:['Bigger funnel','Catches from further away, and more often'],sfx:{hit:'thump',shot:'whoosh'}};
-FIGHTERS.storm    ={name:'Storm Cloud',color:'#5c6f9c',hp:100,speed:120,spin:0,  dmg:23.47,long:0.035,long3:0.034,cd:1.15,arms:[],desc:'Drifts slowly while lightning strikes the marked spots.',sig:['Thunderhead','One more bolt in every volley'],sfx:{hit:'',shot:'cast'}};
-FIGHTERS.glacier  ={name:'Glacier',    color:'#9fd6e8',hp:100,speed:150,spin:0,  dmg:25.12,long:-0.049,long3:-0.066,cd:1.2,arms:[],desc:'Leaves ice in its wake. Rivals bounce off it until it shatters on them.',sig:['Pack ice','Lays ice faster, and it shatters wider'],sfx:{hit:'glass'}};
-FIGHTERS.mushroom ={name:'Mushroom',   color:'#c9584c',hp:100,speed:150,spin:0,  dmg:7.35,long:-0.054,long3:-0.091,cd:1.1,arms:[],desc:'Scatters spores that grow into mushrooms and burst into poison.',sig:['Fairy ring','More mushrooms, bigger clouds'],sfx:{hit:'soft',shot:'pop'}};
-FIGHTERS.cactus   ={name:'Cactus',     color:'#5fae5a',hp:100,speed:160,spin:0,  dmg:6.56,long:0.048,long3:0.041,cd:.5, arms:[],desc:'Any bump or hit sends needles flying in all directions.',sig:['More needles','More needles in every burst'],sfx:{hit:'tick',shot:'loose'}};
-FIGHTERS.tide     ={name:'Tide',       color:'#3f8fd1',hp:100,speed:165,spin:0,  dmg:34.93,long:0.038,long3:0.053,cd:3.2,arms:[],desc:'Sends a wave across the arena that slams the rival into the far wall.',sig:['Spring tide','Waves come more often'],sfx:{hit:'thump',shot:'whoosh'}};
-FIGHTERS.quake    ={name:'Quake',      color:'#a8794a',hp:100,speed:200,spin:0,  dmg:20.71,long:0.033,long3:0.048,cd:.6, arms:[],desc:'Shakes the ground when it hits a wall. Rivals near any wall are hurt.',sig:['Aftershock','The danger reaches further from the walls'],sfx:{hit:'thump'}};
-FIGHTERS.firefly  ={name:'Firefly',    color:'#e8d24a',hp:75, speed:230,spin:0,  dmg:4.89,long:-0.104,long3:-0.12,cd:.35,arms:[],desc:'Quick and frail. Each touch lights one more ember on its rival, and every ember keeps burning.',sig:['Wildfire','More embers that burn hotter and for longer'],sfx:{hit:'tick'}};
-FIGHTERS.crystal  ={name:'Crystal',    color:'#b9a7f0',hp:100,speed:165,spin:4.4,dmg:11.14,long:0.063,long3:0.055,cd:.4, arms:[{a:0,l:24,d:.8,head:8.5,hs:[.3,.02,.78,.05]},{a:Math.PI,l:24,d:.8,head:8.5,hs:[.3,.02,.78,.05]}],desc:'Part of every hit from a distance bounces back at whoever sent it.',sig:['Flawless','Sends back more, and grows another shard'],sfx:{hit:'glass'}};
-FIGHTERS.sandstorm={name:'Sandstorm',  color:'#d9b06a',hp:100,speed:170,spin:0,  dmg:9.1,long:-0.111,long3:-0.179,cd:.5, arms:[],desc:'Rivals caught in its sand take more and more damage from everything.',sig:['Dust devil','A wider cloud of sand'],sfx:{hit:''}};
-ROSTER.push('tornado','storm','glacier','mushroom','cactus','tide','quake','firefly','crystal','sandstorm');
+FIGHTERS.tornado  ={name:'Tornado',    color:'#8fb4c9',hp:100,speed:185,spin:0,  dmg:25.55,long:0.038,long3:0.064,cd:2.4,arms:[],desc:'Whirls the rival round, then hurls them at a wall.',sig:['Bigger funnel','Catches from further away, and more often'],sfx:{hit:'thump',shot:'whoosh'}};
+FIGHTERS.storm    ={name:'Storm Cloud',color:'#5c6f9c',hp:100,speed:120,spin:0,  dmg:23.31,long:0.028,long3:0.048,cd:1.15,arms:[],desc:'Drifts slowly while lightning strikes the marked spots.',sig:['Thunderhead','One more bolt in every volley'],sfx:{hit:'',shot:'cast'}};
+FIGHTERS.glacier  ={name:'Glacier',    color:'#9fd6e8',hp:100,speed:150,spin:0,  dmg:25.78,long:-0.095,long3:-0.102,cd:1.2,arms:[],desc:'Leaves ice in its wake. Rivals bounce off it until it shatters on them.',sig:['Pack ice','Lays ice faster, and it shatters wider'],sfx:{hit:'glass'}};
+FIGHTERS.mushroom ={name:'Mushroom',   color:'#c9584c',hp:100,speed:150,spin:0,  dmg:7.71,long:-0.099,long3:-0.103,cd:1.1,arms:[],desc:'Scatters spores that grow into mushrooms and burst into poison.',sig:['Fairy ring','More mushrooms, bigger clouds'],sfx:{hit:'soft',shot:'pop'}};
+FIGHTERS.cactus   ={name:'Cactus',     color:'#5fae5a',hp:100,speed:160,spin:0,  dmg:6.74,long:0.008,long3:0.018,cd:.5, arms:[],desc:'Any bump or hit sends needles flying in all directions.',sig:['More needles','More needles in every burst'],sfx:{hit:'tick',shot:'loose'}};
+FIGHTERS.tide     ={name:'Tide',       color:'#3f8fd1',hp:100,speed:165,spin:0,  dmg:34.32,long:0.036,long3:0.077,cd:3.2,arms:[],desc:'Sends a wave across the arena that slams the rival into the far wall.',sig:['Spring tide','Waves come more often'],sfx:{hit:'thump',shot:'whoosh'}};
+FIGHTERS.quake    ={name:'Quake',      color:'#a8794a',hp:100,speed:200,spin:0,  dmg:20.59,long:0.03,long3:0.053,cd:.6, arms:[],desc:'Shakes the ground when it hits a wall. Rivals near any wall are hurt.',sig:['Aftershock','The danger reaches further from the walls'],sfx:{hit:'thump'}};
+FIGHTERS.crystal  ={name:'Crystal',    color:'#b9a7f0',hp:100,speed:165,spin:4.4,dmg:11.13,long:0.048,long3:0.045,cd:.4, arms:[{a:0,l:24,d:.8,head:8.5,hs:[.3,.02,.78,.05]},{a:Math.PI,l:24,d:.8,head:8.5,hs:[.3,.02,.78,.05]}],desc:'Part of every hit from a distance bounces back at whoever sent it.',sig:['Flawless','Sends back more, and grows another shard'],sfx:{hit:'glass'}};
+ROSTER.push('tornado','storm','glacier','mushroom','cactus','tide','quake','crystal');
 
 const p7clamp=(v,r)=>Math.min(AW-r,Math.max(r,v));
 
@@ -294,26 +292,6 @@ BEHAVE.quake={
     }
   }};
 
-// Firefly: small, fast and drawn to the rival. Every hit it lands leaves an ember; embers burn together and all go out
-// if it cannot land another hit for a few seconds.
-BEHAVE.firefly={
-  init(f){f.r*=.82;f.s.n=0;f.s.last=-9;f.s.bt=0},
-  tick(f,e,m,rage){
-    const D=FIGHTERS.firefly,S=f.s;
-    if(!e.gone){const d=gap(e,f)||1;f.vx+=(e.x-f.x)/d*240*DT;f.vy+=(e.y-f.y)/d*240*DT;m.renorm(f)}
-    if(S.n>0){
-      if(m.t-S.last>3+.8*f.sig){S.n=0;m.events.push({k:'fx',n:'smoke',x:e.x,y:e.y,num:5,jit:e.r,i:f.i});m.events.push({k:'text',x:e.x,y:e.y-e.r,txt:'Embers out',col:'#c9d0d4',i:f.i});return}       // the embers go out
-      S.bt-=DT;
-      if(S.bt<=0){S.bt=.5;if(!e.gone)m.events.push({k:'fx',n:'fire',x:e.x,y:e.y,num:2+S.n,i:f.i});m.hurt(e,D.dmg*.5*(1+.2*f.sig)*S.n*f.dmgMul*rage,f,true)}
-    }
-  },
-  touch:()=>FIGHTERS.firefly.dmg*.6,
-  dealt(f,v,dmg,m){
-    const S=f.s;if(S.n===0)S.bt=.5;S.n=Math.min(4+2*f.sig,S.n+1);S.last=m.t;
-    m.events.push({k:'text',x:v.x,y:v.y-v.r,txt:S.n>1?'Embers ×'+S.n:'Ember',col:'#ffb04a',i:f.i});
-    m.events.push({k:'fx',n:'embers',x:v.x,y:v.y,num:4,col:'#ffb04a',jit:v.r,i:f.i});                                 // another ember catches
-    m.events.push({k:'fx',n:'sparks',x:(f.x+v.x)/2,y:(f.y+v.y)/2,num:4,col:'#ffe27a',lo:50,hi:150,life:.22,i:f.i});
-  }};
 
 // Crystal: a hit that comes from further away than its attacker could reach by hand is split: part is taken, the rest
 // goes straight back. Up close it has only a short shard to fight with.
@@ -340,26 +318,6 @@ BEHAVE.crystal={
     return .7-.06*f.sig;
   }};
 
-// Sandstorm: a cloud of sand trails after it. While the rival is inside, the sand scours it and wears it down: every
-// second there adds to the damage it takes from everything, for the rest of the fight, up to a limit.
-BEHAVE.sandstorm={
-  init(f){f.s.cx=f.x;f.s.cy=f.y;f.s.wear=0;f.s.on=1;f.s.cd=0;f.s.said=0;f.s.rad=70+8*f.sig},
-  tick(f,e,m,rage){
-    const D=FIGHTERS.sandstorm,S=f.s;
-    S.cx+=(f.x-S.cx)*Math.min(1,3*DT);S.cy+=(f.y-S.cy)*Math.min(1,3*DT);
-    if(S.cd>0)S.cd-=DT;
-    if(e.gone||dhyp(e.x-S.cx,e.y-S.cy)>S.rad+e.r*.3){S.fxIn=0;return}
-    if(!S.fxIn){S.fxIn=1;if(m.t-(S.fxT||-9)>1.2){S.fxT=m.t;m.events.push({k:'fx',n:'poof',x:e.x,y:e.y,r:e.r,col:'#e6c88a',i:f.i})}}   // the sand closes over the rival (fxIn, fxT are only for show)
-    S.wear=Math.min(1,S.wear+.12*DT);
-    e.armor=e.armor/S.on*(1+S.wear);S.on=1+S.wear;       // undo what was applied before, apply the new amount
-    const step=Math.floor(S.wear*10+1e-6);
-    if(step>S.said){
-      S.said=step;m.events.push({k:'text',x:e.x,y:e.y-e.r,txt:'Worn '+step*10+'%',col:'#ecd29a',i:f.i});
-      m.events.push({k:'fx',n:'shards',x:e.x,y:e.y,num:5,col:'#ecd29a',lo:40,hi:120,size:1.8,i:f.i});                      // a layer scoured off
-      m.events.push({k:'fx',n:'wave',x:e.x,y:e.y,r0:e.r+12,r:e.r,col:'#ecd29a',w:2,life:.28,i:f.i});
-    }
-    if(S.cd<=0){S.cd=D.cd/f.spdMul;m.events.push({k:'fx',n:'dust',x:e.x,y:e.y,num:3,col:'#d9b06a',jit:e.r,i:f.i});m.hurt(e,D.dmg*f.dmgMul*rage,f)}
-  }};
 
 // ---------- art ----------
 // Gilded medallions, as in brawl-looks.js: crest(fg,bg) draws the emblem with the enamel field at radius 1; under/back/over
@@ -624,43 +582,6 @@ LOOKS.quake={
       for(n=FX.due(f.i,'p7qd',5,dt);n>0;n--)FX.dust(e.x+p7r()*e.r*1.6,e.y+e.r*.5+p7r()*6,1,'#c9a274',{lo:4,hi:20,life:.4});
   }};
 
-LOOKS.firefly={
-  crest(fg){                                              // the insect, tail alight
-    g.beginPath();g.ellipse(-.3,-.1,.3,.15,.5,0,P7_TAU);g.fill();g.beginPath();g.ellipse(.3,-.1,.3,.15,-.5,0,P7_TAU);g.fill();
-    g.beginPath();g.ellipse(0,0,.15,.32,0,0,P7_TAU);g.fill();
-    g.beginPath();g.arc(0,-.4,.13,0,P7_TAU);g.fill();
-    g.strokeStyle=fg;g.lineWidth=.045;g.lineCap='round';g.beginPath();g.moveTo(-.06,-.5);g.lineTo(-.2,-.72);g.moveTo(.06,-.5);g.lineTo(.2,-.72);g.stroke();
-    g.fillStyle='#ffd95a';g.beginPath();g.arc(0,.42,.2,0,P7_TAU);g.fill();
-  },
-  back(f){                                                // its light, pulsing
-    const t=p7now();
-    p7glow(f.x,f.y,f.r+10+dsin(t*7)*3,'255,222,96',.5);
-  },
-  amb(f,e,m,dt){                                          // a wake of light behind it; fire rising off a burning rival
-    if(m.over)return;
-    const S=f.s;let n;
-    if(!f.gone){
-      for(n=FX.due(f.i,'p7ff',12,dt);n>0;n--)FX.embers(f.x+p7r()*f.r,f.y+p7r()*f.r,1,'#ffe27a',{lo:2,hi:14,life:.45,grav:-10});
-      for(n=FX.due(f.i,'p7fs',2,dt);n>0;n--)FX.stars(f.x+p7r()*f.r*2,f.y+p7r()*f.r*2,1,'#fff3b0',{lo:0,hi:8,size:2.6,life:.3});
-    }
-    if(S.n>0&&e.hp>0&&!e.gone){
-      for(n=FX.due(f.i,'p7fb',Math.min(14,2.5*S.n),dt);n>0;n--){const a=Math.random()*P7_TAU;FX.embers(e.x+dcos(a)*e.r,e.y+dsin(a)*e.r,1,Math.random()<.4?'#ffd27a':'#ff8a3a')}
-      for(n=FX.due(f.i,'p7fk',1+.3*S.n,dt);n>0;n--)FX.smoke(e.x+p7r()*e.r,e.y-e.r*.6,1,null,{lo:4,hi:16,life:.6});
-    }
-  },
-  top(f,m){                                               // embers burning on the rival, drawn above both fighters so its medallion cannot hide them
-    const S=f.s,e=m&&m.f[1-f.i];
-    if(!e||e.hp<=0||e.gone||!(S.n>0))return;
-    const t=m.t,left=Math.max(0,1-(t-S.last)/(3+.8*f.sig));
-    g.strokeStyle='rgba(255,170,70,.75)';g.lineWidth=1.3;g.lineCap='round';        // the time they have left, running down
-    g.beginPath();g.arc(e.x,e.y,e.r+8,-1.5708,-1.5708+P7_TAU*left);g.stroke();
-    for(let k=0;k<S.n;k++){
-      const a=k/S.n*P7_TAU+t*2.2,x=e.x+dcos(a)*(e.r+8),y=e.y+dsin(a)*(e.r+8),fl=1+dsin(t*11+k*1.7)*.12,h=6.5*fl;
-      p7glow(x,y,8,'255,150,50',.7);
-      g.fillStyle='#ff8a3a';g.beginPath();g.moveTo(x,y-h);g.quadraticCurveTo(x+3.6,y-h*.2,x+2.6,y+2);g.quadraticCurveTo(x,y+4.2,x-2.6,y+2);g.quadraticCurveTo(x-3.6,y-h*.2,x,y-h);g.fill();
-      g.fillStyle='#ffe9a8';g.beginPath();g.moveTo(x,y-h*.45);g.quadraticCurveTo(x+1.7,y,x+1.2,y+1.6);g.quadraticCurveTo(x,y+2.6,x-1.2,y+1.6);g.quadraticCurveTo(x-1.7,y,x,y-h*.45);g.fill();
-    }
-  }};
 
 LOOKS.crystal={
   crest(fg,bg){                                           // a cut gem between two smaller shards
@@ -694,45 +615,3 @@ LOOKS.crystal={
     }
   }};
 
-LOOKS.sandstorm={
-  crest(fg){                                              // wind, curling
-    g.strokeStyle=fg;g.lineCap='round';g.lineJoin='round';g.lineWidth=.11;
-    g.beginPath();g.moveTo(-.66,-.22);g.lineTo(.05,-.22);g.arc(.05,-.39,.17,Math.PI/2,Math.PI*1.1,true);g.stroke();
-    g.beginPath();g.moveTo(-.5,.08);g.lineTo(.46,.08);g.arc(.46,-.12,.2,Math.PI/2,Math.PI*1.1,true);g.stroke();
-    g.beginPath();g.moveTo(-.62,.38);g.lineTo(.1,.38);g.arc(.1,.52,.14,-Math.PI/2,Math.PI*.9,false);g.stroke();
-    for(const p of [[.44,.44,.05],[.62,.32,.04],[-.3,-.5,.04]]){g.beginPath();g.arc(p[0],p[1],p[2],0,P7_TAU);g.fill()}
-  },
-  under(f,m){                                             // the cloud of sand that trails after it
-    const S=f.s,R=S.rad||70,t=m?m.t:p7now();
-    if(!Number.isFinite(S.cx))return;
-    p7glow(S.cx,S.cy,R,P7.SAND,.4);
-    g.setLineDash([2,5]);g.strokeStyle='rgba(236,210,154,.4)';g.lineWidth=.9;p7disc(S.cx,S.cy,R);g.stroke();g.setLineDash([]);
-    g.fillStyle='rgba(244,222,170,.75)';
-    for(let k=0;k<16;k++){
-      const a=k*2.4+t*(1.6+(k%3)*.5),d=R*(.2+.75*((k*37)%10)/10);
-      p7disc(S.cx+dcos(a)*d,S.cy+dsin(a)*d*.9,.8+(k%3)*.35);g.fill();
-    }
-    g.strokeStyle='rgba(244,222,170,.3)';g.lineWidth=1.2;g.lineCap='round';
-    for(let k=0;k<3;k++){g.beginPath();g.arc(S.cx,S.cy,R*(.35+k*.22),t*2.2+k*2,t*2.2+k*2+1.4);g.stroke()}
-  },
-  amb(f,e,m,dt){                                          // grit flying round the cloud, scouring a rival inside it, and falling from a worn one
-    if(m.over)return;
-    const S=f.s,R=S.rad||70;let n;
-    if(!Number.isFinite(S.cx))return;
-    for(n=FX.due(f.i,'p7sa',10,dt);n>0;n--){const a=Math.random()*P7_TAU,d=R*(.25+Math.random()*.7);FX.sparks(S.cx+dcos(a)*d,S.cy+dsin(a)*d,1,'#f0d9a0',{dir:a+1.5708,spread:.5,lo:40,hi:110,life:.35,size:1,drag:1})}
-    for(n=FX.due(f.i,'p7sd',4,dt);n>0;n--){const a=Math.random()*P7_TAU,d=R*Math.random()*.9;FX.dust(S.cx+dcos(a)*d,S.cy+dsin(a)*d,1,'#d9b06a',{lo:8,hi:36})}
-    if(!(e.hp>0)||e.gone)return;
-    if(dhyp(e.x-S.cx,e.y-S.cy)<=R+e.r*.3)for(n=FX.due(f.i,'p7sr',12,dt);n>0;n--){const a=Math.random()*P7_TAU;FX.sparks(e.x+dcos(a)*e.r,e.y+dsin(a)*e.r,1,'#f4deaa',{dir:a+1.5708,spread:.6,lo:50,hi:130,life:.22,size:1})}
-    if(S.wear>.02)for(n=FX.due(f.i,'p7sw',1+4*S.wear,dt);n>0;n--)FX.sparks(e.x+p7r()*e.r*1.4,e.y+e.r*.4,1,'#ecd29a',{dir:1.5708,spread:.6,lo:10,hi:40,life:.4,size:.9,grav:120});
-  },
-  top(f,m){                                               // the wear lasts the whole fight: scratches scoured into the rival's enamel
-    const S=f.s,e=m&&m.f[1-f.i];
-    if(!e||e.hp<=0||e.gone||!(S.wear>.02))return;
-    const n=Math.max(1,Math.round(S.wear*10)),l=e.r*.17;
-    g.lineCap='round';
-    for(const pass of [0,1]){
-      g.strokeStyle=pass?'rgba(240,216,160,.9)':'rgba(40,26,10,.55)';g.lineWidth=Math.max(.6,e.r*.04)*(pass?1:2.1);g.beginPath();
-      for(let k=0;k<n;k++){const a=k*2.4+.7,d=e.r*(.28+.5*((k*37)%10)/10),x=e.x+dcos(a)*d,y=e.y+dsin(a)*d*.75-e.r*.12;g.moveTo(x-l,y-l*.5);g.lineTo(x+l,y+l*.5)}
-      g.stroke();
-    }
-  }};

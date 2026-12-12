@@ -147,7 +147,7 @@ function glow(c,x,y,rx,ry,col,a){
 const made=new Map();
 function fighterOf(key,col,face){
   const id=key+'|'+(col||'')+'|'+(face||0);let F=made.get(id);if(F)return F;
-  const m=createMatch(makeBuild(key,-1,1),makeBuild('turtle',-1,1),11),f=m.f[0];
+  const m=createMatch(makeBuild(key,-1,1),makeBuild('jugger',-1,1),11),f=m.f[0];
   f.x=130;f.y=130;f.label='';if(col)f.col=col;
   m.f[1].x=face<0?20:240;m.f[1].y=130;m.f[1].label='';
   F={m,f};made.set(id,F);return F;

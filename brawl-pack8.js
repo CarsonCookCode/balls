@@ -4,16 +4,12 @@
 
 // ---------- simulation ----------
 // As in brawl-sim.js, dmg is each class's single damage dial and f.sig (0-3) is the level of its signature upgrade.
-FIGHTERS.chef   ={name:'Chef',      color:'#3d5a80',hp:100,speed:165,spin:0,  dmg:8.72,long:0.041,long3:0.042,cd:1.15,arms:[],desc:'Throws cleavers. Every third throw is a pie in the face, and the rival misses.',sig:['Second helping','Throws faster, and a pie blinds for longer'],sfx:{hit:'soft',shot:'whoosh'}};
-FIGHTERS.smith  ={name:'Blacksmith',color:'#5c6770',hp:100,speed:155,spin:4.1,dmg:26.02,long:0.068,long3:0.077,cd:.6, arms:[{a:0,l:30,head:3.8,hs:[.873,-.327,.873,.327]}],desc:'Every hammer blow forges a plate of armour onto itself.',sig:['Thicker plate','One more plate, worn from the start, and each stops more'],sfx:{hit:'iron'}};
-FIGHTERS.fisher ={name:'Fisher',    color:'#1f7a8c',hp:100,speed:165,spin:0,  dmg:25.73,long:0.039,long3:0.064,cd:.4,arms:[],desc:'Casts a line across the arena. Cross it and you are tangled.',sig:['Heavy tackle','A longer line, a longer tangle and a harder hit'],sfx:{hit:'thump',shot:'loose'}};
-FIGHTERS.balloon={name:'Balloon',   color:'#e5383b',hp:100,speed:170,spin:0,  dmg:36.76,long:0.023,long3:0.036,cd:.5, arms:[],desc:'Swells up as it goes. Touch it when it is full and it bursts.',sig:['Bigger bang','A wider burst, and it swells faster'],sfx:{hit:'pop'}};
-FIGHTERS.yoyo   ={name:'Yo-yo',     color:'#ff9f1c',hp:100,speed:175,spin:0,  dmg:14.59,long:0.078,long3:0.08,cd:.45,arms:[{a:0,l:46,head:6}],desc:'Flicks a yo-yo out on a long string and snaps it back.',sig:['Longer string','The yo-yo reaches further and comes round sooner'],sfx:{hit:'tin',shot:'whoosh'}};
-FIGHTERS.bowler ={name:'Bowler',    color:'#2f5d50',hp:100,speed:160,spin:0,  dmg:18.22,long:0.06,long3:0.077,cd:1.5,arms:[],desc:'Rolls a heavy ball down a lane. Stand in it and you are a pin.',sig:['Heavier ball','A bigger, harder ball, bowled more often'],sfx:{hit:'wood',shot:'whoosh'}};
-FIGHTERS.bomb   ={name:'Bomb',      color:'#26282c',hp:100,speed:180,spin:0,  dmg:53.61,long:0.223,long3:0.477,cd:1,  arms:[],desc:'A fuse burns down, then it blows up. Then it lights the fuse again.',sig:['Bigger charge','A wider blast and a shorter fuse'],sfx:{hit:''}};
-FIGHTERS.candle ={name:'Candle',    color:'#8a5a2b',hp:100,speed:170,spin:0,  dmg:7.62,long:0.201,long3:0.384, cd:.32,arms:[],desc:'Melts away as it burns, and burns hotter the lower it gets.',sig:['Tall flame','A wider glow that relights sooner'],sfx:{hit:'tick'}};
-FIGHTERS.mime   ={name:'Mime',      color:'#5e548e',hp:100,speed:165,spin:0,  dmg:8.64,long:0.043,long3:0.028,cd:1.5,arms:[],desc:'Builds invisible walls for the rival to walk into.',sig:['Glass box','Wider walls, built more often'],sfx:{hit:'glass'}};
-ROSTER.push('chef','smith','fisher','balloon','yoyo','bowler','bomb','candle','mime');
+FIGHTERS.chef   ={name:'Chef',      color:'#3d5a80',hp:100,speed:165,spin:0,  dmg:9.01,long:0.024,long3:0.049,cd:1.15,arms:[],desc:'Throws cleavers. Every third throw is a pie in the face, and the rival misses.',sig:['Second helping','Throws faster, and a pie blinds for longer'],sfx:{hit:'soft',shot:'whoosh'}};
+FIGHTERS.smith  ={name:'Blacksmith',color:'#5c6770',hp:100,speed:155,spin:4.1,dmg:26,long:0.053,long3:0.117,cd:.6, arms:[{a:0,l:30,head:3.8,hs:[.873,-.327,.873,.327]}],desc:'Every hammer blow forges a plate of armour onto itself.',sig:['Thicker plate','One more plate, worn from the start, and each stops more'],sfx:{hit:'iron'}};
+FIGHTERS.fisher ={name:'Fisher',    color:'#1f7a8c',hp:100,speed:165,spin:0,  dmg:25.37,long:0.071,long3:0.09,cd:.4,arms:[],desc:'Casts a line across the arena. Cross it and you are tangled.',sig:['Heavy tackle','A longer line, a longer tangle and a harder hit'],sfx:{hit:'thump',shot:'loose'}};
+FIGHTERS.bomb   ={name:'Bomb',      color:'#26282c',hp:100,speed:180,spin:0,  dmg:53.35,long:0.255,long3:0.512,cd:1,  arms:[],desc:'A fuse burns down, then it blows up. Then it lights the fuse again.',sig:['Bigger charge','A wider blast and a shorter fuse'],sfx:{hit:''}};
+FIGHTERS.mime   ={name:'Mime',      color:'#5e548e',hp:100,speed:165,spin:0,  dmg:8.93,long:0.012,long3:0.019,cd:1.5,arms:[],desc:'Builds invisible walls for the rival to walk into.',sig:['Glass box','Wider walls, built more often'],sfx:{hit:'glass'}};
+ROSTER.push('chef','smith','fisher','bomb','mime');
 
 const p8clamp=(v,r)=>Math.min(AW-r,Math.max(r,v));
 // the angle from f to where e will be when something moving at sp gets there (k = how much of the lead to trust)
@@ -149,104 +145,8 @@ BEHAVE.fisher={
     }
   }};
 
-// Balloon: swells from small and quick to big and slow. Once full, the next thing to touch or hit it bursts it: a blast
-// around it, and it starts again small. Left alone at full size it bursts by itself after a moment.
-function p8size(f){
-  const S=f.s;
-  f.r=Math.min(46,S.r0*(.72+.68*S.p));
-  f.speed=f.base*(1.32-.6*S.p);
-}
-BEHAVE.balloon={
-  init(f){f.s.r0=f.r;f.s.p=0;f.s.full=0;f.s.burst=false;p8size(f)},
-  tick(f,e,m,rage){
-    const D=FIGHTERS.balloon,S=f.s;
-    if(S.p<1){
-      S.p=Math.min(1,S.p+DT*(1+.22*f.sig)*f.spdMul/3.8);
-      if(S.p>=1){m.events.push({k:'text',x:f.x,y:f.y-f.r,txt:'Full',col:'#ffe9c8',i:f.i});m.events.push({k:'fx',n:'wave',x:f.x,y:f.y,r0:f.r+22,r:f.r+6,life:.3,col:'#ffe9c8',w:2,i:f.i})}   // stretched tight
-    }else{
-      S.full+=DT;
-      if(S.full>2.2||(!e.gone&&gap(e,f)<f.r+e.r+3))S.burst=true;
-    }
-    if(S.burst){
-      const rad=f.r+34+13*f.sig;
-      m.events.push({k:'blast',x:f.x,y:f.y,r:rad,i:f.i});m.events.push({k:'burst',x:f.x,y:f.y,n:14,i:f.i});
-      m.events.push({k:'fx',n:'shards',x:f.x,y:f.y,num:14,lo:120,hi:340,life:.6,size:3,jit:f.r,i:f.i});   // scraps of rubber
-      m.events.push({k:'fx',n:'confetti',x:f.x,y:f.y,num:10,i:f.i});
-      m.events.push({k:'fx',n:'flash',x:f.x,y:f.y,r:rad*.8,col:'#ffffff',life:.16,i:f.i});
-      if(!e.gone&&gap(e,f)<rad+e.r*.5){m.hurt(e,D.dmg*f.dmgMul*rage,f);m.knock(e,f)}
-      S.p=0;S.full=0;S.burst=false;
-    }
-    p8size(f);m.renorm(f);
-    f.x=p8clamp(f.x,f.r);f.y=p8clamp(f.y,f.r);
-  },
-  guard(f){if(f.s.p>=1){f.s.burst=true;return .5}return 1},     // the air takes half of the hit that pops it
-  touch:f=>FIGHTERS.balloon.dmg*.2};
 
-// Yo-yo: its one arm is a string. It is flicked out towards the rival to full length, hangs for an instant and snaps back.
-BEHAVE.yoyo={
-  init(f){const A=f.arms[0],S=f.s;S.L=A.l*(1+.22*f.sig);S.ph=0;S.t=.5;S.an=f.aim||0;A.l=3},
-  tick(f,e,m){
-    const A=f.arms[0],S=f.s;
-    S.t-=DT;
-    if(S.ph===0){
-      A.l=3;
-      if(S.t<=0&&!e.gone){S.ph=1;S.t=.2;S.an=p8lead(f,e,S.L/.2,.6);m.events.push({k:'shot',x:f.x,y:f.y,i:f.i})}
-    }else if(S.ph===1){
-      A.l=3+(S.L-3)*Math.min(1,1-S.t/.2);
-      if(S.t<=0){                                          // the end of the string: it cracks
-        S.ph=2;S.t=.1;
-        const tx=f.x+dcos(S.an)*(f.r+S.L),ty=f.y+dsin(S.an)*(f.r+S.L);
-        m.events.push({k:'fx',n:'stars',x:tx,y:ty,num:3,col:'#ffe2a0',lo:10,hi:50,i:f.i});
-        m.events.push({k:'fx',n:'wave',x:tx,y:ty,r0:2,r:13,life:.2,col:'#ff9f1c',w:1.6,i:f.i});
-      }
-    }
-    else if(S.ph===2){A.l=S.L;if(S.t<=0){S.ph=3;S.t=.26}}
-    else{
-      A.l=3+(S.L-3)*Math.max(0,S.t/.26);
-      if(S.t<=0){S.ph=0;S.t=Math.max(.3,.85-.13*f.sig)/f.spdMul;m.events.push({k:'fx',n:'sparks',x:f.x+dcos(S.an)*f.r,y:f.y+dsin(S.an)*f.r,num:4,col:'#ffe2a0',lo:30,hi:100,life:.2,i:f.i})}   // caught
-    }
-    A.a=S.an-f.ang*A.rate;                                // the string points where it was thrown, whatever the body is doing
-  }};
 
-// Bowler: sights down a lane at the rival, then sends a heavy ball along it from wall to wall.
-BEHAVE.bowler={
-  init(f){f.s.t=.9;f.s.ball=null;f.s.lane=null},
-  tick(f,e,m,rage){
-    const D=FIGHTERS.bowler,S=f.s;
-    if(S.ball){
-      const b=S.ball;
-      b.x+=b.vx*DT;b.y+=b.vy*DT;b.rot+=9*DT;
-      if(!b.hit&&!e.gone&&dhyp(b.x-e.x,b.y-e.y)<e.r+b.r){
-        b.hit=1;
-        m.hurt(e,D.dmg*(1+.15*f.sig)*f.dmgMul*rage,f);m.knock(e,{x:b.x-b.vx*.1,y:b.y-b.vy*.1});
-        m.events.push({k:'text',x:e.x,y:e.y-e.r,txt:'Strike',i:f.i});
-        m.events.push({k:'fx',n:'shards',x:e.x,y:e.y,num:10,col:'#f3ead6',dir:datan2(b.vy,b.vx),spread:1.8,lo:120,hi:320,life:.6,size:3,i:f.i});   // pins fly
-        m.events.push({k:'fx',n:'wave',x:e.x,y:e.y,r0:6,r:e.r+26,life:.34,col:'#f3ead6',w:3.4,fill:.3,i:f.i});
-        m.events.push({k:'fx',n:'stars',x:e.x,y:e.y,num:6,col:'#ffd76a',i:f.i});
-        m.events.push({k:'fx',n:'shake',r:3.5,i:f.i});
-      }
-      if(b.x<-b.r||b.x>AW+b.r||b.y<-b.r||b.y>AW+b.r){
-        m.events.push({k:'fx',n:'poof',x:Math.min(AW-2,Math.max(2,b.x)),y:Math.min(AW-2,Math.max(2,b.y)),r:b.r+5,i:f.i});   // into the pit
-        m.events.push({k:'fx',n:'sparks',x:Math.min(AW-2,Math.max(2,b.x)),y:Math.min(AW-2,Math.max(2,b.y)),num:5,col:'#ffe2a0',lo:50,hi:150,life:.24,i:f.i});
-        S.ball=null;S.t=D.cd/(1+.1*f.sig)/f.spdMul;
-      }
-      return;
-    }
-    if(S.lane){
-      const sp=300;
-      S.lane.t-=DT;S.lane.an=p8lead(f,e,sp,.75);
-      if(S.lane.t<=0||e.gone){
-        const an=S.lane.an,r=9+1.5*f.sig;
-        S.ball={x:f.x+dcos(an)*f.r,y:f.y+dsin(an)*f.r,vx:dcos(an)*sp,vy:dsin(an)*sp,r,rot:0,hit:0};
-        S.lane=null;
-        m.events.push({k:'shot',x:f.x,y:f.y,i:f.i});
-        m.events.push({k:'fx',n:'dust',x:S.ball.x,y:S.ball.y,num:6,dir:an+Math.PI,spread:1.4,lo:20,hi:70,i:f.i});
-      }
-      return;
-    }
-    S.t-=DT;
-    if(S.t<=0&&!e.gone){S.lane={t:.45,an:f.aim};m.events.push({k:'fx',n:'wave',x:f.x,y:f.y,r0:f.r+14,r:f.r+2,life:.3,col:'#f3ead6',w:1.6,i:f.i})}   // it takes aim
-  }};
 
 
 // Bomb: the fuse burns down and it explodes, hurting a rival more the nearer it is and costing itself a little. Every hit it
@@ -273,36 +173,6 @@ BEHAVE.bomb={
     m.events.push({k:'fx',n:'sparks',x:f.x+dcos(a)*(f.r+3),y:f.y+dsin(a)*(f.r+3),num:7,col:'#ffe2a0',lo:50,hi:170,life:.25,i:f.i});
   }};
 
-// Candle: melts all the time, down to a stub. Its glow burns a rival standing in it, hotter the lower the candle's
-// health. A hit blows the flame out for a moment; once relit it holds for a moment before it can be blown out again.
-BEHAVE.candle={
-  init(f){f.s.out=0;f.s.safe=0;f.s.cd=.4;f.s.rad=f.r+34;f.s.heat=1},
-  tick(f,e,m,rage){
-    const D=FIGHTERS.candle,S=f.s,low=1-Math.max(0,Math.min(f.max,f.hp))/f.max;
-    if(f.hp>f.max*.12)f.hp-=f.max*.016*DT;
-    S.rad=f.r+34+9*f.sig+14*low;S.heat=1+1.4*low;
-    if(S.out>0){
-      S.out-=DT;
-      if(S.out<=0){                                        // it catches again
-        S.safe=.7;
-        m.events.push({k:'fx',n:'fire',x:f.x,y:f.y-f.r*.5,num:10,i:f.i});
-        m.events.push({k:'fx',n:'flash',x:f.x,y:f.y,r:f.r*2,col:'#ffb347',life:.22,i:f.i});
-        m.events.push({k:'fx',n:'wave',x:f.x,y:f.y,r0:f.r,r:S.rad,life:.4,col:'#ffb347',w:2.6,fill:.25,i:f.i});
-      }
-      return;
-    }
-    if(S.safe>0)S.safe-=DT;
-    if(S.cd>0)S.cd-=DT;
-    else if(!e.gone&&gap(e,f)<S.rad+e.r*.6){S.cd=D.cd/f.spdMul;m.hurt(e,D.dmg*S.heat*f.dmgMul*rage,f)}
-  },
-  hurt(f,src,dmg,m){
-    if(f.s.out<=0&&f.s.safe<=0){
-      f.s.out=Math.max(.3,.7-.1*f.sig);
-      m.events.push({k:'text',x:f.x,y:f.y-f.r,txt:'Snuffed',col:'#c8c8c8',i:f.i});
-      m.events.push({k:'fx',n:'smoke',x:f.x,y:f.y-f.r*.6,num:5,col:'#9a958c',i:f.i});
-      m.events.push({k:'fx',n:'wave',x:f.x,y:f.y,r0:f.s.rad,r:f.r,life:.3,col:'#c8c8c8',w:1.6,i:f.i});   // the glow collapses
-    }
-  }};
 
 // Mime: a pane of nothing appears right in the rival's path. The rival bounces off it and is hurt; the mime walks through.
 // A pane breaks after a few knocks.
@@ -519,101 +389,9 @@ LOOKS.fisher={
     }
   }};
 
-LOOKS.balloon={
-  amb(f,e,m,dt){
-    const S=f.s;
-    if(m.over||f.gone)return;
-    if(S.p>=1){                                           // full: the skin creaks and sparkles
-      for(let n=FX.due(f.i,'strain',10,dt);n>0;n--){const a=Math.random()*P8_TAU;FX.stars(f.x+dcos(a)*(f.r+2),f.y+dsin(a)*(f.r+2),1,'#ffe9c8',{lo:4,hi:26,size:2.8,life:.3})}
-    }else{                                                // swelling: puffs of air from the neck, behind it
-      const sp=dhyp(f.vx,f.vy)||1;
-      for(let n=FX.due(f.i,'air',3,dt);n>0;n--)FX.dust(f.x-f.vx/sp*f.r,f.y-f.vy/sp*f.r,1,'#f3ead6',{lo:6,hi:24,life:.35,size:2.4});
-    }
-  },
-  crest(fg,bg){                                           // a balloon on a string
-    g.lineCap='round';g.fillStyle=fg;g.strokeStyle=fg;
-    g.beginPath();g.ellipse(0,-.16,.42,.5,0,0,P8_TAU);g.fill();
-    g.beginPath();g.moveTo(0,.3);g.lineTo(-.1,.46);g.lineTo(.1,.46);g.closePath();g.fill();
-    g.lineWidth=.05;g.beginPath();g.moveTo(0,.46);g.quadraticCurveTo(.16,.58,0,.68);g.quadraticCurveTo(-.12,.74,.04,.82);g.stroke();
-    g.strokeStyle=bg;g.lineWidth=.06;g.beginPath();g.arc(-.04,-.18,.27,3.5,4.5);g.stroke();
-  },
-  back(f){                                                // its string, trailing behind
-    const sp=dhyp(f.vx,f.vy)||1,ux=-f.vx/sp,uy=-f.vy/sp,r=f.r,w=dsin(p8now()*6)*4;
-    g.strokeStyle='rgba(243,234,214,.8)';g.lineWidth=.9;g.lineCap='round';
-    g.beginPath();g.moveTo(f.x+ux*r,f.y+uy*r);g.quadraticCurveTo(f.x+ux*(r+8)-uy*w,f.y+uy*(r+8)+ux*w,f.x+ux*(r+16),f.y+uy*(r+16));g.stroke();
-  },
-  over(f){
-    const S=f.s;
-    if(S.p>=1){                                           // full: it strains
-      const k=.6+.4*dsin(p8now()*22);
-      p8light(f.x,f.y,f.r*1.7,'#ffd9b0',.25+.25*k);
-      g.strokeStyle='rgba(255,236,200,'+(.35+.5*k).toFixed(3)+')';g.lineWidth=1.3;g.setLineDash([4,3]);p8disc(f.x,f.y,f.r+3+k);g.stroke();g.setLineDash([]);
-    }
-  }};
 function p8now(){return typeof NOW!=='undefined'&&Number.isFinite(NOW)?NOW:0}
 
-LOOKS.yoyo={
-  amb(f,e,m,dt){                                          // the disc throws sparks while it is out
-    const S=f.s,A=f.arms[0];
-    if(m.over||f.gone||!A||S.ph===0||f.stunT>0)return;
-    const an=f.ang*A.rate+A.a,x=f.x+dcos(an)*(f.r+A.l),y=f.y+dsin(an)*(f.r+A.l);
-    for(let n=FX.due(f.i,'spin',16,dt);n>0;n--)FX.sparks(x,y,1,Math.random()<.5?'#ff9f1c':'#ffe2a0',{lo:10,hi:50,life:.22,size:1.1});
-  },
-  crest(fg,bg){                                           // a yo-yo hanging from its loop
-    g.fillStyle=fg;g.strokeStyle=fg;g.lineCap='round';
-    g.lineWidth=.05;g.beginPath();g.moveTo(0,-.3);g.lineTo(0,-.68);g.stroke();
-    g.lineWidth=.05;g.beginPath();g.arc(0,-.74,.07,0,P8_TAU);g.stroke();
-    g.beginPath();g.arc(0,.14,.46,0,P8_TAU);g.fill();
-    g.strokeStyle=bg;g.lineWidth=.07;g.beginPath();g.arc(0,.14,.29,0,P8_TAU);g.stroke();
-    g.fillStyle=bg;g.beginPath();g.arc(0,.14,.09,0,P8_TAU);g.fill();
-  },
-  arm(f,A,x1,y1,x2,y2){                                   // the string, and the spinning disc on its end
-    g.strokeStyle='rgba(251,243,223,.9)';g.lineWidth=.8;g.lineCap='round';g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();
-    const r=(A.head||6)+.6,t=p8now()*14;
-    p8gem(x2,y2,r,'#c8323e');
-    p8disc(x2,y2,r*.55);g.strokeStyle=P8.GOLD_HI;g.lineWidth=1;g.stroke();
-    g.fillStyle=P8.GOLD_HI;for(let k=0;k<2;k++){p8disc(x2+dcos(t+k*3.1416)*r*.55,y2+dsin(t+k*3.1416)*r*.55,.9);g.fill()}
-  }};
 
-LOOKS.bowler={
-  amb(f,e,m,dt){
-    const S=f.s,b=S.ball,L=S.lane;
-    if(m.over)return;
-    if(b){                                                // the ball rumbles down the boards
-      for(let n=FX.due(f.i,'roll',18,dt);n>0;n--)FX.dust(b.x+p8rnd()*b.r,b.y+p8rnd()*b.r,1,null,{lo:4,hi:20,life:.4,size:3});
-      for(let n=FX.due(f.i,'rollsp',7,dt);n>0;n--)FX.sparks(b.x,b.y,1,'#ffe2a0',{dir:datan2(-b.vy,-b.vx),spread:1,lo:20,hi:80,life:.2,size:1});
-    }else if(L&&!f.gone){                                 // sighting: lights run down the lane
-      const c=dcos(L.an),s=dsin(L.an),w=10+1.5*f.sig;
-      for(let n=FX.due(f.i,'lane',10,dt);n>0;n--){const d=f.r+Math.random()*150,k=Math.random()<.5?-1:1;FX.stars(f.x+c*d-s*w*k,f.y+s*d+c*w*k,1,'#f3ead6',{lo:0,hi:5,size:2.2,life:.25})}
-    }
-  },
-  crest(fg,bg){                                           // a bowling pin
-    g.fillStyle=fg;
-    g.beginPath();g.arc(0,-.5,.17,0,P8_TAU);g.fill();
-    g.beginPath();g.moveTo(-.11,-.42);g.quadraticCurveTo(-.08,-.2,-.26,.06);g.quadraticCurveTo(-.38,.4,-.2,.68);g.lineTo(.2,.68);
-    g.quadraticCurveTo(.38,.4,.26,.06);g.quadraticCurveTo(.08,-.2,.11,-.42);g.closePath();g.fill();
-    g.fillStyle='#b3313f';g.fillRect(-.14,-.3,.28,.055);g.fillRect(-.16,-.2,.32,.055);
-  },
-  under(f){                                               // the lane it is sighting down
-    const L=f.s.lane;
-    if(!L)return;
-    const c=dcos(L.an),s=dsin(L.an),w=10+1.5*f.sig,len=AW*1.5,p=Math.max(0,Math.min(1,1-L.t/.45));
-    g.fillStyle='rgba(243,234,214,'+(.05+.1*p).toFixed(3)+')';
-    g.beginPath();g.moveTo(f.x-s*w,f.y+c*w);g.lineTo(f.x-s*w+c*len,f.y+c*w+s*len);g.lineTo(f.x+s*w+c*len,f.y-c*w+s*len);g.lineTo(f.x+s*w,f.y-c*w);g.closePath();g.fill();
-    g.strokeStyle='rgba(243,234,214,'+(.25+.4*p).toFixed(3)+')';g.lineWidth=.8;g.setLineDash([5,4]);
-    g.beginPath();for(const k of [-1,1]){g.moveTo(f.x-s*w*k,f.y+c*w*k);g.lineTo(f.x-s*w*k+c*len,f.y+c*w*k+s*len)}g.stroke();g.setLineDash([]);
-  },
-  over(f){
-    const b=f.s.ball;
-    if(b){                                                // the ball: dark, glossy, three finger holes
-      p8gem(b.x,b.y,b.r,'#2a3140');
-      g.fillStyle=P8.EDGE;
-      for(const k of [0,.9,1.8]){const a=b.rot+k*.55;p8disc(b.x+dcos(a)*b.r*.45,b.y+dsin(a)*b.r*.45,Math.max(.8,b.r*.13));g.fill()}
-    }else{                                                // waiting in hand
-      const a=(f.s.lane?f.s.lane.an:f.aim)+1.2;
-      p8gem(f.x+dcos(a)*(f.r+5),f.y+dsin(a)*(f.r+5),5.5,'#2a3140');
-    }
-  }};
 
 
 LOOKS.bomb={
@@ -655,52 +433,6 @@ LOOKS.bomb={
     g.fillText(String(Math.max(1,Math.ceil(S.fuse))),nx,ny+.4);
   }};
 
-LOOKS.candle={
-  amb(f,e,m,dt){
-    const S=f.s,low=1-Math.max(0,Math.min(f.max,f.hp))/f.max;
-    if(m.over||f.gone)return;
-    for(let n=FX.due(f.i,'wax',.8+3*low,dt);n>0;n--)FX.drops(f.x+p8rnd()*f.r*1.4,f.y+f.r*.7,1,P8.CREAM,{dir:1.57,spread:.4,lo:10,hi:40});   // it melts
-    if(S.out>0){                                          // blown out: a thread of smoke
-      for(let n=FX.due(f.i,'out',6,dt);n>0;n--)FX.smoke(f.x+f.r*.75,f.y-f.r*.75,1,'#9a958c',{lo:4,hi:14,life:.7,size:2.4});
-      return;
-    }
-    const h=Math.min(1,(S.heat-1)/1.4);
-    for(let n=FX.due(f.i,'flame',7+9*h,dt);n>0;n--)FX.embers(f.x+p8rnd()*f.r*.9,f.y-f.r*.85,1,Math.random()<.3?'#ffe27a':'#ffb347',{life:.6});
-    if(!e.gone&&e.hp>0&&dhyp(e.x-f.x,e.y-f.y)<S.rad+e.r*.6)                                        // the rival is in the glow: it scorches
-      for(let n=FX.due(f.i,'scorch',9+6*h,dt);n>0;n--){const a=Math.random()*P8_TAU;FX.embers(e.x+dcos(a)*e.r*.9,e.y+dsin(a)*e.r*.9,1,'#ff8a3a',{life:.45})}
-  },
-  crest(fg,bg){                                           // a candle in its dish
-    g.fillStyle=fg;g.strokeStyle=fg;g.lineCap='round';
-    g.beginPath();g.rect(-.17,-.12,.34,.6);g.fill();
-    g.beginPath();g.arc(.17,-.02,.07,0,P8_TAU);g.fill();g.fillRect(.14,-.1,.1,.1);
-    g.beginPath();g.ellipse(0,.54,.42,.11,0,0,P8_TAU);g.fill();
-    g.lineWidth=.045;g.beginPath();g.moveTo(0,-.12);g.lineTo(0,-.24);g.stroke();
-    g.fillStyle='#ffb347';g.beginPath();g.moveTo(0,-.76);g.quadraticCurveTo(.24,-.42,0,-.22);g.quadraticCurveTo(-.24,-.42,0,-.76);g.fill();
-    g.fillStyle='#fff3c4';g.beginPath();g.moveTo(0,-.52);g.quadraticCurveTo(.1,-.36,0,-.27);g.quadraticCurveTo(-.1,-.36,0,-.52);g.fill();
-  },
-  under(f){                                               // the glow: where it burns
-    const S=f.s;
-    if(S.out>0){
-      g.strokeStyle='rgba(200,200,200,.25)';g.lineWidth=.8;g.setLineDash([2,5]);p8disc(f.x,f.y,S.rad);g.stroke();g.setLineDash([]);
-      return;
-    }
-    const h=Math.min(1,(S.heat-1)/1.4),fl=.9+.1*dsin(p8now()*17);
-    p8glow(f.x,f.y,S.rad*fl,P8.FLAME,.22+.3*h);p8light(f.x,f.y,S.rad*fl*1.1,'#ff9a3a',.16+.22*h);
-    g.strokeStyle='rgba(255,196,120,'+(.3+.4*h).toFixed(3)+')';g.lineWidth=.9;g.setLineDash([3,4]);p8disc(f.x,f.y,S.rad);g.stroke();g.setLineDash([]);
-  },
-  over(f){                                                // wax running down the ring; smoke when it has been blown out
-    const S=f.s,low=1-Math.max(0,Math.min(f.max,f.hp))/f.max;
-    g.fillStyle=P8.CREAM;g.strokeStyle=P8.EDGE;g.lineWidth=.5;
-    for(let k=0;k<3;k++){
-      const a=.5+k*.75,len=2+low*7*(.6+.2*k),x=f.x+dcos(a)*f.r,y=f.y+dsin(a)*f.r;
-      g.beginPath();g.ellipse(x,y+len*.5,1.7,1.4+len*.5,0,0,P8_TAU);g.fill();g.stroke();
-    }
-    if(S.out>0){
-      g.strokeStyle='rgba(210,210,210,.6)';g.lineWidth=1;g.lineCap='round';
-      const t=p8now()*3,x=f.x+f.r*.75,y=f.y-f.r*.75;
-      g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+4+dsin(t)*2,y-5,x+1,y-10);g.quadraticCurveTo(x-2,y-13,x+2+dsin(t+1)*2,y-17);g.stroke();
-    }
-  }};
 
 LOOKS.mime={
   amb(f,e,m,dt){                                          // now and then a pane catches the light

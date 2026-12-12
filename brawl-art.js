@@ -23,14 +23,14 @@
 // degrees. The game turns the picture and fades between the two nearest frames, so the light stays top left and moves
 // smoothly as the weapon spins. (Build 70 dropped to one flat-lit frame because I misread a request about the swing
 // trail; the user then chose this lamp-lit look from a side-by-side sample and said "put all live", Build 83.)
-// A loose part (the Yo-yo's disc, the Jester's balls) is one frame, drawn at the arm's tip without turning.
+// A loose part (the Jester's balls) is one frame, drawn at the arm's tip without turning.
 // Which models: the user's rule is to use existing assets and build from scratch only where nothing fits ("They should
 // probably not be made from scratch in most cases"); shown both, they chose: "Scratch is better for all but the crab".
-// So the Clockmaker's hand, the yo-yo and the juggling balls were modelled for this game, and the Crab's pincer is
+// So the Clockmaker's hand and the juggling balls were modelled for this game, and the Crab's pincer is
 // "Crab hand" by Poly by Google (CC-BY 3.0: the credit in credits.html is required). The rest were rendered from free 3D
 // models, all CC0 (no credit required; credited anyway in
 // credits.html): KayKit Adventurers by Kay Lousberg (sword2, sword1, axe2, dagger), and from poly.pizza: Quaternius (bat,
-// knife, scythe, cutlass, tentacle, spear, crystal, hammer, rifle) and CreativeTrio (wrench). The game does not run 3D.
+// knife, scythe, cutlass, spear, crystal, hammer, rifle) and CreativeTrio (wrench). The game does not run 3D.
 // They are made by the scratch page w3d-bake2.html (see the art-direction notes); to change one, bake again.
 // A weapon is drawn at the rules' true reach (the arm's length): the pictures were made for that, not for a longer look.
 // If a picture changes, raise WV: it is part of the file name, so no phone goes on showing the old one.
@@ -322,20 +322,20 @@ void main(){
   // ---- weapons ----
   // name -> [width, height] of its picture. Every picture was made at 170 pixels of reach, with a tenth of that
   // behind the grip.
-  const STRIPS={sword4:[194,58],sword3:[194,66],sword2:[194,102],sword1:[194,84],axe2:[194,176],bat:[194,52],dagger:[194,68],knife:[194,68],scythe:[194,254],cutlass:[194,92],tentacle:[194,124],spear:[194,32],wrench:[194,74],crystal:[194,186],hammer:[194,156],rifle:[194,226],clock:[194,40],pincer:[194,116],yoyo:[96,96],ballr:[96,96],ballb:[96,96],
+  const STRIPS={sword4:[194,58],sword3:[194,66],sword2:[194,102],sword1:[194,84],axe2:[194,176],bat:[194,52],dagger:[194,68],knife:[194,68],scythe:[194,254],cutlass:[194,92],spear:[194,32],wrench:[194,74],crystal:[194,186],hammer:[194,156],rifle:[194,226],clock:[194,40],pincer:[194,116],ballr:[96,96],ballb:[96,96],
     katana:[194,52],staff:[194,114],axe:[194,144],trident:[194,136],raygun:[194,208],cleaver:[194,104],cane:[194,108],arrow:[194,76],bow:[194,122]};         // the last ten: Build 91, drawn by brawl-parts.js
   // PARTS (Build 92): the rest of what fighters carry and wear, drawn by brawl-parts.js. These are small and many, so
   // each says its own scale and they are fetched only for a fight that needs them (USES), never all at the start:
   //   name:[frame width, frame height, pixels to one model unit, where the model's origin is across the frame, frames]
   // A picture with one frame is for a thing that never turns (it is lit for one direction only).
   const PARTS={
-    stick:[124,28,110,4.4,8],rod:[146,58,130,9.1,8],float:[56,84,44,27.28,1],railgun:[160,60,140,12.6,8],pod:[44,72,60,21.6,1],bowl:[72,72,64,35.84,8],
+    stick:[124,28,110,4.4,8],rod:[146,58,130,9.1,8],float:[56,84,44,27.28,1],railgun:[160,60,140,12.6,8],pod:[44,72,60,21.6,1],
     drone:[88,88,40,44,8],horn:[114,102,90,18,8],leg:[94,52,80,9.6,8],sleg:[94,56,80,9.6,8],spike:[48,40,44,1.76,8],spine:[44,14,40,1.6,8],
     thorn:[44,32,40,1.6,8],plate:[44,70,110,-88,8],tail:[106,50,90,5.4,8],wing:[56,104,48,2.4,8],snake:[110,54,90,5.4,8],
     frogleg:[76,50,56,34.72,8],stalk:[76,34,64,2.56,8],casket:[70,64,56,34.72,1],ice:[88,88,36,43.92,8],
-    cap:[82,98,36,40.32,1],saw:[172,82,140,23.8,8],saw2:[172,82,140,23.8,8],die1:[56,56,44,27.28,1],die2:[56,56,44,27.28,1],die3:[56,56,44,27.28,1],
-    die4:[56,56,44,27.28,1],die5:[56,56,44,27.28,1],die6:[56,56,44,27.28,1],shield:[110,107,96,57.6,1],flask0:[68,45,60,36,8],flask1:[68,45,60,36,8],
-    flask2:[68,45,60,36,8],pie:[73,69,64,38.4,1],mine:[64,76,56,33.6,1],revolver:[96,85,84,8.4,8],duckling:[64,41,56,33.6,8],missile:[73,31,64,38.4,8],
+    cap:[82,98,36,40.32,1],saw:[172,82,140,23.8,8],saw2:[172,82,140,23.8,8],
+    shield:[110,107,96,57.6,1],flask0:[68,45,60,36,8],flask1:[68,45,60,36,8],
+    flask2:[68,45,60,36,8],pie:[73,69,64,38.4,1],mine:[64,76,56,33.6,1],revolver:[96,85,84,8.4,8],missile:[73,31,64,38.4,8],
     glove:[59,45,52,31.2,8]
   };
   Object.assign(STRIPS,PARTS);
@@ -343,10 +343,10 @@ void main(){
   const USES={
     archer:['bow','arrow'],wizard:['staff'],samurai:['katana'],viking:['axe'],gladiator:['trident'],
     plague:['cane'],laser:['raygun'],chef:['cleaver','pie'],drum:['stick'],cowboy:['revolver'],fisher:['rod','float'],
-    chainsaw:['saw','saw2'],spartan:['shield'],railgun:['railgun'],mech:['pod','missile'],alchemist:['flask0','flask1','flask2'],bowler:['bowl'],
-    dice:['die1','die2','die3','die4','die5','die6'],drone:['drone'],duck:['duckling'],miner:['mine'],jester:['casket'],mime:['glove'],
+    chainsaw:['saw','saw2'],spartan:['shield'],railgun:['railgun'],mech:['pod','missile'],alchemist:['flask0','flask1','flask2'],
+    drone:['drone'],miner:['mine'],jester:['casket'],mime:['glove'],
     bull:['horn'],crab:['leg'],spider:['sleg'],spikes:['spike'],cactus:['spine'],bramble:['thorn'],
-    turtle:['plate'],smith:['plate'],cat:['tail'],moth:['wing'],medusa:['snake'],
+    smith:['plate'],cat:['tail'],moth:['wing'],medusa:['snake'],
     frog:['frogleg'],snail:['stalk'],glacier:['ice'],mushroom:['cap']
   };
   const uses=key=>USES[key]||[];
@@ -357,16 +357,16 @@ void main(){
   function use(key,names){const A=USES[key]||(USES[key]=[]);for(const n of names||[])if(A.indexOf(n)<0)A.push(n)}
   const RP=170,BACK=.1,FRAMES=8;
   // loose parts: drawn at the arm's tip, r arena units in radius; string = a string runs to it from the ball
-  const LOOSE={yoyo:{r:6.6,string:true},ballr:{r:5.2},ballb:{r:5.2}};
+  const LOOSE={ballr:{r:5.2},ballb:{r:5.2}};
   // which picture each fighter's arm is; EXTRA is the blade an upgrade adds; GUN is the Gunner's barrel
   // The Knight's sword is sword3 since Build 109: a slim longsword made for the game (bright ridged steel, a gold guard,
   // a ruby in the cross). The user: "change the knights sword. It should be skinnier and cooler." Before it was sword2,
   // a library two-hander broadened to read at fight size; that picture is still in art/weapons.
-  const HELD={blade:'sword3',mace:'bat',leech:'dagger',twin:'knife',fury:'axe2',necro:'scythe',pirate:'cutlass',octopus:'tentacle',spartan:'spear',engineer:'wrench',crystal:'crystal',smith:'hammer',clock:'clock',crab:'pincer'};
+  const HELD={blade:'sword3',mace:'bat',leech:'dagger',twin:'knife',fury:'axe2',necro:'scythe',pirate:'cutlass',spartan:'spear',engineer:'wrench',crystal:'crystal',smith:'hammer',clock:'clock',crab:'pincer'};
   // the picture for one of a fighter's arms
   // the Extra blade is sword4 since Build 110 (the Knight's sword's plainer brother; it was sword1, a broad library blade,
   // which the Emperor's guards still carry). The user: "make that sword slightly slimmer too".
-  const pick=(f,A)=>A.extra?'sword4':f.key==='yoyo'?'yoyo':f.key==='jester'?(A.a?'ballb':'ballr'):HELD[f.key];
+  const pick=(f,A)=>A.extra?'sword4':f.key==='jester'?(A.a?'ballb':'ballr'):HELD[f.key];
   const strips={};
   // the picture strip for a weapon, once it has arrived; until then (and for a name with no picture) null, and the
   // arm is drawn in code as before

@@ -1,6 +1,6 @@
 // Effects smoke test: fights through the real page code with the effects engine running (events, continuous effects,
 // drawing; with FX.all set, so the effects the game does not show yet are covered too) against a canvas stand-in that throws on anything a real canvas does not have or on a non-finite number.
-// Usage: node fxsmoke.js [--keys duck,cat,...] [--fights 4]
+// Usage: node fxsmoke.js [--keys cat,frog,...] [--fights 4]
 // Each chosen class fights as itself plain, with its signature maxed, and with every upgrade it can take, against a few rivals.
 const fs = require('fs'), vm = require('vm');
 const script = require('./loadbrawl').load('all');

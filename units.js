@@ -122,9 +122,9 @@
   // Who sounds like what among the fighters already in the game: a copy of HIT_KINDS, HIT_VOL and SHOT_SFX in
   // brawl-app.js (which cannot be loaded here because it starts the game). A new unit uses its own row's sfx.
   const HIT_KINDS={slash:'blade leech pirate',katana:'samurai',dagger:'twin',axe:'fury viking mimic',heavy:'mace jugger',punch:'spikes jester blaster',
-    slam:'ghost snow drum frog snail penguin medusa void dice tornado tide quake fisher',metal:'turtle spartan smith railgun',clunk:'clock engineer emperor gladiator',
-    thorn:'bramble cactus archer',goo:'spider plague mushroom moth chef',buzz:'chainsaw',sting:'bees',knock:'yoyo',spark:'netrunner drone battery',
-    touch:'duck firefly candle painter pharaoh comet beacon',glass:'wizard',soft:'mirror',wood:'necro','':'miner volcano tesla magnet'};
+    slam:'ghost snow drum frog snail medusa void tornado tide quake fisher',metal:'spartan smith railgun',clunk:'clock engineer emperor gladiator',
+    thorn:'bramble cactus archer',goo:'spider plague mushroom moth chef',buzz:'chainsaw',sting:'bees',spark:'netrunner drone battery',
+    touch:'painter pharaoh comet beacon',glass:'wizard',soft:'mirror',wood:'necro','':'miner volcano tesla magnet'};
   const HIT_SFX={};for(const snd in HIT_KINDS)for(const k of HIT_KINDS[snd].split(' '))HIT_SFX[k]=snd;
   const HIT_VOL={archer:.7,blaster:.8},SHOT_SFX={blaster:'gun',cowboy:'revolver',railgun:'rail',archer:'loose',wizard:'cast',pirate:'whoosh',tide:'wave'};
   const LOUD_SHOT={gun:1,revolver:1,rail:1,rifle:1,cannon:1,mg:1,launch:1};

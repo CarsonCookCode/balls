@@ -300,27 +300,8 @@
     }
     g.globalAlpha=al;
   });
-  // ----- Balloon: no dotted ring when it is full (it has swollen, and its skin glints) -----
-  swap('balloon','over',was=>function(){});
-  // ----- Bowler: the lane it sights down is boards, not a dotted outline -----
-  swap('bowler','under',was=>function(f,m){
-    const L=f.s.lane;if(!L)return;
-    const c=C(L.an),s=S_(L.an),w=10+1.5*(f.sig||0),len=(typeof AW==='number'?AW:260)*1.5,p=clamp(1-L.t/.45),al=g.globalAlpha;
-    g.globalAlpha=al*(.07+.13*p);g.fillStyle='#c9a366';
-    g.beginPath();g.moveTo(f.x-s*w,f.y+c*w);g.lineTo(f.x-s*w+c*len,f.y+c*w+s*len);g.lineTo(f.x+s*w+c*len,f.y-c*w+s*len);g.lineTo(f.x+s*w,f.y-c*w);g.closePath();g.fill();
-    g.globalAlpha=al*(.1+.2*p);g.strokeStyle='#ecd6a6';g.lineWidth=.4;g.lineCap='butt';g.beginPath();
-    for(let k=-2;k<=2;k++){const o=w*k/2;g.moveTo(f.x-s*o,f.y+c*o);g.lineTo(f.x-s*o+c*len,f.y+c*o+s*len)}
-    g.stroke();g.globalAlpha=al;
-  });
   // ----- Bomb: nothing circles where the blast will reach (the fuse and the count say when) -----
   swap('bomb','under',was=>function(){});
-  // ----- Candle: its light, without the dotted circle round it -----
-  swap('candle','under',was=>function(f,m){
-    const S=f.s;
-    if(S.out>0||typeof p8glow!=='function')return;
-    const h=Math.min(1,(S.heat-1)/1.4),fl=.9+.1*S_(now()*17);
-    p8glow(f.x,f.y,S.rad*fl,P8.FLAME,.22+.3*h);
-  });
   // ----- Mime: a wall is a faint pane with a sheen sliding along it, not a dotted line -----
   swap('mime','under',was=>function(f,m){
     const al=g.globalAlpha,t=now();

@@ -60,10 +60,6 @@
       p5lite(x,y,6,P5.CYAN,.5);
     };
   }
-  if(typeof p3duckling==='function'){                     // Duck: (x,y) is the duckling's body; it stretches forward to peck
-    const was=p3duckling;
-    p3duckling=function(x,y,a,peck){if(!loose('duckling',x+C(a)*(1.6+peck*1.2),y+S_(a)*(1.6+peck*1.2),a,15.5,{lift:2,snap:true}))was(x,y,a,peck)};
-  }
 
   // ----- classes whose `over` draws the weapon (Build 91) -----
   swap('archer','over',was=>function(f,m){                // the bow, held across its front, towards the rival
@@ -189,19 +185,6 @@
     p4lit(x,y,8,P4.POOLC[k],.5);
     loose('flask'+k,x,y,a,11.5,{ball:f,lift:f.r*.4});
   });
-  swap('bowler','over',was=>function(f,m){                // the ball: dark, three finger holes; rolling, or waiting in hand
-    if(!ready('bowl'))return was.call(this,f,m);
-    const b=f.s.ball;
-    if(b)loose('bowl',b.x,b.y,b.rot,b.r*2,{lift:2});
-    else{const a=(f.s.lane?f.s.lane.an:f.aim)+1.2;loose('bowl',f.x+C(a)*(f.r+6),f.y+S_(a)*(f.r+6),a,11.5,{ball:f,lift:4})}
-  });
-  swap('dice','over',was=>function(f,m){                  // the die itself, beside it, showing the last roll
-    const S=f.s,n=S.face||0;
-    if(!(n>=1&&n<=6)||!ready('die'+n))return was.call(this,f,m);
-    const fresh=Math.max(0,S.show||0),s=5.5+(fresh>1?(fresh-1)*8:0),right=f.x<AW-f.r-18,x=f.x+(right?1:-1)*(f.r+s+4),y=Math.max(s+2,f.y-f.r*.35);
-    loose('die'+n,x,y,fresh>1?(fresh-1)*9:0,s*2/1.04,{lift:2+(fresh>1?(fresh-1)*8:0)});
-    if(fresh>.6&&(n===6||n===1)&&typeof FX!=='undefined'&&typeof LIVE!=='undefined'&&LIVE)FX.glow(g,x,y,s*3,n===6?'#ffd76a':'#ff5a6a',Math.min(.7,(fresh-.6)*1.2));
-  });
   swap('miner','under',was=>function(f,m){                // mines on the floor; the pack's are 5.3 in radius
     if(!ready('mine'))return was.call(this,f,m);
     for(const q of f.s.mines){
@@ -295,13 +278,6 @@
     if(!ready('thorn'))return was.call(this,f);
     const r=f.r,n=8;
     for(let k=0;k<n;k++){const a=k/n*TAU+.39,b=r*.86;loose('thorn',f.x+C(a)*b,f.y+S_(a)*b,a,r+4.2-b,{lift:3,snap:true,wide:.75})}
-  });
-  swap('turtle','back',was=>function(f){                  // a guard of steel plates on the side it is heading towards
-    if(!ready('plate'))return was.call(this,f);
-    const a=f.s.head,arc=f.s.arc||1.35,x=f.x,y=f.y,R=f.r+4.5,n=Math.max(1,Math.round(2*arc/.54)),hot=f.s.clang>0;
-    if(hot){p2glow(x+C(a)*R,y+S_(a)*R,f.r*.9,'255,255,255',.5);p2lite(x+C(a)*R,y+S_(a)*R,f.r*1.5,'#eaf2ff',.6)}
-    for(let k=0;k<n;k++)loose('plate',x,y,a-arc+(k+.5)*2*arc/n,R,{lift:3});
-    if(hot){g.lineCap='butt';g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=6.6;g.beginPath();g.arc(x,y,R,a-arc+.03,a+arc-.03);g.stroke()}   // it rings white when struck
   });
   swap('smith','back',was=>function(f){                   // the plates it has forged, riveted round the ring
     if(!ready('plate'))return was.call(this,f);

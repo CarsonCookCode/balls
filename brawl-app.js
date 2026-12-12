@@ -1,11 +1,12 @@
 // ---------- Page ----------
-const BUILD='Build 113';   // bump on every deploy so the phone shows which version is loaded
+const BUILD='Build 114';   // bump on every deploy so the phone shows which version is loaded
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 // thirty colours to choose from; a fighter that has not been given one wears its class colour (me.color = -1)
-const PALETTE=ROSTER.slice(0,29).map(k=>FIGHTERS[k].color);
+const PALETTE=ROSTER.slice(0,28).map(k=>FIGHTERS[k].color);
 PALETTE.splice(21,0,'#c98b4b');   // the place of the Boomerang (removed in Build 113), so a colour saved as a place in this list stays the same colour
+PALETTE.splice(27,0,'#3fa57a');   // and the place of the Turtle (removed in Build 114)
 const okColor=c=>/^#[0-9a-fA-F]{6}$/.test(c||"");
 const BOTS=14;           // house fighters on each day's ladder until real players fill it
 // mode: 'make' (two taps: a fighter and its first upgrade; then a name), 'fight', 'pick' (choose an upgrade), 'over', 'board' (today's ladder), 'duel'
@@ -236,11 +237,11 @@ const HIT_KINDS={
   slash:'blade leech pirate',                                              // swords (and, for now, the Vampire)
   katana:'samurai',dagger:'twin',axe:'fury viking mimic',
   heavy:'mace jugger',punch:'spikes jester blaster',
-  slam:'ghost snow drum frog snail penguin medusa void dice tornado tide quake fisher',   // body slams
-  metal:'turtle spartan smith railgun',                                    // armour and shells
+  slam:'ghost snow drum frog snail medusa void tornado tide quake fisher',   // body slams
+  metal:'spartan smith railgun',                                    // armour and shells
   clunk:'clock engineer emperor gladiator',                           // clockwork and machines
-  thorn:'bramble cactus archer',goo:'spider plague mushroom moth chef',buzz:'chainsaw',sting:'bees',knock:'yoyo',
-  spark:'netrunner drone battery',touch:'duck firefly candle painter pharaoh comet beacon',
+  thorn:'bramble cactus archer',goo:'spider plague mushroom moth chef',buzz:'chainsaw',sting:'bees',
+  spark:'netrunner drone battery',touch:'painter pharaoh comet beacon',
   glass:'wizard',soft:'mirror',wood:'necro','':'miner volcano tesla magnet',
 };
 const HIT_SFX={};

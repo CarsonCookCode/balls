@@ -84,7 +84,7 @@ function glow(x,y,r,col,a){
 }
 // one of the game's real fighters, drawn by the game, k times arena size, turned so its weapons point at `ang`
 function fighter(key,px,py,k,ang,col){
-  const m=createMatch(makeBuild(key,-1,1),makeBuild('turtle',-1,1),11),f=m.f[0];
+  const m=createMatch(makeBuild(key,-1,1),makeBuild('jugger',-1,1),11),f=m.f[0];
   f.x=130;f.y=130;f.ang=ang;f.label='';f.aim=ang;if(col)f.col=col;
   m.f[1].x=px>1280?20:240;m.f[1].y=130;
   c.save();c.translate(px-130*k,py-130*k);c.scale(k,k);
@@ -140,7 +140,7 @@ function banner(){
   const cy=by+bh/2;
   const cast=[
     // key, x, y, size, angle
-    ['wizard',96,cy-84,2.2,.5],['frog',214,cy+104,2.2,-.4],['duck',352,cy-40,2.5,-.3],['viking',478,cy+96,2.5,.35],
+    ['wizard',96,cy-84,2.2,.5],['frog',214,cy+104,2.2,-.4],['cat',352,cy-40,2.5,-.3],['viking',478,cy+96,2.5,.35],
     ['bomb',2464,cy-84,2.2,2.7],['crystal',2346,cy+104,2.2,3.4],['tesla',2208,cy-40,2.5,3.5],['pharaoh',2082,cy+96,2.5,2.8],
   ];
   for(const a of cast){c.globalAlpha=1;fighter(a[0],a[1],a[2],a[3],a[4])}

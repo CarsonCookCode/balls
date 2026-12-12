@@ -274,13 +274,6 @@
     if(S.anger>0&&S.mode!==3)for(let n=FX.due(f.i,'p3an',2.2*S.anger,dt);n>0;n--){const a=Math.random()*TAU;FX.embers(f.x+C(a)*r,f.y+S_(a)*r,1,'#ff5a3a',{life:.5})}
   });
 
-  // ================= Penguin =================
-  set('penguin','back',function(){});                     // no spray wedge and no lines behind its slide
-  set('penguin','amb',function(f,e,m,dt){                 // only the ice it throws up
-    const n0=f.s.n,r=f.r,sp=Math.hypot(f.vx,f.vy)||1;
-    if(!on(m)||!(n0>0)||f.gone)return;
-    for(let n=FX.due(f.i,'p3pg',3*n0,dt);n>0;n--)FX.flakes(f.x-f.vx/sp*r+r1()*r*.7,f.y-f.vy/sp*r+r1()*r*.7,1,'#dff6ff',{lo:4,hi:26,life:.5});
-  });
 
   // ================= Snail =================
   set('snail','under',function(f,m){                      // slime: a wet film with an uneven edge, drying away at its old end
@@ -407,27 +400,6 @@
     const S=f.s,mg=S.margin||22;
     if(!(S.shake>0))return;
     for(let n=FX.due(f.i,'p7qs',30,dt);n>0;n--){const side=(Math.random()*4)|0,u=Math.random()*AW,d=Math.random()*mg,p=side===0?[u,d]:side===1?[u,AW-d]:side===2?[d,u]:[AW-d,u];FX.shards(p[0],p[1],1,'#8a6a45',{dir:-1.5708,spread:1.2,lo:40,hi:110,size:1.6,life:.35})}
-  });
-  set('sandstorm','under',function(f,m){                  // the cloud of sand that trails after it: blown grit and a faint haze
-    const S=f.s,R=S.rad||70,t=m?m.t:now(),al=g.globalAlpha;
-    if(!Number.isFinite(S.cx))return;
-    g.globalAlpha=al*.14;blob(S.cx,S.cy,R,7.7,16,.2,t*.35);g.fillStyle='#e2c48a';g.fill();
-    g.strokeStyle='#f0d9a0';g.lineCap='round';
-    for(let k=0;k<44;k++){                                // grit, streaming round the middle
-      const w=1.1+.9*hash(k*2.3),a=k*2.4+t*w*1.4,d=R*(.12+.86*Math.sqrt(hash(k*3.7))),x=S.cx+C(a)*d,y=S.cy+S_(a)*d*.94,l=1.4+3.2*hash(k*5.1);
-      g.globalAlpha=al*(.35+.5*hash(k*7.3));g.lineWidth=.6+.5*hash(k*9.9);
-      g.beginPath();g.moveTo(x,y);g.lineTo(x-S_(a)*l,y+C(a)*l*.94);g.stroke();
-    }
-    g.globalAlpha=al;
-  });
-  set('sandstorm','amb',function(f,e,m,dt){               // as before, without the puffs of dust
-    if(!on(m))return;
-    const S=f.s,R=S.rad||70;
-    if(!Number.isFinite(S.cx))return;
-    for(let n=FX.due(f.i,'p7sa',10,dt);n>0;n--){const a=Math.random()*TAU,d=R*(.25+Math.random()*.7);FX.sparks(S.cx+C(a)*d,S.cy+S_(a)*d,1,'#f0d9a0',{dir:a+1.5708,spread:.5,lo:40,hi:110,life:.35,size:1,drag:1})}
-    if(!(e.hp>0)||e.gone)return;
-    if(Math.hypot(e.x-S.cx,e.y-S.cy)<=R+e.r*.3)for(let n=FX.due(f.i,'p7sr',12,dt);n>0;n--){const a=Math.random()*TAU;FX.sparks(e.x+C(a)*e.r,e.y+S_(a)*e.r,1,'#f4deaa',{dir:a+1.5708,spread:.6,lo:50,hi:130,life:.22,size:1})}
-    if(S.wear>.02)for(let n=FX.due(f.i,'p7sw',1+4*S.wear,dt);n>0;n--)FX.sparks(e.x+r1()*e.r*1.4,e.y+e.r*.4,1,'#ecd29a',{dir:1.5708,spread:.6,lo:10,hi:40,life:.4,size:.9,grav:120});
   });
 
   // ----- Tide: a real wave (Build 97) -----

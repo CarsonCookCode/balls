@@ -25,7 +25,7 @@ function houseBest(day) {
   return top;
 }
 const CLEAR = houseBest(DAY) + 1;
-const players = [['aaaaaaaaaaaaaaaa', 'Ana', 'samurai', '#8e2f3c'], ['bbbbbbbbbbbbbbbb', 'Bo', 'railgun', '#3f6fd8'], ['cccccccccccccccc', 'sh1t head', 'duck', '#e3b23c']];
+const players = [['aaaaaaaaaaaaaaaa', 'Ana', 'samurai', '#8e2f3c'], ['bbbbbbbbbbbbbbbb', 'Bo', 'railgun', '#3f6fd8'], ['cccccccccccccccc', 'sh1t head', 'cat', '#e3b23c']];
 const data = {}; let t = DAY0 + 3600000; const bests = [];
 players.forEach(([pid, name, key, c], i) => {
   let best = null;

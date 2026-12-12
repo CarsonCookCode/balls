@@ -91,7 +91,7 @@ function fight(ea, eb, seed) {
 function duel(day, ea, eb) {
   const a = build(ea), b = build(eb), score = [0, 0], rounds = []; let tries = 0;
   while (score[0] < 2 && score[1] < 2 && tries < 9) { tries++; const r = fight(ea, eb, daySeed([day, a.key, a.ups.join('.'), b.key, b.ups.join('.'), tries].join('|')) & 0x7fffffff); if (r.w < 0) continue; score[r.w]++; rounds.push(r); }
-  return { score, rounds };
+  return { score, rounds, draws: tries - rounds.length };
 }
 // an even, good-to-watch pair of the two classes: close over many seeds, and a real duel that goes three close rounds.
 // High on the ladder first; some pairs (Ninja v Samurai, Necromancer v Mech) are one-sided or fight for a minute a round
@@ -113,6 +113,7 @@ function findIn(ka, kb, days, [lo, hi, want]) {
   let best = null;
   for (const p of even) for (const day of days.filter(d => houseTop(d) < p.y.r).slice(0, 6)) {
     const d = duel(day, p.x, p.y);
+    if (d.draws) continue;                                  // a drawn round is fought again on camera: Goblin v Robot came out 3 min 35 s that way
     if (d.rounds.length !== 3 || !d.rounds.every(r => r.t >= 9 && r.t <= T_ROUND)) continue;
     const score = d.rounds.reduce((s, r) => s + r.swaps, 0) * .12 - d.rounds.reduce((s, r) => s + r.left, 0) / 3 - Math.abs(p.wr - .5) - (LOOSE ? d.rounds.reduce((s, r) => s + r.t, 0) / 25 : 0);   // (--loose: the shorter duel wins) // lead changes are good, a winner with much health left is not
     if (!best || score > best.score) best = { score, day, a: p.x, b: p.y, duel: d, low: lo < BANDS[0][0] };

@@ -9,6 +9,9 @@
 //   node tools/daily.js --pair knight,ogre       a showcase duel between two named classes (names or keys)
 //   node tools/daily.js --from videos/D/take-N   the same duel as an earlier take, made again (from its ladder.json)
 //   node tools/daily.js --pair a,b --dry         only look for the even duel and say what it would be: no video, no files
+//   node tools/daily.js --pair a,b --loose       for two classes whose even fights are long (Goblin v Robot, Witch v Soldier):
+//                                                rounds of up to 45 s are allowed, the bottom rungs are searched too, and the
+//                                                shortest even duel found on any rung is taken. The video comes out long.
 //
 // The line-up: videos/queue.json is a list the owner asked for, [{"pair":"archer,wizard"}, ...]. A plain run (no --pair,
 // --kind or --from) makes the first one not yet used instead of choosing for itself, and marks it used when the video
@@ -31,7 +34,7 @@ const UP_MAX = 9.9e6, UP_AIM = 9.6e6, AUDIO = 96000;      // bytes the upload co
 const DAY = arg('day', new Date(Date.now() - 86400000).toISOString().slice(0, 10));
 // inside the repo (and in .gitignore), because the browser upload tool may only read files under the project folder
 const OUT = path.resolve(arg('out', path.join(ROOT, 'videos')));
-const LIVE = process.argv.includes('--live'), DRY = process.argv.includes('--dry'), FROM = arg('from', '') ? path.resolve(arg('from', '')) : '';
+const LIVE = process.argv.includes('--live'), DRY = process.argv.includes('--dry'), LOOSE = process.argv.includes('--loose'), FROM = arg('from', '') ? path.resolve(arg('from', '')) : '';
 // the owner's line-up: the next matchup they asked for, when this run was not told what to make
 const QUEUE = path.join(OUT, 'queue.json');
 const NEXT = (() => { if (arg('pair', '') || arg('kind', '') || FROM) return null; try { const q = JSON.parse(fs.readFileSync(QUEUE, 'utf8')), i = q.findIndex(e => e && e.pair && !e.used); return i < 0 ? null : { q, i }; } catch (e) { return null; } })();
@@ -94,20 +97,24 @@ function duel(day, ea, eb) {
 // High on the ladder first; some pairs (Ninja v Samurai, Necromancer v Mech) are one-sided or fight for a minute a round
 // up there, and their even, short fights are further down, among more builds.
 const BANDS = [[13, 18, 14], [8, 12, 24], [4, 8, 24]];
-function findPair(ka, kb, days) { for (const band of BANDS) { const p = findIn(ka, kb, days, band); if (p) return p; } return null; }
+function findPair(ka, kb, days) {
+  if (!LOOSE) { for (const band of BANDS) { const p = findIn(ka, kb, days, band); if (p) return p; } return null; }
+  let best = null; for (const band of [...BANDS, [1, 4, 24]]) { const p = findIn(ka, kb, days, band); if (p && (!best || p.score > best.score)) best = p; } return best;
+}
+const T_AVG = LOOSE ? 40 : 24, T_ROUND = LOOSE ? 45 : 27;
 function findIn(ka, kb, days, [lo, hi, want]) {
   const A = climbs(ka, want, 11, lo, hi), B = climbs(kb, want, 23, lo, hi), even = [];
   for (const ea of A) for (const eb of B) {
     if (ea.r === eb.r) continue;                              // the page orders by height: keep that unambiguous
     const [x, y] = ea.r > eb.r ? [ea, eb] : [eb, ea]; let w = 0, t = 0, n = 0, to = 0;
     for (let k = 0; k < 16; k++) { const r = fight(x, y, k * 7717 + 11); if (r.w < 0) continue; n++; t += r.t; if (r.w === 0) w++; if (r.to) to++; }
-    if (n && w / n >= .36 && w / n <= .64 && t / n >= 12 && t / n <= 24 && !to) even.push({ x, y, wr: w / n });
+    if (n && w / n >= .36 && w / n <= .64 && t / n >= 12 && t / n <= T_AVG && !to) even.push({ x, y, wr: w / n });
   }
   let best = null;
   for (const p of even) for (const day of days.filter(d => houseTop(d) < p.y.r).slice(0, 6)) {
     const d = duel(day, p.x, p.y);
-    if (d.rounds.length !== 3 || !d.rounds.every(r => r.t >= 9 && r.t <= 27)) continue;
-    const score = d.rounds.reduce((s, r) => s + r.swaps, 0) * .12 - d.rounds.reduce((s, r) => s + r.left, 0) / 3 - Math.abs(p.wr - .5);   // lead changes are good, a winner with much health left is not
+    if (d.rounds.length !== 3 || !d.rounds.every(r => r.t >= 9 && r.t <= T_ROUND)) continue;
+    const score = d.rounds.reduce((s, r) => s + r.swaps, 0) * .12 - d.rounds.reduce((s, r) => s + r.left, 0) / 3 - Math.abs(p.wr - .5) - (LOOSE ? d.rounds.reduce((s, r) => s + r.t, 0) / 25 : 0);   // (--loose: the shorter duel wins) // lead changes are good, a winner with much health left is not
     if (!best || score > best.score) best = { score, day, a: p.x, b: p.y, duel: d, low: lo < BANDS[0][0] };
   }
   return best;
@@ -195,6 +202,7 @@ const TAIL = '\n\nMake a fighter, climb the ladder. The top two each day duel in
     const t0 = Date.parse(found.day + 'T00:00:00Z') + 3600000, data = {};
     [found.a, found.b].forEach((x, i) => { data[i ? 'showbbbbbbbbbbbb' : 'showaaaaaaaaaaaa'] = { [x.seed]: { n: S.FIGHTERS[x.k].name, k: x.k, s: x.s, z: x.z, u: x.u, r: x.r, t: t0 + i * 600000, v: x.v, p: x.p } }; });
     say('expecting', found.duel.score.join('-'), 'in rounds of', found.duel.rounds.map(r => r.t + ' s').join(', '), 'at rungs', found.a.r, 'and', found.b.r);
+    if (LOOSE) post.notes.push('long rounds (' + found.duel.rounds.map(r => r.t + ' s').join(', ') + '): these two have no short, even duel');
     if (found.low) post.notes.push('fighters from lower on the ladder (rungs ' + found.a.r + ' and ' + found.b.r + '): nothing even and short between these two higher up');
     if (DRY) return done(0);
     fs.writeFileSync(path.join(dir, 'ladder.json'), JSON.stringify(data));

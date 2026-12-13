@@ -33,22 +33,27 @@ while (-not $dlg -and (Get-Date) -lt $until) { $dlg = Find-Dialog; if (-not $dlg
 if (-not $dlg) { Write-Output 'no Open window found'; exit 1 }
 Write-Output ("found: '" + $dlg.Current.Name + "'")
 $byId = { param($id) $dlg.FindFirst([System.Windows.Automation.TreeScope]::Descendants, (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty, $id))) }
-$cancelIt = { $b = & $byId '2'; if ($b) { $b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() } }
+$cancelIt = { $b = & $byId '2'; if ($b) { try { $b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() } catch { if ([Fg]::GetForegroundWindow() -eq [IntPtr]$dlg.Current.NativeWindowHandle) { [System.Windows.Forms.SendKeys]::SendWait('{ESC}') } } } }
 if ($Cancel) { & $cancelIt; Write-Output 'cancelled'; exit 0 }
 $edit = & $byId '1148'
 if (-not $edit) { & $cancelIt; Write-Output 'no file name box; cancelled'; exit 1 }
 $inner = $edit.FindFirst([System.Windows.Automation.TreeScope]::Descendants, (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Edit)))
+if (-not $inner) { $inner = $edit.FindFirst([System.Windows.Automation.TreeScope]::Descendants, (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ClassNameProperty, 'Edit'))) }
 if ($inner) { $edit = $inner }
+# Windows sometimes describes this window's parts as plain panes (no focus call, no value to read): then the box's
+# text is its name, and the box already has the keyboard when the window opens.
+$held = { $v = $null; try { $v = $edit.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value } catch {}; if ($null -eq $v) { $v = $edit.Current.Name }; $v }
 $h = [IntPtr]$dlg.Current.NativeWindowHandle
 [void][Fg]::SetForegroundWindow($h)
 Start-Sleep -Milliseconds 300
-$edit.SetFocus()
+try { $edit.SetFocus() } catch {}
 Start-Sleep -Milliseconds 300
 if ([Fg]::GetForegroundWindow() -ne $h) { & $cancelIt; Write-Output 'the Open window is not in front; cancelled, nothing typed'; exit 1 }
+if (-not $edit.Current.HasKeyboardFocus) { & $cancelIt; Write-Output 'the file name box does not have the keyboard; cancelled, nothing typed'; exit 1 }
 [System.Windows.Forms.SendKeys]::SendWait('^a')
 [System.Windows.Forms.SendKeys]::SendWait($Path)
 Start-Sleep -Milliseconds 500
-$now = $edit.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value
+$now = & $held
 Write-Output ("box now holds: " + $now)
 if ($now -ne $Path) { & $cancelIt; Write-Output 'the box does not hold the path; cancelled'; exit 1 }
 if ([Fg]::GetForegroundWindow() -ne $h) { & $cancelIt; Write-Output 'the Open window lost the front; cancelled'; exit 1 }

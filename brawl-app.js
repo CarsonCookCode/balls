@@ -1,5 +1,5 @@
 // ---------- Page ----------
-const BUILD='Build 115';   // bump on every deploy so the phone shows which version is loaded
+const BUILD='Build 116';   // bump on every deploy so the phone shows which version is loaded
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -295,7 +295,22 @@ function bolt(x,y,x2,y2,n,jag,life){
   return pts;
 }
 FX.say=say;FX.kick=n=>{shake=Math.max(shake,n)};FX.calm=calm;
+// A Sidearm's shot is a pistol's, whoever carries it (a Railgun's used to sound like its rail, a Knight's like a throw).
+// The sim says {k:'shot'} for it like any other shot, last in its fighter's turn, and winds its timer (sideT) back up in
+// that same step: so the shot is found here, and the sim (the rules fingerprint) is left alone.
+const SIDE_T=new WeakMap();
+function sideShots(ev){
+  let out=null;
+  if(match)for(const f of match.f){
+    if(!f.side)continue;
+    const was=SIDE_T.get(f);SIDE_T.set(f,f.sideT);
+    if(was===undefined||f.sideT<=was)continue;
+    for(let j=ev.length-1;j>=0;j--)if(ev[j].k==='shot'&&ev[j].i===f.i&&!ev[j].quiet){(out||(out=new Set())).add(ev[j]);break}
+  }
+  return out;
+}
 function onEvents(ev){
+  const side=sideShots(ev);
   for(const e of ev){
     const col=e.i>=0&&match?match.f[e.i].col:'#fff4c2';
     FX.on(e,match);
@@ -314,6 +329,7 @@ function onEvents(ev){
       let dr=false;if(match)for(const f of match.f)if(f.key==='drum'&&f.hp>0&&Math.hypot(e.x-f.x,e.y-f.y)<f.r*.6)dr=true;
       if(dr)sfx('drum',.8);else sfx('soft',.4);
     }
+    else if(e.k==='shot'&&side&&side.has(e)){sfx('gun',.65,1.08)}
     else if(e.k==='shot'){const sk=match&&e.i>=0?match.f[e.i].key:'',n=SHOT_SFX[sk]||(FIGHTERS[sk]&&FIGHTERS[sk].sfx&&FIGHTERS[sk].sfx.shot)||'whoosh';sfx(n,n==='loose'?.8:LOUD_SHOT[n]?.75:.6,n==='loose'?1.2:1)}
     else if(e.k==='mine'){sfx('latch',.6)}
     else if(e.k==='boom'){if(!FX.off)shake=Math.max(shake,4);sfx('boom',.9)}

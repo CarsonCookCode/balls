@@ -5,12 +5,10 @@
 // ---------- simulation ----------
 // As in brawl-sim.js, dmg is each class's single damage dial and f.sig (0-3) is the level of its signature upgrade.
 FIGHTERS.cat     ={name:'Cat',     color:'#f0895a',hp:100,speed:175,spin:0,dmg:26.13,long:0.109,long3:0.124,  cd:.5, arms:[],desc:'Crouches, then pounces. A blow that would finish it costs a spare life instead.',sig:['Nine lives','One more spare life, and it pounces sooner'],sfx:{hit:'slash'}};
-FIGHTERS.frog    ={name:'Frog',    color:'#6cc24a',hp:100,speed:170,spin:0,dmg:15.03,long:0.041,long3:0.052,  cd:1.6,arms:[],desc:'Hops about, then snaps out its tongue and yanks the rival in for a bite.',sig:['Longer tongue','The tongue reaches further and is ready sooner'],sfx:{hit:'thump',shot:'loose'}};
 FIGHTERS.crab    ={name:'Crab',    color:'#e0563f',hp:100,speed:175,spin:0,dmg:9.11,long:0.055,long3:0.082,  cd:.55,arms:[{a:-.5,l:15,head:5.2,hs:[.33,-.04,.66,-.04]},{a:.5,l:15,head:5.2,hs:[.33,-.04,.66,-.04]}],desc:'Scuttles in straight lines. Heavy pincers in front, a hard shell behind.',sig:['Bigger claws','Larger pincers that pinch harder'],sfx:{hit:'chop'}};
 FIGHTERS.bull    ={name:'Bull',    color:'#a5482f',hp:100,speed:160,spin:0,dmg:19.26,long:0.015,long3:0.05,  cd:.5, arms:[],desc:'Charges whenever the rival is dead ahead. Hitting it only makes it angrier.',sig:['Sharper horns','Gores harder and shakes off a crash sooner'],sfx:{hit:'heavy'}};
 FIGHTERS.snail   ={name:'Snail',   color:'#b08a5a',hp:100,speed:115,spin:0,dmg:22.69,long:0.069,long3:0.1,  cd:.45,arms:[],desc:'Slow, on a trail of slowing slime. Hit it or run into it and it becomes a spinning shell.',sig:['Harder shell','Spins for longer and hits harder'],sfx:{hit:'thump'}};
-FIGHTERS.moth    ={name:'Moth',    color:'#b9a6d9',hp:100,speed:185,spin:0,dmg:17.6,long:0.042,long3:0.066,  cd:.6, arms:[],desc:'Dusts any rival it touches, and for a moment their hits miss it.',sig:['Thicker dust','The dust blinds for longer'],sfx:{hit:'soft'}};
-ROSTER.push('cat','frog','crab','bull','snail','moth');
+ROSTER.push('cat','crab','bull','snail');
 
 const p3clamp=(v,r)=>Math.min(AW-r,Math.max(r,v));
 // signed difference between two angles, in -PI..PI
@@ -82,55 +80,6 @@ BEHAVE.cat={
     return 1;
   },
   hurt(f,src,dmg,m){if(f.hp<=0&&f.s.lives>0)p3life(f,src,m)}};
-
-// Frog: sits, then leaps. While sitting it can shoot its tongue; a rival it touches is dragged in and bitten.
-BEHAVE.frog={
-  init(f){f.s.air=0;f.s.hop=.3;f.s.t=1.1;f.s.tongue=null;f.s.pull=0},
-  tick(f,e,m,rage){
-    const D=FIGHTERS.frog,S=f.s,T=S.tongue;
-    S.hop-=DT;
-    if(S.hop<=0){
-      if(S.air){S.air=0;S.hop=.42/f.spdMul;m.events.push({k:'fx',n:'wave',x:f.x,y:f.y,r0:f.r*.7,r:f.r+9,w:1.4,life:.24,col:'#d9f2c4',i:f.i});m.events.push({k:'fx',n:'dust',x:f.x,y:f.y,num:3,jit:f.r,i:f.i})}      // it lands
-      else if(!T){S.air=1;S.hop=.3;m.events.push({k:'fx',n:'dust',x:f.x,y:f.y,num:2,jit:f.r*.8,i:f.i})}
-    }
-    if(S.pull>0){
-      S.pull-=DT;
-      const d=gap(e,f)||1,reach=f.r+e.r+2;
-      if(e.gone){S.pull=0;S.tongue=null;return}
-      if(d>reach){const st=Math.min(d-reach,470*DT);e.x=p3clamp(e.x+(f.x-e.x)/d*st,e.r);e.y=p3clamp(e.y+(f.y-e.y)/d*st,e.r)}
-      if(T){T.x=e.x;T.y=e.y}
-      if(d<=reach+3||S.pull<=0){
-        S.pull=0;S.tongue=null;
-        if(d<=reach+12){
-          m.events.push({k:'fx',n:'slash',x:e.x,y:e.y,dir:datan2(f.y-e.y,f.x-e.x),r:e.r*1.1,col:'#ffd0dc',i:f.i});m.events.push({k:'fx',n:'drops',x:e.x,y:e.y,num:6,col:'#e86a8a',i:f.i});m.events.push({k:'fx',n:'shake',r:2,i:f.i});      // the bite
-          m.hurt(e,D.dmg*f.dmgMul*rage,f);e.slowT=Math.max(e.slowT,.7);
-        }
-      }
-      return;
-    }
-    if(!T){
-      S.t-=DT;
-      const range=105+22*f.sig;
-      if(S.t<=0&&!S.air&&!e.gone&&gap(e,f)<range+e.r){
-        S.t=Math.max(.9,D.cd-.25*f.sig)/f.spdMul;
-        const d=gap(e,f)||1,lead=d/620*.6;
-        S.tongue={x:f.x,y:f.y,an:datan2(e.y+e.vy*lead-f.y,e.x+e.vx*lead-f.x),out:1,range};
-        m.events.push({k:'shot',x:f.x,y:f.y,i:f.i});
-      }
-      return;
-    }
-    if(T.out){
-      T.x+=dcos(T.an)*620*DT;T.y+=dsin(T.an)*620*DT;
-      if(!e.gone&&dhyp(T.x-e.x,T.y-e.y)<e.r+5){T.out=0;S.pull=.7;m.events.push({k:'fx',n:'splash',x:T.x,y:T.y,num:6,col:'#e86a8a',i:f.i});m.events.push({k:'fx',n:'flash',x:T.x,y:T.y,r:11,col:'#ffb0c4',i:f.i})}      // the tongue sticks
-      else if(dhyp(T.x-f.x,T.y-f.y)>T.range||T.x<0||T.x>AW||T.y<0||T.y>AW)T.out=0;
-    }else{
-      const d=dhyp(f.x-T.x,f.y-T.y)||1;
-      T.x+=(f.x-T.x)/d*Math.min(d,700*DT);T.y+=(f.y-T.y)/d*Math.min(d,700*DT);
-      if(d<f.r+10)S.tongue=null;
-    }
-  },
-  fast:f=>f.s.air?2.3:.12,
-  touch:f=>f.s.air?FIGHTERS.frog.dmg*.35:0};
 
 // Crab: it scuttles straight across the arena, square to the walls: it sets off along one of the arena's axes, and off
 // every wall it pushes straight out (never at an angle). Only a blow or a bump puts it on a slant, and only until the
@@ -254,35 +203,6 @@ BEHAVE.snail={
     }
   }};
 
-// Moth: it flies straight and bounces like any ball (until Build 117 it steered at the rival all fight, wobbling as it
-// went: see NATURAL MOVEMENT above); only its wings flutter. A touch (not more than once every few seconds) dusts the
-// rival: for a moment every direct hit the rival tries to land on the moth misses.
-BEHAVE.moth={
-  init(f,m){f.s.ph=m.rnd()*6.2832;f.s.dust=0;f.s.cd=0;f.s.miss=0},
-  tick(f,e,m){
-    const S=f.s;
-    S.ph+=DT*11;
-    if(S.dust>0)S.dust-=DT;
-    if(S.cd>0)S.cd-=DT;
-    if(S.miss>0)S.miss-=DT;
-  },
-  touch:()=>FIGHTERS.moth.dmg,
-  dealt(f,v,dmg,m){
-    const S=f.s;
-    if(S.cd>0)return;
-    S.cd=3.6/f.spdMul;S.dust=1.1+.25*f.sig;
-    m.events.push({k:'burst',x:v.x,y:v.y,n:10,i:f.i});m.events.push({k:'text',x:v.x,y:v.y-v.r,txt:'Dusted',i:f.i});
-    m.events.push({k:'fx',n:'poof',x:v.x,y:v.y,r:v.r*1.2,col:'#f4e6aa',i:f.i});m.events.push({k:'fx',n:'stars',x:v.x,y:v.y,num:9,col:'#f4e6aa',jit:v.r*1.6,lo:10,hi:60,life:.7,i:f.i});      // a cloud of glittering scales
-  },
-  guard(f,src,dmg,m){
-    if(f.s.dust<=0)return 1;
-    if(f.s.miss<=0){
-      f.s.miss=.45;m.events.push({k:'text',x:f.x,y:f.y-f.r,txt:'Miss',i:f.i});
-      m.events.push({k:'fx',n:'wisps',x:f.x,y:f.y,num:5,col:'#f4e6aa',jit:f.r*1.4,life:.5,i:f.i});m.events.push({k:'fx',n:'wave',x:f.x,y:f.y,r0:f.r+2,r:f.r+12,w:1.3,life:.24,col:'#f4e6aa',i:f.i});      // the blow goes through dust
-    }
-    return 0;
-  }};
-
 
 
 
@@ -365,39 +285,6 @@ LOOKS.cat={
     if(S.safe>0){for(let n=p3due(f,'sf',12,dt);n>0;n--)FX.wisps(f.x+p3r1()*r,f.y+p3r1()*r,1,p3col(f),{life:.5});return}      // out of reach: only a shimmer where it is
     if(f.gone)return;
     if(S.leap>0)for(let n=p3due(f,'lp',30,dt);n>0;n--)FX.sparks(f.x-u[0]*r+p3r1()*r*.7,f.y-u[1]*r+p3r1()*r*.7,1,'#ffe6c4',{dir:datan2(-u[1],-u[0]),spread:.5,lo:30,hi:120,life:.26,size:1.1});
-  }};
-
-LOOKS.frog={
-  crest(fg,bg){                                           // a frog, seen from the front
-    g.lineCap='round';g.fillStyle=fg;
-    g.beginPath();g.ellipse(0,.2,.64,.42,0,0,P3_TAU);g.fill();
-    for(const s of [-1,1]){g.beginPath();g.arc(s*.34,-.3,.23,0,P3_TAU);g.fill()}
-    g.fillStyle=bg;for(const s of [-1,1]){g.beginPath();g.arc(s*.34,-.32,.1,0,P3_TAU);g.fill()}
-    g.strokeStyle=bg;g.lineWidth=.055;g.beginPath();g.moveTo(-.42,.2);g.quadraticCurveTo(0,.44,.42,.2);g.stroke();
-    g.beginPath();g.arc(-.08,.02,.025,0,P3_TAU);g.arc(.08,.02,.025,0,P3_TAU);g.fill();
-  },
-  back(f){                                                // hind legs: folded while it sits, flung out in a leap
-    const a=datan2(f.vy,f.vx)+Math.PI,air=f.s.air?1:0,col=p3tone(p3col(f),-.2);
-    for(const s of [-1,1]){
-      const an=a+s*.8,d=f.r+1+air*6;
-      g.beginPath();g.ellipse(f.x+dcos(an)*d,f.y+dsin(an)*d,5+air*4,3.2,an,0,P3_TAU);p3solid(col);
-    }
-  },
-  over(f){                                                // the tongue
-    const T=f.s.tongue;
-    if(!T)return;
-    const dx=T.x-f.x,dy=T.y-f.y,d=dhyp(dx,dy)||1;
-    if(d>f.r){g.beginPath();g.moveTo(f.x+dx/d*f.r,f.y+dy/d*f.r);g.lineTo(T.x,T.y);p3rod(P3.TONGUE,2.2)}
-    p3disc(T.x,T.y,3.3);p3solid(P3.TONGUE);
-  },
-  amb(f,e,m,dt){
-    const S=f.s,T=S.tongue,u=p3dir(f);
-    if(f.gone)return;
-    if(S.pull>0&&!e.gone){                                 // dragging the rival in: its heels scrape, the tongue drips
-      for(let n=p3due(f,'pl',14,dt);n>0;n--)FX.dust(e.x+p3r1()*e.r*.7,e.y+e.r*.6,1,null,{lo:6,hi:26,size:2.6,life:.35});
-      for(let n=p3due(f,'dr',9,dt);n>0;n--){const k=Math.random();FX.drops(f.x+(e.x-f.x)*k,f.y+(e.y-f.y)*k,1,P3.TONGUE,{dir:1.57,spread:.5,lo:10,hi:40})}
-    }else if(T)for(let n=p3due(f,'tg',12,dt);n>0;n--)FX.drops(T.x,T.y,1,P3.TONGUE,{lo:10,hi:50,life:.3});
-    if(S.air)for(let n=p3due(f,'ar',9,dt);n>0;n--)FX.sparks(f.x-u[0]*f.r+p3r1()*f.r*.6,f.y-u[1]*f.r+p3r1()*f.r*.6,1,'#b9f08a',{lo:8,hi:40,life:.22,size:1});
   }};
 
 LOOKS.crab={
@@ -536,42 +423,6 @@ LOOKS.snail={
     if(S.shell>0&&!f.gone)for(let n=p3due(f,'sp',16,dt);n>0;n--){const a=Math.random()*P3_TAU;FX.sparks(f.x+dcos(a)*r,f.y+dsin(a)*r,1,'#f3ead6',{dir:a+1.57,spread:.4,lo:60,hi:160,life:.2,size:1})}      // the spin throws grit
   }};
 
-LOOKS.moth={
-  crest(fg,bg){                                           // a moth, wings spread
-    g.lineJoin='round';g.lineCap='round';g.fillStyle=fg;
-    for(const s of [-1,1]){
-      g.beginPath();g.moveTo(0,-.12);g.quadraticCurveTo(s*.5,-.8,s*.76,-.4);g.quadraticCurveTo(s*.62,0,0,.08);g.closePath();g.fill();
-      g.beginPath();g.moveTo(0,.06);g.quadraticCurveTo(s*.64,.1,s*.5,.58);g.quadraticCurveTo(s*.2,.52,0,.24);g.closePath();g.fill();
-    }
-    g.fillStyle=bg;
-    for(const s of [-1,1]){g.beginPath();g.arc(s*.44,-.34,.1,0,P3_TAU);g.fill();g.beginPath();g.arc(s*.34,.32,.06,0,P3_TAU);g.fill()}
-    g.beginPath();g.ellipse(0,.06,.12,.44,0,0,P3_TAU);g.fill();
-    g.fillStyle=fg;g.beginPath();g.ellipse(0,.06,.065,.39,0,0,P3_TAU);g.fill();
-    g.strokeStyle=fg;g.lineWidth=.04;g.beginPath();g.moveTo(-.03,-.32);g.quadraticCurveTo(-.1,-.56,-.26,-.7);g.moveTo(.03,-.32);g.quadraticCurveTo(.1,-.56,.26,-.7);g.stroke();
-  },
-  back(f){                                                // wings beating either side of its path
-    const a=datan2(f.vy,f.vx),r=f.r,flap=.5+.5*Math.abs(dsin(f.s.ph*1.7)),col=p3col(f);
-    for(const s of [-1,1]){
-      const P=(an,rad)=>[f.x+dcos(a+s*an)*rad,f.y+dsin(a+s*an)*rad],p1=P(1.1,r-2),c=P(1.85,r+10+16*flap),p2=P(2.6,r-2),eye=P(1.85,r+3+5*flap);
-      g.beginPath();g.moveTo(p1[0],p1[1]);g.quadraticCurveTo(c[0],c[1],p2[0],p2[1]);g.closePath();
-      g.fillStyle='rgba(236,226,250,.6)';g.fill();g.strokeStyle='rgba(9,11,13,.6)';g.lineWidth=.7;g.lineJoin='round';g.stroke();
-      p3disc(eye[0],eye[1],1.8);g.fillStyle=p3tone(col,-.35);g.fill();
-    }
-  },
-  top(f,m){                                               // dust hanging round the rival it has blinded (drawn above both fighters)
-    if(!(f.s.dust>0)||!m)return;
-    const e=m.f[1-f.i],t=p3now();
-    if(!e||e.hp<=0)return;
-    g.fillStyle='rgba(244,230,170,.9)';
-    for(let k=0;k<9;k++){const a=k*.7+t*2.6,rr=e.r+2+(k*37%8);p3disc(e.x+dcos(a)*rr,e.y+dsin(a)*rr*.85-(t*9+k*3)%5,1.1+(k%3)*.35);g.fill()}
-    g.strokeStyle='rgba(244,230,170,.5)';g.lineWidth=.9;g.setLineDash([1.5,3.5]);p3disc(e.x,e.y,e.r+4.5);g.stroke();g.setLineDash([]);
-  },
-  amb(f,e,m,dt){
-    const S=f.s,r=f.r;
-    if(!f.gone)for(let n=p3due(f,'md',7,dt);n>0;n--)FX.embers(f.x+p3r1()*r*1.3,f.y+p3r1()*r*1.3,1,'#f4e6aa',{lo:2,hi:14,life:.6,size:1.1,grav:24});      // scales drift off its wings
-    if(S.dust>0&&e.hp>0&&!e.gone)for(let n=p3due(f,'me',13,dt);n>0;n--){const a=Math.random()*P3_TAU;FX.embers(e.x+dcos(a)*(e.r+3),e.y+dsin(a)*(e.r+3),1,'#f4e6aa',{lo:2,hi:12,life:.5,size:1.3,grav:28})}
-  }};
-
 
 
 // ---------- standing down (Build 117) ----------
@@ -591,20 +442,6 @@ LOOKS.cat.rest=function(f,m,won){
   if(S.safe>0){if(S.safe>.2)S.safe=.2;S.safe-=DT;if(S.safe<=0||!won){S.safe=0;f.gone=false}}
   if(S.crouch>0)S.crouch=0;
   if(S.leap>0){if(won)p3ease(f,1+2.1*Math.min(1,S.leap/.1));S.leap=0}
-};
-// Frog: the tongue lets go and snaps back, as after a miss; and it goes on hopping, which is how a frog gets about
-LOOKS.frog.rest=function(f,m,won){
-  const S=f.s,T=S.tongue;
-  S.pull=0;
-  if(!won){S.tongue=null;return}
-  if(T){
-    T.out=0;
-    const d=dhyp(f.x-T.x,f.y-T.y)||1,st=Math.min(d,700*DT);
-    T.x+=(f.x-T.x)/d*st;T.y+=(f.y-T.y)/d*st;
-    if(d<f.r+10)S.tongue=null;
-  }
-  S.hop-=DT;
-  if(S.hop<=0){if(S.air){S.air=0;S.hop=.42/(f.spdMul||1)}else if(!S.tongue){S.air=1;S.hop=.3}}
 };
 // Crab: the flash of a blow on its shell ends, its pincers open again and come round to the way it is going
 LOOKS.crab.rest=function(f,m,won){
@@ -630,9 +467,4 @@ LOOKS.snail.rest=function(f,m,won){
     else{for(const p of T)p.t-=9*DT;while(T.length&&m.t-T[0].t>4.5)T.shift()}
   }
   if(S.shell>0){if(won)p3ease(f,1+2.4*Math.min(1,S.shell/.25));S.shell=0}
-};
-// Moth: the dust on the rival goes with the rival; its wings go on beating
-LOOKS.moth.rest=function(f,m,won){
-  const S=f.s;S.dust=0;S.miss=0;
-  if(won)S.ph+=DT*11;
 };

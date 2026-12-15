@@ -220,21 +220,6 @@
       g.stroke();
     }
   });
-  swap('mushroom','under',was=>function(f,m){             // the poison clouds as before; the mushrooms small until they are grown
-    if(!ready('cap'))return was.call(this,f,m);
-    const S=f.s;
-    for(const q of S.clouds){
-      const a=Math.max(0,Math.min(1,(2.6-q.t)/.6))*Math.min(1,q.t/.15);
-      p7glow(q.x,q.y,q.r,P7.SPORE,.42*a);
-      for(let k=0;k<5;k++){const an=k*1.26+q.t*.7,d=q.r*.5;p7glow(q.x+C(an)*d,q.y+S_(an)*d,q.r*.42,P7.SPORE,.3*a)}
-      g.setLineDash([2,4]);g.strokeStyle='rgba(190,230,140,'+(.5*a)+')';g.lineWidth=.9;p7disc(q.x,q.y,q.r);g.stroke();g.setLineDash([]);
-    }
-    for(const q of S.caps){
-      const k=.35+.65*Math.min(1,q.age/1.2),ripe=q.age>=1.2;
-      if(ripe)p7glow(q.x,q.y,15,P7.SPORE,.25+.1*Math.sin(q.age*6));
-      loose('cap',q.x,q.y,0,9*k,ripe?{lift:2}:{lift:2,tint:'#c9b6ac'});     // half as wide as 9 when grown, as the pack's
-    }
-  });
 
   // ----- Build 92: what is worn on the ball. These are drawn before the ball, so it covers where they join it. -----
   swap('bull','back',was=>function(f){
@@ -300,13 +285,6 @@
     }
     loose('tail',f.x+C(a)*r*.8,f.y+S_(a)*r*.8,a+sw*.6,r*.2+15,{tint:p3tone(p3col(f),-.15),lift:3});     // the tail, swishing; in the fighter's own colour
   });
-  swap('moth','back',was=>function(f){                    // wings beating either side of its path
-    if(!ready('wing'))return was.call(this,f);
-    const a=Math.atan2(f.vy,f.vx),r=f.r,flap=.5+.5*Math.abs(Math.sin(f.s.ph*1.7)),b=r*.5,E=r*.365+4.3+8*flap,W=.68*(r-2),al=g.globalAlpha;
-    g.globalAlpha=al*.9;
-    for(const s of [-1,1]){const an=a+s*1.85;loose('wing',f.x+C(an)*b,f.y+S_(an)*b,an,E,{wide:W/E,lift:5,snap:true})}
-    g.globalAlpha=al;
-  });
   swap('medusa','back',was=>function(f){                  // snakes writhing round the rim, all but where she is looking
     if(!ready('snake'))return was.call(this,f);
     const S=f.s,r=f.r,b=r*.84;
@@ -314,11 +292,6 @@
       const w=Math.sin(S.age*6+k*1.9),a=S.head+k*.7854+w*.2,L=r+9+(k%2)*3;
       loose('snake',f.x+C(a)*b,f.y+S_(a)*b,a,(L+1.5-b)/1.14,{flip:k%2===1,lift:3,snap:true,wide:1.25});
     }
-  });
-  swap('frog','back',was=>function(f){                    // hind legs: folded while it sits, flung out in a leap
-    if(!ready('frogleg'))return was.call(this,f);
-    const a=Math.atan2(f.vy,f.vx)+Math.PI,air=f.s.air?1:0,col=p3tone(p3col(f),-.2);
-    for(const s of [-1,1]){const an=a+s*.8,d=f.r+1+air*6,len=10.5+air*8;loose('frogleg',f.x+C(an)*d,f.y+S_(an)*d,an,len,{wide:10.5/len,tint:col,lift:3,flip:s<0})}
   });
   swap('snail','back',was=>function(f){                   // eye stalks, out in front (while it spins in its shell the pack's arcs are drawn)
     if(f.s.shell>0||!ready('stalk'))return was.call(this,f);

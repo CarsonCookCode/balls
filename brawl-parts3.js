@@ -319,16 +319,6 @@
       p2star(q.x,q.y-11,3+S_(q.t*60)*1.2,P2.GOLD_HI);
     }
   });
-  set('moth','top',function(f,m){                         // dust hanging round the rival it has blinded: the motes alone
-    if(!(f.s.dust>0)||!m)return;
-    const e=m.f[1-f.i],t=now();
-    if(!e||e.hp<=0)return;
-    g.fillStyle='#f4e6aa';
-    for(let k=0;k<14;k++){
-      const a=k*.7+t*2.6,rr=e.r+1+(k*37%9),x=e.x+C(a)*rr,y=e.y+S_(a)*rr*.85-(t*9+k*3)%5,s=.9+(k%3)*.4;
-      g.beginPath();g.moveTo(x,y-s);g.lineTo(x+s,y);g.lineTo(x,y+s);g.lineTo(x-s,y);g.closePath();g.fill();
-    }
-  });
   set('storm','under',function(f){                        // where the lightning is about to fall: a shadow gathers and static crackles in it
     const al=g.globalAlpha,tick=Math.floor(now()*16);
     for(const q of f.s.marks){
@@ -347,28 +337,6 @@
       }
     }
     g.globalAlpha=al;
-  });
-  set('mushroom','under',function(f,m){                   // poison hanging in the air as drifting spores; the mushrooms as before
-    const S=f.s,al=g.globalAlpha,t=now();
-    for(const q of S.clouds){
-      const a=Math.max(0,Math.min(1,(2.6-q.t)/.6))*Math.min(1,q.t/.15),seed=q.x*.19+q.y*.33;
-      g.globalAlpha=al*.17*a;blob(q.x,q.y,q.r,seed,13,.24,q.t*.2);g.fillStyle='#b9dc8a';g.fill();
-      g.fillStyle='#d9f0a8';
-      for(let k=0;k<44;k++){
-        const an=hash(seed+k)*TAU+t*(.25+.5*hash(seed+k*2.1))*(k%2?1:-1),d=q.r*.92*Math.sqrt(hash(seed+k*3.7)),s=.6+.8*hash(seed+k*5.3);
-        g.globalAlpha=al*a*(.55+.45*hash(seed+k*7.9));
-        const x=q.x+C(an)*d,y=q.y+S_(an)*d+S_(t*2+k)*1.2;
-        g.beginPath();g.moveTo(x,y-s);g.lineTo(x+s,y);g.lineTo(x,y+s);g.lineTo(x-s,y);g.closePath();g.fill();
-      }
-    }
-    g.globalAlpha=al;
-    for(const q of S.caps){
-      const k=.35+.65*Math.min(1,q.age/1.2),ripe=q.age>=1.2;
-      if(loose('cap',q.x,q.y,0,9*k,ripe?{lift:2}:{lift:2,tint:'#c9b6ac'}))continue;
-      const w=9*k,h=7*k;                                  // (no picture yet: the mushroom as the pack draws it)
-      g.fillStyle=P7.IVORY;g.fillRect(q.x-w*.22,q.y-h*.1,w*.44,h*.9);
-      g.beginPath();g.moveTo(q.x-w,q.y);g.quadraticCurveTo(q.x-w,q.y-h*1.5,q.x,q.y-h*1.5);g.quadraticCurveTo(q.x+w,q.y-h*1.5,q.x+w,q.y);g.closePath();g.fillStyle=ripe?'#c64a3e':'#a8776a';g.fill();
-    }
   });
   set('quake','under',function(f){                        // the unsafe strip along the walls is cracked ground; it flashes when the ground shakes
     const S=f.s,mg=S.margin||22,a=Math.max(0,S.shake)/.3,al=g.globalAlpha,A=AW;

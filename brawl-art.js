@@ -331,9 +331,9 @@ void main(){
   const PARTS={
     stick:[124,28,110,4.4,8],rod:[146,58,130,9.1,8],float:[56,84,44,27.28,1],railgun:[160,60,140,12.6,8],pod:[44,72,60,21.6,1],
     drone:[88,88,40,44,8],horn:[114,102,90,18,8],leg:[94,52,80,9.6,8],sleg:[94,56,80,9.6,8],spike:[48,40,44,1.76,8],spine:[44,14,40,1.6,8],
-    thorn:[44,32,40,1.6,8],plate:[44,70,110,-88,8],tail:[106,50,90,5.4,8],wing:[56,104,48,2.4,8],snake:[110,54,90,5.4,8],
-    frogleg:[76,50,56,34.72,8],stalk:[76,34,64,2.56,8],casket:[70,64,56,34.72,1],ice:[88,88,36,43.92,8],
-    cap:[82,98,36,40.32,1],saw:[172,82,140,23.8,8],saw2:[172,82,140,23.8,8],
+    thorn:[44,32,40,1.6,8],plate:[44,70,110,-88,8],tail:[106,50,90,5.4,8],snake:[110,54,90,5.4,8],
+    stalk:[76,34,64,2.56,8],casket:[70,64,56,34.72,1],ice:[88,88,36,43.92,8],
+    saw:[172,82,140,23.8,8],saw2:[172,82,140,23.8,8],
     shield:[110,107,96,57.6,1],flask0:[68,45,60,36,8],flask1:[68,45,60,36,8],
     flask2:[68,45,60,36,8],pie:[73,69,64,38.4,1],mine:[64,76,56,33.6,1],revolver:[96,85,84,8.4,8],missile:[73,31,64,38.4,8],
     glove:[59,45,52,31.2,8]
@@ -346,8 +346,8 @@ void main(){
     chainsaw:['saw','saw2'],spartan:['shield'],railgun:['railgun'],mech:['pod','missile'],alchemist:['flask0','flask1','flask2'],
     drone:['drone'],miner:['mine'],jester:['casket'],mime:['glove'],
     bull:['horn'],crab:['leg'],spider:['sleg'],spikes:['spike'],cactus:['spine'],bramble:['thorn'],
-    smith:['plate'],cat:['tail'],moth:['wing'],medusa:['snake'],
-    frog:['frogleg'],snail:['stalk'],glacier:['ice'],mushroom:['cap']
+    smith:['plate'],cat:['tail'],medusa:['snake'],
+    snail:['stalk'],glacier:['ice']
   };
   const uses=key=>USES[key]||[];
   // Other drawing files (brawl-parts2.js and later) add pictures of their own without editing the tables above:

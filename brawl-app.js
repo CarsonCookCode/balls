@@ -1,5 +1,5 @@
 // ---------- Page ----------
-const BUILD='Build 117';   // bump on every deploy so the phone shows which version is loaded
+const BUILD='Build 118';   // bump on every deploy so the phone shows which version is loaded
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -237,10 +237,10 @@ const HIT_KINDS={
   slash:'blade leech pirate',                                              // swords (and, for now, the Vampire)
   katana:'samurai',dagger:'twin',axe:'fury viking mimic',
   heavy:'mace jugger',punch:'spikes jester blaster',
-  slam:'ghost snow drum frog snail medusa void tornado tide quake fisher',   // body slams
+  slam:'ghost snow drum snail medusa void tornado tide quake fisher',   // body slams
   metal:'spartan smith railgun',                                    // armour and shells
   clunk:'clock engineer emperor gladiator',                           // clockwork and machines
-  thorn:'bramble cactus archer',goo:'spider plague mushroom moth chef',buzz:'chainsaw',sting:'bees',
+  thorn:'bramble cactus archer',goo:'spider plague chef',buzz:'chainsaw',sting:'bees',
   spark:'netrunner drone battery',touch:'painter pharaoh comet beacon',
   glass:'wizard',soft:'mirror',wood:'necro','':'miner volcano tesla magnet',
 };

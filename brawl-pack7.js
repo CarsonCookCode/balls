@@ -7,12 +7,11 @@
 FIGHTERS.tornado  ={name:'Tornado',    color:'#8fb4c9',hp:100,speed:185,spin:0,  dmg:27.26,long:0.07,long3:0.091,cd:2.4,arms:[],desc:'Its wind catches the rival, swings them round and hurls them at a wall.',sig:['Bigger funnel','Catches from further away, and more often'],sfx:{hit:'thump',shot:'whoosh'}};
 FIGHTERS.storm    ={name:'Storm Cloud',color:'#5c6f9c',hp:100,speed:120,spin:0,  dmg:20.72,long:0.052,long3:0.077,cd:1.15,arms:[],desc:'Drifts slowly while lightning strikes the marked spots.',sig:['Thunderhead','One more bolt in every volley'],sfx:{hit:'',shot:'cast'}};
 FIGHTERS.glacier  ={name:'Glacier',    color:'#9fd6e8',hp:100,speed:150,spin:0,  dmg:24.74,long:-0.068,long3:-0.081,cd:1.2,arms:[],desc:'Leaves ice in its wake. Rivals bounce off it until it shatters on them.',sig:['Pack ice','Lays ice faster, and it shatters wider'],sfx:{hit:'glass'}};
-FIGHTERS.mushroom ={name:'Mushroom',   color:'#c9584c',hp:100,speed:150,spin:0,  dmg:6.62,long:-0.024,long3:-0.069,cd:1.1,arms:[],desc:'Scatters spores that grow into mushrooms and burst into poison.',sig:['Fairy ring','More mushrooms, bigger clouds'],sfx:{hit:'soft',shot:'pop'}};
 FIGHTERS.cactus   ={name:'Cactus',     color:'#5fae5a',hp:100,speed:160,spin:0,  dmg:6.63,long:0.026,long3:0.029,cd:.5, arms:[],desc:'Any bump or hit sends needles flying in all directions.',sig:['More needles','More needles in every burst'],sfx:{hit:'tick',shot:'loose'}};
 FIGHTERS.tide     ={name:'Tide',       color:'#3f8fd1',hp:100,speed:165,spin:0,  dmg:32.96,long:0.045,long3:0.075,cd:3.2,arms:[],desc:'Sends a wave across the arena that slams the rival into the far wall.',sig:['Spring tide','Waves come more often'],sfx:{hit:'thump',shot:'whoosh'}};
 FIGHTERS.quake    ={name:'Quake',      color:'#a8794a',hp:100,speed:200,spin:0,  dmg:18.76,long:0.07,long3:0.07,cd:.6, arms:[],desc:'Shakes the ground when it hits a wall. Rivals near any wall are hurt.',sig:['Aftershock','The danger reaches further from the walls'],sfx:{hit:'thump'}};
 FIGHTERS.crystal  ={name:'Crystal',    color:'#b9a7f0',hp:100,speed:165,spin:4.4,dmg:11.05,long:0.059,long3:0.054,cd:.4, arms:[{a:0,l:24,d:.8,head:8.5,hs:[.3,.02,.78,.05]},{a:Math.PI,l:24,d:.8,head:8.5,hs:[.3,.02,.78,.05]}],desc:'Part of every hit from a distance bounces back at whoever sent it.',sig:['Flawless','Sends back more, and grows another shard'],sfx:{hit:'glass'}};
-ROSTER.push('tornado','storm','glacier','mushroom','cactus','tide','quake','crystal');
+ROSTER.push('tornado','storm','glacier','cactus','tide','quake','crystal');
 
 const p7clamp=(v,r)=>Math.min(AW-r,Math.max(r,v));
 
@@ -154,48 +153,6 @@ BEHAVE.glacier={
         if(!e.gone&&dhyp(e.x-q.x,e.y-q.y)<reach+e.r){m.events.push({k:'fx',n:'frost',x:e.x,y:e.y,r:e.r,num:6,i:f.i});m.hurt(e,D.dmg*(.55+.9*Math.min(1,q.t/5))*f.dmgMul*rage,f);e.slowT=Math.max(e.slowT,.8)}
         Q.splice(i,1);
       }
-    }
-  }};
-
-// Mushroom: lobs spores to random spots nearby. A spore grows into a mushroom; a grown one bursts when the rival comes
-// close and leaves a cloud that hurts for as long as the rival stays in it.
-BEHAVE.mushroom={
-  init(f){f.s.t=.5;f.s.spores=[];f.s.caps=[];f.s.clouds=[]},
-  tick(f,e,m,rage){
-    const D=FIGHTERS.mushroom,S=f.s;
-    S.t-=DT;
-    if(S.t<=0){
-      S.t=D.cd/f.spdMul;
-      if(S.spores.length+S.caps.length<5+2*f.sig){
-        const an=m.rnd()*6.2832,d=50+m.rnd()*70;
-        S.spores.push({x0:f.x,y0:f.y,tx:p7clamp(f.x+dcos(an)*d,16),ty:p7clamp(f.y+dsin(an)*d,16),t:0});
-        m.events.push({k:'shot',x:f.x,y:f.y,i:f.i});
-      }
-    }
-    for(let i=S.spores.length-1;i>=0;i--){
-      const q=S.spores[i];
-      q.t+=DT;
-      if(q.t>=.55){S.caps.push({x:q.tx,y:q.ty,age:0});m.events.push({k:'fx',n:'poof',x:q.tx,y:q.ty,r:7,col:'#d6caa6',i:f.i});S.spores.splice(i,1)}   // it takes root
-    }
-    for(let i=S.caps.length-1;i>=0;i--){
-      const q=S.caps[i];
-      q.age+=DT;
-      if(q.age>=1.2&&!q.fxRipe){q.fxRipe=1;m.events.push({k:'fx',n:'stars',x:q.x,y:q.y-6,num:3,col:'#c8f08a',lo:6,hi:30,i:f.i})}    // grown: it glints (fxRipe is only for show)
-      if(q.age>=1.2&&!e.gone&&dhyp(e.x-q.x,e.y-q.y)<e.r+18){
-        S.clouds.push({x:q.x,y:q.y,r:36+6*f.sig,t:0,cd:0});
-        m.events.push({k:'pop',x:q.x,y:q.y,i:f.i});
-        m.events.push({k:'burst',x:q.x,y:q.y,n:10,col:'#a6d86a',i:f.i});
-        m.events.push({k:'fx',n:'wave',x:q.x,y:q.y,r0:6,r:36+6*f.sig,col:'#a6d86a',w:2.4,fill:.3,life:.4,i:f.i});
-        m.events.push({k:'fx',n:'bubbles',x:q.x,y:q.y,num:10,col:'#a6d86a',jit:30,i:f.i});
-        m.events.push({k:'fx',n:'wisps',x:q.x,y:q.y,num:6,col:'#a6d86a',jit:26,i:f.i});
-        S.caps.splice(i,1);
-      }else if(q.age>14){m.events.push({k:'fx',n:'poof',x:q.x,y:q.y,r:6,col:'#b9a98c',i:f.i});S.caps.splice(i,1)}
-    }
-    for(let i=S.clouds.length-1;i>=0;i--){
-      const q=S.clouds[i];
-      q.t+=DT;if(q.cd>0)q.cd-=DT;
-      if(q.cd<=0&&!e.gone&&dhyp(e.x-q.x,e.y-q.y)<q.r+e.r*.3){q.cd=.4;m.events.push({k:'fx',n:'bubbles',x:e.x,y:e.y,num:3,col:'#a6d86a',jit:e.r,i:f.i});m.hurt(e,D.dmg*f.dmgMul*rage,f)}
-      if(q.t>2.6)S.clouds.splice(i,1);
     }
   }};
 
@@ -464,46 +421,6 @@ LOOKS.glacier={
     for(const q of Q)if(q.t>7||q.hp<2)for(n=FX.due(f.i,'p7o',q.t>7?7:2,dt);n>0;n--)FX.stars(q.x+p7r()*q.r*1.6,q.y+p7r()*q.r*1.6,1,'#ffffff',{lo:0,hi:8,size:2.6,life:.3});
   }};
 
-LOOKS.mushroom={
-  crest(fg,bg){                                           // a spotted toadstool
-    g.beginPath();g.moveTo(-.64,.06);g.quadraticCurveTo(-.62,-.64,0,-.64);g.quadraticCurveTo(.62,-.64,.64,.06);g.quadraticCurveTo(0,.2,-.64,.06);g.fill();
-    g.beginPath();g.moveTo(-.15,.12);g.lineTo(-.2,.58);g.quadraticCurveTo(0,.7,.2,.58);g.lineTo(.15,.12);g.closePath();g.fill();
-    g.fillStyle=bg;for(const p of [[-.3,-.22,.11],[.12,-.38,.13],[.38,-.1,.08],[-.04,-.04,.07]]){g.beginPath();g.arc(p[0],p[1],p[2],0,P7_TAU);g.fill()}
-  },
-  under(f){
-    const S=f.s;
-    for(const q of S.clouds){                             // poison hanging in the air
-      const a=Math.max(0,Math.min(1,(2.6-q.t)/.6))*Math.min(1,q.t/.15);
-      p7glow(q.x,q.y,q.r,P7.SPORE,.42*a);
-      for(let k=0;k<5;k++){const an=k*1.26+q.t*.7,d=q.r*.5;p7glow(q.x+dcos(an)*d,q.y+dsin(an)*d,q.r*.42,P7.SPORE,.3*a)}
-      g.setLineDash([2,4]);g.strokeStyle='rgba(190,230,140,'+(.5*a)+')';g.lineWidth=.9;p7disc(q.x,q.y,q.r);g.stroke();g.setLineDash([]);
-    }
-    for(const q of S.caps){                               // mushrooms, small until they are grown
-      const k=.35+.65*Math.min(1,q.age/1.2),w=9*k,h=7*k,ripe=q.age>=1.2;
-      if(ripe)p7glow(q.x,q.y,15,P7.SPORE,.25+.1*dsin(q.age*6));
-      g.beginPath();g.rect(q.x-w*.22,q.y-h*.1,w*.44,h*.9);p7solid(P7.IVORY);
-      g.beginPath();g.moveTo(q.x-w,q.y);g.quadraticCurveTo(q.x-w,q.y-h*1.5,q.x,q.y-h*1.5);g.quadraticCurveTo(q.x+w,q.y-h*1.5,q.x+w,q.y);g.closePath();p7solid(ripe?'#c64a3e':'#a8776a');
-      g.fillStyle=P7.IVORY;p7disc(q.x-w*.4,q.y-h*.6,w*.16);g.fill();p7disc(q.x+w*.3,q.y-h*.85,w*.2);g.fill();
-    }
-  },
-  over(f){                                                // spores in the air
-    for(const q of f.s.spores){
-      const u=Math.min(1,q.t/.55),x=q.x0+(q.tx-q.x0)*u,y=q.y0+(q.ty-q.y0)*u-dsin(u*Math.PI)*16;
-      p7glow(x,y,6,P7.SPORE,.5);p7disc(x,y,1.8);p7solid('#e9e2b8');
-    }
-  },
-  amb(f,e,m,dt){                                          // a spore's wake; ripe caps puffing; the cloud bubbling
-    if(m.over)return;
-    const S=f.s;let n;
-    for(const q of S.spores)for(n=FX.due(f.i,'p7s',16,dt);n>0;n--){const u=Math.min(1,q.t/.55);FX.sparks(q.x0+(q.tx-q.x0)*u,q.y0+(q.ty-q.y0)*u-dsin(u*Math.PI)*16,1,'#cfe89a',{lo:4,hi:22,life:.28,size:1})}
-    const ripe=S.caps.filter(q=>q.age>=1.2);
-    if(ripe.length)for(n=FX.due(f.i,'p7p',Math.min(5,1.2*ripe.length),dt);n>0;n--){const q=ripe[(Math.random()*ripe.length)|0];FX.sparks(q.x+p7r()*8,q.y-8,1,'#d9f0a8',{dir:-1.5708,spread:1,lo:6,hi:22,life:.5,size:.9,grav:-10,drag:1})}
-    if(S.clouds.length)for(n=FX.due(f.i,'p7c',Math.min(12,6*S.clouds.length),dt);n>0;n--){
-      const q=S.clouds[(Math.random()*S.clouds.length)|0],a=Math.random()*P7_TAU,d=Math.random()*q.r*.85,x=q.x+dcos(a)*d,y=q.y+dsin(a)*d;
-      if(Math.random()<.6)FX.bubbles(x,y,1,'#a6d86a');else FX.wisps(x,y,1,'#a6d86a',{life:.7});
-    }
-  }};
-
 LOOKS.cactus={
   crest(fg,bg){                                           // a saguaro
     g.strokeStyle=fg;g.lineCap='round';g.lineJoin='round';
@@ -650,17 +567,6 @@ LOOKS.glacier.rest=function(f,m,won,t,first){               // the ice melts awa
     const q=Q[i];
     if(first)m.events.push({k:'fx',n:'flakes',x:q.x,y:q.y,num:4,jit:q.r,i:f.i});
     q.r*=.88;if(q.r<1.2)Q.splice(i,1);
-  }
-};
-LOOKS.mushroom.rest=function(f,m,won){                      // a spore in the air comes down and does not take root; the mushrooms wither; the poison thins
-  const S=f.s;
-  if(!won){S.spores.length=0;S.caps.length=0;S.clouds.length=0;return}
-  for(let i=S.spores.length-1;i>=0;i--){const q=S.spores[i];q.t+=DT;if(q.t>=.55)S.spores.splice(i,1)}
-  for(let i=S.caps.length-1;i>=0;i--){const q=S.caps[i];q.age=Math.min(q.age,1.19)-DT*4;if(q.age<-.55)S.caps.splice(i,1)}
-  for(let i=S.clouds.length-1;i>=0;i--){
-    const q=S.clouds[i];
-    if(q.t<2)q.t=2.6-.6*Math.max(0,Math.min(1,q.t/.15));     // as thick as it is now, on its way out
-    q.t+=DT;if(q.t>2.6)S.clouds.splice(i,1);
   }
 };
 LOOKS.cactus.rest=function(f,m,won){                        // needles already in the air fly on to the wall

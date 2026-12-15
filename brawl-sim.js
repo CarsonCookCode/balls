@@ -133,9 +133,10 @@ const ROSTER=Object.keys(FIGHTERS);
 // picked on the climb, which the proof of a climb counts): use allUps(b) wherever a fighter's upgrades are shown.
 const STARTERS=['blade','poison','frost','sidearm','shield','vampire','thorns','hornet','lunge','nova','barrier','crit','static','shoulder','ambush','regen'];
 // Build 113 took three classes out of the roster (Boomerang, Roomba, Bumper) and Build 114 eleven more (Turtle, Duck,
-// Octopus, Penguin, Dice, Firefly, Sandstorm, Balloon, Yo-yo, Bowler, Candle). Their places are still counted here, so
+// Octopus, Penguin, Dice, Firefly, Sandstorm, Balloon, Yo-yo, Bowler, Candle), and Build 118 three (Frog, Moth, Mushroom:
+// the user, 2026-12-15, "Remove moth, mushroom, frog, from the game"). Their places are still counted here, so
 // every other class keeps the first upgrades it had.
-const GONE=[21,27,30,37,38,57,59,70,72,76,77,78,79,81];
+const GONE=[21,27,30,32,36,37,38,57,59,66,70,72,76,77,78,79,81];
 function starts(key){
   let i=Math.max(0,ROSTER.indexOf(key));for(const q of GONE)if(i>=q)i++;
   const n=STARTERS.length,a=STARTERS[i%n];

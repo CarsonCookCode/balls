@@ -73,12 +73,19 @@ function houseTop(day) {
   }
   HOUSE.set(day, top); return top;
 }
+// Upgrades that put something on a fighter that has nothing to do with what it is (the owner, 2026-12-15: "it's weird
+// that they have so many different things like poison, bees, slow etc when viewers are watching ... things unrelated
+// to their character"). A showcase fighter's climb takes its class's own upgrade when it is offered, and otherwise
+// one that is not on this list when it can; it is still an honest climb (a player could pick the same).
+const FOREIGN = new Set(['hornet', 'packlead', 'poison', 'frost', 'icyskin', 'sidearm', 'rounds', 'blade', 'static', 'nova', 'thorns', 'slowburn', 'decay', 'siphon', 'vampire', 'shield', 'barrier', 'concuss']);
+const plainPick = (choice, rnd) => { if (choice.includes('sig')) return choice.indexOf('sig'); const ok = choice.map((id, i) => i).filter(i => !FOREIGN.has(choice[i])); return ok.length ? ok[(rnd() * ok.length) | 0] : (rnd() * choice.length) | 0; };
+const foreignOf = e => e.u.filter(id => FOREIGN.has(id)).length;
 // honest climbs by a bot that picks its upgrades at random, kept when they end between rungs lo and hi
 function climbs(key, want, salt, lo, hi) {
   const { Climb } = S, out = [];
   for (let k = 0; k < 3000 && out.length < want; k++) {
     const seed = (salt * 100003 + k * 7919 + 5) >>> 0, rnd = S.mulberry32(seed ^ 77), st = Climb.start(seed, key, (rnd() * 3) | 0, 1);
-    for (let q = 0; q < 400 && !st.over && st.cleared <= hi; q++) { Climb.next(st, null); const r = Climb.settle(st, Climb.play(st.build, st.rival, st.fseed), st.shield > 0 && rnd() < .5); if (r === 'pick') Climb.pick(st, (rnd() * st.choice.length) | 0); }
+    for (let q = 0; q < 400 && !st.over && st.cleared <= hi; q++) { Climb.next(st, null); const r = Climb.settle(st, Climb.play(st.build, st.rival, st.fseed), st.shield > 0 && rnd() < .5); if (r === 'pick') Climb.pick(st, plainPick(st.choice, rnd)); }
     if (st.over && st.cleared >= lo && st.cleared <= hi) out.push({ k: key, s: st.str, z: 1, u: st.build.ups.slice(), r: st.cleared, v: S.RULES, p: Climb.proof(st), seed: st.seed.toString(36) });
   }
   return out;
@@ -97,14 +104,16 @@ function fight(ea, eb, seed) {
 function duel(day, ea, eb) {
   const a = build(ea), b = build(eb), score = [0, 0], rounds = []; let tries = 0;
   while (score[0] < 2 && score[1] < 2 && tries < 9) { tries++; const r = fight(ea, eb, daySeed([day, a.key, a.ups.join('.'), b.key, b.ups.join('.'), tries].join('|')) & 0x7fffffff); if (r.w < 0) continue; score[r.w]++; rounds.push(r); }
-  return { score, rounds, draws: tries - rounds.length };
+  return { score, rounds, draws: tries - rounds.length, foreign: foreignOf(ea) + foreignOf(eb) };
 }
 // an even, good-to-watch pair of the two classes: close over many seeds, and a real duel that goes three close rounds.
 // High on the ladder first; some pairs (Ninja v Samurai, Necromancer v Mech) are one-sided or fight for a minute a round
 // up there, and their even, short fights are further down, among more builds.
-const BANDS = [[13, 18, 14], [8, 12, 24], [4, 8, 24]];
+// Since 2026-12-15 the lower rungs come first (the owner: "reduce the amount of upgrades the AI have like maybe half"):
+// a fighter from rungs 5 to 8 carries four to seven upgrades where one from rungs 13 to 18 carried twelve to seventeen.
+const BANDS = [[5, 8, 24], [8, 12, 24], [13, 18, 14]];
 function findPair(ka, kb, days) {
-  if (!LOOSE && !PUNCHY) { for (const band of BANDS) { const p = findIn(ka, kb, days, band); if (p) return p; } return null; }
+  if (!LOOSE) { for (const band of BANDS) { const p = findIn(ka, kb, days, band); if (p) return p; } return null; }
   let best = null; for (const band of [...BANDS, [1, 4, 24]]) { const p = findIn(ka, kb, days, band); if (p && (!best || p.score > best.score)) best = p; } return best;
 }
 const T_AVG = LOOSE ? 40 : 24, T_ROUND = LOOSE ? 45 : PUNCHY ? 20 : 27, T_MIN = PUNCHY ? 9 : 12, T_ALL = PUNCHY ? +arg('total', 46) : 1e9;
@@ -126,8 +135,8 @@ function findIn(ka, kb, days, [lo, hi, want]) {
     if (d.draws) continue;                                  // a drawn round is fought again on camera: Goblin v Robot came out 3 min 35 s that way
     if (d.rounds.length !== 3 || !d.rounds.every(r => r.t >= 9 && r.t <= T_ROUND)) continue;
     if (d.rounds.reduce((s, r) => s + r.t, 0) > T_ALL) continue;
-    const score = d.rounds.reduce((s, r) => s + r.swaps, 0) * .12 - d.rounds.reduce((s, r) => s + r.left, 0) / 3 - Math.abs(p.wr - .5) - (LOOSE ? d.rounds.reduce((s, r) => s + r.t, 0) / 25 : 0) + (PUNCHY ? punch(d) : 0);   // (--loose: the shorter duel wins) // lead changes are good, a winner with much health left is not
-    if (!best || score > best.score) best = { score, day, a: p.x, b: p.y, duel: d, low: lo < BANDS[0][0] };
+    const score = d.rounds.reduce((s, r) => s + r.swaps, 0) * .12 - d.rounds.reduce((s, r) => s + r.left, 0) / 3 - Math.abs(p.wr - .5) - (LOOSE ? d.rounds.reduce((s, r) => s + r.t, 0) / 25 : 0) + (PUNCHY ? punch(d) : 0) - d.foreign * .06;   // (--loose: the shorter duel wins) // lead changes are good, a winner with much health left is not
+    if (!best || score > best.score) best = { score, day, a: p.x, b: p.y, duel: d, low: false };
   }
   return best;
 }
@@ -215,7 +224,7 @@ const TAIL = '\n\nMake a fighter, climb the ladder. The top two each day duel in
     [found.a, found.b].forEach((x, i) => { data[i ? 'showbbbbbbbbbbbb' : 'showaaaaaaaaaaaa'] = { [x.seed]: { n: S.FIGHTERS[x.k].name, k: x.k, s: x.s, z: x.z, u: x.u, r: x.r, t: t0 + i * 600000, v: x.v, p: x.p } }; });
     say('expecting', found.duel.score.join('-'), 'in rounds of', found.duel.rounds.map(r => r.t + ' s').join(', '), 'at rungs', found.a.r, 'and', found.b.r, PUNCHY ? '| blows ' + found.duel.rounds.map(r => r.hits).join(', ') + ' | heaviest ' + found.duel.rounds.map(r => Math.round(r.big * 100) + '%').join(', ') + ' | winner behind by up to ' + found.duel.rounds.map(r => Math.round(r.behind * 100) + '%').join(', ') + ' | left ' + found.duel.rounds.map(r => Math.round(r.left * 100) + '%').join(', ') : '');
     if (LOOSE) post.notes.push('long rounds (' + found.duel.rounds.map(r => r.t + ' s').join(', ') + '): these two have no short, even duel');
-    if (found.low) post.notes.push('fighters from lower on the ladder (rungs ' + found.a.r + ' and ' + found.b.r + '): nothing even and short between these two higher up');
+    if (false && found.low) post.notes.push('fighters from lower on the ladder (rungs ' + found.a.r + ' and ' + found.b.r + '): nothing even and short between these two higher up');
     if (DRY) return done(0);
     fs.writeFileSync(path.join(dir, 'ladder.json'), JSON.stringify(data));
     // a line-up video takes the place of the day's own duel: say so when real players were there to fight one

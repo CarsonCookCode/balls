@@ -4,10 +4,10 @@
 
 // ---------- simulation ----------
 // As in brawl-sim.js, dmg is each class's single damage dial and f.sig (0-3) is the level of its signature upgrade.
-FIGHTERS.void   ={name:'Void',     color:'#3b3160',hp:100,speed:120,spin:0,  dmg:12.72,long:0.053,long3:0.104,cd:.35, arms:[],desc:'A dark well. Whatever drifts too close is dragged in and hurt.',sig:['Event horizon','Its pull reaches further and drags harder'],sfx:{hit:'thump',shot:'whoosh'}};
-FIGHTERS.monk   ={name:'Monk',     color:'#e2953a',hp:100,speed:125,spin:0,  dmg:10.33,long:0.044,long3:0.051, cd:.6, arms:[],desc:'Does nothing while calm. Touch it and all that calm comes out as one palm strike.',sig:['Deeper calm','Calm builds faster and runs deeper'],sfx:{hit:'heavy',shot:'whoosh'}};
-FIGHTERS.gravity={name:'Gravity',  color:'#6f9a3c',hp:100,speed:165,spin:0,  dmg:9.18,long:0.079,long3:0.1,cd:.6, arms:[],desc:'Tilts the floor. The rival slides to a wall and it drops on them there.',sig:['Heavier','The floor tilts more often and it lands harder'],sfx:{hit:'heavy',shot:'whoosh'}};
-FIGHTERS.mimic  ={name:'Mimic',    color:'#9a6a3c',hp:100,speed:180,spin:0,  dmg:13.65,long:1.437,long3:2.186,cd:.5, arms:[],desc:'Becomes a copy of whoever it fights, with its own strength and upgrades.',sig:['Perfect copy','Its copy has the rival’s own upgrade, one level for each'],sfx:{hit:'chop',shot:'whoosh'}};
+FIGHTERS.void   ={name:'Void',     color:'#3b3160',hp:100,speed:120,spin:0,  dmg:13.06,long:0.068,long3:0.107,cd:.35, arms:[],desc:'A dark well. Whatever drifts too close is dragged in and hurt.',sig:['Event horizon','Its pull reaches further and drags harder'],sfx:{hit:'thump',shot:'whoosh'}};
+FIGHTERS.monk   ={name:'Monk',     color:'#e2953a',hp:100,speed:125,spin:0,  dmg:10.26,long:0.049,long3:0.079, cd:.6, arms:[],desc:'Does nothing while calm. Touch it and all that calm comes out as one palm strike.',sig:['Deeper calm','Calm builds faster and runs deeper'],sfx:{hit:'heavy',shot:'whoosh'}};
+FIGHTERS.gravity={name:'Gravity',  color:'#6f9a3c',hp:100,speed:165,spin:0,  dmg:9.47,long:0.031,long3:0.045,cd:.6, arms:[],desc:'Tilts the floor. Both slide to the low wall, and it lands on the rival there.',sig:['Heavier','The floor tilts more often and it lands harder'],sfx:{hit:'heavy',shot:'whoosh'}};
+FIGHTERS.mimic  ={name:'Mimic',    color:'#9a6a3c',hp:100,speed:180,spin:0,  dmg:15.37,long:1.957,long3:2.621,cd:.5, arms:[],desc:'Becomes a copy of whoever it fights, with its own strength and upgrades.',sig:['Perfect copy','Its copy has the rival’s own upgrade, one level for each'],sfx:{hit:'chop',shot:'whoosh'}};
 ROSTER.push('void','monk','gravity','mimic');
 
 const p6clamp=(v,r)=>Math.min(AW-r,Math.max(r,v));
@@ -70,8 +70,12 @@ BEHAVE.monk={
     if(S.spent>1.5){v.stunT=Math.max(v.stunT,.3);m.events.push({k:'blast',x:(f.x+v.x)/2,y:(f.y+v.y)/2,r:16+6*S.spent,i:f.i})}
   }};
 
-// Gravity: for a couple of seconds at a time the floor tilts toward one wall. The rival slides that way; Gravity falls
-// toward the rival, and a landing on someone pinned against the low wall is a slam.
+// Gravity: for a couple of seconds at a time the floor tilts toward one wall, and everything on it is pulled that way
+// alike, Gravity included: each step the tilt adds a little downhill speed to both fighters (m.push, the same impulse
+// a blow gives), so they gather speed going down, lose it going up, and bounce along the low wall together. A landing
+// on a rival who is against that wall is a slam. Until Build 117 the rival's heading was bent downhill at a fixed
+// speed (one that bounced straight back off the low wall ran all the way uphill again) and Gravity itself steered at
+// the rival, uphill as readily as down, a quarter faster.
 const P6_DIRS=[[1,0],[0,1],[-1,0],[0,-1]];
 BEHAVE.gravity={
   init(f){f.s.t=1.4;f.s.on=0;f.s.k=-1;f.s.gx=0;f.s.gy=0;f.s.slam=0},
@@ -92,23 +96,18 @@ BEHAVE.gravity={
       }
     }
     if(!S.on)return;
-    if(!e.gone){
-      if(e.stunT<=0){e.vx+=S.gx*900*DT;e.vy+=S.gy*900*DT;m.renorm(e)}
-      e.x=p6clamp(e.x+S.gx*30*DT,e.r);e.y=p6clamp(e.y+S.gy*30*DT,e.r);
-      const d=gap(e,f)||1;                               // Gravity itself falls toward whoever is below it
-      f.vx+=(e.x-f.x)/d*1100*DT;f.vy+=(e.y-f.y)/d*1100*DT;m.renorm(f);
-    }
+    if(!e.gone&&e.stunT<=0)m.push(e,S.gx*900*DT,S.gy*900*DT);
+    m.push(f,S.gx*900*DT,S.gy*900*DT);                     // Gravity slides down the same floor as everything else
     for(const q of m.minions){
       q.vx+=S.gx*500*DT;q.vy+=S.gy*500*DT;
       const sp=dhyp(q.vx,q.vy)||1;q.vx*=q.sp/sp;q.vy*=q.sp/sp;
     }
   },
-  fast:f=>f.s.on?1.25:1,
   touch(f,e){
     const S=f.s;
     if(!S.on)return FIGHTERS.gravity.dmg*p6square(f,e);
     const room=S.gx>0?AW-e.x-e.r:S.gx<0?e.x-e.r:S.gy>0?AW-e.y-e.r:e.y-e.r;
-    if(room>18)return FIGHTERS.gravity.dmg*p6square(f,e);
+    if(room>24)return FIGHTERS.gravity.dmg*p6square(f,e);
     S.slam=.3;
     return FIGHTERS.gravity.dmg*(2.2+.45*f.sig);
   },
@@ -171,6 +170,10 @@ function p6glow(x,y,r,rgb,a){
 // stroke the current path as a solid rod: dark edge underneath, the material on top
 function p6rod(col,w){g.lineCap='round';g.lineJoin='round';g.strokeStyle=P6.EDGE;g.lineWidth=w+1.6;g.stroke();g.strokeStyle=col;g.lineWidth=w;g.stroke()}
 const p6foe=(f,m)=>m&&m.f?m.f[1-f.i]:null;
+// Standing down (Build 117). The rules stop the moment a fight is decided, so whatever a class was in the middle of
+// stayed frozen: Gravity's floor stayed tilted, the Monk's palm of light hung in front of it. Each class below has
+// rest(f,m,won,t,first), which the page calls every step after the end for both fighters. It finishes or lets go of
+// what was under way; the winner is left as itself. None of this is a rule: the result is in before it runs.
 
 LOOKS.void={
   crest(fg){                                              // an eclipse
@@ -195,7 +198,8 @@ LOOKS.void={
     const S=f.s,R=S.range||78;
     for(let n=FX.due(f.i,'p6vw',5,dt);n>0;n--){const a=Math.random()*P6_TAU;FX.seek(f.x+dcos(a)*R,f.y+dsin(a)*R,f.i,1,'#8f7fe0',0,0,{jit:6,size:1.1,life:1.4})}
     if(S.grip>0&&!e.gone&&gap(e,f)<R+e.r)for(let n=FX.due(f.i,'p6vg',4+9*S.grip,dt);n>0;n--)FX.seek(e.x,e.y,f.i,1,'#cdbfff',0,0,{jit:e.r*1.7,size:1.4});
-  }};
+  },
+  rest(f,m,won){if(won&&f.s)f.s.grip=0}};                 // nobody left in its grip: no more light is torn from where the rival fell (the well is its own and stays)
 
 
 function p6shed(v,t,n){
@@ -217,15 +221,13 @@ LOOKS.monk={
     }
     g.beginPath();g.ellipse(0,.44,.52,.075,0,0,P6_TAU);g.fill();
   },
-  back(f){                                                // calm, gathering as rings of warm light
-    const c=f.s.calm||0;
-    if(c<.15)return;
-    p6glow(f.x,f.y,f.r+8+c*5,'255,214,140',Math.min(.5,.12+.07*c));
-    g.strokeStyle='rgba(255,226,170,.7)';g.lineWidth=.9;
-    for(let k=0;k<Math.floor(c);k++){p6disc(f.x,f.y,f.r+4+k*3.6);g.stroke()}
-  },
   over(f){
-    const S=f.s;
+    const S=f.s,c=S.calm||0;
+    if(c>=.15){                                           // calm, on its body: warm light that gathers at its heart and spreads to its rim as calm deepens
+      const k=Math.min(1,c/(S.cap||4)),r=f.r*.93,q=g.createRadialGradient(f.x,f.y,0,f.x,f.y,r);
+      q.addColorStop(0,'rgba(255,243,207,'+(.25+.6*k).toFixed(3)+')');q.addColorStop(Math.min(.95,.3+.65*k),'rgba(255,214,140,'+(.12+.38*k).toFixed(3)+')');q.addColorStop(1,'rgba(255,214,140,'+(.3*k*k).toFixed(3)+')');
+      g.fillStyle=q;p6disc(f.x,f.y,r);g.fill();
+    }
     if(!(S.palm>0))return;                                // the strike: an open palm of light, thrown forward
     const a=S.pa||0,u=Math.max(0,1-S.palm/.35),d=f.r+6+u*14,x=f.x+dcos(a)*d,y=f.y+dsin(a)*d;
     g.globalAlpha=Math.max(0,1-u);
@@ -242,7 +244,8 @@ LOOKS.monk={
     if(f.gone||c<.3)return;
     for(let n=FX.due(f.i,'p6mc',Math.min(11,2.2*c),dt);n>0;n--){const a=Math.random()*P6_TAU,d=f.r*(.8+.5*Math.random());FX.embers(f.x+dcos(a)*d,f.y+dsin(a)*d,1,'#ffd68c',{lo:4,hi:20,life:.8})}
     if(c>=(S.cap||4)-.05)for(let n=FX.due(f.i,'p6mf',4,dt);n>0;n--){const a=Math.random()*P6_TAU,d=f.r+4+Math.random()*10;FX.stars(f.x+dcos(a)*d,f.y+dsin(a)*d,1,'#fff3cf',{lo:2,hi:10,size:3,life:.45})}
-  }};
+  },
+  rest(f,m,won){if(won&&f.s&&f.s.palm>0)f.s.palm-=DT}};   // the palm of light finishes its throw and fades, as it does in the fight (its calm is its own and stays)
 
 LOOKS.gravity={
   crest(fg,bg){                                           // the apple, falling
@@ -269,21 +272,28 @@ LOOKS.gravity={
     }
     g.stroke();
   },
-  over(f){
+  back(f){                                                // heavy on a tipped floor: its shadow falls downhill of it, as the tilt comes on and goes
     const S=f.s;
-    if(!S.on)return;                                      // heavy: a weight ring that sags downhill
-    g.strokeStyle='rgba(214,240,170,.8)';g.lineWidth=1.3;p6disc(f.x+S.gx*3,f.y+S.gy*3,f.r+3.5);g.stroke();
+    if(!S.on)return;
+    const fade=Math.max(0,Math.min(1,S.t/.3,((S.dur||2.3)-S.t)/.2));
+    g.fillStyle='rgba(0,0,0,'+(.42*fade).toFixed(3)+')';p6disc(f.x+S.gx*7*fade,f.y+S.gy*7*fade,f.r*1.02);g.fill();
   },
-  amb(f,e,m,dt){                                          // while the floor is tipped: grit runs downhill, the rival scrapes along, Gravity streaks as it falls
+  amb(f,e,m,dt){                                          // while the floor is tipped: grit runs downhill, the rival scrapes along
     const S=f.s;
     if(!S.on)return;
     const dir=datan2(S.gy,S.gx);
     for(let n=FX.due(f.i,'p6gs',10,dt);n>0;n--)FX.sparks(Math.random()*AW,Math.random()*AW,1,'#d6f0aa',{dir,spread:.15,lo:70,hi:150,life:.5,size:1,drag:0});
     if(!e.gone)for(let n=FX.due(f.i,'p6ge',6,dt);n>0;n--)FX.dust(e.x-S.gx*e.r+(Math.random()-.5)*e.r,e.y-S.gy*e.r+(Math.random()-.5)*e.r,1,null,{dir:dir+3.1416,spread:.8,lo:10,hi:40});
-    if(!f.gone){
-      const sp=dhyp(f.vx,f.vy)||1,bx=-f.vx/sp,by=-f.vy/sp;
-      for(let n=FX.due(f.i,'p6gf',8,dt);n>0;n--){const off=(Math.random()-.5)*f.r*1.7,x=f.x+bx*f.r*.7-by*off,y=f.y+by*f.r*.7+bx*off,l=10+Math.random()*14;FX.line(x,y,x+bx*l,y+by*l,'#d6f0aa',1,.2)}
-    }
+  },
+  rest(f,m,won){                                          // the floor levels out: the tilt fades over its last .3 s, as the drawing fades it in the fight
+    const S=f.s;
+    if(!S)return;
+    if(!won){S.on=0;return}                               // it fell: its tilt goes with it
+    if(S.slam>0)S.slam-=DT;
+    if(!S.on)return;
+    if(S.t>.3)S.t=.3;
+    S.t-=DT;
+    if(S.t<=0){S.on=0;S.t=0}                              // level: no glow on the low wall, no grit, its shadow back under it
   }};
 
 LOOKS.mimic={
@@ -323,4 +333,5 @@ LOOKS.mimic={
     if(f.gone||c<=0)return;
     for(let n=FX.due(f.i,'p6mh',Math.min(11,2+c*.25),dt);n>0;n--){const a=Math.random()*P6_TAU;FX.embers(f.x+dcos(a)*f.r,f.y+dsin(a)*f.r,1,'#ffce78',{lo:6,hi:28,life:.6})}
     if(c>=20)for(let n=FX.due(f.i,'p6ms',5,dt);n>0;n--){const a=Math.random()*P6_TAU;FX.sparks(f.x+dcos(a)*f.r,f.y+dsin(a)*f.r,1,'#ffecbe',{dir:a,spread:.8,lo:40,hi:120,life:.22,size:1})}
-  }};
+  },
+  rest(f,m,won){if(won&&f.s&&f.s.snap>0)f.s.snap-=DT}};   // the lid that snapped shut on the rival fades (a blow it still holds is its own and stays)

@@ -177,7 +177,11 @@ const FX=(()=>{
       if(!p)break;p.to=to;p.x2=tx||0;p.y2=ty||0;p.grow=120+R()*120;
     }
   }
-  function wave(x,y,r0,r1,life,col,w,fill){if(W.length<70)W.push({x,y,r0,r1,life,max:life,col:tone(col||'#ffffff'),w:w||2})}
+  // Build 117: no rings. The user: "There's a few effects like the circles around the units, I don't like those at all,
+  // there should be nothing like that. Like the barrier and idk what else." A wave was a thin ring that widened and faded,
+  // asked for by most upgrades and many classes; it now draws nothing (the sparks, dust and flashes that came with it
+  // stay). Do not bring a ring back round a fighter in any form: no shell, no arcs, no orbiting dots.
+  function wave(){}
   // a burn on the floor: the same dotted soot a knockout leaves, fading after a few seconds
   const SOOTS={};
   function scorch(x,y,r,col,life){
@@ -202,7 +206,11 @@ const FX=(()=>{
     let v=(A[tag]||0)+perSec*dt*q*(.6+.4*rate);
     const n=v|0;A[tag]=v-n;return n>6?6:n;
   }
+  // Build 117: an upgrade no longer writes its name over the fight (Lunge, Riposte, Combo, Patience, Ambush, Adrenaline
+  // and the rest). The user: "I don't like when there's huge text walls like ... several things that popup at once and
+  // it's like too much". What the upgrade does is still shown by its effect. api.words=true brings them back (review pages).
   function word(i,id,x,y,txt,col,big,gapS){
+    if(!api.words)return;
     const key=i+id;
     if(clock-(SAID[key]||-9)<(gapS||1.1))return;
     SAID[key]=clock;if(api.say)api.say(x,y,txt,col,big);
@@ -757,8 +765,8 @@ const FX=(()=>{
     for(const f of m.f){
       const S=STS[f.i];if(!S)continue;
       const live=f.hp>0&&!f.gone,stun=live&&f.stunT>0;
-      try{if(S.stun&&!stun&&live)scatter(f,m,S.stone?GREYC:ICEC,10,90)}catch(err){}      // the casing shatters
-      if(stun&&!S.stun)S.stone=m.f[1-f.i].key==='medusa';
+      try{if(S.stun&&!stun&&live&&!S.grip)scatter(f,m,S.stone?GREYC:ICEC,10,90)}catch(err){}      // the casing shatters
+      if(stun&&!S.stun){S.stone=m.f[1-f.i].key==='medusa';S.grip=m.f[1-f.i].key==='darklord'&&m.f[1-f.i].s.hold>0}      // (held in the Dark Lord's hand: no casing, brawl-pack12.js draws the hand)
       S.stun=stun;
     }
   }
@@ -796,13 +804,12 @@ const FX=(()=>{
         g.fillStyle='#9ccbe8';tri(g,bx+s*w,by-c*w,bx,by,tx,ty);
       }
     }
-    if(f.shield>0&&!(f.shieldT>0)){                          // thin steel arcs, only while the shield is ready
-      const n=6,rr=r+2.8,half=TAU/n/2-.16;
-      g.lineCap='butt';g.strokeStyle='#aab3be';g.lineWidth=1.1;g.globalAlpha=alpha*.8;
-      for(let k=0;k<n;k++){const a=clock*.35+k/n*TAU;g.beginPath();g.arc(x,y,rr,a-half,a+half);g.stroke()}
+    if(f.shield>0&&!(f.shieldT>0)){                          // the shield, while it is ready: a pale steel sheen on the ball itself (it was arcs round it until Build 117)
+      g.globalAlpha=alpha*.2;g.fillStyle='#c9d6e6';g.beginPath();g.arc(x,y,r*.97,0,TAU);g.fill();
+      g.globalAlpha=alpha*.55;g.strokeStyle='#eef4fb';g.lineWidth=Math.max(.7,r*.05);g.lineCap='round';g.beginPath();g.arc(x,y,r*.8,-2.5,-1.75);g.stroke();
       g.globalAlpha=alpha;
     }
-    if(stun){                                                // cased in ice (or stone): a faceted block over the whole ball
+    if(stun&&!(m.f[1-f.i].key==='darklord'&&m.f[1-f.i].s.hold>0)){      // cased in ice (or stone): a faceted block over the whole ball (not one the Dark Lord is holding)
       const C=S.stone?GREYC:ICEC,n=CASE.length,ox=x-r*.18,oy=y-r*.22;
       g.globalAlpha=alpha*(S.stone?.9:.66);
       for(let k=0;k<n;k++){
@@ -985,15 +992,7 @@ const FX=(()=>{
       for(let k=0;k<N;k++){const a=k/N*TAU+.6;g.beginPath();g.arc(x+Math.cos(a)*r*.955,y+Math.sin(a)*r*.955,Math.max(.55,r*.032),0,TAU);g.fill()}
       g.globalAlpha=alpha;
     }
-    const shell=(col,rr,w)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.arc(x,y,rr,0,TAU);g.stroke()};
-    if(u.bar>0){const k=Math.min(1,u.bar/40);g.globalAlpha=alpha*(.2+.28*k);shell('#e0b94e',r+4.5,.6+.4*k);g.globalAlpha=alpha}      // the barrier: a faint gold line that thins as it is spent
-    if(p.clutch&&f.hp<f.max*.3){g.globalAlpha=alpha*.32;shell('#aab3be',r+2.4,.7);g.globalAlpha=alpha}
-    if(p.keepaway&&t<(u.kaG||0)){g.globalAlpha=alpha*.3;shell('#d9e4f2',r+3.4,.7);g.globalAlpha=alpha}
-    if(p.rebound&&t<(u.rbT||0)){g.globalAlpha=alpha*.6*Math.min(1,((u.rbT||0)-t)*4);shell('#d9e4f2',r+2.4,.9);g.globalAlpha=alpha}
-    if(p.combo&&u.cb>0&&t-(u.cbT||0)<2){                    // one pip per stacked hit
-      g.fillStyle=GOLDC;
-      for(let k=0;k<u.cb;k++){const a=clock*3+k/u.cb*TAU;g.beginPath();g.arc(x+Math.cos(a)*(r+4.5),y+Math.sin(a)*(r+4.5),1.4,0,TAU);g.fill()}
-    }
+    // (Build 117: the barrier, clutch, keep-away and rebound shells and the combo's orbiting pips are gone: no rings round a fighter)
     if(ep.sunder&&eu.su>0){                                 // cracks the rival has sundered into this fighter
       g.strokeStyle='#26221f';g.lineWidth=.9;g.lineCap='round';g.lineJoin='round';g.beginPath();
       for(let k=0;k<eu.su;k++){const a=1+k*1.05,c=Math.cos(a),s=Math.sin(a);g.moveTo(x+c*r,y+s*r);g.lineTo(x+c*r*.72-s*r*.1,y+s*r*.72+c*r*.1);g.lineTo(x+c*r*.5+s*r*.08,y+s*r*.5-c*r*.08)}

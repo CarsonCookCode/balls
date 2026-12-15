@@ -4,11 +4,11 @@
 
 // ---------- simulation ----------
 // As in brawl-sim.js, dmg is each class's single damage dial and f.sig (0-3) is the level of its signature upgrade.
-FIGHTERS.chef   ={name:'Chef',      color:'#3d5a80',hp:100,speed:165,spin:0,  dmg:9.01,long:0.024,long3:0.049,cd:1.15,arms:[],desc:'Throws cleavers. Every third throw is a pie in the face, and the rival misses.',sig:['Second helping','Throws faster, and a pie blinds for longer'],sfx:{hit:'soft',shot:'whoosh'}};
-FIGHTERS.smith  ={name:'Blacksmith',color:'#5c6770',hp:100,speed:155,spin:4.1,dmg:26,long:0.053,long3:0.117,cd:.6, arms:[{a:0,l:30,head:3.8,hs:[.873,-.327,.873,.327]}],desc:'Every hammer blow forges a plate of armour onto itself.',sig:['Thicker plate','One more plate, worn from the start, and each stops more'],sfx:{hit:'iron'}};
-FIGHTERS.fisher ={name:'Fisher',    color:'#1f7a8c',hp:100,speed:165,spin:0,  dmg:25.37,long:0.071,long3:0.09,cd:.4,arms:[],desc:'Casts a line across the arena. Cross it and you are tangled.',sig:['Heavy tackle','A longer line, a longer tangle and a harder hit'],sfx:{hit:'thump',shot:'loose'}};
-FIGHTERS.bomb   ={name:'Bomb',      color:'#26282c',hp:100,speed:180,spin:0,  dmg:53.35,long:0.255,long3:0.512,cd:1,  arms:[],desc:'A fuse burns down, then it blows up. Then it lights the fuse again.',sig:['Bigger charge','A wider blast and a shorter fuse'],sfx:{hit:''}};
-FIGHTERS.mime   ={name:'Mime',      color:'#5e548e',hp:100,speed:165,spin:0,  dmg:8.93,long:0.012,long3:0.019,cd:1.5,arms:[],desc:'Builds invisible walls for the rival to walk into.',sig:['Glass box','Wider walls, built more often'],sfx:{hit:'glass'}};
+FIGHTERS.chef   ={name:'Chef',      color:'#3d5a80',hp:100,speed:165,spin:0,  dmg:8.49,long:0.037,long3:0.027,cd:1.15,arms:[],desc:'Throws cleavers. Every third throw is a pie in the face, and the rival misses.',sig:['Second helping','Throws faster, and a pie blinds for longer'],sfx:{hit:'soft',shot:'whoosh'}};
+FIGHTERS.smith  ={name:'Blacksmith',color:'#5c6770',hp:100,speed:155,spin:4.1,dmg:26.79,long:0.043,long3:0.079,cd:.6, arms:[{a:0,l:30,head:3.8,hs:[.873,-.327,.873,.327]}],desc:'Every hammer blow forges a plate of armour onto itself.',sig:['Thicker plate','One more plate, worn from the start, and each stops more'],sfx:{hit:'iron'}};
+FIGHTERS.fisher ={name:'Fisher',    color:'#1f7a8c',hp:100,speed:165,spin:0,  dmg:24.82,long:0.065,long3:0.104,cd:.4,arms:[],desc:'Casts a line across the arena. Cross it and you are hooked and reeled in for a heavy blow.',sig:['Heavy tackle','A longer line, a longer tangle and a harder hit'],sfx:{hit:'thump',shot:'loose'}};
+FIGHTERS.bomb   ={name:'Bomb',      color:'#26282c',hp:100,speed:180,spin:0,  dmg:55.2,long:0.225,long3:0.496,cd:1,  arms:[],desc:'A fuse burns down, then it blows up. Then it lights the fuse again.',sig:['Bigger charge','A wider blast and a shorter fuse'],sfx:{hit:''}};
+FIGHTERS.mime   ={name:'Mime',      color:'#5e548e',hp:100,speed:165,spin:0,  dmg:8.94,long:-0.006,long3:0.013,cd:1.5,arms:[],desc:'Puts up panes of glass for the rival to run into.',sig:['Glass box','Wider walls, built more often'],sfx:{hit:'glass'}};
 ROSTER.push('chef','smith','fisher','bomb','mime');
 
 const p8clamp=(v,r)=>Math.min(AW-r,Math.max(r,v));
@@ -90,19 +90,31 @@ BEHAVE.smith={
     return Math.max(.15,.45-.1*f.sig);
   }};
 
-// Fisher: casts a float and leaves the line lying across the arena. A rival that crosses the line is tangled: slowed, with
-// the fisher turning towards it, and the next time the two touch the fisher lands a heavy blow.
+// Fisher: casts a float and leaves the line lying across the arena. A rival that crosses the line is hooked: the line
+// goes taut between the rod and the catch and is reeled in (S.L is how much line is out; it shortens steadily). The
+// catch cannot go further from the Fisher than the line lets it, so it is hauled in, swinging on the line, until the two
+// touch and the Fisher lands a heavy blow. The Fisher's own body keeps its course throughout: it is the line that moves
+// the catch, and only while it is taut (Build 117; until then the Fisher steered itself at a slowed rival).
 const P8_CAST=1.5;       // seconds between landing a catch and casting again
 BEHAVE.fisher={
-  init(f){f.s.fl=null;f.s.t=.5;f.s.tangle=0},
+  init(f){f.s.fl=null;f.s.t=.5;f.s.tangle=0;f.s.L=0;f.s.reel=0},
   tick(f,e,m,rage){
     const D=FIGHTERS.fisher,S=f.s;
     if(S.tangle>0){
       S.tangle-=DT;
       if(e.gone||S.tangle<=0){if(S.fl)m.events.push({k:'fx',n:'poof',x:S.fl.x,y:S.fl.y,r:10,col:'#fbf3df',i:f.i});S.tangle=0;S.fl=null;S.t=P8_CAST/f.spdMul;return}
-      const d=gap(e,f)||1;
-      f.vx+=(e.x-f.x)/d*1500*DT;f.vy+=(e.y-f.y)/d*1500*DT;m.renorm(f);     // it wades towards its catch
-      e.slowT=Math.max(e.slowT,.15);
+      const dx=e.x-f.x,dy=e.y-f.y,d=dhyp(dx,dy)||1,ux=dx/d,uy=dy/d;
+      S.L=Math.max(f.r+e.r-2,S.L-S.reel*DT);                // reeling in
+      if(d>S.L){                                           // the line is taut: the catch comes with it
+        // along the line it may go no faster away than the rod's end does, less what is being reeled in. A line gives:
+        // the further it is stretched the harder it pulls, so the catch is brought to that pace over a few steps and
+        // never in one jerk
+        const fs=f.slowT>0?.6:1,es=e.slowT>0?.6:1,st=d-S.L;
+        const want=(f.vx*fs+f.kx)*ux+(f.vy*fs+f.ky)*uy-S.reel,has=(e.vx*es+e.kx)*ux+(e.vy*es+e.ky)*uy;
+        if(has>want){const j=Math.min(has-want,(has-want)*.08+st*1.5);m.push(e,-j*ux,-j*uy)}
+        const back=Math.min(st*.08,2);                      // and what it has stretched is taken up, gently
+        e.x=p8clamp(e.x-ux*back,e.r);e.y=p8clamp(e.y-uy*back,e.r);
+      }
       S.fl.x=e.x;S.fl.y=e.y;
       return;
     }
@@ -126,11 +138,10 @@ BEHAVE.fisher={
     if(!e.gone&&gap(e,f)>f.r+e.r+5&&distPS(e.x,e.y,f.x,f.y,fl.x,fl.y)<e.r*.8){
       m.hurt(e,D.dmg*.2*f.dmgMul*rage,f);
       S.tangle=1.5+.45*f.sig;                             // set after the line's own small hit, so that hit does not end it
-      e.slowT=Math.max(e.slowT,S.tangle);
+      S.L=gap(e,f);S.reel=Math.max(110,(S.L-f.r-e.r)/(S.tangle*.65))*f.spdMul;      // the line that is out, and how fast it comes in: the catch is landed well before the tangle would give
       fl.out=0;fl.x=e.x;fl.y=e.y;
       m.events.push({k:'text',x:e.x,y:e.y-e.r,txt:'Tangled',i:f.i});
       m.events.push({k:'fx',n:'line',x:f.x,y:f.y,x2:e.x,y2:e.y,col:'#fbf3df',w:2.4,life:.3,i:f.i});        // the line snaps taut
-      m.events.push({k:'fx',n:'wave',x:e.x,y:e.y,r0:e.r+18,r:e.r+2,life:.3,col:'#fbf3df',w:2.4,i:f.i});
       m.events.push({k:'fx',n:'splash',x:e.x,y:e.y,num:8,col:'#9fd8e6',i:f.i});
     }
   },
@@ -174,8 +185,10 @@ BEHAVE.bomb={
   }};
 
 
-// Mime: a pane of nothing appears right in the rival's path. The rival bounces off it and is hurt; the mime walks through.
-// A pane breaks after a few knocks.
+// Mime: a pane of glass goes up in the rival's path. The rival bounces off it and is hurt; the mime walks through.
+// A pane breaks after a few knocks. It goes up a quarter to half a second ahead of the rival at the pace it is moving
+// (Build 117; it was 30 to 75 ahead whatever the pace, which left a fast rival a tenth of a second), so that it is seen
+// standing there before the rival meets it: the drawing makes it catch the light as the rival comes at it.
 BEHAVE.mime={
   init(f){f.s.w=[];f.s.t=.9},
   tick(f,e,m,rage){
@@ -183,7 +196,7 @@ BEHAVE.mime={
     S.t-=DT;
     if(S.t<=0&&!e.gone){
       S.t=D.cd/(1+.25*f.sig)/f.spdMul;
-      const sp=dhyp(e.vx,e.vy)||1,ux=e.vx/sp,uy=e.vy/sp,ahead=e.r+30+m.rnd()*45,side=(m.rnd()-.5)*44,h=26+5*f.sig;
+      const sp=dhyp(e.vx,e.vy)||1,ux=e.vx/sp,uy=e.vy/sp,ahead=e.r+sp*(.26+m.rnd()*.24),side=(m.rnd()-.5)*44,h=26+5*f.sig;
       const cx=p8clamp(e.x+ux*ahead-uy*side,6),cy=p8clamp(e.y+uy*ahead+ux*side,6);
       W.push({x1:cx-uy*h,y1:cy+ux*h,x2:cx+uy*h,y2:cy-ux*h,t:0,cd:0,hits:0,flash:0});
       m.events.push({k:'fx',n:'line',x:cx-uy*h,y:cy+ux*h,x2:cx+uy*h,y2:cy-ux*h,col:'#ffffff',w:2.6,life:.4,i:f.i});   // a glint as the pane goes up
@@ -379,10 +392,7 @@ LOOKS.fisher={
     if(!fl)return;
     g.strokeStyle=S.tangle>0?'rgba(251,243,223,.95)':'rgba(251,243,223,.6)';g.lineWidth=S.tangle>0?1.1:.7;g.lineCap='round';
     g.beginPath();g.moveTo(tx,ty);g.lineTo(fl.x,fl.y);g.stroke();
-    if(S.tangle>0){                                       // the line wound round the catch
-      const e=p8foe(f,m);
-      if(e){g.setLineDash([3,2.5]);for(const k of [3,6]){p8disc(e.x,e.y,e.r+k);g.stroke()}g.setLineDash([])}
-    }else{                                                // the float: red over white
+    if(!(S.tangle>0)){                                    // the float: red over white (hooked, the line runs straight to the catch and nothing circles it)
       p8gem(fl.x,fl.y,4,'#f3ead6');
       g.beginPath();g.arc(fl.x,fl.y,4,Math.PI,P8_TAU);g.closePath();g.fillStyle='#c0303f';g.fill();g.strokeStyle=P8.EDGE;g.lineWidth=.8;g.stroke();
       p8seg(fl.x,fl.y-4,fl.x,fl.y-7.5,P8.IVORY,.9);
@@ -447,15 +457,30 @@ LOOKS.mime={
     g.fillStyle='#b3313f';for(const s of [-1,1]){g.beginPath();g.arc(s*.27,.24,.06,0,P8_TAU);g.fill()}
     g.strokeStyle='#0b0d10';g.lineWidth=.05;g.lineCap='round';g.beginPath();g.arc(0,.24,.15,.35,2.79);g.stroke();
   },
-  under(f){                                               // the walls: almost not there, until something hits them
+  // The walls: panes of glass standing on the floor. Thin, but there to be seen: a foot on the floor, a pale sheet rising
+  // from it, a bar of light crossing it. A pane catches the light as it goes up, as the rival comes at it, and when it is
+  // struck, so the rival is never turned back by something that was not there (Build 117).
+  under(f,m){
+    const al=g.globalAlpha,t=p8now(),e=p8foe(f,m),H=7;
+    g.lineCap='round';
     for(const w of f.s.w){
-      const hit=w.flash>0,life=6,fade=Math.min(1,(life-w.t)/.6,w.t/.15+.2);
-      g.lineCap='round';
-      if(hit){g.strokeStyle='rgba(255,255,255,'+(.5+.5*Math.min(1,w.flash/.3)).toFixed(3)+')';g.lineWidth=3;g.beginPath();g.moveTo(w.x1,w.y1);g.lineTo(w.x2,w.y2);g.stroke()}
-      g.strokeStyle='rgba(235,240,255,'+(Math.max(0,fade)*(hit?.9:.34)).toFixed(3)+')';g.lineWidth=1.2;g.setLineDash([5,4]);
-      g.beginPath();g.moveTo(w.x1,w.y1);g.lineTo(w.x2,w.y2);g.stroke();g.setLineDash([]);
-      g.fillStyle='rgba(235,240,255,'+(Math.max(0,fade)*.5).toFixed(3)+')';p8disc(w.x1,w.y1,1.3);g.fill();p8disc(w.x2,w.y2,1.3);g.fill();
+      const hit=w.flash>0?Math.min(1,w.flash/.3):0,fade=Math.max(0,Math.min(1,(6-w.t)/.6,w.t/.15+.2));
+      let near=0;
+      if(e&&e.hp>0&&!e.gone){const d=distPS(e.x,e.y,w.x1,w.y1,w.x2,w.y2)-e.r;near=Math.max(0,Math.min(1,1-d/55))}
+      const up=Math.max(hit,near,Math.max(0,1-w.t/.35)),dx=w.x2-w.x1,dy=w.y2-w.y1;
+      g.globalAlpha=al*fade*(.1+.2*up);g.fillStyle='#cfe0ff';                      // the sheet
+      g.beginPath();g.moveTo(w.x1,w.y1);g.lineTo(w.x2,w.y2);g.lineTo(w.x2,w.y2-H);g.lineTo(w.x1,w.y1-H);g.closePath();g.fill();
+      const u=((t*.4+w.x1*.071+w.y1*.033)%1.4+1.4)%1.4-.2,u0=Math.max(0,u-.07),u1=Math.min(1,u+.07);
+      if(u1>u0){                                                                     // the bar of light crossing it
+        g.globalAlpha=al*fade*(.3+.4*up);g.fillStyle='#ffffff';
+        g.beginPath();g.moveTo(w.x1+dx*u0,w.y1+dy*u0);g.lineTo(w.x1+dx*u1,w.y1+dy*u1);g.lineTo(w.x1+dx*Math.min(1,u1+.05),w.y1+dy*Math.min(1,u1+.05)-H);g.lineTo(w.x1+dx*Math.min(1,u0+.05),w.y1+dy*Math.min(1,u0+.05)-H);g.closePath();g.fill();
+      }
+      g.globalAlpha=al*fade*.45;g.strokeStyle='#05070a';g.lineWidth=3.2;g.beginPath();g.moveTo(w.x1+.5,w.y1+1.1);g.lineTo(w.x2+.5,w.y2+1.1);g.stroke();      // its foot, dark against the floor
+      g.globalAlpha=al*fade*(.6+.4*up);g.strokeStyle='#bcd0f5';g.lineWidth=2.2;g.beginPath();g.moveTo(w.x1,w.y1);g.lineTo(w.x2,w.y2);g.stroke();
+      g.globalAlpha=al*fade*(.55+.45*up);g.strokeStyle='#ffffff';g.lineWidth=.8+1.8*hit;g.beginPath();g.moveTo(w.x1,w.y1);g.lineTo(w.x2,w.y2);g.stroke();
+      g.globalAlpha=al*fade*(.35+.45*up);g.lineWidth=.7;g.beginPath();g.moveTo(w.x1,w.y1-H);g.lineTo(w.x2,w.y2-H);g.stroke();                                // and its top edge
     }
+    g.globalAlpha=al;
   },
   over(f){                                                // white gloves, pressed flat against nothing
     for(const s of [-1,1]){
@@ -463,3 +488,42 @@ LOOKS.mime={
       p8disc(x,y,3.2);p8solid(P8.IVORY);
     }
   }};
+
+// ---------- standing down (Build 117) ----------
+// rest(f,m,won,t,first): the page calls it every step once a fight is decided (coast in brawl-app.js), for both fighters.
+// The rules have stopped by then, so whatever a class was in the middle of would stay frozen. Each of these puts away what
+// its class keeps: what was aimed at the rival goes, what is in flight flies on, and the winner is left as itself. They
+// only touch the class's own state (f.s) and its aim, never a result, and can be called any number of times.
+LOOKS.chef.rest=function(f,m,won){                          // the cream is off the rival's face at once; a cleaver or a pie in the air flies on to the wall
+  const S=f.s,Q=S.food;
+  S.blind=0;S.blindT=0;
+  if(!won){Q.length=0;return}
+  for(let i=Q.length-1;i>=0;i--){
+    const q=Q[i];
+    q.x+=q.vx*DT;q.y+=q.vy*DT;q.t+=DT;if(q.knife)q.rot+=20*DT;
+    if(q.x<-8||q.x>AW+8||q.y<-8||q.y>AW+8)Q.splice(i,1);
+  }
+};
+LOOKS.smith.rest=function(f){if(f.s.hot>0)f.s.hot-=DT};     // the plates are its own and stay; the glow of the last one forged cools as it would have
+LOOKS.fisher.rest=function(f,m,won){                        // the tangle is off the rival at once, and the line is reeled in
+  const S=f.s,fl=S.fl;
+  S.tangle=0;
+  if(!fl)return;
+  if(!won){S.fl=null;return}
+  fl.out=0;
+  const dx=fl.x-f.x,dy=fl.y-f.y,d=dhyp(dx,dy)||1,reach=f.r+17;
+  if(d<=reach+1){if(typeof f.aim==='number')f.aim=datan2(dy,dx);S.fl=null;return}      // in: the rod is left pointing where the float came from, and the page turns it to the way it is going
+  const go=Math.min(d-reach,520*DT);
+  fl.x-=dx/d*go;fl.y-=dy/d*go;
+};
+LOOKS.bomb.rest=function(f){const S=f.s;if(S.fuse<S.full)S.fuse=Math.min(S.full,S.fuse+S.full*DT/.45)};      // nothing left to blow up: the fuse is as it was before it was lit
+LOOKS.mime.rest=function(f,m,won){                          // the walls were never there
+  const W=f.s.w;
+  if(!won){W.length=0;return}
+  for(let i=W.length-1;i>=0;i--){
+    const w=W[i];
+    if(w.flash>0)w.flash-=DT;
+    if(w.t<5.4)w.t=6-.6*Math.min(1,w.t/.15+.2);            // as faint as it is now, on its way out
+    w.t+=DT;if(w.t>6)W.splice(i,1);
+  }
+};

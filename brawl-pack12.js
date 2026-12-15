@@ -13,16 +13,16 @@
 // The axe's shape (head, hs) was measured from its picture (art/weapons/axe-v3.webp) as this file draws it, with the
 // haft along the arm: the bearded blade hangs to one side of the haft, from half way out to four fifths, as far out
 // to the side as half the arm's length.
-FIGHTERS.assassin   ={name:'Assassin',   color:'#3d4a5c',hp:100,speed:210,spin:6.8,dmg:5.19,long:0.015,long3:0.024,cd:.5,arms:[{a:0,l:23}],desc:'Every hit leaves a dagger in its rival and each dagger makes the next hit worse, until a blow on the Assassin knocks them all out.',sig:['Deep cuts','Every dagger adds more, and one more of them stays in when the rest are knocked out'],sfx:{hit:'dagger'}};
-FIGHTERS.duelist    ={name:'Duelist',    color:'#4a90a4',hp:78,speed:175,spin:5.2,dmg:17.88,long:0.079,long3:0.098,cd:.4, arms:[{a:0,l:34}],desc:'Stands on guard as its rival closes, turns aside the first blow to meet its sword, and answers with a lunge.',sig:['Flourish','A harder riposte, ready sooner'],sfx:{hit:'slash'}};
-FIGHTERS.execut     ={name:'Executioner',color:'#7a2e2e',hp:100,speed:150,spin:3,  dmg:22.61,long:-0.036,long3:-0.054,cd:.65,arms:[{a:0,l:36,head:3.6,hs:[.56,.19,.86,.5]}],desc:'Slow and heavy. A rival under 40% of its health is condemned, and dies to the next chop.',sig:['Sharp edge','Condemns from a little higher'],sfx:{hit:'heavy'}};
-FIGHTERS.jack       ={name:'Lumberjack', color:'#b5483a',hp:100,speed:165,spin:4,  dmg:9.06,long:-0.008,long3:-0.033,cd:.4, arms:[{a:0,l:30,head:3,hs:[.56,.19,.86,.5]}],desc:'Plants trees as it goes, then fells them across the arena onto its rival.',sig:['Timber','Trees grow faster and fall harder'],sfx:{hit:'chop'}};
-FIGHTERS.lasher     ={name:'Lasher',     color:'#a23b4b',hp:100,speed:170,spin:3.6,dmg:9.11,long:0.068,long3:0.062,cd:.5, arms:[],desc:'A long whip whose tip cracks hard enough to throw a rival across the arena.',sig:['Long lash','A longer whip and a harder crack'],sfx:{hit:'slap'}};
-FIGHTERS.blademaster={name:'Blademaster',color:'#c8ccdc',hp:100,speed:165,spin:0,  dmg:7.72,long:0.049,long3:0.07,cd:.5, arms:[],desc:'Four swords float round it. One after another they fly out to strike and come back.',sig:['Fifth sword','One more sword'],sfx:{hit:'slash',shot:'whoosh'}};
-FIGHTERS.starknight ={name:'Star Knight',color:'#2fa8e0',hp:100,speed:175,spin:5,  dmg:13.34,long:0.03,long3:0.105,cd:.35,arms:[{a:0,l:34}],desc:'A sword of light that turns shots back at whoever fired them, and a wave of force that throws rivals at the wall.',sig:['Mastery','Pushes more often and harder'],sfx:{hit:'saberhit'}};
-FIGHTERS.darklord   ={name:'Dark Lord',  color:'#453a5e',hp:100,speed:165,spin:4.4,dmg:12.91,long:0.045,long3:0.031,cd:.4, arms:[{a:0,l:32}],desc:'Seizes its rival from across the arena, holds it helpless, then hurls it at the wall.',sig:['Tighter grip','Holds longer and more often'],sfx:{hit:'saberhit'}};
-FIGHTERS.blueguy    ={name:'Blue Guy',   color:'#2f6bff',hp:120,speed:170,spin:0,  dmg:7.47,long:0.038,long3:0.066,cd:.5, arms:[],desc:'Winds up and charges headlong, fists flying: a hit is a flurry that sends its rival flying, a miss ends at the wall seeing stars.',sig:['Wild swings','Charges sooner and punches harder'],sfx:{hit:'slap'}};
-FIGHTERS.fatman     ={name:'Fat Man',    color:'#e6a15c',hp:115,speed:125,spin:0,  dmg:8.18,long:-0.226,long3:-0.363,cd:.5, arms:[],desc:'Huge and heavy. Whatever runs into his belly bounces off hurt, and every pie he eats makes him bigger.',sig:['Second helping','More health, and a harder bounce'],sfx:{hit:'thump'}};
+FIGHTERS.assassin   ={name:'Assassin',   color:'#3d4a5c',hp:100,speed:210,spin:6.8,dmg:5.75,long:0.013,long3:0.01,cd:.5,arms:[{a:0,l:23}],desc:'Every hit leaves a dagger in its rival and each dagger makes the next hit worse, until a blow on the Assassin knocks them all out.',sig:['Deep cuts','Every dagger adds more, and one more of them stays in when the rest are knocked out'],sfx:{hit:'dagger'}};
+FIGHTERS.duelist    ={name:'Duelist',    color:'#4a90a4',hp:78,speed:175,spin:5.2,dmg:24.19,long:0.06,long3:0.088,cd:.4, arms:[{a:0,l:34}],desc:'Stands on guard as its rival closes, turns aside the first blow to meet its sword, and answers with a lunge.',sig:['Flourish','A harder riposte, ready sooner'],sfx:{hit:'slash'}};
+FIGHTERS.execut     ={name:'Executioner',color:'#7a2e2e',hp:100,speed:150,spin:3,  dmg:22.85,long:-0.032,long3:-0.039,cd:.65,arms:[{a:0,l:36,head:3.6,hs:[.56,.19,.86,.5]}],desc:'Slow and heavy. A rival under 40% of its health is condemned, and dies to the next chop.',sig:['Sharp edge','Condemns from a little higher'],sfx:{hit:'heavy'}};
+FIGHTERS.jack       ={name:'Lumberjack', color:'#b5483a',hp:100,speed:165,spin:4,  dmg:14.99,long:-0.054,long3:-0.054,cd:.4, arms:[{a:0,l:30,head:3,hs:[.56,.19,.86,.5]}],desc:'Plants trees as it goes, then fells them across the arena onto its rival.',sig:['Timber','Trees grow faster and fall harder'],sfx:{hit:'chop'}};
+FIGHTERS.lasher     ={name:'Lasher',     color:'#a23b4b',hp:100,speed:170,spin:3.6,dmg:8.74,long:0.036,long3:0.075,cd:.5, arms:[],desc:'A long whip whose tip cracks hard enough to throw a rival across the arena.',sig:['Long lash','A longer whip and a harder crack'],sfx:{hit:'slap'}};
+FIGHTERS.blademaster={name:'Blademaster',color:'#c8ccdc',hp:100,speed:165,spin:0,  dmg:7.62,long:0.061,long3:0.092,cd:.5, arms:[],desc:'Four swords float round it. One after another they fly out to strike and come back.',sig:['Fifth sword','One more sword'],sfx:{hit:'slash',shot:'whoosh'}};
+FIGHTERS.starknight ={name:'Star Knight',color:'#2fa8e0',hp:100,speed:175,spin:5,  dmg:13.22,long:0.035,long3:0.049,cd:.35,arms:[{a:0,l:34}],desc:'A sword of light that turns shots back at whoever fired them, and a wave of force that throws rivals at the wall.',sig:['Mastery','Pushes more often and harder'],sfx:{hit:'saberhit'}};
+FIGHTERS.darklord   ={name:'Dark Lord',  color:'#453a5e',hp:100,speed:165,spin:4.4,dmg:12.87,long:0.021,long3:0.045,cd:.4, arms:[{a:0,l:32}],desc:'A dark arm reaches across the arena, seizes its rival and holds it helpless, then hurls it at the wall.',sig:['Tighter grip','Holds longer and more often'],sfx:{hit:'saberhit'}};
+FIGHTERS.blueguy    ={name:'Blue Guy',   color:'#2f6bff',hp:120,speed:170,spin:0,  dmg:10.95,long:0.02,long3:0.032,cd:.5, arms:[],desc:'Winds up and charges headlong, fists flying: a hit is a flurry that sends its rival flying, a miss ends at the wall seeing stars.',sig:['Wild swings','Charges sooner and punches harder'],sfx:{hit:'slap'}};
+FIGHTERS.fatman     ={name:'Fat Man',    color:'#e6a15c',hp:115,speed:125,spin:0,  dmg:9.06,long:-0.208,long3:-0.333,cd:.5, arms:[],desc:'Huge and heavy. Whatever runs into his belly bounces off hurt, and every pie he eats makes him bigger.',sig:['Second helping','More health, and a harder bounce'],sfx:{hit:'thump'}};
 ROSTER.push('assassin','duelist','execut','jack','lasher','blademaster','starknight','darklord','blueguy','fatman');
 
 const p12clamp=(v,r)=>Math.min(AW-r,Math.max(r,v));
@@ -51,10 +51,29 @@ function p12free(f){
   if(Math.abs(want-S.w)>.05)return false;
   f.spin=S.sp;return true;
 }
-// turns the way a fighter is going toward (x, y), by no more than `rate` a second: a curve, never a sudden turn
-function p12steer(f,x,y,rate){
-  const has=datan2(f.vy,f.vx),a=has+Math.max(-rate*DT,Math.min(rate*DT,p12ad(datan2(y-f.y,x-f.x),has)));
-  f.vx=dcos(a)*f.speed;f.vy=dsin(a)*f.speed;
+// (Build 117, the owner: "I don't like units that defy natural movement like it's weird when they start drifting or
+// moving towards the rival autonomously it like doesn't make sense." Until then this file had p12steer, which curved a
+// fighter's course toward a point, and five classes here used it to hunt, home or fetch. It is gone: a body in this
+// file changes course only by bouncing or being struck. What a class aims is its weapon, never itself.)
+// Will a headlong run along the way f is already going meet its rival? Both are played forward a step at a time: f
+// straight on, its pace (now `pace`) eased toward p0 for `wind` seconds (gathering itself) and then toward p1 (the
+// run), by `ease` of the difference each step, as the class eases it; the rival as it is going, its kick dying away,
+// off the walls. True if their middles come within `near` during the run. False if a wall comes first, or if they
+// would meet before the run has begun.
+function p12chance(f,e,pace,wind,p0,p1,ease,near){
+  const sp=dhyp(f.vx,f.vy)||1,hx=f.vx/sp,hy=f.vy/sp,still=e.stunT>0,es=still?0:e.slowT>0?.6:1,fs=f.slowT>0?.6:1;
+  let x=f.x,y=f.y,ex=e.x,ey=e.y,evx=e.vx*es,evy=e.vy*es,kx=still?0:e.kx,ky=still?0:e.ky;
+  for(let t=0;t<wind+.62;t+=DT){
+    const v=f.speed*pace*fs*DT;
+    pace+=((t<wind?p0:p1)-pace)*ease;
+    x+=hx*v;y+=hy*v;
+    if(x<f.r||x>AW-f.r||y<f.r||y>AW-f.r)return false;
+    ex+=(evx+kx)*DT;ey+=(evy+ky)*DT;kx*=.93;ky*=.93;
+    if(ex<e.r){ex=2*e.r-ex;evx=-evx;kx=-kx}else if(ex>AW-e.r){ex=2*(AW-e.r)-ex;evx=-evx;kx=-kx}
+    if(ey<e.r){ey=2*e.r-ey;evy=-evy;ky=-ky}else if(ey>AW-e.r){ey=2*(AW-e.r)-ey;evy=-evy;ky=-ky}
+    if(dhyp(ex-x,ey-y)<near)return t>=wind;
+  }
+  return false;
 }
 // A rival that was thrown (f.s.slam is the time it still has to reach a wall): the moment it is carried into one it
 // takes k times the class's damage more. The wall does this, not a blow, so it cannot be blocked. Being thrown along a
@@ -78,8 +97,9 @@ function p12slam(f,e,m,rage,k){
 }
 
 // Assassin (round 2: "it's not obvious what the ability does. Make it more obvious and have like a escalating potential
-// where you can just do devastating damage if conditions go the way of the assassin"). It hunts: it turns toward its
-// rival as it goes, and its dagger is not whirled but held on the rival, so when it closes it stabs again and again.
+// where you can just do devastating damage if conditions go the way of the assassin"). Its body only bounces (until
+// Build 117 it curved toward its rival all fight long); its dagger is not whirled but held pointing at the rival
+// wherever the rival is, so whenever the two come within reach it stabs, and goes on stabbing while they stay there.
 // Every hit it lands leaves a dagger standing in its rival, where the hit landed. Each dagger there makes its blade
 // hit that much harder (45% each, more with its upgrade), up to ten of them. A blow that lands on the Assassin knocks
 // every dagger out (all but one for each level of its upgrade): they drop to the floor round the rival and are gone.
@@ -90,8 +110,8 @@ BEHAVE.assassin={
   tick(f,e){
     const S=f.s,k=1+S.each*S.dg.length;
     if(!S.b){S.b=f.arms.map(A=>A.dmg);S.sp=f.spin;S.w=f.spin*f.spdMul*f.dir;f.spin=0}      // what each blade does with no dagger in the rival; and the dagger is held from here on
-    if(!e.gone&&e.hp>0&&!f.gone){p12steer(f,e.x,e.y,1.3);p12turn(f,f.aim,12,12,100)}
-    else p12turn(f,f.ang+f.dir,6,S.sp*f.spdMul,60);       // nothing to hunt: it twirls the dagger
+    if(!e.gone&&e.hp>0&&!f.gone)p12turn(f,f.aim,12,12,100);
+    else p12turn(f,f.ang+f.dir,6,S.sp*f.spdMul,60);       // nobody to point it at: it twirls the dagger
     for(let i=0;i<f.arms.length;i++)if(!f.arms[i].extra&&S.b[i]!==undefined)f.arms[i].dmg=S.b[i]*k;
     for(const q of S.dg)if(q.t<1)q.t+=DT;
     for(let i=S.fall.length-1;i>=0;i--){
@@ -135,11 +155,22 @@ BEHAVE.assassin={
 // rival itself if it has none), following it, and does not strike (it rests on whatever it touches). A blow is parried
 // only where the sword really is: either the two blades meet (the game's own clash of weapons, which pushes both
 // fighters back), or a blow lands while the sword lies on the attacker's weapon or against its body. Then the answer,
-// as one movement: the sword is drawn back to the side, the Duelist lunges at its rival with the point leading, and
-// the riposte lands when the point gets there (the game's own strike, with the riposte's damage on the blade). Then
-// the sword eases back into its whirl until the parry is ready again.
+// as one movement: the sword is laid on the line to its rival and drawn back into the ball a little, and then it
+// lunges: the SWORD is thrust out along that line, to nearly twice its reach (S.th, which the arm's length follows;
+// the art slides the whole sword out of the ball by as much), and the riposte lands if the point gets there (the
+// game's own strike, with the riposte's damage on the blade). The body keeps the course it was on: until Build 117
+// the lunge was the body itself, sent straight at the rival at twice its pace, and the owner does not want bodies
+// that move at the rival by themselves. Then the sword is drawn home and eases back into its whirl until the parry
+// is ready again.
 // S.ph: 0 whirling, 1 on guard, 2 drawn back, 3 lunging, 4 easing back into the whirl.
-const P12_GUARD=64;
+const P12_GUARD=64,P12_LUNGE=.85;                         // how near the rival must be for it to stand on guard; how much further than the arm the thrust reaches
+// the thrust: S.th is eased toward `to` (-.3 drawn back, 1 right out, 0 home; out fast, home slower) and the arm's length follows it
+function p12thrust(f,to){
+  const S=f.s;
+  if(!S.l)return;
+  S.th+=Math.max(-DT/.2,Math.min(DT/.075,to-S.th));
+  for(let i=0;i<f.arms.length;i++)if(!f.arms[i].extra&&S.l[i]!==undefined)f.arms[i].l=S.l[i]*(1+(S.th>0?P12_LUNGE:.6)*S.th);
+}
 // the angle from f to the nearest point of e's weapons, or to e itself if it carries none
 function p12threat(f,e){
   let bx=e.x,by=e.y,bd=1e9;
@@ -154,15 +185,15 @@ function p12threat(f,e){
 // (x, y) is where the blow was met: the word goes there, clear of the fighters' names
 function p12parried(f,m,x,y){
   const S=f.s;
-  S.t=(4.6-.5*f.sig)/f.spdMul;S.ph=2;S.pt=.17;S.side=p12ad(f.ang,f.aim)>=0?1:-1;      // drawn back to the side it is already on
+  S.t=(4.6-.5*f.sig)/f.spdMul;S.ph=2;S.pt=.17;
   m.events.push({k:'text',x,y,txt:'Parry',col:'#dff1f6',i:f.i});
 }
 function p12sheath(f){const S=f.s;for(let i=0;i<f.arms.length;i++)if(!f.arms[i].extra&&S.b[i]!==undefined)f.arms[i].dmg=S.b[i]}
 BEHAVE.duelist={
-  init(f){const S=f.s;S.t=1.2;S.ph=0;S.pt=0;S.w=0;S.sp=0;S.b=null;S.side=1;S.sf=1},
+  init(f){const S=f.s;S.t=1.2;S.ph=0;S.pt=0;S.w=0;S.sp=0;S.b=null;S.l=null;S.th=0},
   tick(f,e,m){
     const S=f.s,there=!e.gone&&e.hp>0&&!f.gone,near=there&&gap(e,f)<f.r+e.r+P12_GUARD;
-    if(!S.b){S.sp=f.spin;S.b=f.arms.map(A=>A.dmg)}
+    if(!S.b){S.sp=f.spin;S.b=f.arms.map(A=>A.dmg);S.l=f.arms.map(A=>A.l)}
     if(S.t>0)S.t-=DT;
     if(S.ph===0){if(S.t<=0&&near){S.ph=1;S.w=f.spin*f.spdMul*f.dir;f.spin=0}}       // on guard: the sword is carried on at the speed it had
     else if(S.ph===1){
@@ -177,15 +208,11 @@ BEHAVE.duelist={
       }
     }else if(S.ph===3){if(!there||(S.pt-=DT)<=0){p12sheath(f);S.ph=4}}
     if(S.ph===1){p12turn(f,p12threat(f,e),14,13,110);f.cd=Math.max(f.cd,.05)}        // on guard it does not strike: the sword waits
-    else if(S.ph===2)p12turn(f,f.aim+S.side*.85,16,11,150);
-    else if(S.ph===3){
-      p12turn(f,f.aim,24,22,300);
-      const d=gap(e,f)||1;
-      f.vx=(e.x-f.x)/d*f.speed;f.vy=(e.y-f.y)/d*f.speed;
-    }else if(S.ph===4&&p12free(f))S.ph=0;
-    S.sf+=((S.ph===3?2.1:1)-S.sf)*.3;
+    else if(S.ph===2){p12turn(f,f.aim,18,14,170);f.cd=Math.max(f.cd,.05)}            // laid on the line to its rival and drawn back: it does not strike yet
+    else if(S.ph===3)p12turn(f,f.aim,24,22,300);
+    else if(S.ph===4&&p12free(f))S.ph=0;
+    p12thrust(f,S.ph===2?-.3:S.ph===3?1:0);
   },
-  fast:f=>f.s.sf,
   guard(f,src,dmg,m){
     const S=f.s;
     if(S.ph!==1||f.stunT>0||!(dmg>0)||!src||src===f||src.gone)return 1;
@@ -228,9 +255,10 @@ BEHAVE.duelist={
 // Executioner (round 2: "Needs to be more clear and dramatic like something on the rival too when the 40% condition is
 // active."). The moment its rival is under the line (two fifths of its full health) the rival is CONDEMNED: marked,
 // for as long as it stays under it (the art paints the mark on the rival and hangs a skull over it), and the
-// Executioner goes after it, a little faster, turning toward it. When it comes within reach the axe is raised (drawn
-// right back, away from the rival), and then brought round in one heavy stroke. Any chop that lands on a condemned
-// rival kills it outright, as before; the word shows for every such kill.
+// Executioner quickens (a fifth faster, along whatever course it is on: until Build 117 it also turned toward the
+// rival, and that homing is gone). When the rival comes within reach the axe is raised (drawn right back, away from
+// the rival), and then brought round in one heavy stroke. Any chop that lands on a condemned rival kills it outright,
+// as before; the word shows for every such kill.
 // S.ph: 0 the axe whirls, 1 raised, 2 the stroke, 3 easing back into the whirl.
 BEHAVE.execut={
   init(f){const S=f.s;S.line=.4+.06*f.sig;S.on=0;S.ot=0;S.say=0;S.ph=0;S.pt=0;S.w=0;S.sp=0;S.side=1;S.rest=0},
@@ -246,7 +274,7 @@ BEHAVE.execut={
       }
       S.ot+=DT;
     }else S.on=0;
-    if(!A||A.extra){if(doom)p12steer(f,e.x,e.y,2.4);return}
+    if(!A||A.extra)return;
     const d=there?gap(e,f):1e9,reach=f.r+e.r+A.l;
     if(S.ph===0){
       if(doom&&S.rest<=0&&S.ot>.45&&d<reach+36){
@@ -263,7 +291,6 @@ BEHAVE.execut={
     if(S.ph===1)p12turn(f,f.aim+S.side*2.4,9,10,80);
     else if(S.ph===2){S.w=Math.max(-18,Math.min(18,S.w-S.side*150*DT));f.ang+=S.w*(f.slowT>0?.6:1)*DT}
     else if(S.ph===3&&p12free(f))S.ph=0;
-    if(doom)p12steer(f,e.x,e.y,S.ph===2?5:2.4);
   },
   fast:f=>f.s.on?1.2:1,
   dealt(f,v,dmg,m){
@@ -282,13 +309,14 @@ BEHAVE.execut={
 // Lumberjack (round 2: "Should also plant trees or something idk this seems too basic."). The thrown axe is gone; the
 // axe stays in its hand and the unit is its trees. Every few seconds it plants a sapling where it stands (up to three
 // standing at once), which grows into a fir in a few seconds. A tree is solid: either fighter bounces off its trunk.
-// The Lumberjack heads for its nearest grown tree, slows as it gets there, draws the axe back, and waits like that
-// (a couple of seconds at most) for its rival to come within the tree's length; then it chops. The tree comes down
-// on where the rival will be when it lands (if that is within its length; otherwise straight away from the axe). It
-// takes half a second to fall and hurts the rival if it lands on it; then it lies as a log for a moment and is gone.
-// A tree falling toward a near wall comes to rest against it.
+// The Lumberjack does not go to its trees (until Build 117 it curved to the nearest one and waited beside it at a
+// crawl with its axe drawn back; the owner does not want bodies that steer themselves or stand parked). It only
+// bounces, its axe whirling, and whenever the axe meets the trunk of a grown tree on the way past, that is the chop:
+// chips fly, the axe is thrown back the way it came, and the tree comes down toward where its rival will be when it
+// lands (straight away from the axe if there is no rival to fell it on). It takes half a second to fall and hurts the
+// rival if it lands on it; then it lies as a log for a moment and is gone. A tree falling toward a near wall comes to
+// rest against it.
 // A tree is {x,y,age,st,t,dx,dy,L,bt}: st 0 growing or standing, 1 falling (t counts), 2 lying.
-// S.ph: 0 the axe whirls, 1 drawn back at a tree, 2 the chop, 3 easing back into the whirl.
 const P12_TREE={grow:2.6,r:9,len:112,half:9,fall:.5,lie:.9,fade:.4};
 // Where the rival will be when tree q lands if it is felled now, from the tree: its own pace for that long, what is
 // left of any push, off a wall if one is in the way. null if there is no rival to fell it on.
@@ -304,7 +332,7 @@ function p12under(q,e){
 function p12fell(f,e,q,m){
   const S=f.s,p=p12under(q,e);
   let dx=q.x-f.x,dy=q.y-f.y;
-  if(p){const d=dhyp(p[0],p[1]);if(d<P12_TREE.len+e.r&&d>1){dx=p[0];dy=p[1]}}
+  if(p&&dhyp(p[0],p[1])>1){dx=p[0];dy=p[1]}               // toward its rival, near or far (a far one it falls short of)
   const d=dhyp(dx,dy)||1;
   dx/=d;dy/=d;
   // how far it can fall before its top meets a wall
@@ -317,19 +345,18 @@ function p12fell(f,e,q,m){
   if(S.say<=0){S.say=2.5;m.events.push({k:'text',x:q.x,y:q.y-12,txt:'Timber',col:'#e9d9a6',i:f.i})}
 }
 BEHAVE.jack={
-  init(f){const S=f.s;S.t=.7;S.tr=[];S.say=0;S.ph=0;S.pt=0;S.w=0;S.sp=0;S.side=1;S.sf=1},
+  init(f){const S=f.s;S.t=.7;S.tr=[];S.say=0},
   tick(f,e,m,rage){
-    const D=FIGHTERS.jack,S=f.s,T=S.tr,A=f.arms[0];
-    if(!S.sp)S.sp=f.spin;
+    const D=FIGHTERS.jack,S=f.s,T=S.tr;
+    let G=null;                                           // its weapons, looked up once a step and only if a tree is grown
     if(S.say>0)S.say-=DT;
     // planting
     if(S.t>0)S.t-=DT;
-    else if(!f.gone&&S.ph===0){
+    else if(!f.gone){
       let n=0,ok=f.x>38&&f.x<AW-38&&f.y>38&&f.y<AW-38&&(e.gone||gap(e,f)>f.r+e.r+18);
       for(const q of T)if(q.st===0){n++;if(dhyp(q.x-f.x,q.y-f.y)<72)ok=false}
       if(ok&&n<3){S.t=(2.8-.3*f.sig)/f.spdMul;T.push({x:f.x,y:f.y,age:0,st:0,t:0,dx:1,dy:0,L:0,bt:0});p12snd(m,f,'twig',.5,1)}
     }
-    let goal=null,gd=1e9;
     for(let i=T.length-1;i>=0;i--){
       const q=T[i];
       if(q.st===0){
@@ -350,7 +377,16 @@ BEHAVE.jack={
             }
           }
         }
-        if(k>=1&&!f.gone){const d=dhyp(q.x-f.x,q.y-f.y);if(d<gd){gd=d;goal=q}}
+        // the chop: its axe (not an extra blade) meets the trunk of a grown tree as it goes by
+        if(k>=1&&!f.gone){
+          if(!G)G=segs(f);
+          for(const g of G){
+            if(g[6])continue;
+            if(!(distPS(q.x,q.y,g[0],g[1],g[2],g[3])<P12_TREE.r+2.5||(g[4]&&distPS(q.x,q.y,g[7],g[8],g[9],g[10])<P12_TREE.r+g[4])))continue;
+            p12fell(f,e,q,m);f.dir*=-1;                   // the axe is thrown back off the trunk, as off anything it strikes
+            break;
+          }
+        }
       }else if(q.st===1){
         q.t+=DT;
         if(q.t>=P12_TREE.fall){
@@ -366,41 +402,7 @@ BEHAVE.jack={
         }
       }else{q.t+=DT;if(q.t>P12_TREE.lie+P12_TREE.fade)T.splice(i,1)}
     }
-    S.sf+=((S.ph===1||S.ph===2?.3:1)-S.sf)*.2;
-    if(!A||A.extra)return;
-    if(S.ph===0){
-      if(goal){
-        p12steer(f,goal.x,goal.y,4.5);
-        if(gd<f.r+A.l+P12_TREE.r-8){
-          S.ph=1;S.pt=.22;S.w=f.spin*f.spdMul*f.dir;f.spin=0;
-          S.side=p12ad(f.ang,datan2(goal.y-f.y,goal.x-f.x))>=0?1:-1;
-        }
-      }
-    }else if(S.ph===3){if(p12free(f))S.ph=0}
-    else if(!goal)S.ph=3;                                 // the tree it was at has gone
-    else{
-      const ta=datan2(goal.y-f.y,goal.x-f.x);
-      p12steer(f,goal.x,goal.y,6);
-      if(S.ph===1){
-        // the axe is drawn back, and held there until the rival is coming within the tree's length (or a while has gone by)
-        p12turn(f,ta+S.side*1.7,12,12,110);
-        if((S.pt-=DT)<=0){
-          const p=p12under(goal,e);
-          if(S.pt<-2.2||(p&&dhyp(p[0],p[1])<P12_TREE.len+e.r-10)){S.ph=2;S.pt=.5}
-        }
-      }else{
-        S.w=Math.max(-17,Math.min(17,S.w-S.side*140*DT));f.ang+=S.w*(f.slowT>0?.6:1)*DT;
-        let cut=false;
-        for(const g of segs(f)){
-          if(g[6])continue;
-          if(distPS(goal.x,goal.y,g[0],g[1],g[2],g[3])<P12_TREE.r+2.5||(g[4]&&distPS(goal.x,goal.y,g[7],g[8],g[9],g[10])<P12_TREE.r+g[4])){cut=true;break}
-        }
-        if(cut){p12fell(f,e,goal,m);S.w*=.15;S.ph=3}
-        else if((S.pt-=DT)<=0)S.ph=3;
-      }
-    }
-  },
-  fast:f=>f.s.sf};
+  }};
 
 // Lasher (round 2, was the Slayer: "Needs a different name slayer doesn't make sense. Also the whip hitting should have
 // like powerful knockback"). The whip is a line of points joined at fixed lengths, pulled about by the handle: it
@@ -585,22 +587,50 @@ BEHAVE.starknight={
   }};
 
 // Dark Lord: wherever the rival is, it is seized and held still, squeezed three times, then thrown away from the Dark
-// Lord; a wall in its path hurts it again.
+// Lord; a wall in its path hurts it again. Build 117: the hold has a cause that is seen. Until then the rival simply
+// stopped dead, from across the arena, with nothing joining the two. Now a dark arm goes out from the Dark Lord (its
+// hand, S.ax, S.ay, flies at the rival, fast, and follows it), and the rival is seized only when the hand gets there;
+// the arm stays stretched between the two for as long as it holds (the Dark Lord itself goes on bouncing), throws the
+// rival, and is drawn back in. A hand that has not caught its rival in a little over a second is drawn back.
+// S.ph: 0 nothing out, 1 the arm is reaching, 2 it has its rival, 3 it is being drawn back in.
+const P12_ARM=620;                                        // how fast the hand flies
+// one step of the arm being drawn back in (the rules', and the art's when a fight has ended)
+function p12armBack(f){
+  const S=f.s,dx=f.x-S.ax,dy=f.y-S.ay,d=dhyp(dx,dy)||1,sp=P12_ARM*1.5*DT;
+  if(d<=f.r+sp){S.ph=0;S.ax=f.x;S.ay=f.y}else{S.ax+=dx/d*sp;S.ay+=dy/d*sp}
+}
 BEHAVE.darklord={
-  init(f){const S=f.s;S.t=3;S.hold=0;S.n=0;S.slam=0;S.pkx=0;S.pky=0;S.len=.9+.2*f.sig},
+  init(f){const S=f.s;S.t=3;S.hold=0;S.n=0;S.slam=0;S.pkx=0;S.pky=0;S.len=.9+.2*f.sig;S.ph=0;S.ax=f.x;S.ay=f.y;S.at=0},
   tick(f,e,m,rage){
     const D=FIGHTERS.darklord,S=f.s;
     p12slam(f,e,m,rage,.7);
+    if(S.ph===3)p12armBack(f);
+    else if(S.ph===1){
+      if(e.gone||f.gone||!(e.hp>0)){S.ph=3;return}
+      const dx=e.x-S.ax,dy=e.y-S.ay,d=dhyp(dx,dy)||1,sp=P12_ARM*DT;
+      if(d>e.r+sp){
+        S.ax+=dx/d*sp;S.ay+=dy/d*sp;
+        if((S.at+=DT)>1.2){S.ph=3;S.t=Math.min(S.t,1.5)}  // it never got there: drawn back, and tried again soon
+        return;
+      }
+      S.ph=2;S.hold=S.len;S.n=0;                          // the hand has it
+      e.stunT=Math.max(e.stunT,S.len);
+      m.events.push({k:'text',x:e.x,y:e.y-e.r,txt:'Gripped',col:'#c9b8ff',i:f.i});
+      p12snd(m,f,'dark',1,1,e);
+      return;
+    }
     if(S.hold>0){
-      S.hold-=DT;
-      if(e.gone||!(e.hp>0)){S.hold=0;return}
+      S.hold-=DT;S.ax=e.x;S.ay=e.y;
+      if(e.gone||!(e.hp>0)){S.hold=0;S.ph=3;return}
       while(S.n<3&&S.len-S.hold>=S.len*(S.n+1)/4){
         S.n++;
         m.events.push({k:'fx',n:'shards',x:e.x,y:e.y,num:4,col:'#2a2238',jit:e.r*1.6,lo:30,hi:110,i:f.i});
         p12snd(m,f,'stone',.55,1+.12*S.n,e);
         m.hurt(e,D.dmg*.35*f.dmgMul*rage,f);
       }
-      if(S.hold>0||!(e.hp>0))return;
+      if(S.hold>0)return;
+      S.ph=3;
+      if(!(e.hp>0))return;
       if(e.stunT<.06)e.stunT=0;                           // let go, and thrown the same instant
       m.events.push({k:'fx',n:'shake',r:3});
       p12snd(m,f,'whoosh',.9,.7,e);
@@ -608,50 +638,50 @@ BEHAVE.darklord={
       return;
     }
     if(S.t>0){S.t-=DT;return}
-    if(e.gone||f.gone||!(e.hp>0))return;
-    S.t=(5.5-.4*f.sig)/f.spdMul;S.hold=S.len;S.n=0;
-    e.stunT=Math.max(e.stunT,S.len);
-    m.events.push({k:'text',x:e.x,y:e.y-e.r,txt:'Gripped',col:'#c9b8ff',i:f.i});
-    p12snd(m,f,'dark',1,1,e);
+    if(S.ph||e.gone||f.gone||!(e.hp>0))return;
+    S.t=(5.5-.4*f.sig)/f.spdMul;S.ph=1;S.at=0;           // the arm goes out, from the side of it its rival is on
+    S.ax=f.x+dcos(f.aim)*f.r;S.ay=f.y+dsin(f.aim)*f.r;
+    p12snd(m,f,'swish',.8,.6);
   }};
 
 // Blue Guy (round 2: "Should be more chaotic and funny but more understandably realistic movement"). The blinking is
-// gone: it moves like a body, and everything is a push or a turn that is eased. It is a wild brawler that windmills
-// both fists and weaves as it roams. At moments that are never quite the same it leans back (slows, curls away from
-// its rival, fists cocked), then runs headlong at its rival (aimed a little ahead of it), far faster than it walks,
-// hardly turning on the way. If it gets there: a flurry of three to five punches, the last of which sends the rival
-// flying (and into a wall for more). If it misses, it runs into the wall and reels off it dazed for a second: slow,
-// swaying, and hurt half as much again by whatever hits it then. (Running in and punching, it takes three tenths
-// less from a blow: without that it could not afford to close with anything that hurts to touch.)
-// S.ph: 0 roaming, 1 leaning back, 2 the run, 3 the flurry, 4 dazed.
-function p12rest(f,m){const S=f.s;S.ph=0;S.t=Math.max(.4,1+m.rnd()*1.7-.25*f.sig)/f.spdMul}
+// gone: it moves like a body. It is a wild brawler that windmills both fists as it bounces about. Build 117 (the owner:
+// "it's weird when they start drifting or moving towards the rival autonomously"): it no longer weaves, curls away,
+// turns to face its rival, steers its run or sways when dazed; its course is only ever changed by a wall, its rival or
+// a blow. When its wind is back it waits for its chance: the moment its rival is going to cross the line it is
+// ALREADY running along (p12chance), it leans back (slows, fists cocked: a third of a second), then runs headlong
+// straight on along that same line, far faster than it walks. If it gets there it does not bounce off: it ploughs on
+// the way it was running, and a flurry of three to five punches drives the rival along in front of it (each punch
+// knocks the rival on ahead), the last of which sends the rival flying (and into a wall for more). If the rival has
+// got out of the way, it runs into the wall and comes off it dazed for a second: slow, stars round its head, and hurt
+// half as much again by whatever hits it then. (Running in and punching, it takes three tenths less from a blow:
+// without that it could not afford to close with anything that hurts to touch.)
+// S.ph: 0 roaming, 1 leaning back, 2 the run, 3 the flurry, 4 dazed. S.dx, S.dy: the way its fists are pointed (the way
+// it is going as it leans back and runs; at its rival in the flurry). S.hx, S.hy: the way it was running, a step ago.
+function p12rest(f,m){const S=f.s;S.ph=0;S.t=Math.max(.3,.4+m.rnd()*.9-.15*f.sig)/f.spdMul}      // how long until its wind is back; then it waits for its chance (about two seconds, never the same)
 BEHAVE.blueguy={
-  init(f,m){const S=f.s;S.ph=0;S.t=.9+m.rnd()*.8;S.pt=0;S.wa=0;S.wr=5.5;S.sf=1;S.ln=0;S.jab=0;S.n=0;S.pc=0;S.arm=0;S.pu=0;S.dx=f.i?-1:1;S.dy=0;S.slam=0;S.pkx=0;S.pky=0},
+  init(f,m){const S=f.s;S.ph=0;S.t=.9+m.rnd()*.8;S.pt=0;S.wa=0;S.wr=5.5;S.sf=1;S.ln=0;S.jab=0;S.n=0;S.pc=0;S.arm=0;S.pu=0;S.dx=f.i?-1:1;S.dy=0;S.hx=S.dx;S.hy=0;S.slam=0;S.pkx=0;S.pky=0},
   tick(f,e,m,rage){
-    const D=FIGHTERS.blueguy,S=f.s,up=1+.15*f.sig,there=!e.gone&&e.hp>0&&!f.gone;
+    const D=FIGHTERS.blueguy,S=f.s,up=1+.15*f.sig,there=!e.gone&&e.hp>0&&!f.gone,sp=dhyp(f.vx,f.vy)||1,hx=f.vx/sp,hy=f.vy/sp;
     p12slam(f,e,m,rage,.5*up);
     if(S.pu>0)S.pu-=DT;
     if(S.ph===0){
-      const a=datan2(f.vy,f.vx)+dsin(m.t*4.3+f.i*2)*.035;      // it swaggers: its path weaves a little as it roams
-      f.vx=dcos(a)*f.speed;f.vy=dsin(a)*f.speed;
-      if((S.t-=DT)<=0&&there){S.ph=1;S.pt=.42;p12snd(m,f,'swish',.9,.7)}
+      if(S.t>0)S.t-=DT;
+      else if(there&&p12chance(f,e,S.sf,.34,.4,2.6,.22,(f.r+e.r)*.85)){S.ph=1;S.pt=.34;S.dx=hx;S.dy=hy;p12snd(m,f,'swish',.9,.7)}      // its rival is about to cross its path
     }else if(S.ph===1){
-      const d=gap(e,f)||1;
-      S.dx=(e.x-f.x)/d;S.dy=(e.y-f.y)/d;
-      p12steer(f,f.x-S.dx*60,f.y-S.dy*60,16);             // it curls away from its rival as it slows
+      S.dx=hx;S.dy=hy;                                    // it leans back from the way it is going, and goes on that way
       if((S.pt-=DT)<=0){
-        const lead=Math.min(.35,d/460)*.3,tx=e.x+(e.vx+e.kx)*lead-f.x,ty=e.y+(e.vy+e.ky)*lead-f.y,td=dhyp(tx,ty)||1;
-        S.dx=tx/td;S.dy=ty/td;f.vx=S.dx*f.speed;f.vy=S.dy*f.speed;                 // and goes (it is all but standing still as it turns)
-        S.ph=2;S.pt=1.1;p12snd(m,f,'grunt',.9,1);
+        if(there&&p12chance(f,e,S.sf,0,.4,2.6,.22,f.r+e.r)){S.ph=2;S.pt=1.1;p12snd(m,f,'grunt',.9,1)}
+        else{S.ph=0;S.t=.25/f.spdMul}                     // a blow or a bounce has spoilt it: it lets the run go and looks again
       }
     }else if(S.ph===2){
-      if(there)p12steer(f,e.x,e.y,.45);
+      S.dx=hx;S.dy=hy;
       if((S.pt-=DT)<=0)p12rest(f,m);                      // out of breath
     }else if(S.ph===3){
-      if(!there||gap(e,f)>f.r+e.r+34)p12rest(f,m);
+      if(!there||gap(e,f)>f.r+e.r+46)p12rest(f,m);
       else{
         const d=gap(e,f)||1;
-        S.dx=(e.x-f.x)/d;S.dy=(e.y-f.y)/d;f.vx=S.dx*f.speed;f.vy=S.dy*f.speed;      // it stays on its rival
+        S.dx=(e.x-f.x)/d;S.dy=(e.y-f.y)/d;                // its fists go at its rival; its body keeps the course it ran in on
         if((S.pc-=DT)<=0){
           const last=--S.n<=0,sd=S.arm?1:-1,px=e.x-S.dx*e.r*.9-S.dy*sd*6,py=e.y-S.dy*e.r*.9+S.dx*sd*6;
           S.arm^=1;S.pc=.12;S.pu=.12;
@@ -662,15 +692,13 @@ BEHAVE.blueguy={
           }
           m.hurt(e,D.dmg*(last?1.2:.45)*up*f.dmgMul*rage,f);
           if(last){m.knock(e,f,2.1);S.slam=.7;S.pkx=e.kx;S.pky=e.ky;p12rest(f,m)}
+          else if(e.hp>0){const v=f.speed*1.5*(f.slowT>0?.6:1)*1.08;m.push(e,hx*v-e.vx-e.kx,hy*v-e.vy-e.ky)}      // the punch knocks its rival on ahead of it: just faster than the Blue Guy is coming on
         }
       }
-    }else{
-      const a=datan2(f.vy,f.vx)+dcos(S.pt*11)*.075;       // it reels: its path sways from side to side
-      f.vx=dcos(a)*f.speed;f.vy=dsin(a)*f.speed;
-      if((S.pt-=DT)<=0)p12rest(f,m);
-    }
+    }else if((S.pt-=DT)<=0)p12rest(f,m);                  // dazed: it comes off the wall slowly, the way the wall sent it
+    S.hx=hx;S.hy=hy;
     // its fists (S.wa is where they are in their windmill, S.wr how fast that turns) and its pace, all eased
-    const wr=S.ph===2?26:S.ph===1?-2:S.ph===4?1:S.ph===3?0:5.5,sf=S.ph===1?.18:S.ph===2?2.7:S.ph===3?1.5:S.ph===4?.3:1;
+    const wr=S.ph===2?26:S.ph===1?-2:S.ph===4?1:S.ph===3?0:5.5,sf=S.ph===1?.4:S.ph===2?2.6:S.ph===3?1.5:S.ph===4?.3:1;
     S.wr+=(wr-S.wr)*.16;S.wa+=S.wr*DT;S.sf+=(sf-S.sf)*.22;
     S.ln+=((S.ph===1?1:0)-S.ln)*.2;S.jab+=((S.ph===3?1:0)-S.jab)*.35;
   },
@@ -679,7 +707,11 @@ BEHAVE.blueguy={
     const S=f.s;
     if(S.ph!==2||e.gone||!(e.hp>0))return;
     S.ph=3;S.n=3+((m.rnd()*3)|0);S.pc=0;                    // three to five punches
-    m.push(e,-e.kx*.75,-e.ky*.75);m.push(f,-f.kx*.9,-f.ky*.9);       // most of the bounce is taken out: they stay within reach of each other
+    // It does not bounce off what it has run into: it ploughs on the way it was running (S.hx, S.hy: the game has
+    // just turned it, and that is undone), and most of the bounce is taken out of its rival, which its first punch
+    // will knock on ahead of it.
+    f.vx=S.hx*f.speed;f.vy=S.hy*f.speed;f.kx=0;f.ky=0;
+    m.push(e,-e.kx*.75,-e.ky*.75);
   },
   bounce(f,m,x,y,nx,ny){
     const S=f.s;
@@ -696,10 +728,13 @@ BEHAVE.blueguy={
 // Fat Man (round 2: "Shiuld be able to eat to grow even bigger"; the rule that nothing grows a fighter is lifted for
 // him, at the owner's word). Big (31 where a Medium is 22), slow, with more health. A push dies on him almost at
 // once. Whatever touches him is hurt by how fast the two were closing, and thrown off. A pie is set down on the floor
-// every few seconds (two at most), away from both fighters, and he turns toward the nearest. A pie he reaches is
-// eaten: a little health back, and for the first five he grows a step (to 46 from 31, eased over a few steps of the
-// clock, kept inside the walls), each step heavier, slower, and a harder bounce. A pie his rival rolls over first is
-// squashed and gone.
+// every few seconds (two at most), and it is set down in his way: on the line he is rolling along, off the walls as he
+// will come off them, a second or so ahead of him and clear of his rival. He does not go to it (until Build 117 he
+// curved toward the nearest pie all fight long, and the owner does not want bodies that steer themselves): he rolls
+// on, and eats what he rolls over. A blow that knocks him off his line costs him that pie unless he bounces back onto
+// it. A pie he reaches is eaten: a little health back, and for the first five he grows a step (to 46 from 31, eased
+// over a few steps of the clock, kept inside the walls), each step heavier, slower, and a harder bounce. A pie his
+// rival rolls over first is squashed and gone.
 BEHAVE.fatman={
   init(f){const S=f.s;S.r0=31*Math.min(1,f.r/22);f.r=S.r0;S.rt=S.r0;f.max*=1+.1*f.sig;f.hp=f.max;S.cl=0;S.bt=0;S.n=0;S.v0=f.speed;S.food=[];S.eat=[];S.t=1.2},
   tick(f,e,m){
@@ -712,13 +747,15 @@ BEHAVE.fatman={
     if((S.t-=DT)<=0){
       S.t=.4;
       if(F.length<2){
-        const x=26+m.rnd()*(AW-52),y=26+m.rnd()*(AW-52);
-        if(dhyp(x-f.x,y-f.y)>f.r+46&&dhyp(x-e.x,y-e.y)>e.r+34&&(!F.length||dhyp(x-F[0].x,y-F[0].y)>60)){
+        // where his middle will be when he has rolled `far` further, at the size he is growing to
+        const sp=dhyp(f.vx,f.vy)||1,far=110+m.rnd()*100,lo=Math.max(f.r,S.rt),hi=AW-lo;
+        let x=f.x+f.vx/sp*far,y=f.y+f.vy/sp*far;
+        for(let k=0;k<2;k++){if(x<lo)x=2*lo-x;else if(x>hi)x=2*hi-x;if(y<lo)y=2*lo-y;else if(y>hi)y=2*hi-y}
+        if(dhyp(x-f.x,y-f.y)>f.r+26&&dhyp(x-e.x,y-e.y)>e.r+34&&(!F.length||dhyp(x-F[0].x,y-F[0].y)>60)){
           F.push({x,y,t:0});S.t=3.4/f.spdMul;p12snd(m,f,'pop',.45,1.3,{x,y});
         }
       }
     }
-    let go=null,gd=1e9;
     for(let i=F.length-1;i>=0;i--){
       const q=F[i],df=dhyp(q.x-f.x,q.y-f.y);
       q.t+=DT;
@@ -737,10 +774,8 @@ BEHAVE.fatman={
         p12snd(m,f,'goo',.6,1.1,q);
         F.splice(i,1);continue;
       }
-      if(q.t>10){F.splice(i,1);continue}
-      if(df<gd){gd=df;go=q}
+      if(q.t>10)F.splice(i,1);
     }
-    if(go&&!f.gone)p12steer(f,go.x,go.y,2.6);
   },
   touch:f=>FIGHTERS.fatman.dmg*(.6+Math.min(400,f.s.cl)/300)*(1+.15*f.sig)*(1+.13*f.s.n),
   bump(f,e,m){
@@ -766,7 +801,7 @@ function p12art(){
   try{A=ART}catch(err){return false}                     // not there yet (or, in the tests, declared further down the same script)
   if(!A||!A.ok||!A.HELD||!A.use)return false;
   p12set=true;
-  ART.HELD.assassin='dagger';ART.HELD.duelist='sword4';
+  ART.HELD.assassin='dagger';                             // (the Duelist's sword is drawn here, in its over(): the game sets a held weapon into the ball, and this one is thrust out of it)
   ART.use('assassin',['dagger']);ART.use('duelist',['sword4']);ART.use('execut',['axe']);ART.use('jack',['axe']);ART.use('blademaster',['sword4']);
   ART.use('starknight',['sword4']);ART.use('darklord',['sword4']);ART.use('fatman',['pie']);
   for(const n of ['dagger','sword4','axe','pie'])ART.strip(n);
@@ -781,6 +816,15 @@ function p12glint(x,y,r){
   const w=r*.2;
   g.fillStyle='#ffffff';g.beginPath();g.moveTo(x,y-r);g.lineTo(x+w,y-w);g.lineTo(x+r,y);g.lineTo(x+w,y+w);g.lineTo(x,y+r);g.lineTo(x-w,y+w);g.lineTo(x-r,y);g.lineTo(x-w,y-w);g.closePath();g.fill();
 }
+// Standing down (Build 117). The page calls rest(f,m,won,t,first) every step after a fight is decided, for both
+// fighters (brawl-app.js, coast). The rules have stopped by then, so whatever a class was in the middle of would stay
+// as it was: each rest below puts that away. What is on the floor or on the rival goes; the winner keeps its weapon and
+// what it has earned, and is left moving as it does with nobody to fight. Nothing here can change a result.
+// P12_NONE is nobody: a class whose own things must keep moving (the Blademaster's swords) is stepped against it.
+const P12_NONE={gone:true,hp:0,max:1,x:-9999,y:-9999,vx:0,vy:0,kx:0,ky:0,r:0,i:-1,arms:[],stunT:0,slowT:0,speed:0};
+// a weapon that was being held (on guard, raised, drawn back, in its stroke) is let go: eased back into its whirl by
+// the rules' own p12free, after which the page spins it as before
+function p12letgo(f){const S=f.s;if(S.ph&&p12free(f))S.ph=0}
 
 // Assassin: its daggers stand in the rival where each hit landed, hilt out, the blade gone into the ball; knocked out,
 // they lie on the floor round it for a moment and fade.
@@ -805,19 +849,50 @@ LOOKS.assassin={
       else{g.lineCap='round';g.strokeStyle='#3a2a1e';g.lineWidth=2.4;g.beginPath();g.moveTo(e.x+c*d,e.y+s*d);g.lineTo(e.x+c*(e.r+3),e.y+s*(e.r+3));g.stroke();g.strokeStyle='#c9d0d6';g.lineWidth=1.8;g.beginPath();g.moveTo(e.x+c*(e.r+3),e.y+s*(e.r+3));g.lineTo(e.x+c*e.r,e.y+s*e.r);g.stroke()}
     }
     g.globalAlpha=al;
+  },
+  // the daggers in the rival go with it; those lying on the floor fade (half a second); with nothing to hunt it
+  // twirls its dagger, as the rules have it when its rival is out of sight
+  rest(f,m,won){
+    const S=f.s;
+    S.dg.length=0;
+    for(let i=S.fall.length-1;i>=0;i--){
+      const q=S.fall[i];
+      if(q.t<1.1)q.t=1.1;
+      q.t+=DT;q.x=p12clamp(q.x+q.vx*DT,5);q.y=p12clamp(q.y+q.vy*DT,5);q.rot+=q.vr*DT;q.vx*=.88;q.vy*=.88;q.vr*=.88;
+      if(q.t>1.6)S.fall.splice(i,1);
+    }
+    if(won&&f.hp>0&&S.b)p12turn(f,f.ang+f.dir,6,S.sp*f.spdMul,60);
   }};
 
-// Duelist: while its parry is ready, a small white glint sits on the sword's guard. (On guard, lunging and the rest
-// are the sword itself, turned by the rules.)
+// Duelist: its sword, the game's plain one, always at its own size. The rules lengthen and shorten its arm for the
+// lunge (S.l is each arm's own length): the sword is not stretched, it is slid along its line by the difference, so it
+// is drawn back into the ball before the lunge and thrust right out of it in the lunge, hilt and all. While its parry
+// is ready, a small white glint sits on the sword's guard. (On guard and the rest are the sword itself, turned by
+// the rules.)
 LOOKS.duelist={
   under(){p12art()},
+  arm(){},                                                 // drawn in over(), after the ball, like every held weapon
   over(f){
-    if(f.s.t>0)return;
-    for(const A of f.arms){
+    const S=f.s,T=p12pic('sword4'),al=g.globalAlpha,r=f.r;
+    for(let i=0;i<f.arms.length;i++){
+      const A=f.arms[i];
       if(A.extra)continue;
-      const an=f.ang*A.rate+A.a,d=f.r+2.6+A.l*.02;
-      p12glint(f.x+Math.cos(an)*d,f.y+Math.sin(an)*d,3+.5*Math.sin(p12now()*7));
+      const an=f.ang*A.rate+A.a,c=Math.cos(an),s=Math.sin(an),L=S.l&&S.l[i]!==undefined?S.l[i]:A.l,off=A.l-L;
+      if(T)ART.drawAt(g,T,f.x+c*(r*.9+off),f.y+s*(r*.9+off),an,L+r*.1,al,{cut:f,lift:r*.5});
+      else{g.lineCap='round';g.strokeStyle='#d7dde2';g.lineWidth=2.2;g.beginPath();g.moveTo(f.x+c*(r+Math.max(0,off)),f.y+s*(r+Math.max(0,off)));g.lineTo(f.x+c*(r+A.l),f.y+s*(r+A.l));g.stroke()}
+      g.globalAlpha=al;
+      if(S.t>0)continue;
+      const d=r+2.6+L*.02+Math.max(0,off);
+      p12glint(f.x+c*d,f.y+s*d,3+.5*Math.sin(p12now()*7));
     }
+  },
+  // on guard, drawn back or in its lunge: the sword is drawn home and let go into its whirl
+  rest(f,m,won){
+    const S=f.s;
+    if(!won||!(f.hp>0)||!S.b)return;
+    if(S.ph)p12sheath(f);
+    p12letgo(f);
+    p12thrust(f,0);
   }};
 
 // The axe (Executioner, Lumberjack). Its picture has the haft leaning across its frame, so set into the ball the usual
@@ -896,6 +971,11 @@ LOOKS.execut={
     g.globalAlpha=al*.4*ez;g.fillStyle='#000000';g.beginPath();g.ellipse(x+P12.LX*5,y+P12.LY*5,sz*.42,sz*.42,0,0,P12_TAU);g.fill();
     g.globalAlpha=al*ez;p12skull(x,y,sz,'#e02a2f');
     g.globalAlpha=al;
+  },
+  // the mark goes with the rival, and with it the haste it gave; an axe that was raised or in its stroke is let go
+  rest(f,m,won){
+    f.s.on=0;
+    if(won&&f.hp>0)p12letgo(f);
   }};
 
 // A fir tree, drawn at any lean from standing (0, seen from above: tiers of branch tips, widest at the foot) to lying
@@ -964,6 +1044,17 @@ LOOKS.jack={
     const al=g.globalAlpha;
     for(const q of f.s.tr)if(q.st)p12tree(q,al);
     g.globalAlpha=al;
+  },
+  // its trees go: one that stands sinks back into the floor the way it grew (under half a second), one that is
+  // falling comes down (on nobody) and fades, and so do those already lying. (Its axe only ever whirls: nothing to let go.)
+  rest(f,m,won){
+    const S=f.s,T=S.tr,G=P12_TREE;
+    for(let i=T.length-1;i>=0;i--){
+      const q=T[i];
+      if(q.st===0){q.bt=0;q.age=Math.min(q.age,G.grow)-DT*G.grow/.45;if(q.age<=0)T.splice(i,1)}
+      else if(q.st===1){q.t+=DT;if(q.t>=G.fall){q.st=2;q.t=G.lie}}
+      else{if(q.t<G.lie-.25)q.t=G.lie-.25;q.t+=DT;if(q.t>G.lie+G.fade)T.splice(i,1)}      // (a log lies a quarter of a second at most, so the tree that ended the fight is seen)
+    }
   }};
 
 // Lasher: a plaited leather whip. A dark grip set into the ball, then a thong that tapers along the line of points the
@@ -1009,6 +1100,16 @@ LOOKS.lasher={
     seg(r*.8,r+9.4,5.6,P12.GRIP);
     for(const d of [r+1.6,r+4,r+6.4])seg(d,d+1,5.6,P12.GRIP_HI);
     seg(r+9,r+10.6,6.4,'#7d6338');seg(r+9.5,r+10,6.4,'#b0935a');
+  },
+  // a cast in hand is dropped; the handle goes on turning and the thong goes on trailing after it (the rules' own
+  // step of the whip), so it is not carried about stiff in the shape it had at the last blow
+  rest(f,m,won){
+    const S=f.s;
+    S.slam=0;
+    if(!won||!(f.hp>0)||!S.wx||!S.sp)return;
+    S.ph=0;
+    p12turn(f,f.ang+f.dir,8,S.sp*f.spdMul,40);
+    p12whipStep(f,m.f[1-f.i],0);
   }};
 
 // Blademaster: its swords, the game's plain sword made small. In the ring they point outward; in flight, along their path.
@@ -1021,7 +1122,10 @@ function p12sword(f,q,lift){
 LOOKS.blademaster={
   under(){p12art()},
   over(f){for(const q of f.s.sw)if(!q.st)p12sword(f,q,4)},
-  top(f){if(f.hp>0)for(const q of f.s.sw)if(q.st)p12sword(f,q,8)}};
+  top(f){if(f.hp>0)for(const q of f.s.sw)if(q.st)p12sword(f,q,8)},
+  // its swords are its own and stay with it: the ring goes on turning round it wherever it goes, and a sword that
+  // was out flies on to the end of its reach and comes home (the rules' own step, against nobody, so nothing is hit)
+  rest(f,m,won){if(won&&f.hp>0)BEHAVE.blademaster.tick(f,P12_NONE,m,1)}};
 
 // A sword of light (round 2: "Make the lightsaber more like a sword/lightsaber like the shape of a sword"), for each of
 // the fighter's own arms. The hilt is the plain sword's own (pommel, grip and cross-guard, from its picture; `iron`
@@ -1060,42 +1164,88 @@ LOOKS.starknight={
   arm(){},
   over(f){p12saber(f,'#1fb2f0','#c9f1ff',null)}};
 
-// Dark Lord: the same sword in red, its hilt dark iron. While it holds its rival, the rival is in a shell of dark
-// crystal and four dark claws close on it. (The game cases any frozen fighter in pale ice, drawn with the fighter; here
-// the rival's ball is drawn again over that ice and the shell covers the rest of it, corner for corner: P12_CASE is the
-// casing's shape as brawl-fx.js has it.)
-const P12_CASE=[1.1,1.19,1.07,1.17,1.09,1.2,1.08,1.16,1.12];
-function p12claw(x,y,a,d,k){
-  g.save();g.translate(x,y);g.rotate(a);g.translate(d,0);g.scale(k,k);
-  g.fillStyle=P12.CLAW;g.beginPath();g.moveTo(-2.5,.6);g.quadraticCurveTo(3.5,-7.5,16,-7);g.lineTo(17.5,3.6);g.quadraticCurveTo(8,3,-2.5,.6);g.closePath();g.fill();
-  g.fillStyle=P12.CLAW_HI;g.beginPath();g.moveTo(-2.5,.6);g.quadraticCurveTo(3.5,-7.5,16,-7);g.lineTo(16.3,-4.2);g.quadraticCurveTo(6,-4,-2.5,.6);g.closePath();g.fill();
-  g.restore();
+// Dark Lord: the same sword in red, its hilt dark iron. Its grip is seen (Build 117): a long dark arm goes out from
+// its ball to its rival, with an open hand of claws at the end of it; when the hand gets there the palm is on the
+// rival's near side and four clawed fingers lie over the rival's ball, and tighten at each squeeze; the arm stays
+// stretched between the two until the rival is thrown, then is drawn back in. All flat and hard-edged: dark, with a
+// paler strip down the side the lamp is on, and its shadow on the floor. Nothing is drawn round the rival: until
+// Build 117 it sat in a nine-sided shell of dark crystal, which was there to cover the ice the game cases any frozen
+// fighter in (brawl-fx.js now leaves that ice off a rival the Dark Lord is holding).
+// A limb from (ax,ay) to (bx,by): w0 and w1 its half-widths at the two ends, bowed to one side by `bow`.
+function p12limb(ax,ay,bx,by,w0,w1,bow){
+  const dx=bx-ax,dy=by-ay,d=Math.hypot(dx,dy);if(d<1.5)return;
+  const al=g.globalAlpha,ux=dx/d,uy=dy/d,nx=-uy,ny=ux,n=12,E=[],lit=(nx*P12.LX+ny*P12.LY)<0?1:-1;
+  for(let k=0;k<=n;k++){
+    const t=k/n,o=Math.sin(t*Math.PI)*bow,w=w0+(w1-w0)*t,sl=Math.cos(t*Math.PI)*Math.PI*bow/d,tx=ux+nx*sl,ty=uy+ny*sl,tl=Math.hypot(tx,ty)||1;
+    E.push([ax+dx*t+nx*o,ay+dy*t+ny*o,-ty/tl*w,tx/tl*w]);
+  }
+  const band=(ox,oy,a,b,col)=>{                             // the part of it between a and b across it (-1 one edge, 1 the other)
+    g.fillStyle=col;g.beginPath();
+    for(let k=0;k<=n;k++){const q=E[k],X=q[0]+q[2]*a+ox,Y=q[1]+q[3]*a+oy;if(k)g.lineTo(X,Y);else g.moveTo(X,Y)}
+    for(let k=n;k>=0;k--){const q=E[k];g.lineTo(q[0]+q[2]*b+ox,q[1]+q[3]*b+oy)}
+    g.closePath();g.fill();
+  };
+  g.globalAlpha=al*.4;band(P12.LX*5,P12.LY*5,-1,1,'#000000');
+  g.globalAlpha=al;band(0,0,-1,1,P12.CLAW);band(0,0,lit*.2,lit*.78,P12.CLAW_HI);
+}
+// a clawed finger from (x0,y0) to its point (x1,y1), bent through (cx,cy): w its half-width where it leaves the palm
+function p12finger(x0,y0,cx,cy,x1,y1,w){
+  const n=7,L=[],R=[];
+  for(let k=0;k<=n;k++){
+    const t=k/n,u=1-t,x=u*u*x0+2*u*t*cx+t*t*x1,y=u*u*y0+2*u*t*cy+t*t*y1,tx=2*u*(cx-x0)+2*t*(x1-cx),ty=2*u*(cy-y0)+2*t*(y1-cy),tl=Math.hypot(tx,ty)||1,h=w*(1-t*t*.94);
+    L.push([x-ty/tl*h,y+tx/tl*h]);R.push([x+ty/tl*h,y-tx/tl*h,x,y]);
+  }
+  g.fillStyle=P12.CLAW;g.beginPath();g.moveTo(L[0][0],L[0][1]);for(let k=1;k<=n;k++)g.lineTo(L[k][0],L[k][1]);for(let k=n;k>=0;k--)g.lineTo(R[k][0],R[k][1]);g.closePath();g.fill();
+  const lit=((L[0][0]-R[0][0])*P12.LX+(L[0][1]-R[0][1])*P12.LY)<0?L:R;      // the edge the lamp is on
+  g.fillStyle=P12.CLAW_HI;g.beginPath();g.moveTo(lit[0][0],lit[0][1]);for(let k=1;k<=n;k++)g.lineTo(lit[k][0],lit[k][1]);
+  for(let k=n;k>=0;k--){const q=R[k],p=lit[k];g.lineTo(p[0]+(q[2]-p[0])*.55,p[1]+(q[3]-p[1])*.55)}
+  g.closePath();g.fill();
+}
+// the palm: a dark lozenge at (x,y), an the way the arm reaches
+function p12palm(x,y,an,k){
+  const c=Math.cos(an),s=Math.sin(an),at=(u,w)=>[x+c*u*k-s*w*k,y+s*u*k+c*w*k],P=[at(-5.5,-3.2),at(-1,-6.2),at(4.2,-5),at(5.6,0),at(4.2,5),at(-1,6.2),at(-5.5,3.2)];
+  g.fillStyle=P12.CLAW;g.beginPath();g.moveTo(P[0][0],P[0][1]);for(let j=1;j<P.length;j++)g.lineTo(P[j][0],P[j][1]);g.closePath();g.fill();
+  const Q=[at(-4,-2.2),at(-.6,-4.6),at(3,-3.6),at(1.6,-.6),at(-3.6,.2)];
+  g.fillStyle=P12.CLAW_HI;g.beginPath();g.moveTo(Q[0][0],Q[0][1]);for(let j=1;j<Q.length;j++)g.lineTo(Q[j][0],Q[j][1]);g.closePath();g.fill();
 }
 LOOKS.darklord={
   arm(){},
   over(f){p12saber(f,'#e2242c','#ffc9c4','#5a5560')},
   top(f,m){
-    const S=f.s,e=p12foe(f,m);
-    if(!e||!(S.hold>0))return;
-    const al=g.globalAlpha,t=S.len-S.hold,k=Math.min(1,t/.14),ph=t/(S.len/4),sq=Math.max(0,1-Math.abs(ph-Math.round(ph))*5)*(ph>.5&&ph<3.5?1:0);   // sq: it tightens at each squeeze
-    if(e.stunT>0){
-      let pic=null;
-      try{pic=p12art()?ART.pictureOf(e,e.col||FIGHTERS[e.key].color):null}catch(err){}
-      if(pic){
-        ART.drawBall(g,pic,e.x,e.y,e.r,al,e.flash>0,false);
-        g.save();g.beginPath();g.rect(e.x-300,e.y-300,600,600);g.arc(e.x,e.y,e.r*.992,0,P12_TAU,true);g.clip('evenodd');
-        const n=P12_CASE.length;
-        for(let j=0;j<n;j++){
-          const a0=j/n*P12_TAU+e.i,a1=(j+1)/n*P12_TAU+e.i,lit=Math.cos((a0+a1)/2+2.4)>.15,R0=e.r*P12_CASE[j]*1.035,R1=e.r*P12_CASE[(j+1)%n]*1.035;
-          g.fillStyle=lit?P12.CLAW_HI:j%2?P12.CLAW:'#231b30';
-          g.beginPath();g.moveTo(e.x,e.y);g.lineTo(e.x+Math.cos(a0)*R0,e.y+Math.sin(a0)*R0);g.lineTo(e.x+Math.cos(a1)*R1,e.y+Math.sin(a1)*R1);g.closePath();g.fill();
-        }
-        g.restore();
+    const S=f.s;
+    if(!S.ph)return;
+    const e=p12foe(f,m),al=g.globalAlpha,held=S.ph===2&&e,k=f.r/22;
+    // where the arm ends: on the rival's near side while it is held, else wherever the hand has got to
+    let bx=S.ax,by=S.ay;
+    const back=held?Math.atan2(f.y-e.y,f.x-e.x):0;
+    if(held){bx=e.x+Math.cos(back)*(e.r+2.5);by=e.y+Math.sin(back)*(e.r+2.5)}
+    const an=Math.atan2(by-f.y,bx-f.x),ax=f.x+Math.cos(an)*f.r*.93,ay=f.y+Math.sin(an)*f.r*.93,d=Math.hypot(bx-ax,by-ay);
+    if(Math.hypot(bx-f.x,by-f.y)<f.r+3){g.globalAlpha=al;return}         // (the hand is home)
+    p12limb(ax,ay,bx,by,5.6*k,4*k,Math.min(8,d*.06)*Math.sin(p12now()*5.5+f.i*2));
+    if(held){
+      const t=S.len-S.hold,cl=Math.min(1,t/.1),ph=t/(S.len/4),sq=Math.max(0,1-Math.abs(ph-Math.round(ph))*5)*(ph>.5&&ph<3.5?1:0);      // cl: the fingers close; sq: they tighten at each squeeze
+      const r=e.r,at=(a,q)=>[e.x+Math.cos(back+a)*r*q,e.y+Math.sin(back+a)*r*q];
+      for(const fa of [-1.25,-.5,.5,1.25]){
+        const tip=.34+.1*Math.abs(fa)-.1*sq,p0=at(fa*.3,1.02),pc=at(fa*(.95+.25*(1-cl)),1.04+.3*(1-cl)),p1=at(fa*1.55,tip+(1-cl)*.6);      // its point is on the ball's face
+        p12finger(p0[0],p0[1],pc[0],pc[1],p1[0],p1[1],3.3*r/22);
       }
+      p12palm(bx,by,an,r/22);
+    }else{
+      const c=Math.cos(an),s=Math.sin(an);                  // an open hand: four claws spread ahead of the palm
+      for(const fa of [-.95,-.32,.32,.95]){
+        const a=an+fa,a2=an+fa*.45;
+        p12finger(bx+Math.cos(a)*3*k,by+Math.sin(a)*3*k,bx+Math.cos(a)*10*k,by+Math.sin(a)*10*k,bx+Math.cos(a2)*15.5*k,by+Math.sin(a2)*15.5*k,2.7*k);
+      }
+      p12palm(bx,by,an,k);
     }
-    const d=e.r*1.02+(1-k)*(1-k)*20-sq*1.8;
-    for(let j=0;j<4;j++)p12claw(e.x,e.y,j*1.5708+.7854,d,e.r/22);
     g.globalAlpha=al;
+  },
+  // its grip is let go at once (the page thaws whoever was held), and the arm is drawn back in
+  rest(f,m,won){
+    const S=f.s;
+    S.hold=0;S.slam=0;
+    if(S.ph===1||S.ph===2)S.ph=3;
+    if(S.ph===3){if(won&&f.hp>0)p12armBack(f);else S.ph=0}
   }};
 
 // Blue Guy: two fists, each a small ball of the same painted stone in a paler blue, set at its rim. They windmill
@@ -1136,6 +1286,18 @@ LOOKS.blueguy={
       for(let j=0;j<3;j++){const a=t*5.2+j*2.094;p12glint(f.x+Math.cos(a)*r*.7,f.y-r*.8+Math.sin(a)*r*.22,3.2+1.5*(.5+.5*Math.sin(a)))}
     }
     g.globalAlpha=al;
+  },
+  // whatever it was at (leaning back, the run, a flurry) it goes back to roaming: its pace, its lean and its fists
+  // are eased as the rules ease them, and the fists go on windmilling. Dazed, the stars fade first (a fifth of a second).
+  rest(f,m,won){
+    const S=f.s;
+    S.slam=0;
+    if(!won||!(f.hp>0))return;
+    if(S.ph===4){S.pt=Math.min(S.pt,.2)-DT;if(S.pt<=0)S.ph=0}
+    else S.ph=0;
+    if(S.pu>0)S.pu-=DT;
+    if(S.pc>0)S.pc-=DT;
+    S.wr+=(5.5-S.wr)*.16;S.wa+=S.wr*DT;S.sf+=(1-S.sf)*.22;S.ln-=S.ln*.2;S.jab-=S.jab*.35;
   }};
 
 // Fat Man: his size says it all; the pies on the floor are the game's pie, set down with a small bounce. A pie he
@@ -1156,4 +1318,12 @@ LOOKS.fatman={
       else{g.globalAlpha=a;g.fillStyle='#b9793a';g.beginPath();g.arc(q.x,q.y,9.5*sc,0,P12_TAU);g.fill();g.fillStyle='#e7b96d';g.beginPath();g.arc(q.x,q.y,7.4*sc,0,P12_TAU);g.fill()}
     }
     g.globalAlpha=al;
+  },
+  // the pies left on the floor fade (half a second, the fade a stale pie already has); a pie that was going in goes
+  // in, and one just eaten still goes to his waist: he keeps every size he has eaten his way to
+  rest(f,m,won){
+    const S=f.s,F=S.food;
+    for(let i=F.length-1;i>=0;i--){const q=F[i];if(q.t<9.5)q.t=9.5;q.t+=DT;if(q.t>10)F.splice(i,1)}
+    for(let i=S.eat.length-1;i>=0;i--)if((S.eat[i].t+=DT)>.3)S.eat.splice(i,1);
+    if(won&&f.hp>0&&f.r<S.rt){f.r=Math.min(S.rt,f.r+Math.max(.03,(S.rt-f.r)*.09));f.x=p12clamp(f.x,f.r);f.y=p12clamp(f.y,f.r)}
   }};

@@ -76,7 +76,9 @@
   });
   swap('gladiator','over',was=>function(f,m){             // the trident, always levelled at the rival; it jabs. 19 and 27 are how far its rules reach (20, and 27 on a netted rival)
     const S=f.s;
-    if(!held(f,'trident',f.aim,19+(S.jabA>0?8:0)))return was.call(this,f,m);
+    if(!ready('trident'))return was.call(this,f,m);
+    if(!(S.arm>.15))held(f,'trident',f.aim,S.arm>0?19-10*S.arm/.15:19+(S.jabA>0?8:0));      // drawn back before a throw; just thrown, the hand is empty
+    for(const q of S.tr||[])loose('trident',q.x-Math.cos(q.an)*21,q.y-Math.sin(q.an)*21,q.an,21,{lift:7});   // thrown: (q.x,q.y) is its point
     if(S.net){const q=S.net;p4net(q.x,q.y,q.r*(.6+.4*Math.min(1,q.d/60)),1)}
   });
   swap('samurai','over',was=>function(f,m){               // the katana: home in its scabbard at the hip, or out after the cut
@@ -290,8 +292,8 @@
   });
   swap('cat','back',was=>function(f){
     if(!ready('tail'))return was.call(this,f);
-    const S=f.s,sp=Math.hypot(f.vx,f.vy)||1,ux=f.vx/sp,uy=f.vy/sp,r=f.r,a=Math.atan2(-uy,-ux),sw=Math.sin(p3now()*5+f.i)*.55;
-    if(S.leap>0){                                         // mid-pounce: three thin streaks behind it, as before
+    const S=f.s,sp=Math.hypot(f.vx,f.vy)||1,ux=f.vx/sp,uy=f.vy/sp,r=f.r,a=Math.atan2(-uy,-ux),sw=Math.sin(p3now()*5+f.i)*(S.crouch>0||S.leap>0?.1:.55);
+    if(false){                                            // (Build 117: no streaks behind a pounce; gathered or springing, the tail is held stiff)
       g.strokeStyle='rgba(243,234,214,.5)';g.lineWidth=1.1;g.lineCap='round';g.beginPath();
       for(let k=-1;k<=1;k++){const ox=-uy*k*r*.6,oy=ux*k*r*.6;g.moveTo(f.x+ox-ux*(r+3),f.y+oy-uy*(r+3));g.lineTo(f.x+ox-ux*(r+26-Math.abs(k)*8),f.y+oy-uy*(r+26-Math.abs(k)*8))}
       g.stroke();

@@ -26,15 +26,15 @@
 
 // ---------- simulation ----------
 // As in brawl-sim.js, dmg is each class's single damage dial and f.sig (0-3) is the level of its signature upgrade.
-FIGHTERS.paladin   ={name:'Paladin',   color:'#e3b548',hp:100,speed:175,spin:5,  dmg:13.27,long:-0.01,long3:0.007,cd:.3, arms:[{a:0,l:34,head:3.8,hs:[.873,-.327,.873,.327]}],desc:'Every third blow of its warhammer calls down a bolt of light. Badly hurt, it lays on hands and heals itself, once.',sig:['Zeal','Its smite hits much harder, and its healing mends more'],sfx:{hit:'heavy'}};
-FIGHTERS.priest    ={name:'Priest',    color:'#e9e2c8',hp:82,speed:165,spin:4.2,dmg:10.09,long:0.024,long3:0.055,cd:.5,arms:[{a:0,l:30,head:5,hs:[.7,0,.84,0]}],desc:'Its staff heals it with every blow. Its rays of light bounce off the walls, burning the rival and mending the Priest.',sig:['Devotion','Its rays bounce once more, and all its healing is stronger'],sfx:{hit:''}};
-FIGHTERS.angel     ={name:'Angel',     color:'#8ecff5',hp:85,speed:170,spin:4.5,dmg:11.59,long:0.044,long3:0.039,cd:.4, arms:[{a:0,l:30}],desc:'Takes to the air where nothing can reach it, then dives on its rival.',sig:['Ascension','Flies more often and dives harder'],sfx:{hit:'slash'}};
-FIGHTERS.demon     ={name:'Demon',     color:'#b3202e',hp:70,speed:170,spin:4.2,dmg:9.93,long:0.194,long3:0.312,cd:.45,arms:[{a:0,l:32,head:4.5,hs:[.8,-.26,.8,.26]}],desc:'Its trident leaves wounds that bleed. When it is losing badly, it trades health with its rival. Once.',sig:['Fine print','Its trident hits and bleeds harder, and the deal burns the rival'],sfx:{hit:'metal'}};
-FIGHTERS.zeus      ={name:'Zeus',      color:'#5d7de8',hp:100,speed:165,spin:0,  dmg:5.55, long:-0.005,long3:-0.018,cd:1.1,arms:[],desc:'Hurls thunderbolts, each bigger than the last. Hit Zeus and he starts over.',sig:['Thunderhead','Builds one more level of charge, and throws faster'],sfx:{hit:'',shot:'cast'}};
-FIGHTERS.prometheus={name:'Prometheus',color:'#e8742c',hp:100,speed:165,spin:0,  dmg:17.71,long:0.033,long3:0.07,cd:2.4,arms:[],desc:'Throws a ball of fire that splits in two at every wall.',sig:['Wildfire','Fires burn hotter, and split once more'],sfx:{hit:'',shot:'fire'}};
-FIGHTERS.reaper    ={name:'Reaper',    color:'#5a5f73',hp:100,speed:165,spin:3.6,dmg:24.33, long:-0.018,long3:-0.034,cd:.45,arms:[{a:0,l:30,head:2.6,hs:[.96,-.47,.96,.61]}],desc:'Its clock is running. When it reaches zero, the rival dies. Hitting the Reaper wins back time.',sig:['Final hour','The clock starts shorter'],sfx:{hit:'slash'}};
-FIGHTERS.lich      ={name:'Lich',      color:'#4f7f8f',hp:100,speed:160,spin:0,  dmg:12.86, long:-0.007,long3:-0.024,cd:2.4,arms:[],desc:'Raises the dead out of the floor: skeletons that cut, bone throwers, and ghosts whose touch chills. One good blow destroys each.',sig:['Legion','Raises its dead sooner, more may stand at once, and they strike harder'],sfx:{hit:'',shot:'cast'}};
-FIGHTERS.phoenix   ={name:'Phoenix',   color:'#ff5a1f',hp:75,speed:205,spin:0,  dmg:13.14,long:0.049,long3:0.051,cd:.5, arms:[],desc:'Swoops past its rival on wings of fire, leaving flames on the floor. Falls to ashes when it dies and rises again, unless the rival scatters the ashes first.',sig:['Eternal flame','Rises sooner and stronger'],sfx:{hit:'fire'}};
+FIGHTERS.paladin   ={name:'Paladin',   color:'#e3b548',hp:100,speed:175,spin:5,  dmg:12.9,long:0.047,long3:0.079,cd:.3, arms:[{a:0,l:34,head:3.8,hs:[.873,-.327,.873,.327]}],desc:'Every third blow of its warhammer calls down a bolt of light. Badly hurt, it lays on hands and heals itself, once.',sig:['Zeal','Its smite hits much harder, and its healing mends more'],sfx:{hit:'heavy'}};
+FIGHTERS.priest    ={name:'Priest',    color:'#e9e2c8',hp:82,speed:165,spin:4.2,dmg:9.43,long:0.029,long3:0.03,cd:.5,arms:[{a:0,l:30,head:5,hs:[.7,0,.84,0]}],desc:'Its staff heals it with every blow. Its rays of light bounce off the walls, burning the rival and mending the Priest.',sig:['Devotion','Its rays bounce once more, and all its healing is stronger'],sfx:{hit:''}};
+FIGHTERS.angel     ={name:'Angel',     color:'#8ecff5',hp:85,speed:170,spin:4.5,dmg:13.4,long:0.037,long3:0.011,cd:.4, arms:[{a:0,l:30}],desc:'Takes to the air where nothing can reach it, then dives on a rival in its path.',sig:['Ascension','Flies more often and dives harder'],sfx:{hit:'slash'}};
+FIGHTERS.demon     ={name:'Demon',     color:'#b3202e',hp:70,speed:170,spin:4.2,dmg:10.18,long:0.174,long3:0.289,cd:.45,arms:[{a:0,l:32,head:4.5,hs:[.8,-.26,.8,.26]}],desc:'Its trident leaves wounds that bleed. When it is losing badly, it trades health with its rival. Once.',sig:['Fine print','Its trident hits and bleeds harder, and the deal burns the rival'],sfx:{hit:'metal'}};
+FIGHTERS.zeus      ={name:'Zeus',      color:'#5d7de8',hp:100,speed:165,spin:0,  dmg:5.07, long:0.009,long3:-0.016,cd:1.1,arms:[],desc:'Hurls thunderbolts, each bigger than the last. Hit Zeus and he starts over.',sig:['Thunderhead','Builds one more level of charge, and throws faster'],sfx:{hit:'',shot:'cast'}};
+FIGHTERS.prometheus={name:'Prometheus',color:'#e8742c',hp:100,speed:165,spin:0,  dmg:16.48,long:0.027,long3:0.064,cd:2.4,arms:[],desc:'Throws a ball of fire that splits in two at every wall.',sig:['Wildfire','Fires burn hotter, and split once more'],sfx:{hit:'',shot:'fire'}};
+FIGHTERS.reaper    ={name:'Reaper',    color:'#5a5f73',hp:100,speed:165,spin:3.6,dmg:21.95, long:-0.108,long3:-0.218,cd:.45,arms:[{a:0,l:30,head:2.6,hs:[.96,-.47,.96,.61]}],desc:'Its clock is running. When it reaches zero, the rival dies. Hitting the Reaper wins back time.',sig:['Final hour','The clock starts shorter'],sfx:{hit:'slash'}};
+FIGHTERS.lich      ={name:'Lich',      color:'#4f7f8f',hp:100,speed:160,spin:0,  dmg:12.29, long:0.002,long3:-0.004,cd:2.4,arms:[],desc:'Raises the dead out of the floor: skeletons that cut, bone throwers, and ghosts whose touch chills. One good blow destroys each.',sig:['Legion','Raises its dead sooner, more may stand at once, and they strike harder'],sfx:{hit:'',shot:'cast'}};
+FIGHTERS.phoenix   ={name:'Phoenix',   color:'#ff5a1f',hp:75,speed:205,spin:0,  dmg:14,long:0.054,long3:0.092,cd:.5, arms:[],desc:'Rushes ahead on wings of fire, burning a rival in its way and leaving flames on the floor. Falls to ashes when it dies and rises again, unless the rival scatters the ashes first.',sig:['Eternal flame','Rises sooner and stronger'],sfx:{hit:'fire'}};
 ROSTER.push('paladin','priest','angel','demon','zeus','prometheus','reaper','lich','phoenix');
 
 // what sudden death multiplies damage by, for the hooks that are not handed it
@@ -173,51 +173,86 @@ BEHAVE.priest={
     if(h>.5&&f.hp>0){f.hp+=h;m.events.push({k:'heal',x:f.x,y:f.y,dmg:h,i:f.i})}
   }};
 
-// Angel: a sword, and wings. Every few seconds it spreads its wings (S.pre), leaves the floor (S.fly), glides to a
-// place beside its rival and dives there; a rival still within reach of the landing is struck and thrown. In the air
-// nothing can touch it and its sword touches nothing. Everything about the flight is eased so that it can be drawn
-// without a jolt: it turns toward its mark a little each step, it slows as it nears it (S.sp, which `fast` hands the
-// engine), and it picks its speed up again over a few steps once it is down. While it is up there is no ball on the
-// floor: the game draws a fighter that is out of reach as a faint ball where it stands, so its size, its blades and any
-// side gun are put away (S.r, S.arms, S.side), as the Phoenix's are, and given back exactly as they were when it lands.
+// Where two bouncing balls will be. Plays f and e forward n1 steps as the engine would if nothing else happened to
+// them: each on its own heading, bouncing off the walls, a kick dying away as kicks do. The Angel and the Phoenix use it
+// to know when the rival is in their path, so that they can go when they see their chance without ever turning toward
+// it (Build 117: a fighter's body keeps its own course). It returns the first step from n0 to n1 at which the two
+// centres are within `reach`; or, if they never are, minus the step in that span at which they are nearest; or 0 if the
+// two bodies would touch within the first `clear` steps (they would bounce, and the forecast would be worth nothing).
+// R is f's size (it may be put away at the time). After step nb, f gathers pace toward `pace` times its own speed, as the
+// Phoenix's rush does (a fifth of what is left each step, from the second step of the rush). wing: if given,
+// a line that long each side of f, across its heading, also counts as reaching e when it touches e's body.
+function p9meet(f,e,R,n0,n1,reach,clear,nb,pace,wing){
+  const er=e.r>1?e.r:22,He=BEHAVE[e.key],still=e.stunT>0,sl=still?0:(e.slowT>0?.6:1)*(He&&He.fast?He.fast(e):1),ah=AW-R,bh=AW-er,touch=(R+er)*(R+er),r2=reach*reach;
+  let ax=f.x,ay=f.y,avx=f.vx,avy=f.vy,akx=f.kx,aky=f.ky,bx=e.x,by=e.y,bvx=e.vx,bvy=e.vy,bkx=still?0:e.kx,bky=still?0:e.ky,best=1e18,at=n0,p=1;
+  for(let n=1;n<=n1;n++){
+    if(n>nb+1)p+=(pace-p)*.2;
+    ax+=(avx*p+akx)*DT;ay+=(avy*p+aky)*DT;akx*=KICK_KEEP;aky*=KICK_KEEP;
+    if(ax<R){ax=R;avx=Math.abs(avx);if(akx<0)akx=-akx}else if(ax>ah){ax=ah;avx=-Math.abs(avx);if(akx>0)akx=-akx}
+    if(ay<R){ay=R;avy=Math.abs(avy);if(aky<0)aky=-aky}else if(ay>ah){ay=ah;avy=-Math.abs(avy);if(aky>0)aky=-aky}
+    bx+=(bvx*sl+bkx)*DT;by+=(bvy*sl+bky)*DT;bkx*=KICK_KEEP;bky*=KICK_KEEP;
+    if(bx<er){bx=er;bvx=Math.abs(bvx);if(bkx<0)bkx=-bkx}else if(bx>bh){bx=bh;bvx=-Math.abs(bvx);if(bkx>0)bkx=-bkx}
+    if(by<er){by=er;bvy=Math.abs(bvy);if(bky<0)bky=-bky}else if(by>bh){by=bh;bvy=-Math.abs(bvy);if(bky>0)bky=-bky}
+    const dx=ax-bx,dy=ay-by,d2=dx*dx+dy*dy;
+    if(n<=clear&&d2<touch)return 0;
+    if(n<n0)continue;
+    if(d2<=r2)return n;
+    if(wing){const q=dhyp(avx,avy)||1,hx=avx/q*(R+wing),hy=avy/q*(R+wing);if(distPS(bx,by,ax+hy,ay-hx,ax-hy,ay+hx)<er)return n}
+    if(d2<best){best=d2;at=n}
+  }
+  return -at;
+}
+
+// Angel: a sword, and wings. Every few seconds it is ready to fly, and waits for its chance: the rival in its path, a
+// short flight away (p9meet). Then it spreads its wings (S.pre), leaves the floor (S.fly) and glides on along the very
+// course it was on, bouncing off a wall if it meets one, and comes down where that course meets the rival; a rival within
+// reach of the landing is struck and thrown. In the air nothing can touch it and its sword touches nothing. Its body
+// never turns toward the rival and never changes pace (Build 117; until then it followed the rival about the arena for
+// a second and a half and landed on it). When and where it comes down is settled as it leaves the floor and does not
+// change, so a rival that is knocked off its own course, or turns, is missed. If no chance comes within a second and a
+// half it flies anyway and comes down wherever it is nearest. While it is up there is no ball on the floor: the game
+// draws a fighter that is out of reach as a faint ball where it stands, so its size, its blades and any side gun are
+// put away (S.r, S.arms, S.side), as the Phoenix's are, and given back exactly as they were when it lands.
 // The drawing lifts the Angel off its shadow by a height worked out from S.fly (p9lift in the art half).
-function p9aloft(f,m){
+const P9_FLY_PRE=.32,P9_FLY_LO=33,P9_FLY_HI=84;           // the wings open for this long; a flight lasts between these many steps
+function p9aloft(f,e,m){
   const S=f.s;
+  const n=e.gone?0:p9meet(f,e,f.r,P9_FLY_LO,P9_FLY_HI,f.r+e.r+4,0,9999,1);
+  S.dur=S.fly=(n>P9_FLY_LO?n-1:n>0?n:n<0?-n:54)*DT;       // down a step short of the rival, so it lands beside it and not on it
+  S.wait=0;S.over=0;
   S.r=f.r;S.arms=f.arms;S.side=f.side;f.r=.01;f.arms=[];f.side=0;
-  f.gone=true;S.fly=S.dur;S.up=m.t;S.wx=f.vx*S.sp;S.wy=f.vy*S.sp;
+  f.gone=true;S.up=m.t;
   m.events.push({k:'fx',n:'leaves',x:f.x,y:f.y,num:5,col:'#ffffff',jit:S.r,lo:20,hi:70,i:f.i});
   p9snd(m,f,'flap',.9);
 }
 function p9alight(f){const S=f.s;if(S.arms){f.r=S.r;f.arms=S.arms;f.side=S.side;S.arms=null}f.gone=false}
 BEHAVE.angel={
-  init(f){const S=f.s;S.t=2.4;S.pre=0;S.fly=0;S.dur=1.5;S.sp=1;S.up=-9;S.land=-9;S.r=f.r;S.arms=null;S.side=0;S.dove=0;S.wx=0;S.wy=0},
+  init(f){const S=f.s;S.t=2.4;S.pre=0;S.fly=0;S.dur=1;S.sp=1;S.up=-9;S.land=-9;S.r=f.r;S.arms=null;S.side=0;S.dove=0;S.wait=0;S.over=0},
   tick(f,e,m,rage){
     const D=FIGHTERS.angel,S=f.s;
     if(!(S.fly>0)){
-      if(S.sp<1)S.sp=Math.min(1,S.sp+(1-S.sp)*.1+.004);
-      if(S.pre>0){S.pre-=DT;if(S.pre<=0)p9aloft(f,m)}
-      else{S.t-=DT;if(S.t<=0)S.pre=.32}
+      if(S.pre>0){S.pre-=DT;if(S.pre<=0)p9aloft(f,e,m)}
+      else{
+        S.t-=DT;
+        if(S.t<=0){                                        // ready: it goes when the rival is in its path, or when it has waited long enough
+          S.wait+=DT;
+          const pre=Math.ceil(P9_FLY_PRE/DT);
+          if(S.wait>1.5||(!e.gone&&p9meet(f,e,f.r,pre+P9_FLY_LO,pre+P9_FLY_HI,f.r+e.r+4,pre,9999,1)>0))S.pre=P9_FLY_PRE;
+        }
+      }
       return;
     }
-    S.fly-=DT;f.kx=f.ky=0;
-    const R=S.r;
-    // The velocity it wants: the rival's own, plus whatever closes the gap to its mark (a place beside the rival, on the
-    // side it is coming from), no faster than one and a half times its speed. The velocity it has (S.wx, S.wy) follows
-    // that a little each step, so it banks round and slows onto its mark instead of turning or stopping at once.
-    let wx=0,wy=0;
-    if(!e.gone){
-      const d=gap(e,f)||1,st=R+e.r+2,tx=p9clamp(e.x+(f.x-e.x)/d*st,R,AW-R),ty=p9clamp(e.y+(f.y-e.y)/d*st,R,AW-R);
-      wx=e.vx+e.kx+(tx-f.x)*4.2;wy=e.vy+e.ky+(ty-f.y)*4.2;
-      const w=dhyp(wx,wy),top=f.speed*1.5;
-      if(w>top){wx*=top/w;wy*=top/w}
-    }
-    S.wx+=(wx-S.wx)*.1;S.wy+=(wy-S.wy)*.1;
-    const w=dhyp(S.wx,S.wy);
-    if(w>1){f.vx=S.wx/w*f.speed;f.vy=S.wy/w*f.speed;S.sp=w/f.speed}else S.sp=0;
-    f.x=p9clamp(f.x,R,AW-R);f.y=p9clamp(f.y,R,AW-R);
+    S.fly-=DT;
+    const R=S.r,hi=AW-R;                                   // the walls turn it in the air as they do on the floor, at its own size
+    if(f.x<R){f.x=R;f.vx=Math.abs(f.vx);if(f.kx<0)f.kx=-f.kx}else if(f.x>hi){f.x=hi;f.vx=-Math.abs(f.vx);if(f.kx>0)f.kx=-f.kx}
+    if(f.y<R){f.y=R;f.vy=Math.abs(f.vy);if(f.ky<0)f.ky=-f.ky}else if(f.y>hi){f.y=hi;f.vy=-Math.abs(f.vy);if(f.ky>0)f.ky=-f.ky}
     if(!S.dove&&S.fly<.3){S.dove=1;p9snd(m,f,'whoosh',.6,.8)}
     if(S.fly>0)return;
-    p9alight(f);S.land=m.t;S.dove=0;S.t=(5-.6*f.sig-S.dur)/f.spdMul;
+    // it never comes down inside the rival: if the rival is right under it (it was knocked there, or turned), it glides
+    // on the few steps it takes to be clear of it
+    if(!e.gone&&gap(e,f)<R+e.r&&S.over<.25){S.over+=DT;S.fly=DT*.5;return}
+    S.fly=0;S.over=0;
+    p9alight(f);S.land=m.t;S.dove=0;S.t=(3-.6*f.sig)/f.spdMul;
     m.events.push({k:'fx',n:'leaves',x:f.x,y:f.y,num:9,col:'#ffffff',jit:f.r*1.4,lo:30,hi:120,i:f.i});
     m.events.push({k:'fx',n:'shake',r:3});
     const d=gap(e,f)||1;
@@ -226,8 +261,7 @@ BEHAVE.angel={
       p9snd(m,f,'holy',.9);
       m.hurt(e,D.dmg*2*(1+.15*f.sig)*f.dmgMul*rage,f);m.knock(e,f);
     }else p9snd(m,f,'thump',.6);
-  },
-  fast:f=>f.s.sp};
+  }};
 
 // Demon: a trident whose wounds bleed. Every blow opens one (three at most at a time), and for three seconds after the
 // last blow the rival loses a little health twice a second for each. Once, when the Demon is nearly beaten and its
@@ -582,45 +616,26 @@ BEHAVE.lich={
 // as they were, when it rises or is scattered.
 const P9_ASH=['#383533','#55504b','#77716a','#9a9389','#c2bbae'];
 // Its attack (round 3; the owner: "Should have some kind of active flame ability that's unique, like an attack"): the
-// swoop. Every few seconds it slows, draws back a little and spreads wings of fire (S.pre), turning to face its rival;
-// then it commits to one curve (S.x0.. S.y2: from where it is, past the place the rival is heading for, banking away
-// as it leaves) and flies it at twice its speed (S.sw). It passes BESIDE the rival, not through it, so what reaches the rival is
-// a wing: a line P9_WING long each side of its body, across its flight. The wing burns the rival once a swoop. Along the
-// curve it leaves fire on the floor (S.fire) that burns for P9_BURN seconds and burns the rival while it stands in it.
-// The rival can step off the curve: it is fixed when the swoop starts. Nothing turns the Phoenix off it but running
-// into the rival bodily, which ends the swoop. S.wo (how far its wings are spread and alight) and S.wr (how they are
-// turned) are eased here, a little each step, so the drawing never jumps.
-const P9_BANK_C=.8253,P9_BANK_S=.5646,P9_PASS=14;         // how it banks as it leaves (the cosine and sine of the turn), and how far clear of the rival's body its own passes
-const P9_PRE=.5,P9_LEAD=.5,P9_WING=30,P9_SWOOP=1.4,P9_FLOOR=.3,P9_BURN=1.7,P9_SW_EVERY=4.4;
-function p9launch(f,e,m){
-  const S=f.s,R=f.r,lo=R+1,hi=AW-R-1,out=v=>v<lo?lo-v:v>hi?v-hi:0;
-  // where the rival will be when the Phoenix is beside it, if it goes on as it is going (it may not: a wall, a blow)
-  const far=gap(e,f),lead=e.gone||e.stunT>0?0:P9_LEAD*p9clamp(1.5*(far+70)/(f.speed*2),.42,.85)*(e.slowT>0?.6:1),tx=p9clamp(e.x+e.vx*lead,e.r,AW-e.r),ty=p9clamp(e.y+e.vy*lead,e.r,AW-e.r);
-  let dx=tx-f.x,dy=ty-f.y;const d=dhyp(dx,dy)||1;dx/=d;dy/=d;
-  const o=R+(e.r>1?e.r:22)+P9_PASS,first=m.rnd()<.5?1:-1;
-  let best=1e9,len=100;
-  for(let j=0;j<2;j++){                                   // it may pass on either side: the one that keeps it inside the walls
-    const sd=j?-first:first,mx=tx-dy*sd*o,my=ty+dx*sd*o,x2=mx+(dx*P9_BANK_C-dy*sd*P9_BANK_S)*70,y2=my+(dy*P9_BANK_C+dx*sd*P9_BANK_S)*70;
-    const cost=out(mx)+out(my)+out(x2)+out(y2)+(lead>0&&(-dy*e.vx+dx*e.vy)*sd<0?30:0);      // and ahead of the rival, on the side it is heading for (measured: fewer end in a collision)
-    if(cost>=best)continue;
-    best=cost;S.x2=p9clamp(x2,lo,hi);S.y2=p9clamp(y2,lo,hi);
-    S.x1=2*mx-(f.x+S.x2)/2;S.y1=2*my-(f.y+S.y2)/2;         // so that the middle of the curve is the place beside the rival
-    len=dhyp(mx-f.x,my-f.y)+dhyp(S.x2-mx,S.y2-my);
-  }
-  S.x0=f.x;S.y0=f.y;S.dur=S.sw=p9clamp(1.5*len/(f.speed*2),.42,.85);S.hit=0;S.lx=f.x;S.ly=f.y;S.n=0;
-  p9snd(m,f,'fire',1,1.1);
-}
+// rush. Every few seconds it is ready, and waits for its chance: the rival ahead of it, where a wing would reach it
+// (p9meet). Then it spreads wings of fire (S.pre) and rushes straight on along the course it was already on, at nearly
+// twice its pace (S.sw; S.sp is its pace, which `fast` hands the engine), bouncing off the walls as it always does. What
+// reaches the rival is a wing: a line P9_WING long each side of its body, across its flight. The wing burns the rival
+// once a rush. Along the way it leaves fire on the floor (S.fire) that burns for P9_BURN seconds and burns the rival
+// while it stands in it. Its body never turns toward the rival (Build 117; until then it turned to face it, drew back,
+// and flew a curve past it that no wall or blow could turn). Running into the rival bodily ends the rush, and burns it
+// as a wing would have. If no chance
+// comes within a second and a half it rushes anyway, and leaves its line of fire where it goes. S.wo (how far its wings
+// are spread and alight) and S.wr (how they are turned) are eased here, a little each step, so the drawing never jumps.
+const P9_PRE=.31,P9_RUSH=.6,P9_PACE=1.9,P9_WING=30,P9_SWOOP=1.4,P9_FLOOR=.3,P9_BURN=1.7,P9_SW_EVERY=3.9;
 function p9swoop(f,e,m,rage){
   const D=FIGHTERS.phoenix,S=f.s,F=S.fire,busy=S.pre>0||S.sw>0;
   S.wo+=((busy?1:0)-S.wo)*(busy?.13:.07);
+  S.ha=datan2(f.vy,f.vx);                                 // its heading is its own: nothing here turns it
   if(S.sw>0){
     S.sw-=DT;
-    const R=f.r,T=1-Math.max(0,S.sw)/S.dur,u=T*T*(3-T)/2,a=(1-u)*(1-u),b=2*u*(1-u),c=u*u;
-    const gx=2*(1-u)*(S.x1-S.x0)+2*u*(S.x2-S.x1),gy=2*(1-u)*(S.y1-S.y0)+2*u*(S.y2-S.y1),gl=dhyp(gx,gy);
-    f.x=p9clamp(a*S.x0+b*S.x1+c*S.x2,R,AW-R);f.y=p9clamp(a*S.y0+b*S.y1+c*S.y2,R,AW-R);f.kx=f.ky=0;
-    if(gl>.01){f.vx=gx/gl*f.speed;f.vy=gy/gl*f.speed}
-    S.ha=datan2(f.vy,f.vx);S.wr=p9turn(S.wr,S.ha+D_HPI,14*DT);
-    const ux=f.vx/f.speed,uy=f.vy/f.speed,W=R+P9_WING;
+    S.sp+=(P9_PACE-S.sp)*.2;                               // it gathers pace over a few steps
+    S.wr=p9turn(S.wr,S.ha+D_HPI,14*DT);
+    const R=f.r,ux=f.vx/f.speed,uy=f.vy/f.speed,W=R+P9_WING;
     if(!S.hit&&!e.gone&&e.hp>0&&distPS(e.x,e.y,f.x+uy*W,f.y-ux*W,f.x-uy*W,f.y+ux*W)<e.r+2){      // a wing reaches the rival
       S.hit=1;S.lit=m.t;
       m.events.push({k:'fx',n:'fire',x:e.x,y:e.y,num:10,i:f.i});
@@ -634,37 +649,39 @@ function p9swoop(f,e,m,rage){
       F.push({x:f.x,y:f.y,t:m.t});
       if(S.n%3===1)m.events.push({k:'fx',n:'scorch',x:f.x,y:f.y+2,r:8,life:3.2,i:f.i});
     }
-    if(S.sw<=0){S.sw=0;S.sp=p9clamp(gl*1.5/S.dur/f.speed,1,2.2);S.t=P9_SW_EVERY/f.spdMul}      // it flies on the way it was going, and slows to its own speed
+    if(S.sw<=0){S.sw=0;S.t=P9_SW_EVERY/f.spdMul}           // it flies on the way it was going, and slows to its own speed
     return;
   }
   if(S.pre>0){
     S.pre-=DT;
-    S.ha=p9turn(S.ha,datan2(e.y-f.y,e.x-f.x),7*DT);
-    f.vx=dcos(S.ha)*f.speed;f.vy=dsin(S.ha)*f.speed;
-    S.sp+=(-.3-S.sp)*.15;                                 // it slows, and draws back from the rival it faces
     S.wr=p9turn(S.wr,S.ha+D_HPI,10*DT);
-    if(S.pre<=0){S.pre=0;p9launch(f,e,m)}
+    if(S.pre<=0){S.pre=0;S.sw=P9_RUSH;S.hit=0;S.lx=f.x;S.ly=f.y;S.n=0;p9snd(m,f,'fire',1,1.1)}
     return;
   }
   S.wr=p9turn(S.wr,0,5*DT);
   if(S.sp!==1){S.sp+=(1-S.sp)*.09;if(S.sp>.99&&S.sp<1.01)S.sp=1}
   S.t-=DT;
-  if(S.t<=0&&!e.gone&&e.hp>0&&f.hp>0){S.pre=P9_PRE;S.ha=datan2(f.vy,f.vx);p9snd(m,f,'flap',.9)}
+  if(S.t<=0&&f.hp>0){                                      // ready: it goes when the rival is ahead of it, or when it has waited long enough
+    S.wait+=DT;
+    const pre=Math.ceil(P9_PRE/DT);
+    if(S.wait>1.5||(!e.gone&&e.hp>0&&p9meet(f,e,f.r,pre+4,pre+Math.round(P9_RUSH/DT),f.r+e.r,pre,pre,P9_PACE,P9_WING)>0)){S.pre=P9_PRE;S.wait=0;p9snd(m,f,'flap',.9)}
+  }
 }
 function p9whole(f){const S=f.s;if(S.arms){f.r=S.r;f.arms=S.arms;f.side=S.side;S.arms=null}f.gone=false}
 function p9ashes(f,m){
   const S=f.s;
   S.used=1;S.ashMax=S.ash=(2.6-.5*f.sig)/f.spdMul;S.at=m.t;
-  S.pre=0;S.sw=0;S.sp=1;S.wo=0;S.wr=0;                    // whatever it was doing in the air is over
+  S.pre=0;S.sw=0;S.wait=0;S.sp=1;S.wo=0;S.wr=0;           // whatever it was doing in the air is over
   S.r=f.r;S.arms=f.arms;S.side=f.side;f.r=.5;f.arms=[];f.side=0;
   f.gone=true;f.hp=Math.max(1,f.hp);f.poisonT=0;f.kx=f.ky=0;
+  S.ax=f.x;S.ay=f.y;                                      // where the heap lies: the blow that made it does not slide it along the floor
   m.events.push({k:'text',x:f.x,y:f.y-S.r,txt:'Ashes',col:'#d8d2c8',i:f.i});
   m.events.push({k:'fx',n:'fire',x:f.x,y:f.y,num:12,i:f.i});
   m.events.push({k:'fx',n:'embers',x:f.x,y:f.y,num:10,col:'#ff8a3a',jit:S.r*1.4,i:f.i});
   p9snd(m,f,'fire',.9,.8);p9snd(m,f,'fall',.6);
 }
 BEHAVE.phoenix={
-  init(f){const S=f.s;S.used=0;S.ash=0;S.ashMax=1;S.at=-9;S.re=-9;S.r=f.r;S.scat=0;S.t=2;S.pre=0;S.sw=0;S.dur=1;S.sp=1;S.wo=0;S.wr=0;S.ha=0;S.hit=0;S.lit=-9;S.fire=[];S.bt=0;S.n=0;S.lx=0;S.ly=0;S.x0=S.y0=S.x1=S.y1=S.x2=S.y2=0},
+  init(f){const S=f.s;S.used=0;S.ash=0;S.ashMax=1;S.at=-9;S.re=-9;S.r=f.r;S.scat=0;S.t=2;S.pre=0;S.sw=0;S.wait=0;S.ax=f.x;S.ay=f.y;S.sp=1;S.wo=0;S.wr=0;S.ha=0;S.hit=0;S.lit=-9;S.fire=[];S.bt=0;S.n=0;S.lx=0;S.ly=0},
   tick(f,e,m,rage){
     const D=FIGHTERS.phoenix,S=f.s,F=S.fire;
     while(F.length&&m.t-F[0].t>P9_BURN)F.shift();
@@ -677,7 +694,7 @@ BEHAVE.phoenix={
     }
     if(S.scat){S.scat=0;p9whole(f)}
     if(!(S.ash>0)){if(!S.used&&f.hp>0&&f.hp<f.max*.04)p9ashes(f,m);else p9swoop(f,e,m,rage);return}
-    f.kx=f.ky=0;
+    f.kx=f.ky=0;f.x=S.ax;f.y=S.ay;
     S.ash-=DT;
     const d=gap(e,f);
     if(!e.gone&&d<e.r+10){                                 // the rival rolls through the heap: the flakes are blown the way it was going
@@ -703,8 +720,15 @@ BEHAVE.phoenix={
     if(f.s.used||dmg*f.armor<f.hp)return 1;
     p9ashes(f,m);return 0;
   },
-  bump(f,e,m){const S=f.s;if(S.sw>0){S.sw=0;S.sp=1.2;S.t=P9_SW_EVERY/f.spdMul;if(!S.hit)S.lit=m.t}},     // it has flown into the rival bodily: the swoop ends there, and the rival is alight from its touch
-  fast:f=>f.s.ash>0||f.s.sw>0?0:f.s.sp,
+  bump(f,e,m){                                              // it has flown into the rival bodily: the rush ends there, and the rival is burnt as by a wing (in place of its ordinary touch)
+    const S=f.s;if(!(S.sw>0))return;
+    S.sw=0;if(S.sp>1.2)S.sp=1.2;S.t=P9_SW_EVERY/f.spdMul;
+    if(S.hit||e.gone||!(f.stunT<=0))return;
+    S.hit=1;S.lit=m.t;f.cd=FIGHTERS.phoenix.cd/f.spdMul;
+    m.events.push({k:'fx',n:'fire',x:e.x,y:e.y,num:10,i:f.i});
+    m.hurt(e,FIGHTERS.phoenix.dmg*P9_SWOOP*f.dmgMul*(m.t>m.sudden?1+(m.t-m.sudden)*.2:1),f);
+  },
+  fast:f=>f.s.ash>0?0:f.s.sp,
   touch:f=>FIGHTERS.phoenix.dmg*(f.s.re>0?1+.25*f.sig:1)};     // risen with its own upgrade, it burns hotter for the rest of the fight
 
 // ---------- art ----------
@@ -1379,8 +1403,8 @@ LOOKS.phoenix={
     const S=f.s,F=S.fire,tt=m.t;
     for(let k=0;k<F.length;k++){                           // the fire its swoop left on the floor: it catches, stands, and sinks as it burns out
       const p=F[k],age=tt-p.t,u=age/P9_BURN;if(!(u>=0&&u<1))continue;
-      const h=p9hash(Math.floor(p.t*60),7),sz=(5.2+4*h)*Math.min(1,age/.14+.3)*(1-.75*u*u*u);
-      p9blaze(p.x,p.y+3,sz,p.t*41,u<.55?0:(u-.55)/.45);
+      const sd=p.s||p.t,h=p9hash(Math.floor(sd*60),7),sz=(5.2+4*h)*Math.min(1,age/.14+.3)*(1-.75*u*u*u);      // p.s: when it was lit, kept by rest (below) once it has to move p.t to burn the fire out
+      p9blaze(p.x,p.y+3,sz,sd*41,u<.55?0:(u-.55)/.45);
     }
     if(!(S.ash>0))return;
     const p=Math.max(0,Math.min(1,1-S.ash/S.ashMax)),x=f.x,y=f.y+2,sd=(S.at*37)%50,al=g.globalAlpha;
@@ -1408,9 +1432,9 @@ LOOKS.phoenix={
   over(f,m){                                              // risen: fire still standing on it for a moment
     const S=f.s,age=m.t-S.re;
     if(f.gone||!(age>=0&&age<.9))return;
-    const u=age/.9,al=g.globalAlpha;
+    const u=age/.9,al=g.globalAlpha,sd=(S.reS||S.re)*7;      // S.reS: when it rose, kept by rest (below) once it has to move S.re to let this fire burn out
     for(let k=0;k<8;k++){                                 // each its own size and place, each burning out at its own pace as it climbs
-      const h=p9hash(k,S.re*7),h2=p9hash(k,S.re*7+3),a=h*P9_TAU,d=f.r*(.25+.7*h2),ph=.34+(.5+.3*h)*u;
+      const h=p9hash(k,sd),h2=p9hash(k,sd+3),a=h*P9_TAU,d=f.r*(.25+.7*h2),ph=.34+(.5+.3*h)*u;
       if(ph>.96)continue;
       p9flame(f.x+Math.cos(a)*d,f.y+Math.sin(a)*d-f.r*(.3+.9*h2)*u,f.r*(.4+.5*h)*(1-.25*u),ph,k*1.9+Math.floor(m.t*8+k)*2.1);
     }
@@ -1424,3 +1448,193 @@ LOOKS.phoenix={
     const p=1-S.ash/S.ashMax;
     for(let n=FX.due(f.i,'p9ash',2+12*p*p,dt);n>0;n--)FX.embers(f.x+(Math.random()-.5)*16,f.y+(Math.random()-.5)*8,1,Math.random()<.5?'#ffd54a':'#f0762a',{life:.6,lo:6,hi:26})}
   };
+
+// ---------- standing down (Build 117) ----------
+// rest(f,m,won,t,first): the page calls it every step once a fight is decided (coast in brawl-app.js), for both fighters.
+// The rules have stopped by then and so has the match's clock (m.t), which is what most of the drawing above is timed
+// by: a shaft of light, a flare, blood on the floor would all stay exactly as they were at the knockout. Each of these
+// puts away what its class keeps. What is timed by m.t is aged by moving its own time stamp back a step at a time, so it
+// plays out and goes as it would have; what was aimed at the rival goes; what is in flight flies on to the wall; a
+// flight in progress is brought down; the winner's allies carry on; and the winner is left as itself. They only touch
+// the class's own state (f.s) and, to land a fighter that was out of reach, what the rules themselves give back
+// (p9alight, p9whole). Never health, never a result. They can be called any number of times.
+// (The Reaper keeps nothing: its count over the rival is not drawn once the fight is over.)
+LOOKS.paladin.rest=function(f,m){                           // the light that has fallen fades; a smite on its way is called off; the laying on of hands runs out
+  const S=f.s;
+  S.fall=0;S.n=0;
+  if(m.t-S.at<1)S.at-=DT;
+  if(m.t-S.mend<2)S.mend-=DT;
+  if(S.lay>0)S.lay-=DT;
+};
+LOOKS.priest.rest=function(f,m,won){                        // the light gathering on the staff lets go; rays in the air fly on to the wall and are spent there
+  const S=f.s,Q=S.rays;
+  if(S.t<.5)S.t=Math.min(.5,S.t+DT*2.5);
+  if(m.t-S.mend<1)S.mend-=DT;
+  if(!won){Q.length=0;return}
+  for(let i=Q.length-1;i>=0;i--){
+    const q=Q[i];
+    q.x+=q.vx*DT;q.y+=q.vy*DT;
+    if(q.x>=0&&q.x<=AW&&q.y>=0&&q.y<=AW)continue;
+    Q.splice(i,1);
+    m.events.push({k:'fx',n:'sparks',x:p9clamp(q.x,0,AW),y:p9clamp(q.y,0,AW),num:6,col:'#ffe9a8',dir:datan2(-q.vy,-q.vx),spread:2.4,lo:40,hi:140,i:f.i});
+  }
+};
+// The Angel comes down. In the air it is brought onto the last part of its flight at the height it has now (p9lift is
+// the lower of how far it has risen and how far it has still to fall, so the clock is set to the moment of the fall
+// that is this high, with the rise counted as done), lands as the rules land it, and folds its wings. Wings that were
+// opening for a flight fold again from where they were.
+LOOKS.angel.rest=function(f,m,won,t){
+  const S=f.s;
+  // its wings fold by the drawing's clock (NOW). Today that is the match's clock, which has stopped, so the fold is driven
+  // here by moving S.land back; should the drawing's clock ever run on after the end, it is used as it is instead
+  const now=p9now(),own=!(now>m.t&&now<=m.t+(t||0)+.1),T=own?m.t:now;
+  if(!(f.hp>0)){if(S.fly>0||S.arms){S.fly=0;p9alight(f)}S.pre=0;return}
+  S.wait=0;S.over=0;                                       // (its pace is always its own since Build 117: there is nothing to give back)
+  if(S.pre>0){S.land=T-.5*Math.min(1,S.pre/.32);S.pre=0}
+  if(S.fly>0){
+    if(!S.down){
+      S.down=1;
+      const h=p9lift(S),fly=Math.max(DT,.3*(1-Math.sqrt(Math.max(0,1-h))));
+      if(fly<S.fly){S.fly=fly;S.dur=fly+.5}
+    }
+    S.fly-=DT;
+    const R=S.arms?S.r:f.r;                                // it must come down inside the walls
+    if(f.x<R){f.x=R;f.vx=Math.abs(f.vx)}else if(f.x>AW-R){f.x=AW-R;f.vx=-Math.abs(f.vx)}
+    if(f.y<R){f.y=R;f.vy=Math.abs(f.vy)}else if(f.y>AW-R){f.y=AW-R;f.vy=-Math.abs(f.vy)}
+    if(S.fly>0)return;
+    S.fly=0;S.down=0;S.dove=0;p9alight(f);S.land=T;
+    m.events.push({k:'fx',n:'leaves',x:f.x,y:f.y,num:9,col:'#ffffff',jit:f.r*1.4,lo:30,hi:120,i:f.i});
+    return;
+  }
+  if(own&&T-S.land<.6)S.land-=DT;
+};
+LOOKS.demon.rest=function(f,m){                             // the hold of the deal and the wound on the rival go at once; the dark lifts; the blood on the floor dries away
+  const S=f.s,P=S.drops;
+  S.hold=0;S.bl=0;S.bn=0;
+  if(m.t-S.at<1.3)S.at-=DT*2.5;
+  for(let i=P.length-1;i>=0;i--){const d=P[i];d.t=Math.min(d.t,m.t-3.5)-DT*2.5;if(m.t-d.t>5)P.splice(i,1)}
+};
+LOOKS.zeus.rest=function(f,m,won){                          // the charge runs off its rim; a bolt in the air flies on to the wall
+  const S=f.s,B=S.b;
+  if(S.c>0)S.c=Math.max(0,S.c-DT*14);
+  if(!won){B.length=0;return}
+  for(let i=B.length-1;i>=0;i--){
+    const q=B[i];
+    q.x+=q.vx*DT;q.y+=q.vy*DT;
+    if(q.x>=0&&q.x<=AW&&q.y>=0&&q.y<=AW)continue;
+    B.splice(i,1);
+    m.events.push({k:'fx',n:'sparks',x:p9clamp(q.x,0,AW),y:p9clamp(q.y,0,AW),num:4+q.c,col:'#fff3a0',dir:q.an+3.1416,spread:2,lo:50,hi:160,i:f.i});
+  }
+};
+LOOKS.prometheus.rest=function(f,m,won){                    // the fire swelling on the torch settles; fires in the air fly on and die on the wall, without splitting
+  const S=f.s,F=S.f,L=S.fl;
+  if(S.t<.7)S.t=Math.min(.7,S.t+DT*2);
+  for(let i=L.length-1;i>=0;i--){L[i].t-=DT;if(m.t-L[i].t>.6)L.splice(i,1)}
+  if(!won){F.length=0;return}
+  for(let i=F.length-1;i>=0;i--){
+    const q=F[i],r=P9_FIRE_R[q.g]||4;
+    q.x+=q.vx*DT;q.y+=q.vy*DT;q.t+=DT;
+    let nx=0,ny=0;
+    if(q.x<r){nx=1;q.x=r}else if(q.x>AW-r){nx=-1;q.x=AW-r}
+    if(q.y<r){ny=1;q.y=r}else if(q.y>AW-r){ny=-1;q.y=AW-r}
+    if(!nx&&!ny)continue;
+    F.splice(i,1);
+    if(L.length<14)L.push({x:q.x,y:q.y,nx,ny,g:q.g,t:m.t,id:q.id});
+    m.events.push({k:'fx',n:'embers',x:q.x,y:q.y,num:4+r*.6,col:'#ff8a3a',i:f.i});
+  }
+};
+// The Lich's dead are its allies and stay: but they are kept here, not with the game's minions, so nothing would move
+// them. They stroll on (as p9will has them stroll when there is no rival to see, with the page's own dice, not the
+// match's), one that was climbing out finishes climbing, a thrower lowers the bone it had drawn back, and one that was
+// about to fall apart does. Bones and bolts in the air fly on to the wall. The loser's all go at once.
+LOOKS.lich.rest=function(f,m,won){
+  const S=f.s,V=S.sv,B=S.bn,O=S.bo,G=S.dead,T=m.t;
+  if(T-S.cast<.5)S.cast-=DT;
+  for(let i=G.length-1;i>=0;i--){G[i].t-=DT;if(T-G[i].t>1.3)G.splice(i,1)}
+  if(!won){
+    for(const q of V)if(q.k!==2)m.events.push({k:'fx',n:'shards',x:q.x,y:q.y,num:4,col:P9_BONES,spread:6.2,lo:15,hi:60,size:1.8,life:.5,i:f.i});
+    V.length=0;B.length=0;O.length=0;return;
+  }
+  for(let i=B.length-1;i>=0;i--){
+    const b=B[i];
+    b.x+=b.vx*DT;b.y+=b.vy*DT;b.t+=DT;
+    if(b.x>=3&&b.x<=AW-3&&b.y>=3&&b.y<=AW-3)continue;
+    B.splice(i,1);
+    m.events.push({k:'fx',n:'shards',x:b.x,y:b.y,num:3,col:P9_BONES,dir:datan2(-b.vy,-b.vx),spread:2.6,lo:30,hi:110,size:1.6,life:.4,i:f.i});
+  }
+  for(let i=O.length-1;i>=0;i--){
+    const b=O[i];
+    b.x+=b.vx*DT;b.y+=b.vy*DT;
+    if(b.x>=0&&b.x<=AW&&b.y>=0&&b.y<=AW)continue;
+    O.splice(i,1);
+    m.events.push({k:'fx',n:'sparks',x:p9clamp(b.x,0,AW),y:p9clamp(b.y,0,AW),num:4,col:'#9ff0c4',dir:datan2(-b.vy,-b.vx),spread:2.4,lo:40,hi:150,i:f.i});
+  }
+  for(let i=V.length-1;i>=0;i--){
+    const q=V[i];
+    if(T-q.born<3)q.born-=DT;
+    if(T-q.thrown<1)q.thrown-=DT;
+    if(q.rise>0){q.rise-=DT;continue}
+    if(q.life<1){
+      q.life-=DT;
+      if(q.life<=0){
+        V.splice(i,1);
+        if(G.length>=8)G.shift();
+        G.push({k:q.k,x:q.x,y:q.y,t:T,hit:0,dx:1,dy:0,id:q.id,ang:q.ang});
+        if(q.k!==2)m.events.push({k:'fx',n:'shards',x:q.x,y:q.y,num:4,col:P9_BONES,spread:6.2,lo:15,hi:60,size:1.8,life:.5,i:f.i});
+        continue;
+      }
+    }
+    q.on=0;
+    let wx=0,wy=0;
+    if(q.st===2){q.pre+=DT*2;if(q.pre>=P9_WIND){q.pre=0;q.st=0}}
+    else{
+      q.st=0;q.tt-=DT;
+      if(q.tt<=0){q.tt=.7+Math.random()*.9;q.ha+=(Math.random()-.5)*2.6}
+      wx=dcos(q.ha)*P9_STROLL;wy=dsin(q.ha)*P9_STROLL;
+    }
+    q.vx+=(wx-q.vx)*.12;q.vy+=(wy-q.vy)*.12;
+    q.x+=q.vx*DT;q.y+=q.vy*DT;
+    if(q.x<q.r){q.x=q.r;if(q.vx<0)q.vx=-q.vx;q.ha=D_PI-q.ha}else if(q.x>AW-q.r){q.x=AW-q.r;if(q.vx>0)q.vx=-q.vx;q.ha=D_PI-q.ha}
+    if(q.y<q.r){q.y=q.r;if(q.vy<0)q.vy=-q.vy;q.ha=-q.ha}else if(q.y>AW-q.r){q.y=AW-q.r;if(q.vy>0)q.vy=-q.vy;q.ha=-q.ha}
+    if(q.k===2)continue;
+    if(f.hp>0&&!f.gone){                                   // a skeleton does not walk into the Lich
+      const bx=q.x-f.x,by=q.y-f.y,bd=dhyp(bx,by)||.01;
+      if(bd<f.r+q.r){
+        q.x=p9clamp(f.x+bx/bd*(f.r+q.r),q.r,AW-q.r);q.y=p9clamp(f.y+by/bd*(f.r+q.r),q.r,AW-q.r);
+        const vn=q.vx*bx/bd+q.vy*by/bd;if(vn<0){q.vx-=vn*bx/bd;q.vy-=vn*by/bd}
+      }
+    }
+    if(q.k===0)q.ang+=P9_BSPIN*q.dir*DT;
+  }
+  for(let i=0;i<V.length;i++)for(let j=i+1;j<V.length;j++){   // and two of them do not stand in one place
+    const a=V[i],b=V[j];if(a.k===2||b.k===2||a.rise>0||b.rise>0)continue;
+    const dx=b.x-a.x,dy=b.y-a.y,d=dhyp(dx,dy)||.01,ov=a.r+b.r-d;if(ov<=0)continue;
+    a.x=p9clamp(a.x-dx/d*ov/2,a.r,AW-a.r);a.y=p9clamp(a.y-dy/d*ov/2,a.r,AW-a.r);b.x=p9clamp(b.x+dx/d*ov/2,b.r,AW-b.r);b.y=p9clamp(b.y+dy/d*ov/2,b.r,AW-b.r);
+  }
+};
+// The Phoenix: the fire on the rival goes at once; the fire on the floor burns out (its last half second, a little
+// fast); the fire it rose in burns out as it would have. A rush, or the spreading of its wings before one, is let go: it flies on
+// the way it was going, its wings fold and go out, and its pace comes back to its own. A winner that is a heap of ashes
+// at the end rises at once (with what health it has: nothing here gives health).
+LOOKS.phoenix.rest=function(f,m,won){
+  const S=f.s,F=S.fire,T=m.t;
+  S.lit=-9;
+  if(!won||!(f.hp>0)){F.length=0;return}
+  for(let i=F.length-1;i>=0;i--){
+    const p=F[i];
+    if(!p.s)p.s=p.t;
+    p.t=Math.min(p.t,T-P9_BURN*.55)-DT*1.5;
+    if(T-p.t>=P9_BURN)F.splice(i,1);
+  }
+  if(S.ash>0){
+    S.ash=0;p9whole(f);S.re=T;S.reS=T;S.sp=1;S.wo=0;S.wr=0;
+    m.events.push({k:'fx',n:'explode',x:f.x,y:f.y,r:40,i:f.i});
+  }
+  if(T-S.re<1){if(!S.reS)S.reS=S.re;S.re-=DT}
+  S.pre=0;S.wait=0;
+  if(S.sw>0)S.sw=0;
+  if(S.sp<.05)S.sp=.05;
+  if(S.sp!==1){S.sp+=(1-S.sp)*.09;if(S.sp>.99&&S.sp<1.01)S.sp=1}
+  if(S.wo>0){S.wo-=S.wo*.1;if(S.wo<.005)S.wo=0}
+  if(S.wr)S.wr=p9turn(S.wr,0,5*DT);
+};

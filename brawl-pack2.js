@@ -4,20 +4,40 @@
 
 // ---------- simulation ----------
 // As in brawl-sim.js, dmg is each class's single damage dial and f.sig (0-3) is the level of its signature upgrade.
-FIGHTERS.archer ={name:'Archer',    color:'#a3b86c',hp:100,speed:165,spin:0,  dmg:5.75,long:-0.216,long3:-0.343,cd:1.1,arms:[],desc:'Shoots faster the longer the fight lasts. Arrows that miss stick in the wall as spikes.',sig:['Full quiver','Speeds up sooner; stuck arrows last longer']};
-FIGHTERS.beacon ={name:'Lighthouse',color:'#ffe08a',hp:100,speed:150,spin:1.9,dmg:6.92,long:0.037,long3:0.038,  cd:.2, arms:[],desc:'Sweeps beams of light around the arena.',sig:['Brighter lamp','One more beam']};
-FIGHTERS.jugger ={name:'Juggernaut',color:'#b5453c',hp:100,speed:150,spin:0,  dmg:27.62,long:0.039,long3:0.042, cd:.5, arms:[],desc:'Winds up, then charges in a straight line. Walls stop it cold.',sig:['Unstoppable','Charges again sooner, and hits harder']};
-FIGHTERS.drum   ={name:'Drummer',   color:'#9a8cff',hp:100,speed:160,spin:0,  dmg:9.31,long:0.04,long3:0.072, cd:1,  arms:[],desc:'Beats out shockwaves that hurt as the ring passes.',sig:['Bass drum','Shockwaves travel further']};
-FIGHTERS.volcano={name:'Volcano',   color:'#e8703a',hp:100,speed:155,spin:0,  dmg:10.76,long:0.024,long3:0.026, cd:.9, arms:[],desc:'The floor rumbles, then erupts under the rival.',sig:['Bigger eruptions','Wider craters']};
-FIGHTERS.jester ={name:'Jester',    color:'#f04f9a',hp:100,speed:185,spin:5.5,dmg:11.11,long:-0.004,long3:0.036, cd:.4, arms:[{a:0,l:15,head:5,d:.6},{a:Math.PI,l:15,head:5,d:.6}],desc:'Swaps places with the rival and leaves a surprise behind.',sig:['More tricks','Swaps places more often']};
-FIGHTERS.pirate ={name:'Pirate',    color:'#4a7fd1',hp:100,speed:165,spin:5.2,dmg:18.46,long:0.039,long3:0.058, cd:.4, arms:[{a:0,l:24,d:.6}],desc:'Hooks the rival from across the arena and reels itself in.',sig:['Longer chain','The hook reaches further and comes round sooner']};
-FIGHTERS.wizard ={name:'Wizard',    color:'#6f5bd6',hp:100,speed:160,spin:0,  dmg:14.99,long:0.045,long3:0.054, cd:1.1,arms:[],desc:'Casts a different spell every time: fire, frost or a vanishing act.',sig:['Quick hands','Casts faster']};
+FIGHTERS.archer ={name:'Archer',    color:'#a3b86c',hp:100,speed:165,spin:0,  dmg:5.27,long:-0.217,long3:-0.362,cd:1.1,arms:[],desc:'Shoots faster the longer the fight lasts. Arrows that miss stick in the wall as spikes.',sig:['Full quiver','Speeds up sooner; stuck arrows last longer']};
+FIGHTERS.beacon ={name:'Lighthouse',color:'#ffe08a',hp:100,speed:150,spin:1.9,dmg:6.52,long:0.054,long3:0.06,  cd:.2, arms:[],desc:'Sweeps beams of light around the arena.',sig:['Brighter lamp','One more beam']};
+FIGHTERS.jugger ={name:'Juggernaut',color:'#b5453c',hp:100,speed:150,spin:0,  dmg:38.06,long:0.05,long3:0.064, cd:.5, arms:[],desc:'Winds up, then charges in a straight line. Walls stop it cold.',sig:['Unstoppable','Charges again sooner, and hits harder']};
+FIGHTERS.drum   ={name:'Drummer',   color:'#9a8cff',hp:100,speed:160,spin:0,  dmg:8.91,long:0.058,long3:0.08, cd:1,  arms:[],desc:'Beats out shockwaves that hurt as the ring passes.',sig:['Bass drum','Shockwaves travel further']};
+FIGHTERS.volcano={name:'Volcano',   color:'#e8703a',hp:100,speed:155,spin:0,  dmg:9.68,long:0.014,long3:0.051, cd:.9, arms:[],desc:'The floor rumbles, then erupts under the rival.',sig:['Bigger eruptions','Wider craters']};
+FIGHTERS.jester ={name:'Jester',    color:'#f04f9a',hp:100,speed:185,spin:5.5,dmg:10.63,long:0.035,long3:0.076, cd:.4, arms:[{a:0,l:15,head:5,d:.6},{a:Math.PI,l:15,head:5,d:.6}],desc:'Tosses caskets that bounce round the arena and burst on the rival.',sig:['More tricks','Tosses caskets more often']};
+FIGHTERS.pirate ={name:'Pirate',    color:'#4a7fd1',hp:100,speed:165,spin:5.2,dmg:18.81,long:0.024,long3:0.056, cd:.4, arms:[{a:0,l:24,d:.6}],desc:'Hooks the rival from across the arena and reels itself in.',sig:['Longer chain','The hook reaches further and comes round sooner']};
+FIGHTERS.wizard ={name:'Wizard',    color:'#6f5bd6',hp:100,speed:160,spin:0,  dmg:13.41,long:0.059,long3:0.071, cd:1.1,arms:[],desc:'Casts a different spell every time: fire, frost or a bolt that throws the rival back.',sig:['Quick hands','Casts faster']};
 ROSTER.push('archer','beacon','jugger','drum','volcano','jester','pirate','wizard');
 
 const p2clamp=(v,r)=>Math.min(AW-r,Math.max(r,v));
 // distance from (x,y) along the unit direction (c,s) to the arena wall
 function p2ray(x,y,c,s){const tx=c>0?(AW-x)/c:c<0?-x/c:1e9,ty=s>0?(AW-y)/s:s<0?-y/s:1e9;return Math.max(0,Math.min(tx,ty))}
-const p2rest=f=>Math.max(.6,1.7-.35*f.sig)/f.spdMul;
+const p2rest=f=>Math.max(.4,1-.2*f.sig)/f.spdMul;
+const P2_DIG=.25;                                      // how long the Juggernaut digs in before it charges
+// NATURAL MOVEMENT (Build 117). The user: "I don't like units that defy natural movement like it's weird when they start
+// drifting or moving towards the rival autonomously it like doesn't make sense." A fighter's body is a ball with one
+// velocity: a wall, the rival's body, a blow or a pull that is drawn may turn it, and nothing else. So the Juggernaut
+// charges the way it was already going, the Jester throws something instead of swapping places, and the Wizard does not
+// blink away. (The Pirate is hauled along its chain, which is drawn.)
+// Would f, carrying on the way it is going at k times its speed (after `wait` seconds at `slow` times its speed), run
+// into e? e is taken to keep its present velocity and to bounce off the walls (p2fold). It only answers a question: f is
+// never turned.
+const p2fold=(v,r)=>{const w=AW-2*r;let u=(v-r)%(2*w);if(u<0)u+=2*w;return r+(u>w?2*w-u:u)};      // where a ball that set off for v ends up, off the walls
+function p2lane(f,e,wait,slow,k){
+  const sp=dhyp(f.vx,f.vy)||1,ux=f.vx/sp,uy=f.vy/sp,rr=f.r+e.r;
+  let dx=e.x-f.x,dy=e.y-f.y;
+  const now=dx*ux+dy*uy;
+  if(now<=0||Math.abs(dx*uy-dy*ux)>now*.8+rr)return false;      // the rival must be in front of it now
+  const t=wait+Math.max(0,now-rr)/(f.speed*k);                  // about when it would get there
+  const fx=f.x+ux*f.speed*slow*wait,fy=f.y+uy*f.speed*slow*wait;
+  dx=p2fold(e.x+(e.vx+e.kx)*t,e.r)-fx;dy=p2fold(e.y+(e.vy+e.ky)*t,e.r)-fy;
+  return dx*ux+dy*uy>0&&Math.abs(dx*uy-dy*ux)<rr*.8;
+}
 
 // Archer: aimed arrows. One that misses buries itself in the wall and stays there as a spike until something hits it.
 BEHAVE.archer={
@@ -71,21 +91,27 @@ BEHAVE.beacon={
     if(lit&&f.cd<=0){f.cd=D.cd;m.events.push({k:'fx',n:'sparks',x:e.x,y:e.y,num:3,col:'#ffe9a8',jit:e.r,lo:30,hi:100,life:.26,grav:-60,i:f.i});m.events.push({k:'fx',n:'flash',x:e.x,y:e.y,r:e.r*1.3,col:'#ffe08a',life:.12,i:f.i});m.hurt(e,D.dmg*f.dmgMul*rage,f)}
   }};
 
-// Juggernaut: roam, plant its feet (mode 1), charge (mode 2). Hitting a wall mid-charge leaves it dazed (mode 3).
+// Juggernaut: roam, dig in (mode 1: it slows, throwing grit back), charge (mode 2) the way it was already going: it is
+// not turned at the rival. It digs in at the moment the rival is in its path (after four seconds with no such moment
+// it goes anyway), so it is seen to pick its moment, and a rival that gets out of the way in the quarter second the
+// wind-up takes is missed. Hitting a wall mid-charge stops it cold and leaves it dazed (mode 3).
 BEHAVE.jugger={
-  init(f){f.s.mode=0;f.s.t=1.2},
+  init(f){f.s.mode=0;f.s.t=1.2;f.s.late=0},
   tick(f,e,m){
     const S=f.s;
     S.t-=DT;
     if(S.t>0)return;
-    if(S.mode===0){S.mode=1;S.t=.55;m.events.push({k:'ring',x:f.x,y:f.y,r0:f.r+18,r:f.r,life:.5,w:3,i:f.i});m.events.push({k:'fx',n:'dust',x:f.x,y:f.y+f.r*.5,num:5,jit:f.r*1.4,i:f.i})}
-    else if(S.mode===1){
-      S.mode=2;S.t=1;
-      if(!e.gone){const d=gap(e,f)||1;f.vx=(e.x-f.x)/d*f.speed;f.vy=(e.y-f.y)/d*f.speed}
-      m.events.push({k:'fx',n:'wave',x:f.x,y:f.y,r0:f.r,r:f.r+28,life:.3,w:3.4,fill:.25,i:f.i});m.events.push({k:'fx',n:'dust',x:f.x,y:f.y,num:8,jit:f.r,lo:40,hi:120,i:f.i});m.events.push({k:'fx',n:'shake',r:2,i:f.i});
-    }else{if(S.mode===2)m.events.push({k:'fx',n:'dust',x:f.x,y:f.y,num:4,jit:f.r,i:f.i});S.mode=0;S.t=p2rest(f)}
+    if(S.mode===0){
+      S.late+=DT;
+      if(!(S.late>4||(!e.gone&&p2lane(f,e,P2_DIG,.5,3))))return;
+      S.mode=1;S.t=P2_DIG;S.late=0;
+    }else if(S.mode===1){
+      S.mode=2;S.t=1;m.events.push({k:'fx',n:'shake',r:2,i:f.i});
+    }
+    else{S.mode=0;S.t=p2rest(f)}
   },
-  fast:f=>f.s.mode===1?.06:f.s.mode===2?3:f.s.mode===3?.03:1,
+  // digging in it brakes to half its speed over a tenth of a second (it does not stop); the charge is three times its speed
+  fast:f=>f.s.mode===1?.5+.5*Math.max(0,(f.s.t-P2_DIG+.1)/.1):f.s.mode===2?3:f.s.mode===3?.03:1,
   bounce(f,m,x,y){
     if(f.s.mode!==2)return;
     f.s.mode=3;f.s.t=.7;
@@ -144,30 +170,32 @@ BEHAVE.volcano={
     }
   }};
 
-// Jester: juggles two balls (its arms), and every few seconds trades places with the rival, who lands on a box about to pop.
+// Jester: juggles two balls (its arms), and every couple of seconds tosses a casket towards the rival. A casket flies
+// straight and bounces off the walls like a ball; it bursts the moment the rival meets it (and when its fuse runs out,
+// which only hurts a rival standing close). Until Build 117 the Jester traded places with the rival instead, who landed
+// on the casket: nobody is moved from one place to another any more (see NATURAL MOVEMENT above).
+const P2_BOX=7,P2_TOSS=250,P2_FUSE=3.6;                 // a casket: its half-size, its speed, and how long it lasts
 BEHAVE.jester={
-  init(f){f.s.t=2;f.s.boxes=[];f.s.poof=0},
+  init(f){f.s.t=1.2;f.s.boxes=[]},
   tick(f,e,m,rage){
-    const D=FIGHTERS.jester,S=f.s;
-    if(S.poof>0){S.poof-=DT;if(S.poof<=0){f.gone=false;m.events.push({k:'fx',n:'stars',x:f.x,y:f.y,num:6,jit:f.r*1.6,i:f.i})}}   // it arrives in a puff and cannot be touched for a moment
+    const D=FIGHTERS.jester,S=f.s,B=S.boxes;
     S.t-=DT;
     if(S.t<=0&&!e.gone){
-      S.t=Math.max(1.6,3.4-.5*f.sig)/f.spdMul;
-      const ox=f.x,oy=f.y;
-      f.x=p2clamp(e.x,f.r);f.y=p2clamp(e.y,f.r);e.x=p2clamp(ox,e.r);e.y=p2clamp(oy,e.r);
-      S.boxes.push({x:ox,y:oy,t:0});
-      f.gone=true;S.poof=.8;
-      e.slowT=Math.max(e.slowT,.5);                     // the rival lands off balance, so its speed does not decide whether the box catches it
-      m.events.push({k:'burst',x:ox,y:oy,n:8,i:f.i});m.events.push({k:'burst',x:f.x,y:f.y,n:8,i:f.i});
-      m.events.push({k:'fx',n:'tele',x:ox,y:oy,r:e.r,i:f.i});m.events.push({k:'fx',n:'tele',x:f.x,y:f.y,r:f.r,i:f.i});m.events.push({k:'fx',n:'line',x:ox,y:oy,x2:f.x,y2:f.y,w:2.6,life:.3,i:f.i});m.events.push({k:'fx',n:'confetti',x:f.x,y:f.y,num:8,i:f.i});
+      S.t=Math.max(1.2,2.4-.4*f.sig)/f.spdMul;
+      const an=f.aim+(m.rnd()-.5)*.5,c=dcos(an),s=dsin(an);
+      B.push({x:p2clamp(f.x+c*(f.r+P2_BOX),P2_BOX),y:p2clamp(f.y+s*(f.r+P2_BOX),P2_BOX),vx:c*P2_TOSS,vy:s*P2_TOSS,t:0});
+      m.events.push({k:'shot',x:f.x,y:f.y,i:f.i});
     }
-    for(let i=S.boxes.length-1;i>=0;i--){
-      const q=S.boxes[i];
-      q.t+=DT;
-      if(q.t>=.35){
+    for(let i=B.length-1;i>=0;i--){
+      const q=B[i];
+      q.t+=DT;q.x+=q.vx*DT;q.y+=q.vy*DT;
+      if(q.x<P2_BOX){q.x=P2_BOX;q.vx=Math.abs(q.vx)}else if(q.x>AW-P2_BOX){q.x=AW-P2_BOX;q.vx=-Math.abs(q.vx)}
+      if(q.y<P2_BOX){q.y=P2_BOX;q.vy=Math.abs(q.vy)}else if(q.y>AW-P2_BOX){q.y=AW-P2_BOX;q.vy=-Math.abs(q.vy)}
+      const met=!e.gone&&dhyp(e.x-q.x,e.y-q.y)<e.r+P2_BOX;
+      if(met||q.t>=P2_FUSE){
         m.events.push({k:'blast',x:q.x,y:q.y,r:42,i:f.i});m.events.push({k:'fx',n:'confetti',x:q.x,y:q.y,num:16,i:f.i});m.events.push({k:'fx',n:'stars',x:q.x,y:q.y,num:5,col:'#f0dca4',lo:40,hi:140,i:f.i});
-        if(!e.gone&&dhyp(e.x-q.x,e.y-q.y)<42+e.r*.5){m.hurt(e,D.dmg*f.dmgMul*rage,f);m.knock(e,q)}
-        S.boxes.splice(i,1);
+        if(met||(!e.gone&&dhyp(e.x-q.x,e.y-q.y)<42+e.r*.5)){m.hurt(e,D.dmg*f.dmgMul*rage,f);m.knock(e,q)}
+        B.splice(i,1);
       }
     }
   }};
@@ -214,8 +242,10 @@ BEHAVE.pirate={
   dealt(f,v,dmg,m){if(f.s.armed){f.s.armed=false;f.s.reel=0;f.s.hook=null;
     m.events.push({k:'fx',n:'slash',x:v.x,y:v.y,dir:datan2(v.y-f.y,v.x-f.x),r:v.r*1.6,col:'#ffffff',i:f.i});m.events.push({k:'fx',n:'wave',x:v.x,y:v.y,r0:v.r*.5,r:v.r+22,life:.3,w:3,fill:.25,i:f.i});m.events.push({k:'fx',n:'dust',x:(f.x+v.x)/2,y:(f.y+v.y)/2,num:4,i:f.i});m.events.push({k:'fx',n:'shake',r:3,i:f.i})}}};
 
-// Wizard: each cast is one of three spells. Fire is slow and follows; frost is fast and slows; the third is a vanishing
-// act that leaves a blast where the wizard was standing.
+// Wizard: each cast is one of three spells. Fire is slow and follows; frost is fast and slows; the third is a bolt of
+// force, sent straight at where the rival is, that throws it back the way the bolt was going. (Until Build 117 the third
+// was a vanishing act: the Wizard blinked to a far spot and left a blast behind. A body does not jump from place to
+// place any more: see NATURAL MOVEMENT above.)
 BEHAVE.wizard={
   init(f){f.s.t=.9;f.s.spells=[]},
   tick(f,e,m,rage){
@@ -234,14 +264,8 @@ BEHAVE.wizard={
         m.events.push({k:'text',x:f.x,y:f.y,txt:'Frost',i:f.i});
         m.events.push({k:'fx',n:'flakes',x:f.x+dcos(f.aim+.9)*(f.r+16),y:f.y+dsin(f.aim+.9)*(f.r+16),num:6,jit:10,i:f.i});m.events.push({k:'fx',n:'flash',x:f.x+dcos(f.aim+.9)*(f.r+16),y:f.y+dsin(f.aim+.9)*(f.r+16),r:16,col:'#9fe0ff',life:.18,i:f.i});
       }else{
-        const ox=f.x,oy=f.y;
-        let bx=ox,by=oy,bd=-1;
-        for(let n=0;n<6;n++){const x=f.r+m.rnd()*(AW-2*f.r),y=f.r+m.rnd()*(AW-2*f.r),d=dhyp(x-e.x,y-e.y);if(d>bd){bd=d;bx=x;by=y}}
-        f.x=bx;f.y=by;
-        m.events.push({k:'blast',x:ox,y:oy,r:46,i:f.i});m.events.push({k:'burst',x:bx,y:by,n:8,i:f.i});
-        m.events.push({k:'text',x:ox,y:oy,txt:'Blink',i:f.i});
-        m.events.push({k:'fx',n:'tele',x:ox,y:oy,r:f.r,i:f.i});m.events.push({k:'fx',n:'tele',x:bx,y:by,r:f.r,i:f.i});m.events.push({k:'fx',n:'line',x:ox,y:oy,x2:bx,y2:by,col:'#c9b8ff',w:2.2,life:.3,i:f.i});
-        if(dhyp(e.x-ox,e.y-oy)<46+e.r*.5){m.hurt(e,D.dmg*.9*f.dmgMul*rage,f);m.knock(e,{x:ox,y:oy})}
+        Q.push({fire:0,push:1,x:f.x,y:f.y,vx:dcos(f.aim)*300,vy:dsin(f.aim)*300,r:7,t:0});
+        m.events.push({k:'fx',n:'stars',x:f.x+dcos(f.aim+.9)*(f.r+16),y:f.y+dsin(f.aim+.9)*(f.r+16),num:4,col:'#c9b8ff',lo:20,hi:70,i:f.i});m.events.push({k:'fx',n:'flash',x:f.x+dcos(f.aim+.9)*(f.r+16),y:f.y+dsin(f.aim+.9)*(f.r+16),r:16,col:'#c9b8ff',life:.18,i:f.i});
       }
     }
     for(let i=Q.length-1;i>=0;i--){
@@ -254,11 +278,14 @@ BEHAVE.wizard={
       }
       q.x+=q.vx*DT;q.y+=q.vy*DT;
       if(!e.gone&&dhyp(e.x-q.x,e.y-q.y)<e.r+q.r){
-        if(q.fire){m.events.push({k:'fx',n:'fire',x:q.x,y:q.y,num:12,i:f.i});m.events.push({k:'fx',n:'wave',x:q.x,y:q.y,r0:4,r:30,life:.3,col:'#ff8a3a',w:3,fill:.4,i:f.i});m.events.push({k:'fx',n:'flash',x:q.x,y:q.y,r:26,col:'#ffb347',life:.18,i:f.i});m.events.push({k:'fx',n:'scorch',x:q.x,y:q.y,r:14,life:2.5,i:f.i});m.events.push({k:'fx',n:'shake',r:2,i:f.i});m.hurt(e,D.dmg*1.2*f.dmgMul*rage,f)}
+        if(q.push){                                          // the bolt: it throws the rival on, the way it was flying
+          m.events.push({k:'burst',x:q.x,y:q.y,n:10,col:'#c9b8ff',i:f.i});m.events.push({k:'fx',n:'stars',x:q.x,y:q.y,num:6,col:'#c9b8ff',lo:60,hi:180,i:f.i});m.events.push({k:'fx',n:'shake',r:2.5,i:f.i});
+          m.hurt(e,D.dmg*.4*f.dmgMul*rage,f);m.knock(e,{x:q.x-q.vx*.2,y:q.y-q.vy*.2},1.3);
+        }else if(q.fire){m.events.push({k:'fx',n:'fire',x:q.x,y:q.y,num:12,i:f.i});m.events.push({k:'fx',n:'wave',x:q.x,y:q.y,r0:4,r:30,life:.3,col:'#ff8a3a',w:3,fill:.4,i:f.i});m.events.push({k:'fx',n:'flash',x:q.x,y:q.y,r:26,col:'#ffb347',life:.18,i:f.i});m.events.push({k:'fx',n:'scorch',x:q.x,y:q.y,r:14,life:2.5,i:f.i});m.events.push({k:'fx',n:'shake',r:2,i:f.i});m.hurt(e,D.dmg*1.2*f.dmgMul*rage,f)}
         else{m.events.push({k:'fx',n:'frost',x:e.x,y:e.y,r:e.r+6,num:8,i:f.i});m.hurt(e,D.dmg*.6*f.dmgMul*rage,f);e.slowT=Math.max(e.slowT,2)}
         Q.splice(i,1);continue;
       }
-      if(q.x<0||q.x>AW||q.y<0||q.y>AW||q.t>3.2){m.events.push({k:'fx',n:'sparks',x:p2clamp(q.x,0),y:p2clamp(q.y,0),num:5,col:q.fire?'#ff9a3a':'#bfe9ff',lo:30,hi:110,life:.24,i:f.i});Q.splice(i,1)}
+      if(q.x<0||q.x>AW||q.y<0||q.y>AW||q.t>3.2){m.events.push({k:'fx',n:'sparks',x:p2clamp(q.x,0),y:p2clamp(q.y,0),num:5,col:q.fire?'#ff9a3a':q.push?'#c9b8ff':'#bfe9ff',lo:30,hi:110,life:.24,i:f.i});Q.splice(i,1)}
     }
   }};
 
@@ -397,28 +424,15 @@ LOOKS.jugger={
     g.beginPath();g.ellipse(-.08,.44,.035,.05,0,0,P2_TAU);g.fill();g.beginPath();g.ellipse(.08,.44,.035,.05,0,0,P2_TAU);g.fill();
     g.strokeStyle='#e7c46a';g.lineWidth=.05;g.beginPath();g.arc(0,.55,.11,.3,Math.PI-.3);g.stroke();
   },
-  back(f){
-    if(f.s.mode===2){                                     // charging: a streak of dust behind it
-      const sp=dhyp(f.vx,f.vy)||1,ux=f.vx/sp,uy=f.vy/sp,r=f.r,L=r+48;
-      const q=g.createLinearGradient(f.x,f.y,f.x-ux*L,f.y-uy*L);q.addColorStop(0,'rgba(222,206,172,.42)');q.addColorStop(1,'rgba(222,206,172,0)');
-      g.fillStyle=q;g.beginPath();g.moveTo(f.x-uy*r*.85,f.y+ux*r*.85);g.lineTo(f.x-ux*L,f.y-uy*L);g.lineTo(f.x+uy*r*.85,f.y-ux*r*.85);g.closePath();g.fill();
-      g.strokeStyle='rgba(243,234,214,.45)';g.lineWidth=1;g.lineCap='round';g.beginPath();
-      for(let k=-1;k<=1;k++){const ox=-uy*k*r*.55,oy=ux*k*r*.55;g.moveTo(f.x+ox-ux*(r+5),f.y+oy-uy*(r+5));g.lineTo(f.x+ox-ux*(r+24-Math.abs(k)*6),f.y+oy-uy*(r+24-Math.abs(k)*6))}
-      g.stroke();
-    }else if(f.s.mode===1){                               // planting its feet: dust kicked up behind
-      const p=Math.max(0,Math.min(1,1-f.s.t/.55)),a=f.aim+Math.PI;
-      for(let k=-1;k<=1;k++)p2glow(f.x+dcos(a+k*.5)*(f.r+4+8*p),f.y+dsin(a+k*.5)*(f.r+4+8*p),5+6*p,'222,206,172',.4*(1-p*.5));
-    }
+  back(f){                                                // digging in: grit kicked back, behind the way it is going (it charges that way)
+    if(f.s.mode!==1)return;
+    const p=Math.max(0,Math.min(1,1-f.s.t/P2_DIG)),a=datan2(-f.vy,-f.vx);
+    for(let k=-1;k<=1;k++)p2glow(f.x+dcos(a+k*.5)*(f.r+4+8*p),f.y+dsin(a+k*.5)*(f.r+4+8*p),5+6*p,'222,206,172',.4*(1-p*.5));
   },
   over(f){
     if(f.s.mode===3){                                     // dazed: stars circling its head
       for(let k=0;k<3;k++){const a=f.s.t*9+k*2.094;p2star(f.x+dcos(a)*f.r*.75,f.y-f.r-7+dsin(a)*3.5,3.6,P2.GOLD_HI)}
-    }else if(f.s.mode===1){                               // winding up: it trembles
-      const w=dsin(f.s.t*40)*1.6;
-      g.strokeStyle='rgba(240,220,164,.75)';g.lineWidth=1.2;g.lineCap='round';
-      g.beginPath();g.arc(f.x+w,f.y,f.r+6,.5,2.6);g.stroke();g.beginPath();g.arc(f.x-w,f.y,f.r+6,3.64,5.74);g.stroke();
-      p2lite(f.x,f.y,f.r*2.1,'#ff5a3a',.25+.3*Math.max(0,Math.min(1,1-f.s.t/.55)));
-    }else if(f.s.mode===2)p2lite(f.x,f.y,f.r*2,'#ffb36b',.35);
+    }
   },
   amb(f,e,m,dt){
     if(!p2on(m))return;
@@ -532,20 +546,18 @@ LOOKS.jester={
     g.fillStyle='#e7c46a';                                // bells
     for(const p of [[-.7,.05,.09],[.7,.05,.09],[0,-.42,.075]]){g.beginPath();g.arc(p[0],p[1],p[2],0,P2_TAU);g.fill()}
   },
-  under(f){                                               // the casket it left behind, and how long until it pops
+  under(f){                                               // the caskets it has tossed, wherever they have bounced to
     for(const q of f.s.boxes){
-      g.setLineDash([3,4]);p2disc(q.x,q.y,Math.max(4,42*(1-q.t/.35)));g.strokeStyle='rgba(240,220,164,.8)';g.lineWidth=1;g.stroke();g.setLineDash([]);
       g.beginPath();g.rect(q.x-8,q.y-6,16,13);p2solid(P2.CRIMSON);
       g.beginPath();g.rect(q.x-9,q.y-8,18,4.5);p2solid(P2.CRIMSON_LO);
       g.fillStyle=P2.GOLD;g.fillRect(q.x-1.5,q.y-8,3,15);g.fillRect(q.x-8,q.y-.5,16,1.6);
       p2star(q.x,q.y-11,3+dsin(q.t*60)*1.2,P2.GOLD_HI);
-      p2lite(q.x,q.y-11,9+q.t*30,'#ffd76a',.6);
+      p2lite(q.x,q.y-11,9,'#ffd76a',.6);
     }
   },
   amb(f,e,m,dt){
     if(!p2on(m))return;
-    for(const q of f.s.boxes)for(let n=FX.due(f.i,'jb',22,dt);n>0;n--)FX.sparks(q.x,q.y-11,1,'#ffd76a',{dir:-1.57,spread:2.2,lo:40,hi:130,life:.22,grav:200,size:1});
-    if(f.s.poof>0)for(let n=FX.due(f.i,'jp',9,dt);n>0;n--){const a=Math.random()*P2_TAU;FX.wisps(f.x+dcos(a)*f.r,f.y+dsin(a)*f.r,1,f.col,{life:.5})}
+    for(const q of f.s.boxes)for(let n=FX.due(f.i,'jb',q.t>P2_FUSE-.8?26:7,dt);n>0;n--)FX.sparks(q.x,q.y-11,1,'#ffd76a',{dir:-1.57,spread:2.2,lo:40,hi:130,life:.22,grav:200,size:1});      // its fuse spits, faster when it is nearly out
   },
   arm(f,A,x1,y1,x2,y2){p2gem(x2,y2,5.2,A.a?'#2f6fb5':'#b5303f')}};   // the balls it juggles: no handle
 
@@ -624,6 +636,13 @@ LOOKS.wizard={
         p2glow(q.x,q.y,q.r+8,'255,140,50',.6);
         const gr=g.createRadialGradient(q.x,q.y,0,q.x,q.y,q.r*.8);gr.addColorStop(0,'#fff3c4');gr.addColorStop(1,'#ff8a2c');
         p2disc(q.x,q.y,q.r*.8);g.fillStyle=gr;g.fill();
+      }else if(q.push){                                   // bolt of force: a hard violet star, turning as it flies
+        p2lite(q.x,q.y,q.r*2.2,'#b79cff',.6);
+        g.save();g.translate(q.x,q.y);g.rotate(q.t*14);
+        g.beginPath();for(let k=0;k<8;k++){const a=k/8*P2_TAU,d=k%2?q.r*.45:q.r*1.25;g.lineTo(dcos(a)*d,dsin(a)*d)}g.closePath();
+        g.fillStyle='#b79cff';g.fill();g.strokeStyle='rgba(30,18,66,.85)';g.lineWidth=1;g.lineJoin='round';g.stroke();
+        g.restore();
+        p2disc(q.x,q.y,q.r*.36);g.fillStyle='#f4eeff';g.fill();
       }else{                                              // frost shard
         p2glow(q.x,q.y,12,'150,220,255',.5);p2lite(q.x,q.y,14,'#9fe0ff',.6);
         g.beginPath();g.moveTo(q.x+ux*9,q.y+uy*9);g.lineTo(q.x-uy*4,q.y+ux*4);g.lineTo(q.x-ux*9,q.y-uy*9);g.lineTo(q.x+uy*4,q.y-ux*4);g.closePath();
@@ -640,6 +659,90 @@ LOOKS.wizard={
       if(q.fire){
         for(let n=FX.due(f.i,'wf',16,dt);n>0;n--)FX.embers(q.x+(Math.random()-.5)*q.r,q.y+(Math.random()-.5)*q.r,1,Math.random()<.4?'#ffd27a':'#ff8a3a',{life:.4,lo:2,hi:16});
         for(let n=FX.due(f.i,'ws',2,dt);n>0;n--)FX.smoke(q.x,q.y,1,null,{lo:2,hi:10,life:.5,size:3});
-      }else for(let n=FX.due(f.i,'wi',12,dt);n>0;n--)FX.flakes(q.x+(Math.random()-.5)*8,q.y+(Math.random()-.5)*8,1,'#dff6ff',{life:.4,lo:2,hi:14});
+      }else if(!q.push)for(let n=FX.due(f.i,'wi',12,dt);n>0;n--)FX.flakes(q.x+(Math.random()-.5)*8,q.y+(Math.random()-.5)*8,1,'#dff6ff',{life:.4,lo:2,hi:14});
     }
   }};
+
+// ---------- standing down (Build 117) ----------
+// rest(f,m,won,t,first): the page calls it on every step after a fight is decided, for both fighters (coast() in
+// brawl-app.js; the notes are in brawl-looks.js). The rules have stopped, so this puts away what a class was in the
+// middle of: the winner is left as itself, what it laid out for the rival goes, a loser's things go at once.
+// An action that made a fighter k times as fast has ended: the extra speed becomes a push, which dies away as any push does.
+function p2ease(f,k){
+  let X=(f.kx||0)+f.vx*(k-1),Y=(f.ky||0)+f.vy*(k-1);
+  const q=Math.sqrt(X*X+Y*Y),top=typeof KICK_MAX==='number'?KICK_MAX:430;
+  if(q>top){X*=top/q;Y*=top/q}
+  f.kx=X;f.ky=Y;
+}
+// Archer: arrows in the air fly on and out; the spikes in the walls are drawn on through them (the arena is cut off at its walls)
+LOOKS.archer.rest=function(f,m,won,t){
+  const A=f.s.arrows;if(!A||!A.length)return;
+  if(!won){A.length=0;return}
+  for(let i=A.length-1;i>=0;i--){
+    const q=A[i],c=dcos(q.an),s=dsin(q.an);
+    if(q.stuck){
+      q.x+=c*70*DT;q.y+=s*70*DT;q.tx=q.x-c*24;q.ty=q.y-s*24;
+      if(t>=.45)A.splice(i,1);
+    }else{
+      q.x+=c*360*DT;q.y+=s*360*DT;
+      if(q.x<-20||q.x>AW+20||q.y<-20||q.y>AW+20)A.splice(i,1);
+    }
+  }
+};
+// Lighthouse: the lamp goes out. The beams draw back to it, still turning with it, and are gone (its halo is its own)
+LOOKS.beacon.rest=function(f,m,won,t){
+  const B=f.s.beams;if(!B||!B.length)return;
+  if(!won||t>=.45){B.length=0;return}
+  const n=B.length>>1,k=1-t/.45;
+  for(let j=0;j<n;j++){const an=f.ang+j*6.2832/n,c=dcos(an),s=dsin(an),L=p2ray(f.x,f.y,c,s)*k;B[2*j]=f.x+c*L;B[2*j+1]=f.y+s*L}
+};
+// Juggernaut: a wind-up is dropped (it was already going the way it will go on), a charge runs out as a push does, and
+// a daze is shaken off
+LOOKS.jugger.rest=function(f,m,won){
+  const S=f.s;S.late=0;if(!S.mode)return;
+  if(won&&S.mode===3){if(S.t>.25)S.t=.25;S.t-=DT;if(S.t>0)return}
+  else if(won&&S.mode===2)p2ease(f,3);
+  S.mode=0;S.t=p2rest(f);
+};
+// Drummer: a beat already sounded rolls on and dies away; the sticks come up off the skin and are held there
+LOOKS.drum.rest=function(f,m,won){
+  const S=f.s,Q=S.rings;
+  if(!won){if(Q)Q.length=0;return}
+  if(Q)for(let i=Q.length-1;i>=0;i--){Q[i].r+=165*DT;if(Q[i].r>Q[i].max)Q.splice(i,1)}
+  const cd=FIGHTERS.drum.cd/(f.spdMul||1),to=Math.max(.13,Math.min(S.t,cd-.33));
+  if(S.t>to)S.t=Math.max(to,S.t-DT);else if(S.t<to)S.t=Math.min(to,S.t+DT);
+};
+// Volcano: lava cools over (as the rules cool it, only faster) and closes; a crack that has not erupted closes again
+LOOKS.volcano.rest=function(f,m,won){
+  const V=f.s.vents;if(!V||!V.length)return;
+  if(!won){V.length=0;return}
+  for(let i=V.length-1;i>=0;i--){
+    const q=V[i];
+    if(q.hot){q.t+=DT*3;if(q.t>1)q.r*=.86;if(q.t>1.3)V.splice(i,1)}
+    else{q.t-=DT*2.5;if(q.t<=0)V.splice(i,1)}
+  }
+};
+// Jester: the caskets were for the rival. Those in the air fly on, straight, and out (the arena is cut off at its walls)
+LOOKS.jester.rest=function(f,m,won){
+  const B=f.s.boxes;if(!B||!B.length)return;
+  if(!won){B.length=0;return}
+  for(let i=B.length-1;i>=0;i--){const q=B[i];q.x+=(q.vx||0)*DT;q.y+=(q.vy||0)*DT;if(!(q.vx||q.vy)||q.x<-20||q.x>AW+20||q.y<-20||q.y>AW+20)B.splice(i,1)}
+};
+// Pirate: the hook lets go and is wound back in, as after a miss; the haul runs out as a push does
+LOOKS.pirate.rest=function(f,m,won){
+  const S=f.s;
+  if(!won){S.hook=null;S.reel=0;S.armed=false;return}
+  if(S.reel>0){p2ease(f,2.8);S.reel=0}
+  S.armed=false;
+  const h=S.hook;if(!h)return;
+  h.out=0;
+  const d=dhyp(f.x-h.x,f.y-h.y)||1,st=Math.min(d,520*DT);
+  h.x+=(f.x-h.x)/d*st;h.y+=(f.y-h.y)/d*st;
+  if(d<f.r+10)S.hook=null;
+};
+// Wizard: spells in the air fly on, straight, and out
+LOOKS.wizard.rest=function(f,m,won){
+  const Q=f.s.spells;if(!Q||!Q.length)return;
+  if(!won){Q.length=0;return}
+  for(let i=Q.length-1;i>=0;i--){const q=Q[i];q.x+=q.vx*DT;q.y+=q.vy*DT;if(q.x<-15||q.x>AW+15||q.y<-15||q.y>AW+15)Q.splice(i,1)}
+};

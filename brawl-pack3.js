@@ -4,27 +4,50 @@
 
 // ---------- simulation ----------
 // As in brawl-sim.js, dmg is each class's single damage dial and f.sig (0-3) is the level of its signature upgrade.
-FIGHTERS.cat     ={name:'Cat',     color:'#f0895a',hp:100,speed:175,spin:0,dmg:19.93,long:0.074,long3:0.134,  cd:.5, arms:[],desc:'Crouches, then pounces. A blow that would finish it costs a spare life instead.',sig:['Nine lives','One more spare life, and it pounces sooner'],sfx:{hit:'slash'}};
-FIGHTERS.frog    ={name:'Frog',    color:'#6cc24a',hp:100,speed:170,spin:0,dmg:15.33,long:0.038,long3:0.068,  cd:1.6,arms:[],desc:'Hops about, then snaps out its tongue and yanks the rival in for a bite.',sig:['Longer tongue','The tongue reaches further and is ready sooner'],sfx:{hit:'thump',shot:'loose'}};
-FIGHTERS.crab    ={name:'Crab',    color:'#e0563f',hp:100,speed:175,spin:0,dmg:8.15,long:0.087,long3:0.098,  cd:.55,arms:[{a:-.5,l:15,head:5.2,hs:[.33,-.04,.66,-.04]},{a:.5,l:15,head:5.2,hs:[.33,-.04,.66,-.04]}],desc:'Scuttles in straight lines. Heavy pincers in front, a hard shell behind.',sig:['Bigger claws','Larger pincers that pinch harder'],sfx:{hit:'chop'}};
-FIGHTERS.bull    ={name:'Bull',    color:'#a5482f',hp:100,speed:160,spin:0,dmg:21.12,long:0.02,long3:0.017,  cd:.5, arms:[],desc:'Charges whenever the rival is dead ahead. Hitting it only makes it angrier.',sig:['Sharper horns','Gores harder and shakes off a crash sooner'],sfx:{hit:'heavy'}};
-FIGHTERS.snail   ={name:'Snail',   color:'#b08a5a',hp:100,speed:115,spin:0,dmg:22.59,long:0.061,long3:0.06,  cd:.45,arms:[],desc:'Slow, on a trail of slowing slime. Hit it and it becomes a spinning shell.',sig:['Harder shell','Spins for longer and hits harder'],sfx:{hit:'thump'}};
-FIGHTERS.moth    ={name:'Moth',    color:'#b9a6d9',hp:100,speed:185,spin:0,dmg:10.5,long:0.071,long3:0.109,  cd:.6, arms:[],desc:'Flutters after its rival and sheds dust that makes their hits miss.',sig:['Thicker dust','The dust blinds for longer'],sfx:{hit:'soft'}};
+FIGHTERS.cat     ={name:'Cat',     color:'#f0895a',hp:100,speed:175,spin:0,dmg:26.13,long:0.109,long3:0.124,  cd:.5, arms:[],desc:'Crouches, then pounces. A blow that would finish it costs a spare life instead.',sig:['Nine lives','One more spare life, and it pounces sooner'],sfx:{hit:'slash'}};
+FIGHTERS.frog    ={name:'Frog',    color:'#6cc24a',hp:100,speed:170,spin:0,dmg:15.03,long:0.041,long3:0.052,  cd:1.6,arms:[],desc:'Hops about, then snaps out its tongue and yanks the rival in for a bite.',sig:['Longer tongue','The tongue reaches further and is ready sooner'],sfx:{hit:'thump',shot:'loose'}};
+FIGHTERS.crab    ={name:'Crab',    color:'#e0563f',hp:100,speed:175,spin:0,dmg:9.11,long:0.055,long3:0.082,  cd:.55,arms:[{a:-.5,l:15,head:5.2,hs:[.33,-.04,.66,-.04]},{a:.5,l:15,head:5.2,hs:[.33,-.04,.66,-.04]}],desc:'Scuttles in straight lines. Heavy pincers in front, a hard shell behind.',sig:['Bigger claws','Larger pincers that pinch harder'],sfx:{hit:'chop'}};
+FIGHTERS.bull    ={name:'Bull',    color:'#a5482f',hp:100,speed:160,spin:0,dmg:19.26,long:0.015,long3:0.05,  cd:.5, arms:[],desc:'Charges whenever the rival is dead ahead. Hitting it only makes it angrier.',sig:['Sharper horns','Gores harder and shakes off a crash sooner'],sfx:{hit:'heavy'}};
+FIGHTERS.snail   ={name:'Snail',   color:'#b08a5a',hp:100,speed:115,spin:0,dmg:22.69,long:0.069,long3:0.1,  cd:.45,arms:[],desc:'Slow, on a trail of slowing slime. Hit it or run into it and it becomes a spinning shell.',sig:['Harder shell','Spins for longer and hits harder'],sfx:{hit:'thump'}};
+FIGHTERS.moth    ={name:'Moth',    color:'#b9a6d9',hp:100,speed:185,spin:0,dmg:17.6,long:0.042,long3:0.066,  cd:.6, arms:[],desc:'Dusts any rival it touches, and for a moment their hits miss it.',sig:['Thicker dust','The dust blinds for longer'],sfx:{hit:'soft'}};
 ROSTER.push('cat','frog','crab','bull','snail','moth');
 
 const p3clamp=(v,r)=>Math.min(AW-r,Math.max(r,v));
 // signed difference between two angles, in -PI..PI
 function p3turn(a,b){let d=(a-b)%6.2832;if(d>Math.PI)d-=6.2832;else if(d<-Math.PI)d+=6.2832;return d}
-function p3head(f,e,sp){const d=gap(e,f)||1;f.vx=(e.x-f.x)/d*sp;f.vy=(e.y-f.y)/d*sp}
+// NATURAL MOVEMENT (Build 117). The user: "I don't like units that defy natural movement like it's weird when they start
+// drifting or moving towards the rival autonomously it like doesn't make sense." A fighter's body is a ball with one
+// velocity: a wall, the rival's body, a blow or a pull that is drawn may turn it, and nothing else. No class here turns
+// itself toward the rival any more. A rush (the Cat's pounce, the Bull's charge) goes the way the fighter was already
+// going, and p3lane picks the moment for it: when the rival is in front and the rush would reach it.
+// Would f, carrying on the way it is going at k times its speed (after `wait` seconds at `slow` times its speed), run
+// into e within `far`? e is taken to keep its present velocity and to bounce off the walls (p3fold); cone is how far
+// off its line the rival may be now (sideways per unit ahead) and fit how near the middle of the rival it must expect
+// to pass (1 = a graze). It only answers a question: f is never turned.
+const p3fold=(v,r)=>{const w=AW-2*r;let u=(v-r)%(2*w);if(u<0)u+=2*w;return r+(u>w?2*w-u:u)};      // where a ball that set off for v ends up, off the walls
+function p3lane(f,e,wait,slow,k,far,cone,fit){
+  const sp=dhyp(f.vx,f.vy)||1,ux=f.vx/sp,uy=f.vy/sp,rr=f.r+e.r;
+  let dx=e.x-f.x,dy=e.y-f.y;
+  const now=dx*ux+dy*uy;
+  if(now<=0||Math.abs(dx*uy-dy*ux)>now*cone+rr)return false;      // the rival must be in front of it now, so it is seen to pick its moment
+  const t=wait+Math.max(0,now-rr)/(f.speed*k);                  // about when it would get there
+  const fx=f.x+ux*f.speed*slow*wait,fy=f.y+uy*f.speed*slow*wait;
+  dx=p3fold(e.x+(e.vx+e.kx)*t,e.r)-fx;dy=p3fold(e.y+(e.vy+e.ky)*t,e.r)-fy;
+  const along=dx*ux+dy*uy;
+  return along>0&&along<far&&Math.abs(dx*uy-dy*ux)<rr*fit;
+}
+const P3_CROUCH=.2;                                    // how long the Cat gathers itself before it springs
 
 
-// Cat: roam, crouch, pounce. Spare lives: a direct hit that would finish it is dodged instead, and it is out of reach for a moment.
+// Cat: it goes where it is going. When the rival is in front of it and within a spring, it gathers itself for a moment
+// (slower, claws out, tail up) and pounces along its own heading. Spare lives: a direct hit that would finish it is
+// dodged instead: the blow throws it clear and it is out of reach for a moment.
 // (Poison and other damage that is not a hit can still finish it.)
 function p3life(f,src,m){
   const S=f.s;
   S.lives--;S.safe=.9;S.leap=0;S.crouch=0;f.gone=true;
   if(f.hp<1)f.hp=1;
-  const d=gap(src,f)||1;f.vx=(f.x-src.x)/d*f.speed;f.vy=(f.y-src.y)/d*f.speed;
+  m.knock(f,src);
   m.events.push({k:'burst',x:f.x,y:f.y,n:12,i:f.i});
   m.events.push({k:'fx',n:'holy',x:f.x,y:f.y,r:f.r*1.3,i:f.i});m.events.push({k:'fx',n:'poof',x:f.x,y:f.y,r:f.r,col:'#f3ead6',i:f.i});      // a life spent: a gold flash and it is gone in a puff
   m.events.push({k:'text',x:f.x,y:f.y-f.r,txt:S.lives?S.lives+(S.lives>1?' lives left':' life left'):'Last life',big:true,i:f.i});
@@ -37,18 +60,14 @@ BEHAVE.cat={
     if(S.leap>0){S.leap-=DT;return}
     if(S.crouch>0){
       S.crouch-=DT;
-      if(S.crouch<=0&&!e.gone){
-        S.leap=.42;f.cd=0;
-        const d=gap(e,f)||1,lead=d/(f.speed*3.1)*.5,tx=e.x+e.vx*lead-f.x,ty=e.y+e.vy*lead-f.y,l=dhyp(tx,ty)||1;
-        f.vx=tx/l*f.speed;f.vy=ty/l*f.speed;
-        m.events.push({k:'fx',n:'poof',x:f.x,y:f.y,r:f.r*.8,i:f.i});m.events.push({k:'fx',n:'wave',x:f.x,y:f.y,r0:f.r*.6,r:f.r+12,w:1.8,life:.24,i:f.i});      // it springs
-      }
+      if(S.crouch<=0){S.leap=.5;f.cd=0}                // it springs, the way it was already going
       return;
     }
     S.t-=DT;
-    if(S.t<=0&&!e.gone&&!f.gone){S.t=Math.max(1.1,2.3-.3*f.sig)/f.spdMul;S.crouch=.28;m.events.push({k:'fx',n:'wave',x:f.x,y:f.y,r0:f.r+14,r:f.r+2,w:1.4,life:.26,col:'#f0dca4',i:f.i})}
+    if(S.t<=0&&!e.gone&&!f.gone&&p3lane(f,e,P3_CROUCH,.45,3.1,230,1,.9)){S.t=Math.max(.8,1.4-.2*f.sig)/f.spdMul;S.crouch=P3_CROUCH}
   },
-  fast:f=>f.s.crouch>0?.08:f.s.leap>0?3.1:1,
+  // gathering itself it slows (it does not stop); the spring is 3.1 times its speed and eases off over its last tenth of a second
+  fast:f=>f.s.crouch>0?.45+.55*Math.max(0,(f.s.crouch-P3_CROUCH+.06)/.06):f.s.leap>0?1+2.1*Math.min(1,f.s.leap/.1):1,
   touch:f=>f.s.leap>0?FIGHTERS.cat.dmg:FIGHTERS.cat.dmg*.2,
   dealt(f,v,dmg,m){
     if(f.s.leap>0){
@@ -113,24 +132,30 @@ BEHAVE.frog={
   fast:f=>f.s.air?2.3:.12,
   touch:f=>f.s.air?FIGHTERS.frog.dmg*.35:0};
 
-// Crab: it only ever travels along one axis at a time, switching every second or two. Its pincers turn (slowly) to face
-// the rival; hits that do not come from the front land on the shell.
+// Crab: it scuttles straight across the arena, square to the walls: it sets off along one of the arena's axes, and off
+// every wall it pushes straight out (never at an angle). Only a blow or a bump puts it on a slant, and only until the
+// next wall. Its pincers turn (slowly) to face the rival (the body does not); hits that do not come from the front land
+// on the shell.
 BEHAVE.crab={
   init(f){
     for(const o of f.arms)if(!o.extra){o.l*=1+.12*f.sig;o.head*=1+.12*f.sig;o.dmg*=1+.18*f.sig}      // bigger claws: the whole pincer, as its picture shows
-    f.s.face=datan2(AW/2-f.y,AW/2-f.x);f.s.ax=0;f.s.turn=.8;f.s.clang=0;f.ang=f.s.face;f.spin=0;      // the pincers face where it looks; they do not whirl
+    f.s.face=datan2(AW/2-f.y,AW/2-f.x);f.s.clang=0;f.s.same=0;f.ang=f.s.face;f.spin=0;     // the pincers face where it looks; they do not whirl
+    if(Math.abs(f.vx)>=Math.abs(f.vy)){f.vx=(f.vx>=0?1:-1)*f.speed;f.vy=0}else{f.vy=(f.vy>=0?1:-1)*f.speed;f.vx=0}      // before the fight starts: which axis it sets off along
   },
   tick(f,e,m){
     const S=f.s,rate=3*DT*f.spdMul;
     S.face+=Math.max(-rate,Math.min(rate,p3turn(f.aim,S.face)));f.ang=S.face;
     if(S.clang>0)S.clang-=DT;
-    S.turn-=DT;
-    if(S.turn<=0){
-      S.turn=(.8+m.rnd()*1.1)/f.spdMul;S.ax=1-S.ax;
-      if(S.ax){f.vx=0;f.vy=(e.y>f.y?1:-1)*f.speed}else{f.vy=0;f.vx=(e.x>f.x?1:-1)*f.speed}
-      m.events.push({k:'fx',n:'dust',x:f.x,y:f.y,num:3,jit:f.r*1.2,i:f.i});      // it skids round the corner
-    }else if(S.ax){f.vy=(f.vy>=0?1:-1)*f.speed;f.vx=0}
-    else{f.vx=(f.vx>=0?1:-1)*f.speed;f.vy=0}
+  },
+  // Off a wall it goes straight out. So that it is not left running up and down one line all fight when nothing
+  // disturbs it (two Crabs did, for the whole 70 seconds), the third time running it meets a wall head on it leaves
+  // that wall on the diagonal instead, towards the roomier side, and squares up again at the next wall.
+  bounce(f,m,x,y,nx,ny){
+    const S=f.s,k=.70710678;
+    S.same=(nx?Math.abs(f.vy):Math.abs(f.vx))<1?S.same+1:0;
+    if(S.same<3){f.vx=nx*f.speed;f.vy=ny*f.speed;return}
+    S.same=0;
+    if(nx){f.vx=nx*f.speed*k;f.vy=(f.y<AW/2?1:-1)*f.speed*k}else{f.vy=ny*f.speed*k;f.vx=(f.x<AW/2?1:-1)*f.speed*k}
   },
   guard(f,src,dmg,m){
     if(Math.abs(p3turn(datan2(src.y-f.y,src.x-f.x),f.s.face))>1.1){
@@ -147,21 +172,24 @@ BEHAVE.crab={
     m.events.push({k:'fx',n:'sparks',x,y,num:3,dir:a+3.1416,spread:1.8,lo:50,hi:140,life:.2,i:f.i});m.events.push({k:'fx',n:'wave',x,y,r0:7,r:2,w:1.5,life:.18,i:f.i});
   }};          // a pinch holds on for a moment
 
-// Bull: no wind-up. The moment the rival is in front of where it is already heading, it charges (mode 2) and keeps going
-// until it gores or meets a wall (mode 3, dazed). Every hit it takes makes the next gore worse.
+// Bull: no wind-up. The moment the rival is in front of where it is already heading, it puts its head down and charges
+// (mode 2) the way it was going: it is not turned at the rival, so a rival that steps aside is missed. It keeps going
+// until it gores or meets a wall, which it bounces off dazed (mode 3: it rolls back slowly, wide open). Every hit it
+// takes makes the next gore worse.
 BEHAVE.bull={
-  init(f){f.s.mode=0;f.s.t=.9;f.s.anger=0;f.s.gore=0},
+  init(f){f.s.mode=0;f.s.t=.9;f.s.anger=0;f.s.gore=0;f.s.run=0},
   tick(f,e,m){
     const S=f.s;
     S.t-=DT;
     if(S.mode===0){
-      if(S.t<=0&&!e.gone&&Math.abs(p3turn(datan2(f.vy,f.vx),f.aim))<.34){
-        S.mode=2;S.t=1.5;f.cd=0;p3head(f,e,f.speed);
-        m.events.push({k:'fx',n:'dust',x:f.x,y:f.y,num:7,jit:f.r*1.4,lo:20,hi:80,i:f.i});m.events.push({k:'fx',n:'wave',x:f.x,y:f.y,r0:f.r*.8,r:f.r+16,w:2.2,life:.28,col:'#e8493a',i:f.i});      // it charges
-      }
-    }else if(S.t<=0){S.t=(S.mode===2?.5:.6)/f.spdMul;S.mode=0}
+      if(S.t<=0&&!e.gone&&p3lane(f,e,0,1,2.9,AW*2,.6,.75)){S.mode=2;S.t=1.5;S.run=0;f.cd=0}      // it charges
+    }else{
+      if(S.mode===2)S.run+=DT;
+      if(S.t<=0){S.t=(S.mode===2?.5:.6)/f.spdMul;S.mode=0}
+    }
   },
-  fast:f=>f.s.mode===2?2.9:f.s.mode===3?.03:1,
+  // the charge gathers speed over its first tenth of a second
+  fast:f=>f.s.mode===2?1+1.9*Math.min(1,f.s.run/.1):f.s.mode===3?.25:1,
   bounce(f,m,x,y){
     if(f.s.mode!==2)return;
     f.s.mode=3;f.s.t=Math.max(.35,.85-.15*f.sig);
@@ -189,17 +217,16 @@ BEHAVE.bull={
     f.s.anger=Math.min(3,f.s.anger+1);
   }};
 
-// Snail: the trail slows the rival. A hit (or simply enough time) sends it into its shell: a few moments as a fast,
-// hard, ricocheting shell that is the only way it does real damage.
-function p3shell(f,e,m){
+// Snail: the trail slows the rival. A hit, or the rival's body bumping into it, sends it into its shell: a few moments
+// as a fast, hard, ricocheting shell that is the only way it does real damage. It is never aimed: the shell goes the
+// way the blow or the bump sent it, and off the walls from there. (A rival that runs into it meets the shell at once.)
+function p3shell(f,m){
   const S=f.s;
-  S.shell=1.3+.25*f.sig;S.auto=4.2;f.cd=0;
-  if(!e.gone)p3head(f,e,f.speed);
-  m.events.push({k:'burst',x:f.x,y:f.y,n:8,i:f.i});
-  m.events.push({k:'fx',n:'wave',x:f.x,y:f.y,r0:f.r*1.7,r:f.r*.8,w:2.4,life:.26,col:'#e2c896',i:f.i});m.events.push({k:'fx',n:'dust',x:f.x,y:f.y,num:5,jit:f.r,i:f.i});      // it snaps into its shell
+  S.shell=1.3+.25*f.sig;f.cd=0;
+  m.events.push({k:'burst',x:f.x,y:f.y,n:8,i:f.i});      // it snaps into its shell
 }
 BEHAVE.snail={
-  init(f){f.s.trail=[];f.s.acc=0;f.s.shell=0;f.s.cd=0;f.s.auto=3},
+  init(f){f.s.trail=[];f.s.acc=0;f.s.shell=0;f.s.cd=0},
   tick(f,e,m){
     const S=f.s,T=S.trail;
     S.acc+=DT;
@@ -208,16 +235,16 @@ BEHAVE.snail={
     if(!e.gone)for(const p of T)if(m.t-p.t>.2&&dhyp(e.x-p.x,e.y-p.y)<e.r+4){e.slowT=Math.max(e.slowT,.35);break}
     if(S.cd>0)S.cd-=DT;
     if(S.shell>0){S.shell-=DT;if(S.shell<=0){S.cd=2.2/f.spdMul;m.events.push({k:'fx',n:'poof',x:f.x,y:f.y,r:f.r,col:'#d6eeb0',i:f.i});m.events.push({k:'fx',n:'bubbles',x:f.x,y:f.y,num:5,col:'#cfeea0',jit:f.r,i:f.i})}}      // and comes back out
-    else{S.auto-=DT;if(S.auto<=0&&S.cd<=0)p3shell(f,e,m)}
   },
-  fast:f=>f.s.shell>0?3.4:1,
+  fast:f=>f.s.shell>0?1+2.4*Math.min(1,f.s.shell/.25):1,      // the spin runs down over its last quarter second
+  bump(f,e,m){if(f.s.shell<=0&&f.s.cd<=0&&f.hp>0)p3shell(f,m)},
   guard(f,src,dmg,m){
     if(!(f.s.shell>0))return 1;
     const a=datan2(src.y-f.y,src.x-f.x);            // hits skitter off the spinning shell
     m.events.push({k:'fx',n:'sparks',x:f.x+dcos(a)*f.r,y:f.y+dsin(a)*f.r,num:5,col:'#f3ead6',dir:a+1.2,spread:1,lo:100,hi:240,life:.2,size:1,i:f.i});
     return .3;
   },
-  hurt(f,src,dmg,m){if(f.s.shell<=0&&f.s.cd<=0&&f.hp>0)p3shell(f,src,m)},
+  hurt(f,src,dmg,m){if(f.s.shell<=0&&f.s.cd<=0&&f.hp>0)p3shell(f,m)},
   touch:f=>f.s.shell>0?FIGHTERS.snail.dmg*(1+.15*f.sig):0,
   dealt(f,v,dmg,m){
     if(f.s.shell>0){
@@ -227,7 +254,8 @@ BEHAVE.snail={
     }
   }};
 
-// Moth: always steering at the rival, wobbling as it goes. A touch (not more than once every few seconds) dusts the
+// Moth: it flies straight and bounces like any ball (until Build 117 it steered at the rival all fight, wobbling as it
+// went: see NATURAL MOVEMENT above); only its wings flutter. A touch (not more than once every few seconds) dusts the
 // rival: for a moment every direct hit the rival tries to land on the moth misses.
 BEHAVE.moth={
   init(f,m){f.s.ph=m.rnd()*6.2832;f.s.dust=0;f.s.cd=0;f.s.miss=0},
@@ -237,10 +265,6 @@ BEHAVE.moth={
     if(S.dust>0)S.dust-=DT;
     if(S.cd>0)S.cd-=DT;
     if(S.miss>0)S.miss-=DT;
-    if(!e.gone){
-      const d=gap(e,f)||1,ux=(e.x-f.x)/d,uy=(e.y-f.y)/d,w=dcos(S.ph)*1.15;
-      f.vx+=(ux-uy*w)*f.speed*5*DT;f.vy+=(uy+ux*w)*f.speed*5*DT;m.renorm(f);
-    }
   },
   touch:()=>FIGHTERS.moth.dmg,
   dealt(f,v,dmg,m){
@@ -301,6 +325,18 @@ function p3star(x,y,r,col){
 }
 
 
+// The Cat's tell (Build 117): its claws. They slide out on the side it is heading while it gathers itself, and stay out
+// through the spring (brawl-parts3.js calls this too). Nothing is drawn round the ball.
+function p3claws(f){
+  const S=f.s,out=S.leap>0?1:S.crouch>0?Math.min(1,1.25-S.crouch/P3_CROUCH):0;
+  if(!(out>0))return;
+  const a=datan2(f.vy,f.vx),r=f.r,len=2+6*out;
+  for(const side of [-1,1])for(let k=0;k<3;k++){
+    const an=a+side*(.34+k*.13),c=dcos(an),s=dsin(an),bx=f.x+c*(r-1.5),by=f.y+s*(r-1.5),w=1.5;
+    g.beginPath();g.moveTo(bx-s*w,by+c*w);g.lineTo(f.x+dcos(an-side*.05)*(r+len),f.y+dsin(an-side*.05)*(r+len));g.lineTo(bx+s*w,by-c*w);g.closePath();
+    g.fillStyle=P3.IVORY;g.fill();g.strokeStyle=P3.EDGE;g.lineWidth=.6;g.lineJoin='round';g.stroke();
+  }
+}
 LOOKS.cat={
   crest(fg,bg){                                           // a cat's face
     g.lineJoin='round';g.lineCap='round';g.fillStyle=fg;
@@ -314,31 +350,21 @@ LOOKS.cat={
     g.stroke();
   },
   back(f){
-    const S=f.s,sp=dhyp(f.vx,f.vy)||1,ux=f.vx/sp,uy=f.vy/sp,r=f.r,a=datan2(-uy,-ux),sw=dsin(p3now()*5+f.i)*.55;
-    if(S.leap>0){                                         // mid-pounce: three thin streaks behind it
-      g.strokeStyle='rgba(243,234,214,.5)';g.lineWidth=1.1;g.lineCap='round';g.beginPath();
-      for(let k=-1;k<=1;k++){const ox=-uy*k*r*.6,oy=ux*k*r*.6;g.moveTo(f.x+ox-ux*(r+3),f.y+oy-uy*(r+3));g.lineTo(f.x+ox-ux*(r+26-Math.abs(k)*8),f.y+oy-uy*(r+26-Math.abs(k)*8))}
-      g.stroke();
-    }
-    g.beginPath();g.moveTo(f.x+dcos(a)*(r-1),f.y+dsin(a)*(r-1));    // the tail, swishing
+    const S=f.s,sp=dhyp(f.vx,f.vy)||1,ux=f.vx/sp,uy=f.vy/sp,r=f.r,a=datan2(-uy,-ux),sw=dsin(p3now()*5+f.i)*(S.crouch>0||S.leap>0?.1:.55);
+    g.beginPath();g.moveTo(f.x+dcos(a)*(r-1),f.y+dsin(a)*(r-1));    // the tail, swishing (held stiff while it gathers itself and springs)
     g.quadraticCurveTo(f.x+dcos(a+sw*.4)*(r+9),f.y+dsin(a+sw*.4)*(r+9),f.x+dcos(a+sw)*(r+15),f.y+dsin(a+sw)*(r+15));
     p3rod(p3tone(p3col(f),-.15),2.8);
   },
   over(f){                                                // spare lives, as gold studs on the left of the rim
     const n=f.s.lives|0;
     for(let k=0;k<n;k++){const a=2.55+k*.3;p3disc(f.x+dcos(a)*(f.r+3.5),f.y+dsin(a)*(f.r+3.5),1.7);p3solid(P3.GOLD_HI)}
-    if(f.s.crouch>0){                                     // crouched: its haunches tremble
-      const w=dsin(f.s.crouch*50)*1.3;
-      g.strokeStyle='rgba(240,220,164,.75)';g.lineWidth=1.1;g.lineCap='round';
-      g.beginPath();g.arc(f.x+w,f.y,f.r+5,.6,2.5);g.stroke();
-    }
+    p3claws(f);
   },
   amb(f,e,m,dt){
     const S=f.s,r=f.r,u=p3dir(f);
     if(S.safe>0){for(let n=p3due(f,'sf',12,dt);n>0;n--)FX.wisps(f.x+p3r1()*r,f.y+p3r1()*r,1,p3col(f),{life:.5});return}      // out of reach: only a shimmer where it is
     if(f.gone)return;
     if(S.leap>0)for(let n=p3due(f,'lp',30,dt);n>0;n--)FX.sparks(f.x-u[0]*r+p3r1()*r*.7,f.y-u[1]*r+p3r1()*r*.7,1,'#ffe6c4',{dir:datan2(-u[1],-u[0]),spread:.5,lo:30,hi:120,life:.26,size:1.1});
-    if(S.crouch>0)for(let n=p3due(f,'cr',16,dt);n>0;n--)FX.dust(f.x+p3r1()*r,f.y+r*.7,1,null,{lo:6,hi:22,size:2.4,life:.3});
   }};
 
 LOOKS.frog={
@@ -416,24 +442,19 @@ LOOKS.crab={
     for(let n=p3due(f,'sc',6,dt);n>0;n--)FX.dust(f.x-u[0]*f.r+p3r1()*f.r*.8,f.y-u[1]*f.r+p3r1()*f.r*.8,1,'#d9c8a0',{lo:6,hi:22,size:2.3,life:.35});
   }};
 
+// The Bull's tell (Build 117): how far its head is down, 0 to 1. It drops as a charge begins and stays down until the
+// charge ends (brawl-parts3.js reads this too).
+const p3down=f=>f.s.mode===2?Math.min(1,(f.s.run||0)/.1):0;
 LOOKS.bull={
-  crest(fg){                                              // horns over a ring: the sign of the bull
+  crest(fg){                                           // horns over a ring: the sign of the bull
     g.lineCap='round';g.strokeStyle=fg;g.lineWidth=.17;
     g.beginPath();g.arc(0,.3,.3,0,P3_TAU);g.stroke();
     g.beginPath();g.moveTo(-.6,-.62);g.quadraticCurveTo(-.5,-.02,0,0);g.quadraticCurveTo(.5,-.02,.6,-.62);g.stroke();
   },
   back(f){
-    const S=f.s,sp=dhyp(f.vx,f.vy)||1,ux=f.vx/sp,uy=f.vy/sp,r=f.r,a=datan2(uy,ux),x=f.x,y=f.y;
-    if(S.mode===2){                                       // charging: chevrons of dust behind it
-      g.strokeStyle='rgba(222,206,172,.55)';g.lineWidth=1.6;g.lineCap='round';g.lineJoin='round';
-      for(let k=1;k<=3;k++){
-        const d=r+4+k*8,w=r*(.9-k*.18);
-        g.globalAlpha=1-k*.25;g.beginPath();g.moveTo(x-ux*(d+5)-uy*w,y-uy*(d+5)+ux*w);g.lineTo(x-ux*d,y-uy*d);g.lineTo(x-ux*(d+5)+uy*w,y-uy*(d+5)-ux*w);g.stroke();
-      }
-      g.globalAlpha=1;
-    }
-    for(const s of [-1,1]){                               // the horns, on the side it is heading
-      const P=(an,rad)=>[x+dcos(a+s*an)*rad,y+dsin(a+s*an)*rad],b1=P(.82,r-1),c1=P(.95,r+11),tip=P(.22,r+12),c2=P(.5,r+5),b2=P(.42,r-1);
+    const sp=dhyp(f.vx,f.vy)||1,ux=f.vx/sp,uy=f.vy/sp,r=f.r,a=datan2(uy,ux),x=f.x,y=f.y,d=p3down(f);
+    for(const s of [-1,1]){                               // the horns, on the side it is heading; head down, they swing forward and together
+      const P=(an,rad)=>[x+dcos(a+s*an)*rad,y+dsin(a+s*an)*rad],b1=P(.82-.24*d,r-1),c1=P(.95-.4*d,r+11+2*d),tip=P(.22-.12*d,r+12+6*d),c2=P(.5-.2*d,r+5+2*d),b2=P(.42-.2*d,r-1);
       g.beginPath();g.moveTo(b1[0],b1[1]);g.quadraticCurveTo(c1[0],c1[1],tip[0],tip[1]);g.quadraticCurveTo(c2[0],c2[1],b2[0],b2[1]);g.closePath();p3solid(P3.IVORY);
     }
   },
@@ -553,3 +574,65 @@ LOOKS.moth={
 
 
 
+// ---------- standing down (Build 117) ----------
+// rest(f,m,won,t,first): the page calls it on every step after a fight is decided, for both fighters (coast() in
+// brawl-app.js; the notes are in brawl-looks.js). The rules have stopped, so this puts away what a class was in the
+// middle of: the winner is left as itself, what it laid out for the rival goes, a loser's things go at once.
+// An action that made a fighter k times as fast has ended: the extra speed becomes a push, which dies away as any push does.
+function p3ease(f,k){
+  let X=(f.kx||0)+f.vx*(k-1),Y=(f.ky||0)+f.vy*(k-1);
+  const q=Math.sqrt(X*X+Y*Y),top=typeof KICK_MAX==='number'?KICK_MAX:430;
+  if(q>top){X*=top/q;Y*=top/q}
+  f.kx=X;f.ky=Y;
+}
+// Cat: it gets up from a crouch, a pounce runs out as a push does, and it comes back into reach (its spare lives are its own)
+LOOKS.cat.rest=function(f,m,won){
+  const S=f.s;
+  if(S.safe>0){if(S.safe>.2)S.safe=.2;S.safe-=DT;if(S.safe<=0||!won){S.safe=0;f.gone=false}}
+  if(S.crouch>0)S.crouch=0;
+  if(S.leap>0){if(won)p3ease(f,1+2.1*Math.min(1,S.leap/.1));S.leap=0}
+};
+// Frog: the tongue lets go and snaps back, as after a miss; and it goes on hopping, which is how a frog gets about
+LOOKS.frog.rest=function(f,m,won){
+  const S=f.s,T=S.tongue;
+  S.pull=0;
+  if(!won){S.tongue=null;return}
+  if(T){
+    T.out=0;
+    const d=dhyp(f.x-T.x,f.y-T.y)||1,st=Math.min(d,700*DT);
+    T.x+=(f.x-T.x)/d*st;T.y+=(f.y-T.y)/d*st;
+    if(d<f.r+10)S.tongue=null;
+  }
+  S.hop-=DT;
+  if(S.hop<=0){if(S.air){S.air=0;S.hop=.42/(f.spdMul||1)}else if(!S.tongue){S.air=1;S.hop=.3}}
+};
+// Crab: the flash of a blow on its shell ends, its pincers open again and come round to the way it is going
+LOOKS.crab.rest=function(f,m,won){
+  const S=f.s;
+  S.clang=0;
+  if(!won)return;
+  if(f.cd>0)f.cd-=DT;
+  const rate=3*DT*(f.spdMul||1);
+  S.face+=Math.max(-rate,Math.min(rate,p3turn(f.aim,S.face)));f.ang=S.face;
+};
+// Bull: a charge runs out as a push does, and a daze is shaken off (its anger is its own)
+LOOKS.bull.rest=function(f,m,won){
+  const S=f.s;S.gore=0;
+  if(!won){S.mode=0;return}
+  if(S.mode===2){p3ease(f,1+1.9*Math.min(1,(S.run||0)/.1));S.mode=0;S.run=0;S.t=.5}
+  else if(S.mode===3){if(S.t>.25)S.t=.25;S.t-=DT;if(S.t<=0){S.mode=0;S.t=.6}}
+};
+// Snail: the slime dries away (it ages as the rules age it, only faster), and it comes out of its shell
+LOOKS.snail.rest=function(f,m,won){
+  const S=f.s,T=S.trail;
+  if(T&&T.length){
+    if(!won)T.length=0;
+    else{for(const p of T)p.t-=9*DT;while(T.length&&m.t-T[0].t>4.5)T.shift()}
+  }
+  if(S.shell>0){if(won)p3ease(f,1+2.4*Math.min(1,S.shell/.25));S.shell=0}
+};
+// Moth: the dust on the rival goes with the rival; its wings go on beating
+LOOKS.moth.rest=function(f,m,won){
+  const S=f.s;S.dust=0;S.miss=0;
+  if(won)S.ph+=DT*11;
+};

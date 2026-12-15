@@ -11,15 +11,15 @@
 // (sfx on its row, and {k:'snd'} events at the moments of its mechanic, which only the review page reads).
 // Round 3 (the review with sound): the Soldier's rifle reports once for every round, and the Captain heals on its
 // ground, shows each thing the ground gives it on itself, and has a standard of real cloth and a fence of posts and rope.
-FIGHTERS.slapper  ={name:'Slapper',  color:'#f08a6b',hp:100,speed:185,spin:5.2,  dmg:14.32,long:0.058,long3:0.064,cd:.4, arms:[{a:0,l:24,head:7.5,hs:[.4,0,.82,0]}],desc:'One open hand. Its slap sends the rival flying, and the wall they hit is what hurts.',sig:['Backhand','A harder slap and a harder slam'],sfx:{hit:'slap'}};
-FIGHTERS.grenadier={name:'Grenadier',color:'#4a6b3a',hp:100,speed:165,spin:0,    dmg:20.68,long:0.055,long3:0.071,cd:1.9,arms:[],desc:'Lobs grenades from a launcher. They bounce and roll about the floor before they blow.',sig:['Frag','A bigger, harder blast'],sfx:{hit:'',shot:'launch'}};
-FIGHTERS.soldier  ={name:'Soldier',  color:'#5d6d7e',hp:100,speed:165,spin:.0001,dmg:10.31,long:0.015,long3:0.045,cd:.8, arms:[{a:0,l:33}],desc:'Empties its magazine in bursts, then fixes its bayonet, levels it and charges.',sig:['Veteran','Harder charges; a fourth shot'],sfx:{hit:'punch',shot:'rifle'}};
-FIGHTERS.centurion={name:'Centurion',color:'#b8443a',hp:100,speed:170,spin:4.6,  dmg:13.55,long:0.073,long3:0.079,cd:.35,arms:[{a:0,l:24}],desc:'Throws heavy javelins that stick in its rival and slow it down, then closes in with a short sword.',sig:['Triarius','One more javelin; they stay in longer and come back sooner'],sfx:{hit:'slash',shot:'whoosh'}};
-FIGHTERS.captain  ={name:'Captain',  color:'#3a7bd5',hp:72,speed:170,spin:4.5,  dmg:20.36,long:0.006,long3:0.03,cd:.42,arms:[{a:0,l:28}],desc:'Plants its standard and fences off the ground round it. On that ground it heals, its sword grows and hits far harder, and it raises a shield.',sig:['Colours','More ground, a stronger rally and faster healing; plants again sooner'],sfx:{hit:'slash'}};
-FIGHTERS.general  ={name:'General',  color:'#7a6a3a',hp:100,speed:155,spin:0,    dmg:26.33,long:0.01,long3:0.048,cd:3.6,arms:[],desc:'Sounds the horn and its soldiers come at the rival in a line, a column, a wedge, a pincer or a skirmish, never the same twice running.',sig:['Reserves','One more soldier in each formation'],sfx:{hit:'slash'}};
-FIGHTERS.galleon  ={name:'Galleon',  color:'#20506b',hp:100,speed:160,spin:0,    dmg:22.2,long:0.013,long3:0.043,cd:2.2,arms:[],desc:'A ship of the line. It comes broadside-on to its rival and fires every cannon down both flanks: ahead of it and astern are safe.',sig:['Gun deck','One more cannon on each side'],sfx:{hit:'heavy'}};
-FIGHTERS.ace      ={name:'Ace',      color:'#d9a441',hp:100,speed:205,spin:0,    dmg:16.53,long:0.029,long3:0.081,cd:.4, arms:[],desc:'A fighter plane. It never stops flying: it banks round the floor, lines its rival up and strafes it, then pulls away and comes round again.',sig:['Ace of aces','Longer bursts, and sooner'],sfx:{hit:'tick'}};
-FIGHTERS.robot    ={name:'Robot',    color:'#9aa5b1',hp:100,speed:155,spin:0,    dmg:18.74,long:0.051,long3:0.051,cd:2,arms:[],desc:'Fires its steel fists like rockets. A fist punches the rival away and flies home; until it docks, that side is wide open.',sig:['Twin rockets','Faster fists, sooner; from the second level both fire together'],sfx:{hit:'heavy'}};
+FIGHTERS.slapper  ={name:'Slapper',  color:'#f08a6b',hp:100,speed:185,spin:5.2,  dmg:13.24,long:0.085,long3:0.111,cd:.4, arms:[{a:0,l:24,head:7.5,hs:[.4,0,.82,0]}],desc:'One open hand. Its slap sends the rival flying, and the wall they hit is what hurts.',sig:['Backhand','A harder slap and a harder slam'],sfx:{hit:'slap'}};
+FIGHTERS.grenadier={name:'Grenadier',color:'#4a6b3a',hp:100,speed:165,spin:0,    dmg:19.6,long:0.062,long3:0.051,cd:1.9,arms:[],desc:'Lobs grenades from a launcher. They bounce and roll about the floor before they blow.',sig:['Frag','A bigger, harder blast'],sfx:{hit:'',shot:'launch'}};
+FIGHTERS.soldier  ={name:'Soldier',  color:'#5d6d7e',hp:100,speed:165,spin:.0001,dmg:12.47,long:0.032,long3:0.084,cd:.8, arms:[{a:0,l:33}],desc:'Empties its magazine in bursts, then fixes its bayonet, levels it and charges.',sig:['Veteran','Harder charges; a fourth shot'],sfx:{hit:'punch',shot:'rifle'}};
+FIGHTERS.centurion={name:'Centurion',color:'#b8443a',hp:100,speed:170,spin:4.6,  dmg:13.2,long:0.06,long3:0.102,cd:.35,arms:[{a:0,l:24}],desc:'Throws heavy javelins that stick in its rival and slow it down, then closes in with a short sword.',sig:['Triarius','One more javelin; they stay in longer and come back sooner'],sfx:{hit:'slash',shot:'whoosh'}};
+FIGHTERS.captain  ={name:'Captain',  color:'#3a7bd5',hp:72,speed:170,spin:4.5,  dmg:10.91,long:-0.007,long3:-0.007,cd:.42,arms:[{a:0,l:28}],desc:'Plants its standard and ropes off the ground round it, and the rope keeps it there. On that ground it heals, its sword grows and hits far harder, and it raises a shield.',sig:['Colours','More ground, a stronger rally and faster healing; plants again sooner'],sfx:{hit:'slash'}};
+FIGHTERS.general  ={name:'General',  color:'#7a6a3a',hp:100,speed:155,spin:0,    dmg:24.88,long:0.014,long3:0.041,cd:3.6,arms:[],desc:'Sounds the horn and its soldiers come at the rival in a line, a column, a wedge, a pincer or a skirmish, never the same twice running.',sig:['Reserves','One more soldier in each formation'],sfx:{hit:'slash'}};
+FIGHTERS.galleon  ={name:'Galleon',  color:'#20506b',hp:100,speed:160,spin:0,    dmg:17.09,long:0.068,long3:0.072,cd:2.2,arms:[],desc:'A ship of the line. When its rival comes alongside it fires every cannon down both flanks: ahead of it and astern are safe.',sig:['Gun deck','One more cannon on each side'],sfx:{hit:'heavy'}};
+FIGHTERS.ace      ={name:'Ace',      color:'#d9a441',hp:100,speed:205,spin:0,    dmg:15.99,long:0.026,long3:0.032,cd:.4, arms:[],desc:'A fighter plane. It never stops flying: it banks round the floor, lines its rival up and strafes it, then pulls away and comes round again.',sig:['Ace of aces','Longer bursts, and sooner'],sfx:{hit:'tick'}};
+FIGHTERS.robot    ={name:'Robot',    color:'#9aa5b1',hp:100,speed:155,spin:0,    dmg:17.7,long:0.039,long3:0.06,cd:2,arms:[],desc:'Fires its steel fists like rockets. A fist punches the rival away and flies home; until it docks, that side is wide open.',sig:['Twin rockets','Faster fists, sooner; from the second level both fire together'],sfx:{hit:'heavy'}};
 ROSTER.push('slapper','grenadier','soldier','centurion','captain','general','galleon','ace','robot');
 
 const p13clamp=(v,r)=>Math.min(AW-r,Math.max(r,v));
@@ -39,15 +39,13 @@ function p13kick(f,m,nx,ny,p){const vx=f.vx,vy=f.vy;m.shove(f,nx,ny,p);const X=f
 
 // Slapper: the hand itself hardly hurts. A slap throws the rival, and for a moment after it the rival is "slapped": the
 // first wall it is thrown into slams it, and that is the blow. A rival slapped out in the middle of the floor, or along
-// a wall instead of into it, gets off lightly. The Slapper goes after what it has slapped.
+// a wall instead of into it, gets off lightly. (Until Build 117 the Slapper then turned on the spot, twice, to go after
+// what it had slapped. The owner does not want bodies that turn themselves at the rival: the slap and the slam are
+// the class, and the Slapper goes on the way the blow left it going.)
 BEHAVE.slapper={
-  init(f){const S=f.s;S.t=0;S.dx=0;S.dy=0;S.was=0;S.word=-9;S.slam=0;S.chase=0;for(const a of f.arms)if(!a.extra)a.dmg*=1+.25*f.sig},
+  init(f){const S=f.s;S.t=0;S.dx=0;S.dy=0;S.was=0;S.word=-9;S.slam=0;for(const a of f.arms)if(!a.extra)a.dmg*=1+.25*f.sig},
   tick(f,e,m,rage){
     const D=FIGHTERS.slapper,S=f.s,near=p13walls(e);
-    if(S.chase>0){                                        // it goes after what it has slapped
-      S.chase-=DT;
-      if(S.chase<=0&&!e.gone){const d=gap(e,f)||1;f.vx=(e.x-f.x)/d*f.speed;f.vy=(e.y-f.y)/d*f.speed;if(S.t>.3)S.chase=.3}
-    }
     if(S.t>0){
       S.t-=DT;
       // a wall counts when the rival has just come up against it, or was thrown at it from where it stood
@@ -69,7 +67,7 @@ BEHAVE.slapper={
     const D=FIGHTERS.slapper,S=f.s;
     if(S.slam||!(f.cd>D.cd/f.spdMul-DT*.5))return;         // only the hand slaps: strike() has this moment set its cooldown
     const d=gap(v,f)||1;
-    S.dx=(v.x-f.x)/d;S.dy=(v.y-f.y)/d;S.t=.8;S.was=p13walls(v);S.chase=.25;
+    S.dx=(v.x-f.x)/d;S.dy=(v.y-f.y)/d;S.t=.8;S.was=p13walls(v);
     m.knock(v,f,2.4);
   }};
 
@@ -115,13 +113,40 @@ BEHAVE.grenadier={
   }};
 
 // Soldier: one drill, always in the same order. (0) It fires its magazine: three bursts, each only when the rifle has
-// swung round onto the rival; the rounds of a burst leave six steps (0.1 s) apart, each with its own report. (1) The magazine is empty: it slows almost to a halt and fixes its bayonet, which slides
-// out along the barrel to the arm's full reach (S.out). (2) It levels the point at the rival and draws the rifle back
-// (S.pull), standing. (3) It runs straight at the rival, point first, turning only a little; the run ends when the
-// bayonet goes home, when it meets a wall, or after a second. (4) It pulls up, unfixes and reloads. The bare muzzle is
-// only a prod; the bayonet in the run hits for double.
+// swung round onto the rival; the rounds of a burst leave six steps (0.1 s) apart, each with its own report. (1) The
+// magazine is empty: it fixes its bayonet as it goes, which slides out along the barrel to the arm's full reach
+// (S.out). (2) It levels the rifle along the way it is ALREADY going and carries it so, waiting for its chance: the
+// moment its rival is going to cross that line (p13chance), it draws the rifle back (S.pull: a fifth of a second,
+// S.go). (3) It runs, straight on along that same line, point first; the run ends when the bayonet goes home, when it
+// meets a wall, or after a second. (4) It unfixes and reloads; so it does too if no chance has come in five seconds.
+// The bare muzzle is only a prod, and so is the bayonet while it is only carried; drawn back and in the run it hits
+// for double. Build 117 (the owner: "it's weird when they start drifting or moving towards the rival autonomously"):
+// until then it slowed almost to a halt to fix the bayonet, stood and turned itself to face its rival, and steered
+// its run at it. Now its body never turns or stops by itself: only the rifle is pointed.
+// Will a run straight on along the way f is going put the point in its rival? Both are played forward a step at a
+// time: f straight on, at its own pace for `wait` seconds and then picking up to twice that as S.sp does; the rival as
+// it is going, its kick dying away, off the walls. L is the rifle's whole reach beyond its rim, and the point may be
+// laid up to P13_LAY to either side of the way it runs. False if a wall comes first, or if they would meet before the
+// run has begun.
+const P13_LAY=.6;
+function p13chance(f,e,wait,L){
+  const sp=dhyp(f.vx,f.vy)||1,hx=f.vx/sp,hy=f.vy/sp,still=e.stunT>0,es=still?0:e.slowT>0?.6:1,fs=f.slowT>0?.6:1;
+  let pace=f.s.sp,x=f.x,y=f.y,ex=e.x,ey=e.y,evx=e.vx*es,evy=e.vy*es,kx=still?0:e.kx,ky=still?0:e.ky;
+  for(let t=0;t<wait+.7;t+=DT){
+    const v=f.speed*pace*fs*DT;
+    pace+=t<wait?(1-pace)*9*DT:(2-pace)*7*DT;
+    x+=hx*v;y+=hy*v;
+    if(x<f.r||x>AW-f.r||y<f.r||y>AW-f.r)return false;
+    ex+=(evx+kx)*DT;ey+=(evy+ky)*DT;kx*=.93;ky*=.93;
+    if(ex<e.r){ex=2*e.r-ex;evx=-evx;kx=-kx}else if(ex>AW-e.r){ex=2*(AW-e.r)-ex;evx=-evx;kx=-kx}
+    if(ey<e.r){ey=2*e.r-ey;evy=-evy;ky=-ky}else if(ey>AW-e.r){ey=2*(AW-e.r)-ey;evy=-evy;ky=-ky}
+    const rx=ex-x,ry=ey-y,d=dhyp(rx,ry),fore=rx*hx+ry*hy;
+    if(d<f.r+L+e.r*.5&&fore>0&&Math.abs(rx*hy-ry*hx)<d*.56+e.r*.5)return t>=wait;      // within the point's reach, and no more than P13_LAY off the bow (.56 is its sine)
+  }
+  return false;
+}
 function p13soldierArm(f){
-  const S=f.s,hot=S.mode===2||S.mode===3;
+  const S=f.s,hot=S.mode===3||(S.mode===2&&S.go>0);
   for(let k=0;k<f.arms.length&&k<S.l.length;k++){
     const a=f.arms[k];if(a.extra)continue;
     a.l=Math.max(S.l[k]*P13_RIFLE,(S.l[k]+2)*S.out-2)-S.pull;
@@ -131,12 +156,12 @@ function p13soldierArm(f){
 BEHAVE.soldier={
   init(f){
     const S=f.s;
-    S.mode=0;S.t=0;S.mag=3;S.burst=.6;S.left=0;S.n=3;S.gap=0;S.out=0;S.pull=0;S.sp=1;S.hit=0;S.l=[];S.d=[];
+    S.mode=0;S.t=0;S.mag=3;S.burst=.6;S.left=0;S.n=3;S.gap=0;S.out=0;S.pull=0;S.sp=1;S.hit=0;S.go=0;S.l=[];S.d=[];
     for(const a of f.arms){S.l.push(a.l);S.d.push(a.dmg)}
     p13soldierArm(f);
   },
   tick(f,e,m,rage){
-    const D=FIGHTERS.soldier,S=f.s,A=f.arms[0],cur=A?f.ang*A.rate+A.a:0;
+    const D=FIGHTERS.soldier,S=f.s,A=f.arms[0],cur=A?f.ang*A.rate+A.a:0,h=datan2(f.vy,f.vx);      // h: the way it is going
     let want=1,to=f.aim,k=0,lim=1.3;                       // its pace; where the rifle should point; how it gets there (k=0: at a steady rate, else easing in)
     S.t-=DT;
     if(S.mode===0){
@@ -159,27 +184,32 @@ BEHAVE.soldier={
         S.burst-=DT;
         if(S.burst<=0&&!e.gone&&Math.abs(p13wrap(f.aim-cur))<.35){S.burst=1.2/f.spdMul;S.n=S.left=f.sig>=2?4:3;S.gap=0;S.mag--}
       }else if(S.t<=0&&!e.gone){S.mode=1;S.t=.5;p13snd(m,f,'draw',.8)}
-    }else if(S.mode===1){                                   // it stops and fixes its bayonet
-      want=.3;lim=2.4;S.out=p13ease(1-Math.max(0,S.t)/.5);
+    }else if(S.mode===1){                                   // it fixes its bayonet as it goes
+      lim=2.4;S.out=p13ease(1-Math.max(0,S.t)/.5);
       if(S.t<=0){
-        S.mode=2;S.t=.45;S.out=1;p13snd(m,f,'latch',.7);
+        S.mode=2;S.t=5;S.go=0;S.out=1;p13snd(m,f,'latch',.7);
         if(A)m.events.push({k:'fx',n:'flash',x:f.x+dcos(cur)*(f.r+S.l[0]),y:f.y+dsin(cur)*(f.r+S.l[0]),r:8,i:f.i});
       }
-    }else if(S.mode===2){                                   // it lowers the point at its rival and gathers itself
-      want=.06;k=11;lim=8;S.pull=5*p13ease(1-Math.max(0,S.t)/.45);
-      if(!e.gone){const h=datan2(f.vy,f.vx)+p13turn(p13wrap(f.aim-datan2(f.vy,f.vx)),9*DT);f.vx=dcos(h)*f.speed;f.vy=dsin(h)*f.speed}
-      if(S.t<=0){
-        S.mode=3;S.t=1.1;S.hit=0;p13snd(m,f,'whoosh',.7,.8);
-        m.events.push({k:'text',x:f.x,y:f.y-f.r,txt:'Charge',col:'#e8edf2',i:f.i});
+    }else if(S.mode===2){                                   // the rifle levelled along the way it is going: it waits for its rival to cross that line, then draws back
+      k=11;lim=8;to=h;
+      const there=!e.gone&&e.hp>0&&A;
+      if(S.go>0){
+        S.go-=DT;S.pull=5*p13ease(1-Math.max(0,S.go)/.2);
+        if(S.go<=0&&there&&p13chance(f,e,0,S.l[0])){
+          S.mode=3;S.t=1.1;S.hit=0;p13snd(m,f,'whoosh',.7,.8);
+          m.events.push({k:'text',x:f.x,y:f.y-f.r,txt:'Charge',col:'#e8edf2',i:f.i});
+        }                                                 // (if a blow or a bounce has spoilt it, the rifle is let forward again and it goes on waiting)
+      }else{
+        S.pull=Math.max(0,S.pull-32*DT);
+        if(there&&p13chance(f,e,.2,S.l[0]))S.go=.2;
+        else if(S.t<=0){S.mode=4;S.t=.7}                  // no chance came: back to the rifle
       }
-    }else if(S.mode===3){                                   // the run: straight at it, point first
-      want=2;k=14;lim=10;S.pull=Math.max(0,S.pull-32*DT);
-      let h=datan2(f.vy,f.vx);
-      if(!e.gone){h+=p13turn(p13wrap(f.aim-h),1.2*DT);f.vx=dcos(h)*f.speed;f.vy=dsin(h)*f.speed}
-      to=h;
+    }else if(S.mode===3){                                   // the run: straight on, point first
+      const off=e.gone?9:p13wrap(f.aim-h);
+      want=2;k=14;lim=10;S.pull=Math.max(0,S.pull-32*DT);to=Math.abs(off)<1.3?h+p13turn(off,P13_LAY):h;      // the point is laid on its rival if the rival is nearly ahead: the rifle turns, the body does not
       if(S.t<=0||S.hit){S.mode=4;S.t=.7}
-    }else{                                                  // it pulls up, unfixes and reloads
-      want=S.t>.3?.55:1;lim=2.4;S.pull=Math.max(0,S.pull-32*DT);S.out=p13ease(Math.max(0,S.t)/.7);
+    }else{                                                  // it unfixes and reloads
+      lim=2.4;S.pull=Math.max(0,S.pull-32*DT);S.out=p13ease(Math.max(0,S.t)/.7);
       if(S.t<=0){S.mode=0;S.out=0;S.mag=3;S.burst=.35;p13snd(m,f,'latch',.6,1.2)}
     }
     S.sp+=(want-S.sp)*Math.min(1,(S.mode===3?7:9)*DT);
@@ -188,7 +218,7 @@ BEHAVE.soldier={
   },
   dealt(f,v,dmg,m){
     const D=FIGHTERS.soldier,S=f.s;
-    if(S.mode<2||S.mode>3||!(f.cd>D.cd/f.spdMul-DT*.5))return;      // only the fixed bayonet: strike() has this moment set its cooldown
+    if(S.mode<2||S.mode>3||(S.mode===2&&!(S.go>0))||!(f.cd>D.cd/f.spdMul-DT*.5))return;      // only the bayonet drawn back or run in: strike() has this moment set its cooldown
     p13snd(m,f,'slash',1);
     if(S.mode===3)S.hit=1;                                  // home: the run is over
   },
@@ -243,7 +273,12 @@ BEHAVE.centurion={
   }};
 
 // Captain: where the standard stands is where it fights. The ground round the pole (S.R) is fenced off with posts and
-// rope. It holds that ground for a few seconds at a time, then sallies out at its rival and comes back to its colours.
+// rope, and to the Captain that rope is a wall: it bounces off it as it bounces off the arena's own (a true bounce off
+// the side of the fence it met; a blow that throws it at the rope is thrown back too), so while its colours stand it
+// stays on its ground, rattling about inside the fence, and its rival must come to it. Its rival crosses the rope as
+// it likes. Build 117 (the owner: "it's weird when they start drifting or moving towards the rival autonomously"):
+// until then it was kept there by turning it (curved home when off its ground, its heading snapped back in at the
+// rope) and every few seconds it sallied, its heading snapped at its rival. All of that is gone.
 // On that ground, and only there, three things are true, each with its own sign on the Captain:
 //   it heals (so much a second: the numbers rise from it twice a second, and stop the step it leaves);
 //   its sword is nearly half as long again and three fifths stronger (S.k brings that in over a quarter of a second,
@@ -252,16 +287,20 @@ BEHAVE.centurion={
 //   quarter lighter and rings on the shield; one from behind it lands whole.
 // (A second blade was tried for the rally: two long blades fence everything off, its fights ran long and its damage
 // dial had to be halved.) A rival that runs into the pole knocks the standard down, and until a new one is planted the
-// Captain is an ordinary swordsman wandering the floor. What it pays for the healing and the shield is its health: 72
+// Captain is an ordinary swordsman bouncing about the floor. What it pays for the healing and the shield is its health: 72
 // where the others have 100 (with full health its fights ran to 30 seconds and its sword had to be blunted by a third),
 // so off its ground it hits as before and falls sooner.
 // For the drawing only: S.w is the wind in the cloth (it picks up when the Captain steps on and dies away slowly), and
-// each standard carries ph, how far its ripple has run, so the ripple never jumps when the wind changes.
+// each standard carries ph, how far its ripple has run, so the ripple never jumps when the wind changes; S.rb is when
+// it last came off the rope and S.rj which side of the fence that was (the rope there is seen to give).
+// The fence has ten sides (P13_FENCE; a post at each corner, S.R from the pole): S.fn is the way out through each.
+const P13_FENCE=10,P13_APO=.9511;                          // the middle of a side is this share of S.R from the pole
 BEHAVE.captain={
   init(f){
     const S=f.s;
-    S.b=null;S.fall=null;S.t=1.5;S.in=0;S.k=0;S.w=0;S.word=-9;S.snap=-9;S.R=64+6*f.sig;S.hold=0;S.sally=0;S.l=[];S.d=[];
+    S.b=null;S.fall=null;S.t=1.5;S.in=0;S.k=0;S.w=0;S.word=-9;S.snap=-9;S.R=64+6*f.sig;S.rb=-9;S.rj=0;S.fn=[];S.l=[];S.d=[];
     S.sh=datan2(f.vy,f.vx);S.clang=-9;S.heal=0;S.ht=0;S.away=9;S.was=9;
+    for(let j=0;j<P13_FENCE;j++){const a=(j+.5)/P13_FENCE*6.2832+.3142;S.fn.push([dcos(a),dsin(a)])}
     for(const a of f.arms){S.l.push(a.l);S.d.push(a.dmg)}
   },
   tick(f,e,m,rage){
@@ -287,25 +326,20 @@ BEHAVE.captain={
     }
     let inR=false;
     if(S.b){
-      const bx=S.b.x-f.x,by=S.b.y-f.y,bd=dhyp(bx,by);
-      inR=bd<S.R&&S.b.age>.45;                           // (once it is up)
-      if(S.sally>0){                                      // out after its rival: the ground does not hold it
-        S.sally-=DT;
-      }else if(inR){
-        if(!S.in)S.hold=3+m.rnd()*1.5;                    // back on its ground: it holds it for a few seconds
-        S.hold-=DT;
-        if(S.hold<=0&&!e.gone){                           // then sallies out, straight at its rival
-          S.sally=1.2+m.rnd()*.5;
-          const d=gap(e,f)||1;f.vx=(e.x-f.x)/d*f.speed;f.vy=(e.y-f.y)/d*f.speed;
-        }else if(bd>S.R-8&&f.vx*bx+f.vy*by<0){            // at the edge of it, it turns back in: towards the standard, or at a rival that has come near it
-          const at=!e.gone&&dhyp(e.x-S.b.x,e.y-S.b.y)<S.R+30,a=(at?datan2(e.y-f.y,e.x-f.x):datan2(by,bx))+(m.rnd()-.5)*(at?.5:1.3);
-          f.vx=dcos(a)*f.speed;f.vy=dsin(a)*f.speed;
-        }
-      }else{                                              // off its ground with nothing to do there: it comes round towards its colours
-        const h=datan2(f.vy,f.vx)+p13turn(p13wrap(datan2(by,bx)-datan2(f.vy,f.vx)),5*DT);
-        f.vx=dcos(h)*f.speed;f.vy=dsin(h)*f.speed;
+      inR=S.b.age>.45;                                    // (its ground is its own once the fence is up)
+      // The rope is a wall to it, from the moment the standard is planted: its rim may not pass the middle of any
+      // side. Where it has, it is put back and bounces: what it had of speed out through that side, its own and any
+      // blow's, is turned back in, exactly as the arena's walls turn it.
+      const lim=Math.max(6,S.R*P13_APO-f.r);
+      for(let j=0;j<P13_FENCE;j++){
+        const nx=S.fn[j][0],ny=S.fn[j][1],out=(f.x-S.b.x)*nx+(f.y-S.b.y)*ny-lim;
+        if(out<=0)continue;
+        f.x-=nx*out;f.y-=ny*out;
+        const vn=f.vx*nx+f.vy*ny,kn=f.kx*nx+f.ky*ny;
+        if(vn>0){f.vx-=2*vn*nx;f.vy-=2*vn*ny;S.rb=m.t;S.rj=j}
+        if(kn>0){f.kx-=2*kn*nx;f.ky-=2*kn*ny}
       }
-    }else S.sally=0;
+    }
     S.away=inR?0:S.away+DT;
     if(inR&&!S.in&&S.was>.5){                             // it steps onto its ground (not just back over the rope it brushed): the cloth cracks out, and (not too often) the horn
       if(m.t-S.snap>1){S.snap=m.t;p13snd(m,f,'flagsnap',.9)}
@@ -406,26 +440,29 @@ BEHAVE.general={
     }
   }};
 
-// Galleon: cannon down both flanks, at right angles to the way it is heading. It wears round to lay a flank on its
-// rival, and then every gun fires, one after another from the bow aft: first the flank the rival is on, then the
-// other, whether or not anything is there. Each gun's recoil shoves the ship the other way, so a broadside rocks it
-// one way and then back. Ahead of it and astern are safe; alongside is not.
+// Galleon: cannon down both flanks, at right angles to the way it is heading. It does not steer (until Build 117 it
+// turned itself, all fight long, to keep a flank on its rival; the owner does not want bodies that turn themselves at
+// the rival): it sails where its bounces take it, loaded, and the moment its rival comes abeam of it (where the
+// guns' balls will find it: the rival's own way is reckoned in) every gun fires, one after another from the bow aft:
+// first the flank the rival is on, then the other, whether or not anything is there. Each gun's recoil shoves the ship
+// the other way, so a broadside rocks it one way and then back. Ahead of it and astern are safe; alongside is not.
+// S.head is the way the guns lie: the way it is going, brought round after a bounce (fast, but not in one step).
 BEHAVE.galleon={
   init(f){const S=f.s;S.b=[];S.q=[];S.t=1.2;S.vol=0;S.n=3+f.sig;S.head=datan2(f.vy,f.vx);S.gf=[];for(let k=0;k<S.n*2;k++)S.gf.push(-9)},
   tick(f,e,m,rage){
-    const D=FIGHTERS.galleon,S=f.s,B=S.b;
-    let head=datan2(f.vy,f.vx);
-    if(!e.gone){                                          // it wears round to lay a flank on its rival: whichever is nearer
-      const a=p13wrap(f.aim-head),turn=p13wrap(a-(a>0?D_HPI:-D_HPI)),lim=1.3*DT;
-      head+=turn>lim?lim:turn<-lim?-lim:turn;
-      f.vx=dcos(head)*f.speed;f.vy=dsin(head)*f.speed;
-    }
-    S.head=head;
+    const D=FIGHTERS.galleon,S=f.s,B=S.b,off=p13wrap(datan2(f.vy,f.vx)-S.head);
+    S.head+=p13turn(off,7*DT);
+    const head=S.head;
     S.t-=DT;
-    if(S.t<=0){
-      S.t=D.cd/f.spdMul;S.vol++;
-      const s0=e.gone||dcos(head)*(e.y-f.y)-dsin(head)*(e.x-f.x)>=0?1:-1;
-      for(let j=0;j<2;j++)for(let k=0;k<S.n;k++)S.q.push({s:j?-s0:s0,k,j,t:(j?S.n*.07+.16:0)+k*.07});
+    if(S.t<=0&&!S.q.length&&!e.gone&&e.hp>0&&Math.abs(off)<.12){
+      // abeam: when a ball fired now gets out to where the rival will be, the rival is level with the guns
+      const c=dcos(head),s=dsin(head),rx=e.x-f.x,ry=e.y-f.y,side=c*ry-s*rx,T=Math.max(0,Math.abs(side)-f.r-10)/300,still=e.stunT>0?0:1;
+      const fore=c*(rx+(e.vx+e.kx)*T*still)+s*(ry+(e.vy+e.ky)*T*still);
+      if(Math.abs(side)>f.r+e.r*.4&&Math.abs(fore)<14+e.r){
+        S.t=D.cd/f.spdMul;S.vol++;
+        const s0=side>=0?1:-1;
+        for(let j=0;j<2;j++)for(let k=0;k<S.n;k++)S.q.push({s:j?-s0:s0,k,j,t:(j?S.n*.07+.16:0)+k*.07});
+      }
     }
     for(let i=0;i<S.q.length;){
       const q=S.q[i];
@@ -729,6 +766,14 @@ function p13fire(x,y,an,L,seed){
 }
 // the Grenadier's blast is drawn at its own size (an fx event); the plain "boom" beside it is there for the shake and the sound
 if(typeof FX!=='undefined'&&FX.mute)FX.mute.grenadier=Object.assign(FX.mute.grenadier||{},{boom:1});
+// Standing down (Build 117). The page calls rest(f,m,won,t,first) every step after a fight is decided, for both
+// fighters (brawl-app.js, coast). The rules have stopped by then, so whatever a class was in the middle of would stay
+// as it was: each rest below puts that away. What is on the floor or on the rival goes; the winner keeps its weapon and
+// what it has earned, and is left moving as it does with nobody to fight. Nothing here can change a result.
+// P13_NONE is nobody. These classes keep their own shots, soldiers and fists in f.s, and the page (which carries on
+// only what is in m.bullets and m.minions) would leave them hanging where they were at the last blow; a class whose
+// things must keep moving is stepped by its own rules against nobody, so they fly on and nothing is hit or begun.
+const P13_NONE={gone:true,hp:0,max:1,x:-9999,y:-9999,vx:0,vy:0,kx:0,ky:0,r:0,i:-1,arms:[],stunT:0,slowT:0,speed:0};
 
 // Slapper: the arm is the hand. An open glove set into the ball at the wrist, fingers out to the arm's tip.
 LOOKS.slapper={
@@ -784,6 +829,12 @@ LOOKS.grenadier={
     g.save();p13names(m);
     for(const q of f.s.g)if(q.z>.5)p13nade(q,q.x,q.y-q.z*.5,5.4*(1+q.z/75),false);
     g.restore();
+  },
+  // grenades already thrown are shots in flight: they roll on and go off when their fuses run out (two seconds at
+  // most), hurting nobody; no more are thrown, and the launcher runs out again from its recoil
+  rest(f,m,won){
+    if(won&&f.hp>0)BEHAVE.grenadier.tick(f,P13_NONE,m,1);
+    else f.s.g.length=0;
   }};
 
 // Soldier: the rifle, set into the ball and pointing where the arm points. Its bayonet is seen being fixed: it slides
@@ -803,6 +854,21 @@ LOOKS.soldier={
       }
       p13loose('rifle',f.x+c*(f.r*.9-pull),f.y+s*(f.r*.9-pull),an,rl+f.r*.1,{cut:f,lift:f.r*.5});
     }
+  },
+  // the drill is broken off: a burst in hand is not fired; a bayonet that was being fixed, levelled or run in is
+  // unfixed (it slides back in under half a second), the rifle is thrust back out, the charge's pace eases to a walk,
+  // and the rifle comes round to point the way it is going
+  rest(f,m,won){
+    const S=f.s,A=f.arms[0];
+    if(!won||!(f.hp>0))return;
+    S.left=0;S.go=0;
+    if(S.mode){
+      S.mode=4;S.pull=Math.max(0,S.pull-32*DT);S.out=Math.max(0,S.out-DT/.45);
+      if(S.out<=0&&S.pull<=0){S.mode=0;S.mag=3;S.burst=.35;S.t=0}
+    }
+    S.sp+=(1-S.sp)*Math.min(1,9*DT);
+    if(A&&!A.extra){const cur=f.ang*A.rate+A.a;f.ang+=p13turn(p13wrap(f.aim-cur),1.3*f.spdMul*DT)/A.rate}
+    p13soldierArm(f);
   }};
 
 
@@ -843,6 +909,18 @@ LOOKS.centurion={
       }
     }
     g.restore();
+  },
+  // the javelins standing in the rival go at once, and give back the pace each took: when the Centurion has lost, that
+  // rival is the winner, and it would otherwise go on slowed for good. Javelins in the air fly on out of the arena.
+  rest(f,m,won){
+    const S=f.s,e=m.f[1-f.i];
+    if(S.stuck.length){
+      let back=0;for(const q of S.stuck)back+=q.slow;
+      S.stuck.length=0;
+      if(e&&e.hp>0&&back>0){e.speed+=back;const sp=Math.hypot(e.vx,e.vy);if(sp>1){e.vx*=e.speed/sp;e.vy*=e.speed/sp}}
+    }
+    if(!won||!(f.hp>0)){S.jav.length=0;return}
+    for(let i=S.jav.length-1;i>=0;i--){const q=S.jav[i];q.x+=q.vx*DT;q.y+=q.vy*DT;if(q.x<-32||q.x>AW+32||q.y<-32||q.y>AW+32)S.jav.splice(i,1)}
   }};
 
 // Captain: the standard, its fenced ground, and the three things the ground gives it, each drawn on the Captain itself:
@@ -1003,12 +1081,14 @@ function p13field(f,bx,by,R,col){
 }
 // The fence round it: ten squared posts, each turned so that one corner faces the viewer (a lit face, a shaded face
 // and its top), with a rope tied to each and sagging between them. A fighter crossing the rope treads it down.
-// grow: how far it has been set up (the posts rise out of the floor).
-function p13fence(m,bx,by,R,grow){
+// grow: how far it has been set up (the posts rise out of the floor). tw: the side the Captain has just come off
+// ([which side, how long ago]): that rope is seen to give outwards and spring back.
+function p13fence(m,bx,by,R,grow,tw){
   const al=g.globalAlpha,N=10,hp=11*grow,hr=hp*.72,P=[],spans=[];
   for(let j=0;j<N;j++){const a=j/N*P13_TAU+.3142;P.push([bx+Math.cos(a)*R,by+Math.sin(a)*R])}
   for(let j=0;j<N;j++){
     const A=P[j],B=P[(j+1)%N],ex=B[0]-A[0],ey=B[1]-A[1],L=Math.hypot(ex,ey)||1,sag=Math.min(4.4,L*.1)*grow,tread=[],pts=[];
+    const give=tw&&tw[0]===j&&tw[1]>=0&&tw[1]<.32?4.2*Math.cos(tw[1]*34)*(1-tw[1]/.32)*grow:0,gx=ey/L*give,gy=-ex/L*give;      // (ey,-ex) is the way out
     if(m&&m.f)for(const q of m.f){
       if(q.hp<=0||q.gone)continue;
       const t=((q.x-A[0])*ex+(q.y-A[1])*ey)/(L*L),d=Math.hypot(A[0]+ex*t-q.x,A[1]+ey*t-q.y);
@@ -1017,7 +1097,8 @@ function p13fence(m,bx,by,R,grow){
     for(let k=0;k<=14;k++){
       const t=k/14;let z=hr-4*sag*t*(1-t);
       if(k>0&&k<14)for(const p of tread){const w=1-Math.abs(t-p[0])/p[2];if(w>0)z*=1-p[1]*p13ease(w)}
-      pts.push([A[0]+ex*t,A[1]+ey*t,Math.max(.3,z)]);
+      const bow=give?Math.sin(t*3.1416):0;
+      pts.push([A[0]+ex*t+gx*bow,A[1]+ey*t+gy*bow,Math.max(.3,z)]);
     }
     spans.push(pts);
   }
@@ -1043,12 +1124,12 @@ function p13fence(m,bx,by,R,grow){
   }
   g.globalAlpha=al;
 }
-function p13ground(f,m,bx,by,R,col,grow){
+function p13ground(f,m,bx,by,R,col,grow,tw){
   if(grow<=.01)return;
   const al=g.globalAlpha,F=p13field(f,bx,by,R,col);
   if(F){g.save();g.beginPath();g.arc(bx,by,(R+2)*grow,0,P13_TAU);g.clip();g.imageSmoothingEnabled=true;g.globalAlpha=al*.92;g.drawImage(F.cv,F.x0,F.y0,F.n,F.n);g.restore()}
   g.globalAlpha=al;
-  p13fence(m,bx,by,R,grow);
+  p13fence(m,bx,by,R,grow,tw);
 }
 // the Captain's sword: the game's broad blade at the arm's length, and over it the same blade gilded, by as much as it is rallied
 function p13sword(f,an,len,u){
@@ -1078,7 +1159,12 @@ LOOKS.captain={
   under(f,m){
     p13setup();
     const S=f.s,col=f.col||FIGHTERS.captain.color;
-    if(S.b){p13ground(f,m,S.b.x,S.b.y,S.R,col,p13ease(S.b.age/.4));p13banner(S.b.x,S.b.y,col,{lean:0,way:1,wind:S.b.wind,w:S.w,ph:S.b.ph,up:S.b.age,shadow:true})}
+    if(S.b){
+      const al=g.globalAlpha;
+      p13ground(f,m,S.b.x,S.b.y,S.R,col,p13ease(S.b.age/.4),m&&S.rb>=0?[S.rj,m.t-S.rb]:null);
+      if(S.b.down)g.globalAlpha=al*Math.min(1,S.b.age/.15);       // struck (rest, below): the last of the pole fades as it goes down
+      p13banner(S.b.x,S.b.y,col,{lean:0,way:1,wind:S.b.wind,w:S.w,ph:S.b.ph,up:S.b.age,shadow:true});g.globalAlpha=al;
+    }
     if(S.fall){                                            // knocked down: it topples, lies a moment and is gone; its ground goes with it
       const u=Math.min(1,(.95-S.fall.t)/.5),al=g.globalAlpha;
       p13ground(f,m,S.fall.x,S.fall.y,S.R,col,1-p13ease(u*1.5));
@@ -1103,8 +1189,28 @@ LOOKS.captain={
     let any=false;for(const q of m.f)if(q.hp>0&&!q.gone&&q.y<=B.y-2&&q.y+q.r>B.y-P13_POLE-10&&Math.abs(q.x-B.x)<q.r+42)any=true;
     if(!any)return;
     g.save();p13names(m,B.y-2);
+    if(B.down)g.globalAlpha*=Math.min(1,B.age/.15);
     p13banner(B.x,B.y,f.col||FIGHTERS.captain.color,{lean:0,way:1,wind:B.wind,w:f.s.w,ph:B.ph,up:B.age,shadow:false});
     g.restore();
+  },
+  // The fight is over and its ground is no longer anyone's to hold: the colours are struck. The standard goes down
+  // the way it went up, backwards (the cloth is furled, the pole is lowered, the posts of the fence sink into the floor
+  // and the paint goes with them: half a second), and a standard that was already falling finishes falling. Off its
+  // ground the Captain is the swordsman it was: the sword shortens and loses its gilt and the shield is lowered, at
+  // the pace the rules give them when it steps off.
+  rest(f,m,won){
+    const S=f.s,B=S.b;
+    if(S.fall){S.fall.t-=DT;S.fall.ph+=DT*2.2;if(S.fall.t<=0)S.fall=null}
+    if(B){
+      if(!B.down){B.down=1;B.age=Math.min(B.age,.65)}
+      B.age-=DT*1.3;B.ph+=DT*2.2;
+      if(B.age<=0)S.b=null;
+    }
+    S.in=0;S.rb=-9;S.heal=0;
+    if(!won||!(f.hp>0))return;
+    S.k=Math.max(0,S.k-DT/.2);S.w=Math.max(0,S.w-DT/.9);
+    const u=p13ease(S.k);
+    for(let k=0;k<f.arms.length&&k<S.l.length;k++){const a=f.arms[k];if(a.extra)continue;a.l=S.l[k]*(1+.45*u);a.dmg=S.d[k]*(1+(.6+.15*f.sig)*u)}
   },
   amb(f,e,m,dt){                                           // rallied: a glint now and then on its gilded blade
     if(m.over||f.gone||typeof FX==='undefined'||!FX.stars||!(f.s.k>=1))return;
@@ -1121,6 +1227,14 @@ LOOKS.general={
       if(!p13ball('soldier',col,q.x,q.y,7.4))p13plain(q.x,q.y,7.4,col);
     }
     resetInk(al);
+  },
+  // its soldiers are its own: a winner's march on the way they were going and off the floor (no more are called); a
+  // loser's go with it, each with the pop a fallen fighter's minions get from the page
+  rest(f,m,won){
+    const Q=f.s.sol;
+    if(won&&f.hp>0){BEHAVE.general.tick(f,P13_NONE,m,1);return}
+    for(const q of Q)if(q.x>0&&q.x<AW&&q.y>0&&q.y<AW)m.events.push({k:'pop',x:q.x,y:q.y,i:f.i});
+    Q.length=0;
   }};
 
 // Galleon: the cannon. A row of iron barrels down each flank, run out through the side (the breech is inside the ball).
@@ -1137,7 +1251,7 @@ function p13guns(f,fn){
 const p13recoil=age=>age<0||age>.6?0:age<.05?4.2*age/.05:4.2*(1-p13ease((age-.05)/.55));
 LOOKS.galleon={
   back(f){
-    const S=f.s,t=p13now();
+    const S=f.s,t=typeof MATCH!=='undefined'&&MATCH?MATCH.t:p13now();      // the same clock the barrels are drawn by in over() (the page's NOW runs on after a fight; the match's does not)
     p13guns(f,(x,y,an,i)=>{const c=Math.cos(an),s=Math.sin(an),rc=p13recoil(t-(S.gf?S.gf[i]:-9));p13barShadow(x-c*(3+rc),y-s*(3+rc),x+c*(9.5-rc),y+s*(9.5-rc),3,2.5,f.r*.42)});
   },
   over(f,m){
@@ -1157,6 +1271,18 @@ LOOKS.galleon={
     });
     resetInk(al);
     for(const q of S.b)if(!p13ball('p13shot','#4d535b',q.x,q.y,4.2))p13plain(q.x,q.y,4.2,'#4d535b');
+  },
+  // the rest of a broadside is not fired; the balls already in the air fly on out of the arena. The match clock the
+  // guns are drawn by has stopped, so the moment each gun fired is moved back instead: a gun that had just gone off
+  // still runs out again and the fire at its muzzle goes out. And the guns stay on its flanks: S.head follows the way
+  // it is going, as the rules keep it (eased, so that a bounce off a wall brings them round and does not jump them).
+  rest(f,m,won){
+    const S=f.s,B=S.b;
+    S.q.length=0;
+    if(!won||!(f.hp>0)){B.length=0;return}
+    for(let i=B.length-1;i>=0;i--){const q=B[i];q.x+=q.vx*DT;q.y+=q.vy*DT;if(q.x<-8||q.x>AW+8||q.y<-8||q.y>AW+8)B.splice(i,1)}
+    for(let k=0;k<S.gf.length;k++)S.gf[k]-=DT;
+    S.head+=p13turn(p13wrap(Math.atan2(f.vy,f.vx)-S.head),7*DT);
   }};
 
 // Ace: an aeroplane seen from above. The ball is its body; behind the ball (so the wing roots are under it) one pair of
@@ -1220,6 +1346,15 @@ LOOKS.ace={
   amb(f,e,m,dt){
     if(m.over||f.gone||typeof FX==='undefined'||!FX.muzzle)return;
     if(p13fresh(f,f.s.vol)){const h=f.s.head,c=Math.cos(h),s=Math.sin(h);for(const w of [-1,1])FX.muzzle(f.x+c*(f.r*.55+3)-s*w*(f.r+5),f.y+s*(f.r*.55+3)+c*w*(f.r+5),h,7)}
+  },
+  // It cannot stop flying, and the page would bounce it off the walls like a ball with its wings stuck at the bank
+  // they had: it goes on flying by its own rules, against nobody. So it levels out, banks away before each wall and
+  // circles the floor; the rounds already fired fly on out of the arena; the rest of a burst is not fired.
+  rest(f,m,won){
+    const S=f.s;
+    if(!won||!(f.hp>0)){S.sh.length=0;return}
+    S.left=0;
+    BEHAVE.ace.tick(f,P13_NONE,m,1);
   }};
 
 // Robot: two jointed steel arms and their fists. An arm is a shoulder fitting on the rim, an upper arm, an elbow and a
@@ -1293,4 +1428,14 @@ LOOKS.robot={
       p13fist(q.x,q.y,q.an,k?1:-1);
     }
     g.restore();
+  },
+  // its fists are its own and stay with it: a docked fist is carried on its arm wherever it goes, a fist drawn back
+  // to fire is lowered, and one that was away flies on to the wall and comes home to dock (the rules' own step,
+  // against nobody, so nothing is fired and nothing is hit). With no rival to square up to it faces the way it goes.
+  rest(f,m,won){
+    const S=f.s;
+    if(!won||!(f.hp>0)||!S.fi)return;
+    S.face+=p13turn(p13wrap(f.aim-S.face)*8*DT,3.6*DT);
+    for(const q of S.fi)if(q.st===1)q.t=0;
+    BEHAVE.robot.tick(f,P13_NONE,m,1);
   }};

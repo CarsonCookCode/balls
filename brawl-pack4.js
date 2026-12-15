@@ -4,21 +4,24 @@
 
 // ---------- simulation ----------
 // As in brawl-sim.js, dmg is each class's single damage dial and f.sig (0-3) is the level of its signature upgrade.
-FIGHTERS.emperor  ={name:'Emperor',      color:'#2c4f9a',hp:100,speed:155,spin:0,    dmg:19.61,long:-0.283,long3:-0.406,   cd:.8, arms:[],desc:'Guards circle it and take the blows meant for it.',sig:['Old Guard','More guards, and the fallen return sooner'],sfx:{hit:'metal'}};
-FIGHTERS.samurai  ={name:'Samurai',      color:'#8e2f3c',hp:100,speed:175,spin:0,    dmg:28.86,long:0.109,long3:0.126,  cd:3.2,arms:[],desc:'Waits with its blade sheathed, then makes one terrible cut.',sig:['Second cut','Sheathes faster and reaches further'],sfx:{hit:'slash'}};
-FIGHTERS.viking   ={name:'Viking',       color:'#5aa0c8',hp:100,speed:165,spin:0,    dmg:7.57,long:0.049,long3:0.033,  cd:1.5,arms:[],desc:'Hurls spinning axes, faster and faster as its health drops.',sig:['Bearded axe','Bigger, faster axes that hit harder'],sfx:{hit:'chop',shot:'whoosh'}};
-FIGHTERS.gladiator={name:'Gladiator',    color:'#d1a03a',hp:100,speed:170,spin:0,    dmg:9.53,long:0.066,long3:0.113,   cd:3,  arms:[],desc:'Throws a net that pins the rival down, then goes to work with a trident.',sig:['Weighted net','A wider net that holds for longer'],sfx:{hit:'metal',shot:'whoosh'}};
-FIGHTERS.pharaoh  ={name:'Pharaoh',      color:'#2aa6a0',hp:100,speed:150,spin:0,    dmg:4.45,long:-0.28,long3:-0.313, cd:1,  arms:[],desc:'Its curse bites harder every second. A heavy blow lifts half of it.',sig:['Ancient curse','The curse grows faster'],sfx:{hit:'tick'}};
-FIGHTERS.spartan  ={name:'Spartan',      color:'#b5653a',hp:100,speed:165,spin:.0001,dmg:19.02,long:0.056,long3:0.079,  cd:.5, arms:[{a:0,l:30}],desc:'Spear and shield to the front. Nothing gets through; its back is bare.',sig:['Phalanx','A wider shield and a longer spear'],sfx:{hit:'iron'}};
-FIGHTERS.alchemist={name:'Alchemist',    color:'#c77b2b',hp:100,speed:160,spin:0,    dmg:20.98,long:-0.203,long3:-0.312,  cd:1.3,arms:[],desc:'Lobs flasks: fire, then acid, then a tonic for whoever reaches it first.',sig:['Bigger flasks','Wider pools that last longer'],sfx:{hit:'glass',shot:'whoosh'}};
-FIGHTERS.plague   ={name:'Plague Doc',   color:'#7d8a99',hp:100,speed:160,spin:0,    dmg:13.69,long:-0.087,long3:-0.11,   cd:.5, arms:[],desc:'Walks in a foul cloud. The longer you breathe it, the worse it gets.',sig:['Thicker fog','A wider cloud'],sfx:{hit:'soft'}};
-FIGHTERS.cowboy   ={name:'Cowboy',       color:'#b98a55',hp:100,speed:170,spin:0,    dmg:9.27,long:0.045,long3:0.041,  cd:1.3,arms:[],desc:'Shots bounce off the walls, and hit hardest from far away.',sig:['Trick shot','One more ricochet, and a quicker draw'],sfx:{hit:'punch',shot:'gun'}};
-FIGHTERS.medusa   ={name:'Medusa',       color:'#6aa84f',hp:100,speed:160,spin:0,    dmg:20.61,long:0.039,long3:0.077,  cd:2.6,arms:[],desc:'Run at her face and you turn to stone. From behind she is harmless.',sig:['Stone gaze','A wider gaze that holds for longer'],sfx:{hit:'thump'}};
+FIGHTERS.emperor  ={name:'Emperor',      color:'#2c4f9a',hp:100,speed:155,spin:0,    dmg:19.35,long:-0.267,long3:-0.387,   cd:.8, arms:[],desc:'Guards circle it and take the blows meant for it.',sig:['Old Guard','More guards, and the fallen return sooner'],sfx:{hit:'metal'}};
+FIGHTERS.samurai  ={name:'Samurai',      color:'#8e2f3c',hp:100,speed:175,spin:0,    dmg:24.99,long:0.11,long3:0.126,  cd:3.2,arms:[],desc:'Waits with its blade sheathed, then makes one terrible cut.',sig:['Second cut','Sheathes faster and reaches further'],sfx:{hit:'slash'}};
+FIGHTERS.viking   ={name:'Viking',       color:'#5aa0c8',hp:100,speed:165,spin:0,    dmg:7.26,long:-0.013,long3:0.007,  cd:1.5,arms:[],desc:'Hurls spinning axes, faster and faster as its health drops.',sig:['Bearded axe','Bigger, faster axes that hit harder'],sfx:{hit:'chop',shot:'whoosh'}};
+FIGHTERS.gladiator={name:'Gladiator',    color:'#d1a03a',hp:100,speed:170,spin:0,    dmg:7.75,long:0.085,long3:0.109,   cd:3,  arms:[],desc:'Throws a net that pins the rival down, then hurls tridents into them.',sig:['Weighted net','A wider net that holds for longer'],sfx:{hit:'metal',shot:'whoosh'}};
+FIGHTERS.pharaoh  ={name:'Pharaoh',      color:'#2aa6a0',hp:100,speed:150,spin:0,    dmg:3.89,long:-0.221,long3:-0.285, cd:1,  arms:[],desc:'Its curse bites harder every second. A heavy blow lifts half of it.',sig:['Ancient curse','The curse grows faster'],sfx:{hit:'tick'}};
+FIGHTERS.spartan  ={name:'Spartan',      color:'#b5653a',hp:100,speed:165,spin:.0001,dmg:18.13,long:0.068,long3:0.034,  cd:.5, arms:[{a:0,l:30}],desc:'Spear and shield to the front. Nothing gets through; its back is bare.',sig:['Phalanx','A wider shield and a longer spear'],sfx:{hit:'iron'}};
+FIGHTERS.alchemist={name:'Alchemist',    color:'#c77b2b',hp:100,speed:160,spin:0,    dmg:19.31,long:-0.212,long3:-0.324,  cd:1.3,arms:[],desc:'Lobs flasks: fire, then acid, then a tonic for whoever reaches it first.',sig:['Bigger flasks','Wider pools that last longer'],sfx:{hit:'glass',shot:'whoosh'}};
+FIGHTERS.plague   ={name:'Plague Doc',   color:'#7d8a99',hp:100,speed:160,spin:0,    dmg:15.01,long:-0.128,long3:-0.141,   cd:.5, arms:[],desc:'Walks in a foul cloud. The longer you breathe it, the worse it gets.',sig:['Thicker fog','A wider cloud'],sfx:{hit:'soft'}};
+FIGHTERS.cowboy   ={name:'Cowboy',       color:'#b98a55',hp:100,speed:170,spin:0,    dmg:8.64,long:0.006,long3:0.018,  cd:1.3,arms:[],desc:'Shots bounce off the walls, and hit hardest from far away.',sig:['Trick shot','One more ricochet, and a quicker draw'],sfx:{hit:'punch',shot:'gun'}};
+FIGHTERS.medusa   ={name:'Medusa',       color:'#6aa84f',hp:100,speed:160,spin:0,    dmg:19.81,long:0.053,long3:0.084,  cd:2.6,arms:[],desc:'Run at her face and you turn to stone. From behind she is harmless.',sig:['Stone gaze','A wider gaze that holds for longer'],sfx:{hit:'thump'}};
 ROSTER.push('emperor','samurai','viking','gladiator','pharaoh','spartan','alchemist','plague','cowboy','medusa');
 
 const p4clamp=(v,r)=>Math.min(AW-r,Math.max(r,v));
 // the angle between two directions, 0..PI
 function p4turn(a,b){const d=Math.abs(a-b)%6.2832;return d>Math.PI?6.2832-d:d}
+
+// does one of the rival's weapon arms reach the point (x,y)?
+function p4cut(e,x,y,r){for(const s of segs(e))if(distPS(x,y,s[0],s[1],s[2],s[3])<r+(s[4]||0))return true;return false}
 
 // The Samurai's cut, for the eye: a white line through the rival, a crescent, sparks and a few petals.
 function p4cutFx(m,f,e,d){
@@ -79,24 +82,22 @@ BEHAVE.emperor={
     return (dmg-took)/dmg;
   }};
 
-// Samurai: nothing until the rival comes within reach, then one cut that carries it straight through. Sheathing takes a
-// while, and it is slow and harmless until the blade is home.
+// Samurai: nothing until the rival comes within reach, then one cut: the blade flashes out from where the Samurai is
+// and throws the rival back, and the Samurai rolls on along its own course (until Build 117 it turned and dashed
+// through the rival). Sheathing takes a while, and it is harmless until the blade is home.
 BEHAVE.samurai={
-  init(f){f.s.t=.8;f.s.cut=0;f.s.dash=0;f.s.x1=f.s.x2=f.x;f.s.y1=f.s.y2=f.y},
+  init(f){f.s.t=.8;f.s.cut=0;f.s.x1=f.s.x2=f.x;f.s.y1=f.s.y2=f.y},
   tick(f,e,m,rage){
     const D=FIGHTERS.samurai,S=f.s;
-    if(S.cut>0)S.cut-=DT;
-    if(S.dash>0)S.dash-=DT;
+    if(S.cut>0){S.cut-=DT;S.x1=f.x;S.y1=f.y}              // the flash of the blade stays in its hand as it rolls on
     if(S.t>0){S.t-=DT;if(S.t<=0)m.events.push({k:'fx',n:'stars',x:f.x,y:f.y,num:3,col:'#ffffff',jit:f.r*1.6,lo:0,hi:10,i:f.i});return}   // the blade clicks home
     const d=gap(e,f)||1;
     if(e.gone||d>f.r+e.r+24+7*f.sig)return;
-    S.t=D.cd*(1-.15*f.sig)/f.spdMul;S.cut=.22;S.dash=.14;
+    S.t=D.cd*(1-.15*f.sig)/f.spdMul;S.cut=.22;
     S.x1=f.x;S.y1=f.y;S.x2=e.x;S.y2=e.y;
-    f.vx=(e.x-f.x)/d*f.speed;f.vy=(e.y-f.y)/d*f.speed;
     p4cutFx(m,f,e,d);
     m.hurt(e,D.dmg*f.dmgMul*rage,f);m.knock(e,f);
-  },
-  fast:f=>f.s.dash>0?2.6:f.s.t>0?.8:1};
+  }};
 
 // Viking: axes thrown at where the rival is going. The throwing arm speeds up as its health falls: at death's door it
 // throws two and a half times as often as when fresh.
@@ -125,15 +126,17 @@ BEHAVE.viking={
     }
   }};
 
-// Gladiator: the net first. A netted rival is held where it stands, tangled and slowed but still able to swing, and the
-// gladiator closes to trident's length and jabs again and again until the net gives. Without the net its trident is a
-// slow, half-hearted poke.
+// Gladiator: the net first. A netted rival is held where it stands, tangled and slowed but still able to swing, and
+// the gladiator, bouncing on as it was, hurls trident after trident into it until the net gives (until Build 117 it
+// turned, ran to the net and stood there jabbing). A weapon can knock a thrown trident out of the air. Without the net
+// its trident is a slow, half-hearted poke at whoever comes within reach.
 BEHAVE.gladiator={
-  init(f){f.s.net=null;f.s.pin=null;f.s.t=.9;f.s.jab=0;f.s.jabA=0;f.s.hold=false},
+  init(f){f.s.net=null;f.s.pin=null;f.s.t=.9;f.s.jab=0;f.s.jabA=0;f.s.arm=0;f.s.tr=[]},
   tick(f,e,m,rage){
-    const D=FIGHTERS.gladiator,S=f.s,d=gap(e,f)||1;
+    const D=FIGHTERS.gladiator,S=f.s,T=S.tr,d=gap(e,f)||1;
     if(S.jab>0)S.jab-=DT;
     if(S.jabA>0)S.jabA-=DT;
+    if(S.arm>0)S.arm-=DT;                                  // over .15: its hand is empty; the last .15: the next trident is drawn back
     if(S.pin){
       const P=S.pin;
       P.t-=DT;
@@ -143,14 +146,19 @@ BEHAVE.gladiator={
         S.pin=null;S.t=D.cd/f.spdMul}
       else{
         e.x=P.x;e.y=P.y;e.slowT=Math.max(e.slowT,.2);
-        S.hold=d<f.r+e.r+20;
-        f.vx=(e.x-f.x)/d*f.speed;f.vy=(e.y-f.y)/d*f.speed;
+        if(S.arm<=0){                                      // the throw: from where it is, straight at its catch
+          const an=datan2(e.y-f.y,e.x-f.x);
+          T.push({x:f.x+dcos(an)*(f.r+19),y:f.y+dsin(an)*(f.r+19),vx:dcos(an)*430,vy:dsin(an)*430,an});
+          S.arm=.42/f.spdMul;
+          m.events.push({k:'shot',x:f.x,y:f.y,i:f.i});
+        }
       }
     }else if(S.net){
       const q=S.net;
       q.x+=q.vx*DT;q.y+=q.vy*DT;q.d+=330*DT;
       if(!e.gone&&dhyp(q.x-e.x,q.y-e.y)<e.r+q.r){
         S.net=null;S.pin={x:e.x,y:e.y,t:1.2+.3*f.sig,r:e.r};
+        if(S.arm<.15)S.arm=.15;                            // it draws the trident back
         m.hurt(e,D.dmg*.3*f.dmgMul*rage,f);
         m.events.push({k:'text',x:e.x,y:e.y-e.r,txt:'Netted',i:f.i});
         m.events.push({k:'fx',n:'wave',x:e.x,y:e.y,r0:e.r+22,r:e.r+4,life:.3,w:3,col:'#e2c98a',i:f.i});
@@ -167,13 +175,27 @@ BEHAVE.gladiator={
         m.events.push({k:'shot',x:f.x,y:f.y,i:f.i});
       }
     }
-    if(S.jab<=0&&!e.gone&&d<f.r+e.r+(S.pin?27:20)){
-      S.jab=(S.pin?.34:1.3)/f.spdMul;S.jabA=.12;
-      m.events.push({k:'fx',n:'slash',x:e.x-(e.x-f.x)/d*e.r*.8,y:e.y-(e.y-f.y)/d*e.r*.8,dir:datan2(e.y-f.y,e.x-f.x),r:S.pin?10:14,col:'#ecc27a',i:f.i});
-      m.hurt(e,D.dmg*(S.pin?1:.5)*f.dmgMul*rage,f);
+    for(let i=T.length-1;i>=0;i--){                        // tridents in the air (x, y is the point of the middle prong)
+      const q=T[i];
+      q.x+=q.vx*DT;q.y+=q.vy*DT;
+      if(p4cut(e,q.x,q.y,4)){
+        m.events.push({k:'parry',x:q.x,y:q.y});m.events.push({k:'fx',n:'sparks',x:q.x,y:q.y,num:5,col:'#d7dde2',dir:q.an+3.1416,spread:2,lo:40,hi:150,i:f.i});
+        T.splice(i,1);continue}
+      if(!e.gone&&dhyp(q.x-e.x,q.y-e.y)<e.r+2){
+        m.events.push({k:'fx',n:'slash',x:q.x,y:q.y,dir:q.an,r:12,col:'#ecc27a',i:f.i});
+        m.events.push({k:'fx',n:'sparks',x:q.x,y:q.y,num:6,col:'#ecc27a',dir:q.an+3.1416,spread:1.6,lo:60,hi:180,life:.25,i:f.i});
+        m.events.push({k:'fx',n:'squash',i:e.i,dir:q.an,r:.1});
+        m.hurt(e,D.dmg*f.dmgMul*rage,f);T.splice(i,1);continue}
+      if(q.x<-6||q.x>AW+6||q.y<-6||q.y>AW+6){
+        m.events.push({k:'fx',n:'sparks',x:p4clamp(q.x,2),y:p4clamp(q.y,2),num:4,col:'#d7dde2',dir:q.an+3.1416,spread:2,lo:40,hi:130,i:f.i});
+        T.splice(i,1)}
     }
-  },
-  fast(f){return f.s.pin?(f.s.hold?.04:2.2):1}};
+    if(!S.pin&&S.arm<=0&&S.jab<=0&&!e.gone&&d<f.r+e.r+20){  // no net on them: a poke at whoever is within reach
+      S.jab=1.3/f.spdMul;S.jabA=.12;
+      m.events.push({k:'fx',n:'slash',x:e.x-(e.x-f.x)/d*e.r*.8,y:e.y-(e.y-f.y)/d*e.r*.8,dir:datan2(e.y-f.y,e.x-f.x),r:14,col:'#ecc27a',i:f.i});
+      m.hurt(e,D.dmg*.5*f.dmgMul*rage,f);
+    }
+  }};
 
 // Pharaoh: no weapon at all. Once a second the curse bites, and each bite is worse than the last. A single blow worth a
 // good part of the Pharaoh's health breaks its hold and halves the curse.
@@ -413,6 +435,23 @@ function p4net(x,y,r,a){
   g.fillStyle=P4.STEEL_LO;for(let k=0;k<6;k++){p4disc(x+dcos(k*1.0472)*r,y+dsin(k*1.0472)*r,1.5);g.fill()}
   g.globalAlpha=1;
 }
+// a trident in the air: (x,y) is the point of its middle prong, an the way it flies
+function p4trident(x,y,an){
+  const c=dcos(an),s=dsin(an),tx=x-c*9,ty=y-s*9;
+  p4seg(tx-c*26,ty-s*26,tx,ty,P4.BRONZE,1.8);
+  g.beginPath();g.moveTo(tx-s*5+c*7,ty+c*5+s*7);g.lineTo(tx-s*5,ty+c*5);g.lineTo(tx+s*5,ty-c*5);g.lineTo(tx+s*5+c*7,ty-c*5+s*7);g.moveTo(tx,ty);g.lineTo(tx+c*9,ty+s*9);p4rod(P4.STEEL,1.3);
+}
+// Standing down (Build 117). The rules stop the moment a fight is decided, so whatever a class was in the middle of
+// stayed frozen: the Samurai's cut hung in the air, the Emperor's guard stood where it was while he rolled away. Each
+// class below that keeps such things has rest(f,m,won,t,first), which the page calls every step after the end for both
+// fighters. It finishes or lets go of what was under way and keeps alive what the winner carries; the winner is left
+// as itself. None of this is a rule: the result is in before it runs.
+// Where the winner will be after this step's move (the page moves it after calling rest), so what circles it stays centred.
+function p4ahead(f){
+  if(f.stunT>0)return [f.x,f.y];
+  const k=(f.slowT>0?.6:1);
+  return [p4clamp(f.x+(f.vx*k+(f.kx||0))*DT,f.r),p4clamp(f.y+(f.vy*k+(f.ky||0))*DT,f.r)];
+}
 
 LOOKS.emperor={
   crest(fg,bg){                                           // a general's bicorne hat with a gold cockade
@@ -442,6 +481,13 @@ LOOKS.emperor={
       if(q.cd>0&&q.cd>FIGHTERS.emperor.cd/f.spdMul-.12)for(let n=FX.due(f.i,'p4eg',30,dt);n>0;n--)FX.sparks(q.x,q.y,1,'#f0dca4',{lo:30,hi:100,life:.2,size:1});   // a bayonet has just gone in
     }
     if(down)for(let n=FX.due(f.i,'p4ec',3+6*Math.min(1,S.call/4),dt);n>0;n--)FX.stars(down.x+(p4rnd()-.5)*8,down.y+(p4rnd()-.5)*8,1,'#f0dca4',{lo:0,hi:10,size:2.6,life:.45,grav:-20});
+  },
+  rest(f,m,won){                                          // the guard goes on circling its emperor (the rules placed it; they have stopped)
+    const S=f.s;
+    if(!won||!S||!S.g)return;
+    const R=f.r+13,p=p4ahead(f);
+    S.rot+=2.2*(f.spdMul||1)*DT;
+    for(const q of S.g){q.x=p[0]+dcos(S.rot+q.a)*R;q.y=p[1]+dsin(S.rot+q.a)*R}
   }};
 
 LOOKS.samurai={
@@ -473,13 +519,16 @@ LOOKS.samurai={
   amb(f,e,m,dt){
     if(m.over||f.gone)return;
     const S=f.s,r=f.r;
-    if(S.dash>0){                                         // the dash: speed lines and petals in its wake
-      const sp=dhyp(f.vx,f.vy)||1,bx=-f.vx/sp,by=-f.vy/sp;
-      for(let n=FX.due(f.i,'p4sd',60,dt);n>0;n--){const o=(p4rnd()-.5)*r*1.8,x=f.x+bx*r*.5-by*o,y=f.y+by*r*.5+bx*o,l=14+p4rnd()*20;FX.line(x,y,x+bx*l,y+by*l,'#ffffff',1.2,.2)}
-      for(let n=FX.due(f.i,'p4sp',30,dt);n>0;n--)FX.leaves(f.x+(p4rnd()-.5)*r,f.y+(p4rnd()-.5)*r,1,'#ffc2d1',{lo:10,hi:50});
-    }else if(S.t<=0){                                     // waiting, blade home: a petal now and then
+    if(S.t<=0){                                           // waiting, blade home: a petal now and then
       for(let n=FX.due(f.i,'p4sw',2.2,dt);n>0;n--)FX.leaves(f.x+(p4rnd()-.5)*r*2.4,f.y-r+(p4rnd()-.5)*r,1,'#ffc2d1',{lo:4,hi:22,life:1,grav:26});
     }
+  },
+  rest(f,m,won){                                          // the cut that won fades as any cut does, still in its hand, and the blade goes home
+    const S=f.s;
+    if(!won||!S)return;
+    if(S.cut>0){S.cut-=DT;S.x1=f.x;S.y1=f.y}
+    if(S.t>.8)S.t=.8;                                     // the drawing only moves the blade in the last .8 s of the wait, so nothing jumps
+    if(S.t>0)S.t-=DT;
   }};
 
 LOOKS.viking={
@@ -503,6 +552,17 @@ LOOKS.viking={
     const A=f.s.axes,k=1-Math.max(0,f.hp)/f.max;
     if(A.length)for(let n=FX.due(f.i,'p4va',Math.min(26,11*A.length),dt);n>0;n--){const q=A[(p4rnd()*A.length)|0];FX.sparks(q.x+(p4rnd()-.5)*q.r,q.y+(p4rnd()-.5)*q.r,1,p4rnd()<.5?'#eef3f6':'#9fd0ea',{lo:5,hi:40,life:.24,size:1})}
     if(k>.25)for(let n=FX.due(f.i,'p4vf',16*(k-.2),dt);n>0;n--){const a=p4rnd()*P4_TAU;FX.embers(f.x+dcos(a)*f.r*.95,f.y+dsin(a)*f.r*.95,1,'#ff6a3a',{life:.6})}
+  },
+  rest(f,m,won){                                          // axes already thrown fly on and out through the wall, as they do in the fight
+    const A=f.s&&f.s.axes;
+    if(!won||!A)return;
+    for(let i=A.length-1;i>=0;i--){
+      const q=A[i];
+      q.x+=q.vx*DT;q.y+=q.vy*DT;q.rot+=15*DT;
+      if(q.x<-10||q.x>AW+10||q.y<-10||q.y>AW+10){
+        m.events.push({k:'fx',n:'sparks',x:p4clamp(q.x,2),y:p4clamp(q.y,2),num:4,col:'#d7dde2',dir:datan2(-q.vy,-q.vx),spread:2,lo:40,hi:130,i:f.i});
+        A.splice(i,1)}
+    }
   }};
 
 LOOKS.gladiator={
@@ -515,9 +575,12 @@ LOOKS.gladiator={
   },
   under(f){const P=f.s.pin;if(P)p4net(P.x,P.y,P.r+9,.9)},  // the net spread on the floor around its catch
   over(f){
-    const S=f.s,a=f.aim,c=dcos(a),s=dsin(a),r=f.r,L=r+15+(S.jabA>0?9:0),tx=f.x+c*L,ty=f.y+s*L;
-    p4seg(f.x+c*(r-3),f.y+s*(r-3),tx,ty,P4.BRONZE,1.8);   // the trident, always levelled at the rival
-    g.beginPath();g.moveTo(tx-s*5+c*7,ty+c*5+s*7);g.lineTo(tx-s*5,ty+c*5);g.lineTo(tx+s*5,ty-c*5);g.lineTo(tx+s*5+c*7,ty-c*5+s*7);g.moveTo(tx,ty);g.lineTo(tx+c*9,ty+s*9);p4rod(P4.STEEL,1.3);
+    const S=f.s,a=f.aim,c=dcos(a),s=dsin(a),r=f.r,L=r+(S.arm>0?15-10*S.arm/.15:15+(S.jabA>0?9:0)),tx=f.x+c*L,ty=f.y+s*L;
+    if(!(S.arm>.15)){                                     // the trident, levelled at the rival: drawn back before a throw, thrust out on a poke. Just thrown: the hand is empty
+      p4seg(f.x+c*(r-3),f.y+s*(r-3),tx,ty,P4.BRONZE,1.8);
+      g.beginPath();g.moveTo(tx-s*5+c*7,ty+c*5+s*7);g.lineTo(tx-s*5,ty+c*5);g.lineTo(tx+s*5,ty-c*5);g.lineTo(tx+s*5+c*7,ty-c*5+s*7);g.moveTo(tx,ty);g.lineTo(tx+c*9,ty+s*9);p4rod(P4.STEEL,1.3);
+    }
+    for(const q of S.tr||[])p4trident(q.x,q.y,q.an);      // tridents in the air
     if(S.net){const q=S.net;p4net(q.x,q.y,q.r*(.6+.4*Math.min(1,q.d/60)),1)}
   },
   top(f){const P=f.s.pin;if(P)p4net(P.x,P.y,P.r+3,.85)},   // the net over its catch, above both fighters
@@ -527,9 +590,28 @@ LOOKS.gladiator={
     if(S.net)for(let n=FX.due(f.i,'p4gn',14,dt);n>0;n--)FX.dust(S.net.x,S.net.y,1,'#e2c98a',{lo:4,hi:20,life:.3,size:2.4});
     if(!P)return;
     for(let n=FX.due(f.i,'p4gp',7,dt);n>0;n--){const a=p4rnd()*P4_TAU;FX.dust(P.x+dcos(a)*(P.r+7),P.y+dsin(a)*(P.r+7),1,'#e2c98a',{lo:6,hi:26,size:2.6})}   // it strains at the mesh
-    if(!S.hold){                                          // the gladiator closing in at a run
-      const sp=dhyp(f.vx,f.vy)||1,bx=-f.vx/sp,by=-f.vy/sp;
-      for(let n=FX.due(f.i,'p4gr',22,dt);n>0;n--){const o=(p4rnd()-.5)*f.r*1.7,x=f.x+bx*f.r*.6-by*o,y=f.y+by*f.r*.6+bx*o,l=10+p4rnd()*14;FX.line(x,y,x+bx*l,y+by*l,'#ecc27a',1,.2)}
+  },
+  rest(f,m,won){
+    const S=f.s;
+    if(!won||!S)return;
+    if(S.pin){                                            // the net gives way with its catch: it was only ever on the rival
+      const P=S.pin;
+      m.events.push({k:'fx',n:'shards',x:P.x,y:P.y,num:9,col:'#e2c98a',jit:P.r,lo:60,hi:170,i:f.i});
+      S.pin=null;
+    }
+    if(S.jab>0)S.jab-=DT;
+    if(S.jabA>0)S.jabA-=DT;                               // the trident comes back from its last poke
+    if(S.arm>0)S.arm-=DT;                                 // and a fresh one comes to hand after its last throw
+    const T=S.tr;
+    if(T)for(let i=T.length-1;i>=0;i--){                  // tridents in the air fly on and out through the wall
+      const q=T[i];
+      q.x+=q.vx*DT;q.y+=q.vy*DT;
+      if(q.x<-6||q.x>AW+6||q.y<-6||q.y>AW+6)T.splice(i,1);
+    }
+    const q=S.net;
+    if(q){                                                // a net in the air flies out its range and falls empty
+      q.x+=q.vx*DT;q.y+=q.vy*DT;q.d+=330*DT;
+      if(q.d>q.range||q.x<0||q.x>AW||q.y<0||q.y>AW)S.net=null;
     }
   }};
 
@@ -561,7 +643,8 @@ LOOKS.pharaoh={
     for(let k=FX.due(f.i,'p4ps',2.5,dt);k>0;k--){const a=p4rnd()*P4_TAU;FX.stars(f.x+dcos(a)*(f.r+8),f.y+dsin(a)*(f.r+8),1,'#e2c98a',{lo:0,hi:10,size:2.4,life:.5})}   // motes in the desert light
     if(f.s.lift>0)for(let k=FX.due(f.i,'p4pl',30,dt);k>0;k--){const a=p4rnd()*P4_TAU;FX.sparks(f.x+dcos(a)*f.r,f.y+dsin(a)*f.r,1,'#e2c98a',{dir:a,spread:.5,lo:40,hi:120,life:.3})}
     if(n>=1&&!e.gone&&e.hp>0)for(let k=FX.due(f.i,'p4pc',Math.min(12,1+n*.8),dt);k>0;k--){const a=p4rnd()*P4_TAU;FX.wisps(e.x+dcos(a)*e.r*.9,e.y+dsin(a)*e.r*.9,1,p4rnd()<.5?'#2aa6a0':'#d8b24a',{life:.7,size:3.4})}
-  }};
+  },
+  rest(f,m,won){if(won&&f.s&&f.s.lift>0)f.s.lift-=DT}};   // the flare of a broken curse dies down (the scarabs are only drawn on a living rival)
 
 LOOKS.spartan={
   crest(fg,bg){                                           // a bronze helmet with a horsehair crest
@@ -592,6 +675,12 @@ LOOKS.spartan={
     const A=f.arms&&f.arms[0];
     if(A)for(let n=FX.due(f.i,'p4st',1.6,dt);n>0;n--)FX.stars(f.x+c*(r+A.l-4),f.y+s*(r+A.l-4),1,'#ffffff',{lo:0,hi:5,size:3.2,life:.3});               // the spearhead catches the light
     if(S.clang>0)for(let n=FX.due(f.i,'p4sc',40,dt);n>0;n--){const a=h+(p4rnd()-.5)*S.arc*2;FX.sparks(f.x+dcos(a)*(r+3),f.y+dsin(a)*(r+3),1,'#ecc27a',{dir:a,spread:.8,lo:40,hi:130,life:.22})}
+  },
+  rest(f,m,won){                                          // spear and shield go on pointing where it is heading; the shield stops ringing
+    const S=f.s;
+    if(!won||!S)return;
+    if(S.clang>0)S.clang-=DT;
+    if(f.vx||f.vy){S.head=datan2(f.vy,f.vx);f.ang=S.head}
   }};
 
 LOOKS.alchemist={
@@ -650,6 +739,27 @@ LOOKS.alchemist={
     }
     for(const q of S.fl)if(FX.due(f.i,'p4af',16,dt)){const p=Math.max(0,Math.min(1,q.t/.5));FX.sparks(q.x0+(q.x-q.x0)*p,q.y0+(q.y-q.y0)*p-dsin(p*Math.PI)*22,1,P4.POOLC[q.k],{lo:4,hi:26,life:.26,size:1.1})}
     if(S.acidT>0&&!e.gone&&e.hp>0)for(let n=FX.due(f.i,'p4aa',9,dt);n>0;n--)FX.drops(e.x+(p4rnd()-.5)*e.r*1.4,e.y+e.r*.4,1,'#8fd43a',{dir:1.5708,spread:.5,lo:10,hi:40});
+  },
+  rest(f,m,won){
+    const S=f.s,e=m.f[1-f.i];
+    if(!S)return;
+    if(S.acidOn){S.acidOn=0;if(e&&e.armor)e.armor/=1.4}    // the acid lifts from the rival's guard, as it does in the fight, whoever won
+    S.acidT=0;
+    if(!won||!S.fl||!S.pools)return;
+    for(let i=S.fl.length-1;i>=0;i--){                    // a flask in the air comes down and breaks; it leaves no pool
+      const q=S.fl[i];
+      q.t+=DT;
+      if(q.t<.5)continue;
+      S.fl.splice(i,1);
+      m.events.push({k:'fx',n:'shards',x:q.x,y:q.y,num:5,col:'#e8f6ff',lo:50,hi:150,i:f.i});
+      m.events.push({k:'fx',n:'splash',x:q.x,y:q.y,num:6,col:P4.POOLC[q.k]||'#8fd6f2',i:f.i});
+    }
+    for(let i=S.pools.length-1;i>=0;i--){                 // the pools dry up over their last half second (the drawing fades them then)
+      const q=S.pools[i];
+      if(q.t<q.life-.5)q.t=q.life-.5;
+      q.t+=DT;
+      if(q.t>q.life)S.pools.splice(i,1);
+    }
   }};
 
 LOOKS.plague={
@@ -688,6 +798,11 @@ LOOKS.plague={
     for(let n=FX.due(f.i,'p4dc',8,dt);n>0;n--){const a=p4rnd()*P4_TAU,d=Math.sqrt(p4rnd())*R;FX.wisps(f.x+dcos(a)*d,f.y+dsin(a)*d,1,p4rnd()<.5?'#9ab85a':'#6f8a3e',{life:1.1,size:5})}
     for(let n=FX.due(f.i,'p4ds',4,dt);n>0;n--)FX.smoke(f.x+dcos(a0)*(f.r+15),f.y+dsin(a0)*(f.r+15),1,'#7f9a55',{lo:3,hi:12,size:2.6,life:.6});      // the censer
     if(!e.gone&&e.hp>0&&x>.03&&gap(e,f)<R+e.r*.5)for(let n=FX.due(f.i,'p4dx',3+10*x,dt);n>0;n--){const a=p4rnd()*P4_TAU;FX.bubbles(e.x+dcos(a)*e.r*.8,e.y+dsin(a)*e.r*.8,1,'#b0c474')}
+  },
+  rest(f,m,won){                                          // the cloud is its own and stays; it goes on drifting, and it thins as what the rival breathed wears off
+    const S=f.s;
+    if(!won||!S)return;
+    S.age+=DT;S.x=Math.max(0,(S.x||0)-DT/2);
   }};
 
 LOOKS.cowboy={
@@ -714,6 +829,23 @@ LOOKS.cowboy={
     const S=f.s,Q=S.shots,c=dcos(f.aim),s=dsin(f.aim);
     if(S.flash>0)for(let n=FX.due(f.i,'p4cs',40,dt);n>0;n--)FX.smoke(f.x+c*(f.r+14),f.y+s*(f.r+14),1,'#8a8378',{lo:6,hi:24,size:2.8,life:.5});        // gunsmoke
     if(Q.length)for(let n=FX.due(f.i,'p4cb',Math.min(28,14*Q.length),dt);n>0;n--){const q=Q[(p4rnd()*Q.length)|0];FX.embers(q.x,q.y,1,q.pow>=1.4?'#ffd76a':'#ffe9c0',{lo:0,hi:10,life:.2+.1*q.pow,size:1+.4*q.pow,grav:0})}
+  },
+  rest(f,m,won){                                          // the muzzle flash goes out; shots in the air fly on and skip off the walls until they are spent
+    const S=f.s,Q=S&&S.shots;
+    if(!won||!Q)return;
+    if(S.flash>0)S.flash-=DT;
+    for(let i=Q.length-1;i>=0;i--){
+      const q=Q[i];
+      q.x+=q.vx*DT;q.y+=q.vy*DT;q.t+=DT;
+      let gone=q.t>2.5,hit=false;
+      if(q.x<0){q.x=0;q.vx=Math.abs(q.vx);hit=true}else if(q.x>AW){q.x=AW;q.vx=-Math.abs(q.vx);hit=true}
+      if(q.y<0){q.y=0;q.vy=Math.abs(q.vy);hit=true}else if(q.y>AW){q.y=AW;q.vy=-Math.abs(q.vy);hit=true}
+      if(hit){
+        if(q.b>0){q.b--;m.events.push({k:'fx',n:'sparks',x:q.x,y:q.y,num:5,col:'#ffe2a0',dir:datan2(q.vy,q.vx),spread:1.1,lo:90,hi:240,i:f.i})}
+        else gone=true;
+      }
+      if(gone)Q.splice(i,1);
+    }
   }};
 
 LOOKS.medusa={
@@ -767,4 +899,17 @@ LOOKS.medusa={
     }
     if(S.stone>0&&e.hp>0&&!e.gone)for(let n=FX.due(f.i,'p4ms',7,dt);n>0;n--)FX.dust(e.x+(p4rnd()-.5)*e.r*1.6,e.y+e.r*.5,1,'#c9cfc4',{dir:1.5708,spread:.6,lo:8,hi:30,size:2.2});   // grit falls from the statue
     for(let n=FX.due(f.i,'p4me',1.5,dt);n>0;n--){const k=1+((p4rnd()*7)|0),a=S.head+k*.7854,L=f.r+9+(k%2)*3;FX.stars(f.x+dcos(a)*L,f.y+dsin(a)*L,1,'#bff0a8',{lo:0,hi:5,size:2.4,life:.3})}   // a snake's eye glints
+  },
+  rest(f,m,won){                                          // her face, her gaze and her snakes go on following where she is heading; the snakes keep writhing
+    const S=f.s;
+    if(!S)return;
+    if(!won){                                             // she fell: what she had turned to stone is free at once (the page would hold it a quarter second more, with no stone drawn)
+      const e=m.f[1-f.i];
+      if(S.stone>0&&e&&e.stunT>0)e.stunT=0;
+      S.stone=0;return;
+    }
+    S.age+=DT;
+    if(f.vx||f.vy)S.head=datan2(f.vy,f.vx);
+    if(S.stone>0)S.stone-=DT;
+    if(S.t>0)S.t-=DT;
   }};

@@ -1,5 +1,5 @@
 // ---------- Page ----------
-const BUILD='Build 116';   // bump on every deploy so the phone shows which version is loaded
+const BUILD='Build 117';   // bump on every deploy so the phone shows which version is loaded
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -286,13 +286,27 @@ function say(x,y,txt,col,big){
     y=hit.y-(h+(hit.h||h))/2-1;
   }
   if(y<10)y=10;
-  if(floats.length<40)floats.push({x,y,txt,life:.8,col,big,num,sign:num?m[1]:'',v:num?+m[2]:0,w,h});
+  if(floats.length<(num?18:40))floats.push({x,y,txt,life:.8,col,big,num,sign:num?m[1]:'',v:num?+m[2]:0,w,h});
 }
 function bolt(x,y,x2,y2,n,jag,life){
   const pts=[[x,y]];
   for(let k=1;k<n;k++){const t=k/n;pts.push([x+(x2-x)*t+(Math.random()-.5)*jag,y+(y2-y)*t+(Math.random()-.5)*jag])}
   pts.push([x2,y2]);if(bolts.length<24)bolts.push({pts,life});
   return pts;
+}
+// Fewer words over a fight (Build 117; the user: "I don't like when there's huge text walls like ... several things that
+// popup at once and it's like too much"). An upgrade says nothing any more (brawl-fx.js, word; and the words below, which
+// upgrades sent as plain text), "Blocked" and "Frozen" are shown by their effects alone, and a class gets one word at
+// a time: a second word from the same fighter within 0.9 s, or while two words are already up, is not written.
+const QUIET_WORDS={'Barrier down':1,'Dazed':1,'Dodged':1,'Withering':1};
+const lastWord=[-9,-9];
+function wordOk(e){
+  if(QUIET_WORDS[e.txt])return false;
+  const now=match?match.t+(match.afterT||0):0,i=e.i===1?1:0;let up=0;
+  if(now<lastWord[i])lastWord[0]=lastWord[1]=-9;          // a new fight: its clock starts again
+  for(const f of floats)if(!f.num&&f.life>.25)up++;
+  if(!e.big&&(now-lastWord[i]<.9||up>=2))return false;
+  lastWord[i]=now;return true;
 }
 FX.say=say;FX.kick=n=>{shake=Math.max(shake,n)};FX.calm=calm;
 // A Sidearm's shot is a pistol's, whoever carries it (a Railgun's used to sound like its rail, a Knight's like a throw).
@@ -320,7 +334,7 @@ function onEvents(ev){
       hitSound(e);
     }else if(e.k==='heal'){say(e.x,e.y,'+'+Math.max(1,Math.round(e.dmg)),'#7ddc5a')}
     else if(e.k==='snd'){sfx(e.n,e.v==null?.8:e.v,e.r||1)}       // a class voicing its own mechanic (the 47 units of Build 113): a name in brawl-sfx.js, volume, rate
-    else if(e.k==='block'){say(e.x,e.y,'Blocked','#bcd4ff');sfx('block',.8)}
+    else if(e.k==='block'){sfx('block',.8)}                        // (the word "Blocked" went in Build 117: see QUIET_WORDS)
     else if(e.k==='wall'){sfx('wall',.5)}
     else if(e.k==='revive'){say(e.x,e.y,'Second life','#ffd447',true);sfx('toll',1)}
     else if(e.k==='parry'){sfx('clang',.55,1.12)}
@@ -343,10 +357,10 @@ function onEvents(ev){
     else if(e.k==='appear'){sfx('rise',.7)}
     else if(e.k==='pull'){sfx('hum',.7)}
     else if(e.k==='blast'){if(!FX.off)shake=Math.max(shake,3);sfx('thump',1,.8)}
-    else if(e.k==='freeze'){say(e.x,e.y,'Frozen','#9fe0ff',true);sfx('shatter',.9)}
+    else if(e.k==='freeze'){sfx('shatter',.9)}
     else if(e.k==='spawn'){sfx('pop',.6)}
     else if(e.k==='pop'){if(!(match&&e.i>=0&&match.f[e.i].key==='archer'))sfx('tick',.5)}
-    else if(e.k==='text'){const MU=match&&e.i>=0&&FX.mute?FX.mute[match.f[e.i].key]:null;if(!(MU&&MU.text))say(e.x,e.y,String(e.txt),e.col||col,e.big)}   // a class's words can be switched off (FX.mute)
+    else if(e.k==='text'){const MU=match&&e.i>=0&&FX.mute?FX.mute[match.f[e.i].key]:null;if(!(MU&&MU.text)&&wordOk(e))say(e.x,e.y,String(e.txt),e.col||col,e.big)}   // a class's words can be switched off (FX.mute)
     else if(e.k==='ko'){shake=9;if(e.draw)say(AW/2,AW/2+20,'Double knockout','#ffd447',true);else sfx('ko',1)}
   }
   ev.length=0;
@@ -460,7 +474,17 @@ function coast(m){
     m.after=1;
     for(let i=m.minions.length-1;i>=0;i--){const q=m.minions[i];if(q.own!==w){m.events.push({k:'pop',x:q.x,y:q.y,i:q.own});m.minions.splice(i,1)}}
     for(let i=m.bullets.length-1;i>=0;i--)if(m.bullets[i].own!==w)m.bullets.splice(i,1);
+    if(w>=0){const f=m.f[w];f.slowT=0;f.poisonT=0;f.poisonDps=0;if(f.stunT>.25)f.stunT=.25}
+    if(w>=0&&m.f[1-w].hp>0)m.f[1-w].hp=0;                   // beaten on time: it has already been broken apart (the 'ko' event), so its ball must not stand there frozen   // what the loser did to the winner ends with the loser
   }
+  // Standing down (Build 117; the user: "a lot of the units when the game ends will leave stuff behind or like things will
+  // mess up at the end of the fight, like the lighthouse lights stuck, treant roots left behind"). The rules stop the
+  // moment a fight is decided, so whatever a class was in the middle of stayed frozen on the floor. A class's drawing
+  // entry may have rest(f,m,won,t,first): called here every step after the end for both fighters (t = seconds since the
+  // knockout, first = the first call), it puts away what the class keeps (f.s and anything it left in the match) so
+  // that the winner is left as itself, bouncing, with nothing stuck. It lives with the drawing, not the rules.
+  m.afterT=(m.afterT||0)+DT;
+  for(const f of m.f){const L=LOOKS[f.key];if(L&&L.rest){try{L.rest(f,m,f.i===w,m.afterT,m.afterT<=DT*1.5)}catch(e){}}}
   for(let i=m.bullets.length-1;i>=0;i--){
     const q=m.bullets[i];
     if(!(q.vx*q.vx+q.vy*q.vy>0))continue;

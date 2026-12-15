@@ -444,7 +444,8 @@ Object.assign(LOOKS,{
     g.lineWidth=.04;g.beginPath();g.moveTo(-.06,-.46);g.lineTo(-.18,-.66);g.moveTo(.06,-.46);g.lineTo(.18,-.66);g.stroke();
     g.fillStyle=bg;g.fillRect(-.22,.02,.44,.09);g.fillRect(-.21,.23,.42,.09);
   }},
-  // Ghost: a ghost; pale wisps trail it when it lunges back into the world
+  // Ghost: a ghost. (Build 117: the three pale streaks behind it as it lunges back into the world are gone, with every
+  // other streak behind a fighter; it comes back the way it was going, so there is no turn for them to show.)
   ghost:{
     crest(fg,bg){
       g.beginPath();g.moveTo(-.44,.56);g.lineTo(-.44,-.14);g.bezierCurveTo(-.44,-.84,.44,-.84,.44,-.14);g.lineTo(.44,.56);
@@ -454,14 +455,6 @@ Object.assign(LOOKS,{
     back(f){
       const r=f.r;
       g.fillStyle='rgba(215,224,255,.1)';disc(f.x,f.y,r*1.22);g.fill();
-      if(f.s.dash>0){
-        const sp=Math.hypot(f.vx,f.vy)||1,ux=-f.vx/sp,uy=-f.vy/sp;
-        g.strokeStyle='rgba(225,232,255,.5)';g.lineCap='round';
-        for(let k=-1;k<2;k++){
-          g.lineWidth=r*(k?.3:.5);
-          g.beginPath();g.moveTo(f.x-uy*k*r*.6,f.y+ux*k*r*.6);g.lineTo(f.x-uy*k*r*.6+ux*r*(k?2.1:2.8),f.y+ux*k*r*.6+uy*r*(k?2.1:2.8));g.stroke();
-        }
-      }
     }},
   // Snowball: a snowflake; frost spikes at the rim grow as it does
   snow:{
@@ -616,6 +609,73 @@ Object.assign(LOOKS,{
     }},
 });
 
+// ---------- standing down (Build 117) ----------
+// rest(f,m,won,t,first) is called by the page on every step after a fight is decided, for both fighters (coast() in
+// brawl-app.js: t = seconds since the knockout). The rules stop at that moment, so whatever a class was in the middle of
+// stayed frozen in the arena. The user: "a lot of the units when the game ends will leave stuff behind or like things
+// will mess up at the end of the fight, like the lighthouse lights stuck, treant roots left behind". So: the winner is
+// left as itself (its ball, its weapon, its allies, shots already in the air), what it was in the middle of is let go,
+// and what it laid on the floor for the rival is put away, over about half a second where the drawing has something to
+// drive (a length, an age) and at once where it has not. A loser's things go at once. None of this is a rule: the fight
+// is over, and a hook only puts away state that the rules no longer read. A hook must be safe to call hundreds of times.
+// An action that made a fighter k times as fast has ended: the extra speed becomes a push, which dies away as any push
+// does (the page carries a winner's kx, ky on), so it eases back to its own pace and does not drop to it in one step.
+function restEase(f,k){
+  let X=(f.kx||0)+f.vx*(k-1),Y=(f.ky||0)+f.vy*(k-1);
+  const q=Math.hypot(X,Y),top=typeof KICK_MAX==='number'?KICK_MAX:430;
+  if(q>top){X*=top/q;Y*=top/q}
+  f.kx=X;f.ky=Y;
+}
+const REST_N=typeof WeakMap!=='undefined'?new WeakMap():null;      // how many of something a fighter had when its fight ended
+// Sapper: its mines are taken up, the oldest first
+LOOKS.miner.rest=function(f,m,won,t){
+  const M=f.s.mines;if(!M||!M.length)return;
+  if(!won||t>=.4||!REST_N){M.length=0;return}
+  let n=REST_N.get(f);if(n===undefined){n=M.length;REST_N.set(f,n)}
+  const keep=Math.ceil(n*(1-t/.4));
+  while(M.length>keep)M.shift();
+};
+// Comet: the fire it left on the floor burns out (its trail ages as the rules age it, only faster); the flame behind the ball is its own
+LOOKS.comet.rest=function(f,m,won,t){
+  const T=f.s.trail;if(!T||!T.length)return;
+  if(!won){T.length=0;return}
+  const life=f.s.life||2.2,k=life/.5*DT;
+  for(const p of T)p.t-=k;
+  while(T.length&&m.t-T[0].t>life)T.shift();
+};
+// Bramble: the thorns draw back into the walls (a thorn is drawn growing for a quarter second from `born`: that is run backwards)
+LOOKS.bramble.rest=function(f,m,won,t){
+  const T=f.s.thorns;if(!T||!T.length)return;
+  if(!won||t>=.4){T.length=0;return}
+  const born=m.t-.25*(1-t/.4);
+  for(const q of T)if(q.born<born)q.born=born;
+};
+// Ghost: it comes back into sight, as it does in a fight, and a lunge under way runs out
+LOOKS.ghost.rest=function(f,m,won){
+  const S=f.s;
+  if(f.gone){f.gone=false;if(won)m.events.push({k:'appear',x:f.x,y:f.y,i:f.i})}
+  if(S.dash>0){if(won)restEase(f,1+1.3*Math.min(1,S.dash/.12));S.dash=0}
+};
+// Magnet: nothing is left to pull
+LOOKS.magnet.rest=function(f){if(f.s.pull>0)f.s.pull=0};
+// Spider: the threads are reeled in to one wall; and the silk the effects engine hangs on a slowed rival goes with the rival
+LOOKS.spider.rest=function(f,m,won,t){
+  const W=f.s.webs,e=m.f[1-f.i];
+  if(won&&e&&e.slowT>0)e.slowT=0;
+  if(!W||!W.length)return;
+  if(!won||t>=.4){W.length=0;return}
+  const k=Math.min(1,DT/(.4-t+DT));
+  for(const w of W){w.x2+=(w.x1-w.x2)*k;w.y2+=(w.y1-w.y2)*k}
+};
+// Painter: its paint soaks away patch by patch (it is kept in the match, m.paint, and drawn whoever is left standing)
+LOOKS.painter.rest=function(f,m,won,t){
+  const P=m.paint;if(!P)return;
+  const all=!won||t>=.5,n=P.length;
+  for(let k=0;k<n;k++)if(P[k]===f.i&&(all||(k*61%n)/n<t/.5))P[k]=-1;
+};
+// Clockmaker: the freeze it was about to cast is not cast (the effects engine streams light at the rival for the last half second before one)
+LOOKS.clock.rest=function(f){if(f.s.t<.6)f.s.t=3};
+
 // ---------- minions ----------
 function smallMedal(x,y,r,col,ring,ringLo){
   g.fillStyle=ring;g.strokeStyle=EDGE;g.lineWidth=Math.max(.4,r*.05);disc(x,y,r);g.fill();g.stroke();
@@ -734,7 +794,7 @@ function drawFighter(f,isYou){
     if(H[0].loose)ART.drawLoose(g,x,y,r,H[0],H[1],H[3],H[4],alpha,coat);else ART.drawHeld(g,x,y,r,H[0],H[1],H[2],alpha,coat);
     resetInk(alpha);
   }
-  if(hit){g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=Math.max(.8,r*.06);disc(x,y,r+.8);g.stroke();if(LIVE){FX.glow(g,x,y,r*1.6,'#fff2c4',Math.min(.42,f.flash*3.5));resetInk(alpha)}}
+  if(hit){if(!LIVE){g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=Math.max(.8,r*.06);disc(x,y,r+.8);g.stroke()}if(LIVE){FX.glow(g,x,y,r*1.6,'#fff2c4',Math.min(.42,f.flash*3.5));resetInk(alpha)}}
 
   // conditions. In the arena the effects engine draws slow, frozen and shield since Build 88 (stateFront in
   // brawl-fx.js: ice spikes, a casing of ice, steel arcs); those thin rings are what they were before, kept for where
@@ -746,12 +806,26 @@ function drawFighter(f,isYou){
   // ball, each at its own pace, swelling a little and gone at the top (a pop). Do not bring the ring back.
   const MARKS=!LIVE;
   if(f.poisonT>0){
-    for(let k=0;k<8;k++){
-      const pace=.5+.11*((k*5)%7),u=(NOW*pace+k*.371)%1,a=k*2.399+f.i,sx=x+Math.cos(a)*r*(.4+.55*((k*3)%5)/4),sy=y+Math.sin(a)*r*.6+r*.3;
-      const bx=sx+Math.sin(NOW*3.1+k*1.7)*1.3,by=sy-u*r*1.25,br=(1.7+.75*((k*2)%3))*r/22*(.55+.5*u),fade=u>.86?(1-u)/.14:Math.min(1,u*8);
-      g.globalAlpha=alpha*fade*.42;g.fillStyle='#7fd84e';disc(bx,by,br);g.fill();
-      g.globalAlpha=alpha*fade*.95;g.strokeStyle='#b9f582';g.lineWidth=.5;disc(bx,by,br);g.stroke();
-      g.globalAlpha=alpha*fade*.9;g.fillStyle='#ffffff';disc(bx-br*.36,by-br*.36,br*.2);g.fill();
+    // Build 117 (the user: "make the poison effect look better"): still bubbles, never a ring or ooze, but made like real
+    // ones. Twelve, of very different sizes, each at its own pace; a bubble is clear in the middle with a bright skin, a
+    // shaded underside and a glint, it wobbles and swells as it climbs, and it bursts at the top into a few flecks.
+    const N=14,sc=r/22;
+    for(let k=0;k<N;k++){
+      const h1=(k*.618034)%1,h2=(k*.381966+.17)%1,pace=.42+.5*h1,u=(NOW*pace+h2)%1,big=k%3===0,size=(big?5.6:2+2.6*h2)*sc;
+      const a=k*2.399+f.i*1.3,sx=x+Math.cos(a)*r*(.25+.65*h1),sy=y+Math.sin(a)*r*.55+r*.25;
+      const bx=sx+Math.sin(NOW*(2.2+h1*2)+k*1.7)*(1.2+h2)*sc*1.2,by=sy-u*r*(1+.6*h2);
+      if(u<.88){
+        const br=size*(.45+.6*u),fade=Math.min(1,u*7);
+        g.globalAlpha=alpha*fade*.5;g.fillStyle='#5cc431';disc(bx,by,br);g.fill();
+        g.globalAlpha=alpha*fade*.3;g.fillStyle='#d6ffb0';disc(bx-br*.12,by-br*.14,br*.62);g.fill();
+        g.globalAlpha=alpha*fade*.9;g.strokeStyle='#c4f78e';g.lineWidth=Math.max(.5,br*.17);disc(bx,by,br);g.stroke();
+        g.globalAlpha=alpha*fade*.55;g.strokeStyle='#3f8f22';g.lineWidth=Math.max(.3,br*.14);g.beginPath();g.arc(bx,by,br*.78,.5,2.2);g.stroke();
+        g.globalAlpha=alpha*fade*.95;g.fillStyle='#ffffff';disc(bx-br*.38,by-br*.4,Math.max(.3,br*.2));g.fill();
+      }else{
+        const q=(u-.88)/.12,br=size*1.05,n=big?6:4;
+        g.globalAlpha=alpha*(1-q)*.9;g.fillStyle='#b9f582';
+        for(let j=0;j<n;j++){const b=j/n*TAU+k,d=br*(1+q*1.6);disc(bx+Math.cos(b)*d,by+Math.sin(b)*d-q*1.2*sc,Math.max(.3,br*.2*(1-q*.6)));g.fill()}
+      }
     }
     g.globalAlpha=alpha;
   }
@@ -801,7 +875,7 @@ function drawFighter(f,isYou){
 // the cards, the matchup and the sheet.
 // The caller sets the transform (in arena units); the fighter is drawn where it stands in its match.
 function drawPortrait(c,match,i){
-  g=c;MATCH=match;NOW=match?match.t:0;PX=deviceScale(c);LIVE=false;PORTRAIT=true;
+  g=c;MATCH=match;NOW=match?match.t+(match.afterT||0):0;PX=deviceScale(c);LIVE=false;PORTRAIT=true;
   g.save();resetInk(1);
   try{drawFighter(match.f[i],false)}finally{PORTRAIT=false;g.restore();g.globalAlpha=1}
 }
@@ -1008,7 +1082,7 @@ function deviceScale(c){
 // fx = {floats, sparks, rings, bolts}: the short-lived effects the page keeps (damage numbers, sparks, rings, lightning).
 // When fx.live is set this is the arena on screen, and the effects engine (brawl-fx.js) draws its layers too; portraits leave it out.
 function drawArena(c,match,you,fx){
-  g=c;MATCH=match;NOW=match?match.t:0;PX=deviceScale(c);LIVE=!!(fx&&fx.live&&typeof FX!=='undefined');
+  g=c;MATCH=match;NOW=match?match.t+(match.afterT||0):0;PX=deviceScale(c);LIVE=!!(fx&&fx.live&&typeof FX!=='undefined');
   const hot=!!(match&&match.t>(match.sudden||SUDDEN)&&!match.over);
   g.save();
   resetInk(1);

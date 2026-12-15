@@ -146,7 +146,8 @@
   swap('gladiator','over',was=>function(f,m){             // 19 and 27 are how far its rules reach (20, and 27 on a netted rival)
     const S=f.s;
     if(!ready('trident2','net'))return was.call(this,f,m);
-    held(f,'trident2',f.aim,19+(S.jabA>0?8:0));
+    if(!(S.arm>.15))held(f,'trident2',f.aim,S.arm>0?19-10*S.arm/.15:19+(S.jabA>0?8:0));      // in hand: drawn back before a throw, thrust out on a poke; just thrown, the hand is empty
+    for(const q of S.tr||[])loose('trident2',q.x-C(q.an)*21,q.y-S_(q.an)*21,q.an,21,{lift:7});   // thrown: (q.x,q.y) is its point
     if(S.net){const q=S.net;loose('net',q.x,q.y,now()*4,q.r*(.6+.4*Math.min(1,q.d/60)),{lift:7})}       // thrown: it opens as it flies
   });
   swap('gladiator','top',was=>function(f,m){              // the net over its catch
@@ -302,17 +303,6 @@
   });
   // ----- Bomb: nothing circles where the blast will reach (the fuse and the count say when) -----
   swap('bomb','under',was=>function(){});
-  // ----- Mime: a wall is a faint pane with a sheen sliding along it, not a dotted line -----
-  swap('mime','under',was=>function(f,m){
-    const al=g.globalAlpha,t=now();
-    g.lineCap='round';
-    for(const w of f.s.w){
-      const hit=w.flash>0,fade=Math.max(0,Math.min(1,(6-w.t)/.6,w.t/.15+.2));
-      if(hit){g.globalAlpha=al*(.5+.5*Math.min(1,w.flash/.3));g.strokeStyle='#ffffff';g.lineWidth=3;g.beginPath();g.moveTo(w.x1,w.y1);g.lineTo(w.x2,w.y2);g.stroke()}
-      g.globalAlpha=al*fade*(hit?.9:.26);g.strokeStyle='#e3eaff';g.lineWidth=1;g.beginPath();g.moveTo(w.x1,w.y1);g.lineTo(w.x2,w.y2);g.stroke();
-      const u=(t*.3+hsh(Math.round(w.x1+w.y1*3),1))%1.3-.15,u0=clamp(u-.07),u1=clamp(u+.07);
-      if(u1>u0){g.globalAlpha=al*fade*.75;g.strokeStyle='#ffffff';g.lineWidth=1.3;g.beginPath();g.moveTo(w.x1+(w.x2-w.x1)*u0,w.y1+(w.y2-w.y1)*u0);g.lineTo(w.x1+(w.x2-w.x1)*u1,w.y1+(w.y2-w.y1)*u1);g.stroke()}
-    }
-    g.globalAlpha=al;
-  });
+  // ----- Mime: since Build 117 its panes are drawn by the pack itself (brawl-pack8.js, LOOKS.mime.under): glass that
+  // stands on the floor and catches the light as the rival comes at it. No dotted line there either. -----
 })();

@@ -72,7 +72,7 @@
   // ================= Juggernaut =================
   set('jugger','back',function(f){                        // winding up: it digs in and throws grit back from under it
     if(f.s.mode!==1)return;
-    const al=g.globalAlpha,p=Math.max(0,Math.min(1,1-f.s.t/.55)),a=(f.aim||0)+PI,r=f.r;
+    const al=g.globalAlpha,p=Math.max(0,Math.min(1,1-f.s.t/(typeof P2_DIG==='number'?P2_DIG:.25))),a=Math.atan2(-f.vy,-f.vx),r=f.r;      // Build 117: thrown back from the way it is going (it charges that way, not at the rival)
     for(let k=0;k<11;k++){
       const u=(p*1.7+hash(k*5.7+f.i))%1,an=a+(hash(k*3.1)-.5)*1.7,d=r*.95+u*(10+10*hash(k*9.1));
       g.globalAlpha=al*Math.min(1,(1-u)*1.6);chip(f.x+C(an)*d,f.y+S_(an)*d,1.8+1.9*hash(k*2.3),k*1.9+u*7,k%3?'#8f8a80':'#b3ac9d');
@@ -235,18 +235,15 @@
       for(let n=FX.due(f.i,'wc',2,dt);n>0;n--)FX.stars(f.x+C(a)*(f.r+21),f.y+S_(a)*(f.r+21),1,'#7fe7ff',{lo:0,hi:8,size:3,life:.35});
       for(const q of f.s.spells){
         if(q.fire)for(let n=FX.due(f.i,'wf',16,dt);n>0;n--)FX.embers(q.x+r1()*q.r*.5,q.y+r1()*q.r*.5,1,Math.random()<.4?'#ffd27a':'#ff8a3a',{life:.4,lo:2,hi:16});
-        else for(let n=FX.due(f.i,'wi',12,dt);n>0;n--)FX.flakes(q.x+r1()*4,q.y+r1()*4,1,'#dff6ff',{life:.4,lo:2,hi:14});
+        else if(!q.push)for(let n=FX.due(f.i,'wi',12,dt);n>0;n--)FX.flakes(q.x+r1()*4,q.y+r1()*4,1,'#dff6ff',{life:.4,lo:2,hi:14});      // (the bolt of force, q.push, sheds nothing)
       }
     });
     mute('wizard',{text:1});                              // Fire, Frost, Blink: the spells show themselves
   }
 
   // ================= Cat =================
-  set('cat','over',function(f){                           // (the gold stud for each spare life is gone) crouched: its haunches tremble, as before
-    if(!(f.s.crouch>0))return;
-    const w=S_(f.s.crouch*50)*1.3;
-    g.strokeStyle='rgba(240,220,164,.75)';g.lineWidth=1.1;g.lineCap='round';
-    g.beginPath();g.arc(f.x+w,f.y,f.r+5,.6,2.5);g.stroke();
+  set('cat','over',function(f){                           // (the gold stud for each spare life is gone) gathering itself and springing: its claws are out (Build 117: p3claws in brawl-pack3.js; no arc round it)
+    if(typeof p3claws==='function')p3claws(f);
   });
   set('cat','amb',function(f,e,m,dt){                     // as before, without the dust under a crouch
     const S=f.s,r=f.r,sp=Math.hypot(f.vx,f.vy)||1,ux=f.vx/sp,uy=f.vy/sp;
@@ -260,7 +257,7 @@
   set('bull','back',function(f){                          // the horns, on the side it is heading; nothing behind its charge
     const sp=Math.hypot(f.vx,f.vy)||1,ux=f.vx/sp,uy=f.vy/sp,r=f.r,a=Math.atan2(uy,ux),x=f.x,y=f.y;
     for(const s of [-1,1]){
-      const B=polar(f,a+s*.64,r*.82),T=polar(f,a+s*.22,r+12);
+      const d=typeof p3down==='function'?p3down(f):0,B=polar(f,a+s*(.64-.26*d),r*.82),T=polar(f,a+s*(.22-.12*d),r+12+6*d);      // Build 117: head down while it charges (p3down in brawl-pack3.js): the horns swing forward and together
       if(span('horn',B[0],B[1],T[0],T[1],{flip:s>0,lift:3}))continue;
       const P=(an,rad)=>[x+C(a+s*an)*rad,y+S_(a+s*an)*rad],b1=P(.82,r-1),c1=P(.95,r+11),tip=P(.22,r+12),c2=P(.5,r+5),b2=P(.42,r-1);
       g.beginPath();g.moveTo(b1[0],b1[1]);g.quadraticCurveTo(c1[0],c1[1],tip[0],tip[1]);g.quadraticCurveTo(c2[0],c2[1],b2[0],b2[1]);g.closePath();g.fillStyle=P3.IVORY;g.fill();

@@ -25,16 +25,16 @@
 
 // ---------- simulation ----------
 // As in brawl-sim.js, dmg is each class's single damage dial and f.sig (0-3) is the level of its own upgrade.
-FIGHTERS.dragon  ={name:'Dragon',  color:'#2f9e5b',hp:100,speed:170,spin:0,  dmg:10.96,long:0.053,long3:0.057,cd:.4, arms:[],desc:'Draws breath, then pours out a long cone of fire that leaves the floor burning.',sig:['Inferno','A longer cone of fire that lasts longer, more often'],sfx:{hit:''}};
-FIGHTERS.hydra   ={name:'Hydra',   color:'#2d7f9e',hp:100,speed:185,spin:3.8,dmg:14.33,long:-0.005,long3:-0.038,cd:1.5,arms:[],desc:'Knock off one of its heads and two grow in its place. Every head bites on its own.',sig:['Many heads','One more head to start with, and one more at most'],sfx:{hit:'bite'}};
-FIGHTERS.werewolf={name:'Werewolf',color:'#6e6a78',hp:100,speed:165,spin:5.5,dmg:10.85,long:0.004,long3:0.012,cd:.35,arms:[{a:0,l:20}],desc:'Fights as a man with a knife until it is wounded. Then it changes, and the wolf crouches and leaps.',sig:['Full moon','Changes sooner, and its claws heal it more'],sfx:{hit:''}};
-FIGHTERS.golem   ={name:'Golem',   color:'#8d8f98',hp:85, speed:135,spin:3,  dmg:15.67,long:0.026,long3:0.05,cd:.6, arms:[{a:0,l:22,head:9},{a:Math.PI,l:22,head:9}],desc:'Stone skin: every blow against it loses a fixed amount, so light hits barely scratch it.',sig:['Granite','Shrugs off more'],sfx:{hit:'heavy'}};
-FIGHTERS.troll   ={name:'Troll',   color:'#6f9a8a',hp:100,speed:155,spin:3.4,dmg:28.43,long:0.022,long3:0.016,cd:.55,arms:[{a:0,l:32,head:4.5,hs:[.62,0,.868,0]}],desc:'Its wounds close fast, but only while nobody has hit it for two seconds.',sig:['Thick hide','Starts healing sooner, and faster'],sfx:{hit:'heavy'}};
-FIGHTERS.sisyphus={name:'Sisyphus',color:'#c79a6b',hp:100,speed:155,spin:0,  dmg:13.58,long:-0.013,long3:-0.011,cd:3.2,arms:[],desc:'Heaves up a boulder, pushes it ahead of him and lets it go. It keeps rolling round the arena.',sig:['Rockslide','Boulders roll for longer, and one more at a time'],sfx:{hit:'heavy'}};
-FIGHTERS.treant  ={name:'Treant',  color:'#7a5a35',hp:85, speed:160,spin:2.3,dmg:15.81,long:0.045,long3:0.046,cd:.45,arms:[{a:0,l:30},{a:Math.PI,l:30}],desc:'Walks, then takes root: rooted it cannot be moved, heals, and its branches lash faster.',sig:['Deep roots','Heals more and lashes faster while rooted'],sfx:{hit:'branch'}};
-FIGHTERS.spirit  ={name:'Spirit',  color:'#bfeaf0',hp:100,speed:185,spin:0,  dmg:22.15,long:0.065,long3:0.09,cd:2.6, arms:[],desc:'Passes into its rival, takes its body and hurls it against a wall, then slips out again.',sig:['Poltergeist','Hurls its rival harder, and more often'],sfx:{hit:'slam'}};
-FIGHTERS.skeleton={name:'Skeleton',color:'#e6dfc8',hp:100,speed:170,spin:5,  dmg:31.42,long:0.046,long3:0.078,cd:.4, arms:[{a:0,l:34}],desc:'Hit it hard and it is knocked to pieces. Its bones cannot be hurt, and they pull themselves together again.',sig:['Loose bones','Falls apart more often, and throws a bone as it rises'],sfx:{hit:'slash'}};
-FIGHTERS.centaur ={name:'Centaur', color:'#a0522d',hp:100,speed:180,spin:0,  dmg:7.91,long:0.034,long3:0.054,cd:.9, arms:[],desc:'Shoots whatever is ahead of it and kicks whatever is behind.',sig:['Gallop','Faster, and shoots faster'],sfx:{hit:'',shot:'loose'}};
+FIGHTERS.dragon  ={name:'Dragon',  color:'#2f9e5b',hp:100,speed:170,spin:0,  dmg:10.33,long:0.034,long3:0.03,cd:.4, arms:[],desc:'Draws breath, then pours out a long cone of fire that leaves the floor burning.',sig:['Inferno','A longer cone of fire that lasts longer, more often'],sfx:{hit:''}};
+FIGHTERS.hydra   ={name:'Hydra',   color:'#2d7f9e',hp:100,speed:185,spin:3.8,dmg:14.77,long:-0.048,long3:-0.042,cd:1.5,arms:[],desc:'Knock off one of its heads and two grow in its place. Every head bites on its own.',sig:['Many heads','One more head to start with, and one more at most'],sfx:{hit:'bite'}};
+FIGHTERS.werewolf={name:'Werewolf',color:'#6e6a78',hp:100,speed:165,spin:5.5,dmg:14.32,long:-0.02,long3:-0.014,cd:.35,arms:[{a:0,l:20}],desc:'Fights as a man with a knife until it is wounded. Then it changes, and the wolf leaps at a rival that comes in front of it.',sig:['Full moon','Changes sooner, and its claws heal it more'],sfx:{hit:''}};
+FIGHTERS.golem   ={name:'Golem',   color:'#8d8f98',hp:85, speed:135,spin:3,  dmg:15.57,long:0.08,long3:0.075,cd:.6, arms:[{a:0,l:22,head:9},{a:Math.PI,l:22,head:9}],desc:'Stone skin: every blow against it loses a fixed amount, so light hits barely scratch it.',sig:['Granite','Shrugs off more'],sfx:{hit:'heavy'}};
+FIGHTERS.troll   ={name:'Troll',   color:'#6f9a8a',hp:100,speed:155,spin:3.4,dmg:28.05,long:-0.011,long3:0.022,cd:.55,arms:[{a:0,l:32,head:4.5,hs:[.62,0,.868,0]}],desc:'Its wounds close fast, but only while nobody has hit it for two seconds.',sig:['Thick hide','Starts healing sooner, and faster'],sfx:{hit:'heavy'}};
+FIGHTERS.sisyphus={name:'Sisyphus',color:'#c79a6b',hp:100,speed:155,spin:0,  dmg:18.55,long:-0.012,long3:-0.033,cd:3.2,arms:[],desc:'Heaves up a boulder, pushes it ahead of him and lets it go. It keeps rolling round the arena.',sig:['Rockslide','Boulders roll for longer, and one more at a time'],sfx:{hit:'heavy'}};
+FIGHTERS.treant  ={name:'Treant',  color:'#7a5a35',hp:85, speed:160,spin:2.3,dmg:15.49,long:0.032,long3:0.078,cd:.45,arms:[{a:0,l:30},{a:Math.PI,l:30}],desc:'Walks, then takes root: rooted it cannot be moved, heals, and its branches lash faster.',sig:['Deep roots','Heals more and lashes faster while rooted'],sfx:{hit:'branch'}};
+FIGHTERS.spirit  ={name:'Spirit',  color:'#bfeaf0',hp:100,speed:185,spin:0,  dmg:23.58,long:0.048,long3:0.083,cd:2,   arms:[],desc:'When its path crosses its rival\'s it passes into the body, carries it off into a wall, and slides out again.',sig:['Poltergeist','Hurls its rival harder, and more often'],sfx:{hit:'slam'}};
+FIGHTERS.skeleton={name:'Skeleton',color:'#e6dfc8',hp:100,speed:170,spin:5,  dmg:31.24,long:0.043,long3:0.105,cd:.4, arms:[{a:0,l:34}],desc:'Hit it hard and it is knocked to pieces. Its bones cannot be hurt, and they pull themselves together again.',sig:['Loose bones','Falls apart more often, and throws a bone as it rises'],sfx:{hit:'slash'}};
+FIGHTERS.centaur ={name:'Centaur', color:'#a0522d',hp:100,speed:180,spin:0,  dmg:7.95,long:0.02,long3:0.059,cd:.9, arms:[],desc:'Shoots whatever is ahead of it and kicks whatever is behind.',sig:['Gallop','Faster, and shoots faster'],sfx:{hit:'',shot:'loose'}};
 ROSTER.push('dragon','hydra','werewolf','golem','troll','sisyphus','treant','spirit','skeleton','centaur');
 
 const p10clamp=(v,r)=>Math.min(AW-r,Math.max(r,v));
@@ -42,10 +42,7 @@ const p10clamp=(v,r)=>Math.min(AW-r,Math.max(r,v));
 function p10turn(a,b){const d=Math.abs(a-b)%6.2832;return d>Math.PI?6.2832-d:d}
 // the short way round from direction a to direction b, -PI..PI
 function p10way(a,b){let d=(b-a)%6.2832;if(d>Math.PI)d-=6.2832;else if(d<-Math.PI)d+=6.2832;return d}
-// heads f straight for e (off = that many radians to one side)
-function p10aim(f,e,off){const an=datan2(e.y-f.y,e.x-f.x)+(off||0);f.vx=dcos(an)*f.speed;f.vy=dsin(an)*f.speed}
-// brings f's course round towards the direction `to`, by no more than mx radians: a turn, not a jump
-function p10steer(f,to,mx){const cur=datan2(f.vy,f.vx),w=p10way(cur,to),na=cur+(w>mx?mx:w<-mx?-mx:w);f.vx=dcos(na)*f.speed;f.vy=dsin(na)*f.speed}
+// (Build 117: nothing in this pack turns a fighter's course any more. The two helpers that did, p10aim and p10steer, are gone.)
 function p10heal(f,h,m){
   h=Math.min(h,f.max-f.hp);
   if(h>.05&&f.hp>0){f.hp+=h;m.events.push({k:'heal',x:f.x,y:f.y,dmg:h,i:f.i})}
@@ -74,8 +71,9 @@ function p10room(x,y,r,dx,dy){
   return t;
 }
 
-// Dragon: every three seconds it draws breath (it slows and comes round to the way it has chosen: the wind-up), then
-// pours fire that way for a second. The fire is a cone: it hurts whatever is in it five times a second, and the floor
+// Dragon: every three seconds it draws breath (it slows, and its head comes round to the way it has chosen: the
+// wind-up), then pours fire that way for a second. Only its head turns: its body keeps the course it was on (Build
+// 117, the owner: "I don't like units that defy natural movement"; until then the body was steered after the head). The fire is a cone: it hurts whatever is in it five times a second, and the floor
 // it washes over is left burning for a moment, which stings a rival that crosses it.
 // Round 3, the owner: "Flames shouldn't lock on perfectly like that". So the fire is aimed once, as the breath is drawn:
 // at where its rival will be if it keeps going as it is (p10ahead). After that the cone only sweeps after the rival
@@ -101,10 +99,9 @@ BEHAVE.dragon={
       S.fk=.5;S.lit=Math.max(S.lit,.6);m.hurt(e,D.dmg*.25*f.dmgMul*rage,f);break;
     }
     S.k+=((S.in>0?.3:S.br>0?.55:1)-S.k)*Math.min(1,DT*10);  // it slows to breathe, and picks up again after: never at once
-    if(S.in>0||S.br>0){                                    // its head keeps its own line whatever knocks its body about, and its body follows its head
+    if(S.in>0||S.br>0){                                    // its head keeps its own line whatever its body does: the body rolls on as it was going
       // drawing breath, the head comes round to the way it chose; breathing, it only sweeps after its rival, slowly
       if(S.in>0||!e.gone){const dw=p10way(S.head,S.in>0?S.aim:datan2(e.y-f.y,e.x-f.x)),mx=(S.in>0?8:S.sw)*DT;S.head+=dw>mx?mx:dw<-mx?-mx:dw}
-      p10steer(f,S.head,6*DT);
     }else{const dw=p10way(S.head,datan2(f.vy,f.vx)),mx=10*DT;S.head+=dw>mx?mx:dw<-mx?-mx:dw}
     if(S.in>0){
       S.in-=DT;
@@ -134,7 +131,8 @@ BEHAVE.dragon={
     S.t-=DT;
     if(S.t<=0&&!e.gone){                                   // (S.t counts the rest between breaths)
       S.t=S.rest/f.spdMul;S.in=.45;p10snd(m,f,'roar',.9);
-      const q=p10ahead(e,S.lead);S.aim=datan2(q[1]-f.y,q[0]-f.x);   // the one time it aims
+      // the one time it aims: from where it will be itself when the breath is drawn (it rolls on meanwhile, slowed)
+      const q=p10ahead(e,S.lead),me=p10ahead({x:f.x,y:f.y,vx:f.vx*.45,vy:f.vy*.45,r:f.r},.45);S.aim=datan2(q[1]-me[1],q[0]-me[0]);
     }
   },
   fast:f=>f.s.k,
@@ -345,10 +343,22 @@ BEHAVE.hydra={
     if(best){p10chop(f,best,m,-dcos(to)*120,-dsin(to)*120,'slash');S.blowT=m.t}
   }};
 
-// Werewolf: a man with a knife until its health falls to six tenths. Then, once, it changes: it stops where it is, the knife
-// falls, it howls, its claws push out and its coat darkens. The wolf does not steer about: it runs and bounces like
-// anything else, and every couple of seconds it crouches (nearly stopping, coming round to face its rival) and leaps
-// straight at it. Its touch is claws, twice as deep at the end of a leap, and the claws feed it.
+// Werewolf: a man with a knife until its health falls to six tenths. Then, once, it changes: the knife falls, it howls,
+// its claws push out and its coat darkens, and it rolls on all the while. The wolf never turns itself (Build 117, the
+// owner: "I don't like units that defy natural movement like it's weird when they start drifting or moving towards
+// the rival autonomously"; until then it stopped dead to change, and crouched, came round to face its rival and leapt
+// straight at it). It runs and bounces like anything else, and when its rival is ahead of it, on the line it is
+// already running, it gathers itself (a fifth of a second, slowed, claws drawn back) and leaps: a burst of speed along
+// its OWN course. Its touch is claws, twice as deep in a leap, and the claws feed it.
+// Is the rival ahead? Where the wolf will be when it springs, where the rival will be when the leap gets there (if
+// nothing turns it but the walls), and whether that is on the wolf's line, near enough to hit, with no wall first.
+function p10sees(f,e){
+  const sp=dhyp(f.vx,f.vy)||1,hx=f.vx/sp,hy=f.vy/sp,x=f.x+hx*f.speed*.14,y=f.y+hy*f.speed*.14,V=f.speed*2.3;
+  let q=[e.x,e.y];
+  for(let n=0;n<2;n++)q=p10ahead(e,.2+Math.max(0,dhyp(q[0]-x,q[1]-y)-f.r-e.r)/V);
+  const dx=q[0]-x,dy=q[1]-y,al=dx*hx+dy*hy,ac=Math.abs(dx*hy-dy*hx);
+  return al>0&&al<V*.5+f.r+e.r&&ac<(f.r+e.r)*1.05&&p10room(x,y,f.r,hx,hy)>al-f.r-e.r;
+}
 BEHAVE.werewolf={
   init(f){const S=f.s;S.wolf=0;S.ch=0;S.howl=0;S.ph=0;S.pt=0;S.k=1;S.claw=0;S.at=.6+.07*f.sig;S.heal=.25+.15*f.sig;S.since=9;S.hit=9;S.col=f.col;S.kn=null},
   tick(f,e,m){
@@ -362,9 +372,9 @@ BEHAVE.werewolf={
       f.arms=f.arms.filter(a=>a.extra);                    // the knife is dropped; a blade an upgrade gave it stays
       return;
     }
-    if(S.ch>0){                                            // the change: it doubles over where it stands
+    if(S.ch>0){                                            // the change: it comes over it as it rolls on
       S.ch-=DT;
-      S.k+=(0-S.k)*Math.min(1,DT*14);
+      S.k+=(1-S.k)*Math.min(1,DT*6);
       f.col=p10tone(S.col,-.42*Math.round((1-Math.max(0,S.ch)/.8)*6)/6);      // its coat darkens (only how it looks)
       if(!S.howl&&S.ch<=.5){
         S.howl=1;
@@ -372,19 +382,18 @@ BEHAVE.werewolf={
         m.events.push({k:'fx',n:'shake',r:4});
         p10snd(m,f,'howl',1);
       }
-      if(S.ch<=0){S.wolf=1;S.ph=1;S.pt=.3}
+      if(S.ch<=0){S.wolf=1;S.ph=0;S.pt=.25}
       return;
     }
-    if(S.ph===0){                                          // running
+    if(S.ph===0){                                          // running: rested, it watches for its rival to come in front of it
       S.k+=(1.15-S.k)*Math.min(1,DT*6);
-      S.pt-=DT;if(S.pt<=0&&!e.gone){S.ph=1;S.pt=.34}
-    }else if(S.ph===1){                                    // the crouch: it all but stops and comes round to face its rival
-      S.k+=(.12-S.k)*Math.min(1,DT*12);
-      if(!e.gone){const lead=gap(e,f)/400*.7;p10steer(f,datan2(e.y+e.vy*lead-f.y,e.x+e.vx*lead-f.x),11*DT)}   // at where its rival will be
-      S.pt-=DT;if(S.pt<=0){S.ph=2;S.pt=.45;p10snd(m,f,'growl',.9)}
-    }else{                                                 // the leap: straight, fast, and over in under half a second
+      S.pt-=DT;if(S.pt<=0&&!e.gone&&e.hp>0&&p10sees(f,e)){S.ph=1;S.pt=.2}
+    }else if(S.ph===1){                                    // it gathers itself: slower for a moment, claws drawn back, the same course
+      S.k+=(.6-S.k)*Math.min(1,DT*12);
+      S.pt-=DT;if(S.pt<=0){S.ph=2;S.pt=.5;p10snd(m,f,'growl',.9)}
+    }else{                                                 // the leap: the way it was already going, fast, and over in half a second
       S.k+=(2.5-S.k)*Math.min(1,DT*16);
-      S.pt-=DT;if(S.pt<=0){S.ph=0;S.pt=1.2/f.spdMul}
+      S.pt-=DT;if(S.pt<=0){S.ph=0;S.pt=.6/f.spdMul}
     }
   },
   fast:f=>f.s.k,
@@ -435,29 +444,47 @@ BEHAVE.troll={
   hurt(f){f.s.calm=0}};
 
 // Sisyphus: boulders. He heaves one up out of the floor in front of him and pushes it along for half a second, slowed
-// by its weight and coming round towards where his rival is going; then he lets it go. It keeps rolling: off the
-// walls, off the rival (which it hurts and knocks, at most once every 0.6 s), off Sisyphus (whom it does not hurt) and
-// off the other boulders. After a while it crumbles.
+// by its weight; then he lets it go, ahead of him. He does not turn to aim it (Build 117, the owner: "I don't like
+// units that defy natural movement"; until then he came round towards where his rival was going while he pushed):
+// rested, he waits for the rival to be somewhere in front of him before he heaves one up (a second and a bit at
+// most, then he heaves it anyway), and he leans the boulder, not himself, towards a rival that is nearly ahead. It keeps rolling: off the walls, off the rival (which it hurts
+// and knocks, at most once every 0.6 s), off Sisyphus (whom it does not hurt) and off the other boulders. After a
+// while it crumbles. The boulder he pushes is at his front (q.a): when a wall or a blow turns him it comes round to
+// his new front quickly, not in a step, and he lets go only once it is there.
+// Is the rival in front of him? Where he will be when he lets a boulder go (half a second on, slowed by its weight),
+// where the rival will be when the boulder gets there (if nothing turns it but the walls), and whether that is within
+// tol radians of the way he is going.
+function p10lined(f,e,hd,SP,tol){
+  const c=dcos(hd),s=dsin(hd),x=f.x+c*f.speed*.3,y=f.y+s*f.speed*.3;
+  let q=[e.x,e.y];
+  for(let n=0;n<2;n++)q=p10ahead(e,.5+dhyp(q[0]-x,q[1]-y)/SP);
+  return p10turn(hd,datan2(q[1]-y,q[0]-x))<tol;
+}
 BEHAVE.sisyphus={
   init(f){const S=f.s;S.rocks=[];S.held=null;S.t=1;S.k=1;S.life=6+1.5*f.sig;S.cap=f.sig>=2?3:2},
   tick(f,e,m,rage){
     const D=FIGHTERS.sisyphus,S=f.s,Q=S.rocks,SP=190;
-    if(S.t>0)S.t-=DT;
+    if(!S.held&&S.t>-9)S.t-=DT;
     S.k+=((S.held?.55:1)-S.k)*Math.min(1,DT*9);
+    const hd=datan2(f.vy,f.vx);
     if(S.held){
       const q=S.held;
       q.t+=DT;q.g=Math.min(1,q.t/.3);
-      if(!e.gone){const d=gap(e,f)||1,lead=d/SP*.6;p10steer(f,datan2(e.y+e.vy*lead-f.y,e.x+e.vx*lead-f.x),7*DT)}
-      const an=datan2(f.vy,f.vx),c=dcos(an),s=dsin(an),out=f.r+q.r*(.2+.8*q.g);
+      // It stays at his front. He does not turn, but he can lean the boulder: a rival that is within about fifty
+      // degrees of straight ahead gets it rolled at where it is going (no more than 35 degrees off his own course).
+      let to=hd;
+      if(!e.gone){const L=dhyp(e.x-q.x,e.y-q.y)/SP*.7,w=p10way(hd,datan2(e.y+e.vy*L-f.y,e.x+e.vx*L-f.x));if(w>-.9&&w<.9)to=hd+(w>.6?.6:w<-.6?-.6:w)}
+      const w=p10way(q.a,to),mx=14*DT;q.a+=w>mx?mx:w<-mx?-mx:w;
+      const c=dcos(q.a),s=dsin(q.a),out=f.r+q.r*(.2+.8*q.g);
       q.x=p10clamp(f.x+c*out,q.r);q.y=p10clamp(f.y+s*out,q.r);
-      if(q.t>=.5){                                         // let go
+      if(q.t>=.5&&p10turn(q.a,to)<.3){                      // let go: the way it lies from him
         q.vx=c*SP;q.vy=s*SP;q.t=0;q.g=1;Q.push(q);S.held=null;
         p10snd(m,f,'stone',.9,1,q);
       }
-    }else if(S.t<=0&&!e.gone&&Q.length<S.cap){
+    }else if(S.t<=0&&!e.gone&&Q.length<S.cap&&(S.t<-1.2||p10lined(f,e,hd,SP,S.t<-.6?.6:.3))){
       S.t=D.cd/(1+.15*f.sig)/f.spdMul;
-      const an=datan2(f.vy,f.vx);
-      S.held={x:p10clamp(f.x+dcos(an)*f.r,12),y:p10clamp(f.y+dsin(an)*f.r,12),vx:0,vy:0,r:12,t:0,cd:0,g:0};
+      const an=hd;
+      S.held={x:p10clamp(f.x+dcos(an)*f.r,12),y:p10clamp(f.y+dsin(an)*f.r,12),vx:0,vy:0,r:12,t:0,cd:0,g:0,a:an};
       m.events.push({k:'fx',n:'shards',x:S.held.x,y:S.held.y,num:6,col:'#8d8a84',lo:40,hi:130,i:f.i});
       p10snd(m,f,'rumble',.6,1.3);
     }
@@ -524,14 +551,20 @@ BEHAVE.treant={
   fast:f=>f.s.mode?0:1,
   guard:f=>f.s.mode?.8:1};
 
-// Spirit: possession. Its body never bounces off its rival's: it passes into it. Rested (every few seconds), it takes
-// the body: it sinks to the middle of it, the body turns as pale as the Spirit, and the Spirit drives it across the
-// arena into a wall. The blow is the wall's. Then it slips out to one side. Between times it only passes through.
+// Spirit: possession. Its body never bounces off its rival's: it passes into it. Rested (two seconds), the
+// next time their paths cross it takes the body: it sinks to the middle of it, the body turns as pale as the Spirit,
+// and the Spirit carries it on the way the Spirit was going, into a wall. The blow is the wall's. There the Spirit
+// lets go: it comes off the wall as a ball would, and the two bodies, in the same place, spring apart along the wall
+// as two balls that meet do. Between times it only passes through.
+// It never steers (Build 117, the owner: "I don't like units that defy natural movement like it's weird when they
+// start drifting or moving towards the rival autonomously"; until then it came round after its rival in a curve
+// whenever it was rested, and chose the way it threw the body and the way it left). It meets its rival only as any
+// two bouncing balls meet, so its rest is shorter than it was.
 // While any part of it is inside the rival it is out of reach. What a body does to anything that touches it (an
 // Urchin's spikes) it still does to a spirit passing through, once a pass. A body that cannot be moved (a rooted
 // Treant, a frozen fighter) cannot be thrown: the Spirit leaves it after a second with nothing done.
 BEHAVE.spirit={
-  init(f){const S=f.s;S.cd=1;S.aim=1.2;S.steer=0;S.felt=0;S.in=0;S.t=0;S.hx=1;S.hy=0;S.ox=0;S.oy=0;S.k=1;S.dash=0;S.pale=0},
+  init(f){const S=f.s;S.cd=1;S.felt=0;S.in=0;S.t=0;S.hx=1;S.hy=0;S.ox=0;S.oy=0;S.k=1;S.dash=0;S.pale=0},
   tick(f,e,m,rage){
     const D=FIGHTERS.spirit,S=f.s,twin=e.key==='spirit',away=e.gone&&!twin,d=gap(e,f);
     if(S.cd>0)S.cd-=DT;
@@ -556,15 +589,20 @@ BEHAVE.spirit={
         m.hurt(e,D.dmg*(1+.15*f.sig)*f.dmgMul*rage,f);
         e.gone=was;
         m.push(e,-e.kx*.5,-e.ky*.5);                       // the body has spent itself on the wall
-        // and the Spirit slips out along the wall, away from the way the body rebounds
-        let tx=-wy,ty=wx,ex=wx,ey=wy;
-        if(!(wx&&wy)){
-          const ht=S.hx*tx+S.hy*ty,sg=ht>.2?-1:ht<-.2?1:((AW/2-e.x)*tx+(AW/2-e.y)*ty>=0?1:-1);
-          ex=wx*.6+tx*sg*.8;ey=wy*.6+ty*sg*.8;
+        // And the Spirit lets go. It was going that way too, so it comes off the wall as a ball does; and it is a
+        // body again in the same place as its rival's, so the two spring apart as two balls that meet do: sideways,
+        // along the wall, the Spirit to the side it was already going (K10 of its speed) and the body to the other.
+        if(wx)f.vx=wx*Math.abs(f.vx);if(wy)f.vy=wy*Math.abs(f.vy);
+        {
+          const sp=Math.sqrt(f.vx*f.vx+f.vy*f.vy)||1,ux=f.vx/sp,uy=f.vy/sp;
+          let tx=wx&&wy?-uy:-wy,ty=wx&&wy?ux:wx;
+          const ht=ux*tx+uy*ty,sg=ht>.15?1:ht<-.15?-1:(AW/2-e.x)*tx+(AW/2-e.y)*ty>=0?1:-1;
+          tx*=sg;ty*=sg;
+          const nx=ux+tx*.8,ny=uy+ty*.8,nl=Math.sqrt(nx*nx+ny*ny)||1;
+          f.vx=nx/nl*f.speed;f.vy=ny/nl*f.speed;
+          m.shove(e,-tx,-ty,KICK*.6);
         }
-        const el=Math.sqrt(ex*ex+ey*ey)||1;
-        f.vx=ex/el*f.speed;f.vy=ey/el*f.speed;
-        S.in=0;S.cd=D.cd/(1+.09*f.sig)/f.spdMul;S.dash=.4;S.aim=1.2;S.steer=0;
+        S.in=0;S.cd=D.cd/(1+.09*f.sig)/f.spdMul;S.dash=.4;
         return;
       }
       if(S.t>1.2){S.in=0;S.cd=1;S.dash=.3;return}           // a body that will not be thrown
@@ -575,13 +613,9 @@ BEHAVE.spirit={
     if(!f.gone)S.felt=0;
     if(f.gone&&d<f.r+e.r-1){
       if(S.cd<=0&&!away&&e.stunT<=0&&!(twin&&e.s.in)){
-        // it takes the body, and sends it the way the Spirit was going (or, with a wall too near that way, another)
-        const sp=Math.sqrt(f.vx*f.vx+f.vy*f.vy)||1,hx=f.vx/sp,hy=f.vy/sp;
-        const C=[[hx,hy],[-hy,hx],[hy,-hx],[-hx,-hy]];
-        if(p10room(e.x,e.y,e.r,C[2][0],C[2][1])>p10room(e.x,e.y,e.r,C[1][0],C[1][1])){const q=C[1];C[1]=C[2];C[2]=q}
-        let pick=C[0];
-        for(const q of C)if(p10room(e.x,e.y,e.r,q[0],q[1])>=50){pick=q;break}
-        S.in=1;S.t=0;S.hx=pick[0];S.hy=pick[1];S.ox=f.x-e.x;S.oy=f.y-e.y;
+        // it takes the body, and carries it on the way the Spirit was going
+        const sp=Math.sqrt(f.vx*f.vx+f.vy*f.vy)||1;
+        S.in=1;S.t=0;S.hx=f.vx/sp;S.hy=f.vy/sp;S.ox=f.x-e.x;S.oy=f.y-e.y;
         m.events.push({k:'text',x:e.x,y:e.y-e.r,txt:'Possessed',col:'#dff6fa',i:f.i});
         p10snd(m,f,'wail',1);
         return;
@@ -592,18 +626,15 @@ BEHAVE.spirit={
         if(hit>0){S.felt=1;e.cd=FIGHTERS[e.key].cd/e.spdMul;f.gone=false;m.hurt(f,hit*e.dmgMul*rage,e);f.gone=true}
       }
     }
-    // rested, it hunts: it comes round after its rival all the time, in a curve; between times it only drifts round now and then
-    S.aim-=DT;
-    if(S.aim<=0&&!away&&!f.gone){S.aim=1.8/f.spdMul;S.steer=.5}
-    if(S.steer>0)S.steer-=DT;
-    if(!away&&!f.gone&&(S.cd<=0||S.steer>0))p10steer(f,datan2(e.y-f.y,e.x-f.x),(S.cd<=0?4.5:5.5)*DT);
   },
   fast:f=>f.s.k};
 
 // Skeleton: a hard enough direct hit (8% of the health it has on the first rung) knocks it to pieces. The pieces are
 // thrown across the floor away from whoever struck it, bounce, and lie there; it cannot be hurt while it is in pieces.
-// Then they slide and hop together where they came to rest, the skull last, and it stands up there and comes back at
-// a run. It is never moved from one place to another in an instant: it goes where its bones were knocked.
+// Then they slide and hop together where they came to rest, the skull last, and it stands up there and goes on the
+// way the blow sent it, gathering speed over a fifth of a second. It is never turned towards its rival (Build 117, the
+// owner: "I don't like units that defy natural movement"; until then it stood up aimed straight at its rival and came
+// back at a run). It is never moved from one place to another in an instant: it goes where its bones were knocked.
 BEHAVE.skeleton={
   init(f){const S=f.s;S.apart=0;S.T=1.5;S.rush=0;S.cd=0;S.px=f.x;S.py=f.y;S.pa=0;S.ang=f.ang;S.nx=f.x;S.ny=f.y;S.n=0;S.clk=0;S.bones=[]},
   tick(f,e,m,rage){
@@ -627,8 +658,7 @@ BEHAVE.skeleton={
     if(S.clk<1&&el>=.78){S.clk=1;p10snd(m,f,'bones',.9)}    // the bones begin to gather
     if(S.clk<2&&el>=S.T-.1){S.clk=2;p10snd(m,f,'knock',.7,1.3)}   // the skull drops on top
     if(S.apart>0)return;
-    f.gone=false;S.cd=3-.6*f.sig;S.rush=.8;
-    if(e.gone){const a=m.rnd()*6.2832;f.vx=dcos(a)*f.speed;f.vy=dsin(a)*f.speed}else p10aim(f,e,(m.rnd()-.5)*.4);   // and comes straight back
+    f.gone=false;S.cd=3-.6*f.sig;S.rush=.2;               // and goes on the way it was knocked (its course is as the blow left it)
     m.events.push({k:'text',x:f.x,y:f.y-f.r,txt:'Rattle',col:'#f3ecd6',i:f.i});
     if(f.sig>0&&!e.gone){
       const an=datan2(e.y-f.y,e.x-f.x)+(m.rnd()-.5)*.2;
@@ -636,8 +666,8 @@ BEHAVE.skeleton={
       p10snd(m,f,'whoosh',.6);
     }
   },
-  // in pieces it does not move; standing up it gathers speed over a fifth of a second, into a short run
-  fast(f){const S=f.s;if(S.apart>0)return 0;if(!(S.rush>0))return 1;return Math.min(1,(.8-S.rush)/.2)*(1+.6*Math.min(1,S.rush/.3))},
+  // in pieces it does not move; standing up it gathers speed over a fifth of a second
+  fast(f){const S=f.s;if(S.apart>0)return 0;if(!(S.rush>0))return 1;return Math.max(0,1-S.rush/.2)},
   hurt(f,src,dmg,m){
     const S=f.s;
     if(S.apart>0||S.cd>0||f.hp<=0||f.gone||dmg<f.max*.08/m.len)return;
@@ -655,25 +685,26 @@ BEHAVE.skeleton={
     p10snd(m,f,'bones',1);
   }};
 
-// Centaur: it faces the way it runs. Whatever is ahead gets an arrow; whatever is close behind gets both hooves. Off a
-// wall it wheels round towards its rival (not more than once a second or so).
+// Centaur: it faces the way it runs. Whatever is ahead gets an arrow (anywhere within about fifty degrees each side
+// of its course); whatever is close behind gets both hooves. It bounces off a wall as a ball does (Build 117, the owner:
+// "I don't like units that defy natural movement"; until then it left a wall aimed at its rival, and shot only at
+// what was within 35 degrees of straight ahead).
 BEHAVE.centaur={
   init(f,m){
     const S=f.s;
-    S.arrows=[];S.marks=[];S.t=.8;S.kick=0;S.turn=0;S.said=0;S.kt=9;S.head=datan2(f.vy,f.vx);S.rate=1+.5*f.sig;
+    S.arrows=[];S.marks=[];S.t=.8;S.kick=0;S.said=0;S.kt=9;S.head=datan2(f.vy,f.vx);S.rate=1+.5*f.sig;
     if(f.sig){f.speed*=1+.08*f.sig;m.renorm(f)}
   },
   tick(f,e,m,rage){
     const D=FIGHTERS.centaur,S=f.s,Q=S.arrows,M=S.marks;
     S.head=datan2(f.vy,f.vx);S.kt+=DT;
     if(S.kick>0)S.kick-=DT;
-    if(S.turn>0)S.turn-=DT;
     if(S.said>0)S.said-=DT;
     for(let i=M.length-1;i>=0;i--){M[i].t+=DT;if(M[i].t>1.3)M.splice(i,1)}
     S.t-=DT;
     if(!e.gone){
       const dx=e.x-f.x,dy=e.y-f.y,d=dhyp(dx,dy)||1,to=datan2(dy,dx),off=p10turn(S.head,to);
-      if(S.t<=0&&off<.6){
+      if(S.t<=0&&off<.9){
         S.t=D.cd/S.rate/f.spdMul;
         const sp=380*(1+.12*f.sig),lead=d/sp*.5,an=datan2(e.y+e.vy*lead-f.y,e.x+e.vx*lead-f.x);
         Q.push({x:f.x+dcos(an)*(f.r+6),y:f.y+dsin(an)*(f.r+6),vx:dcos(an)*sp,vy:dsin(an)*sp,t:0});
@@ -700,12 +731,6 @@ BEHAVE.centaur={
       if(!done&&!e.gone&&dhyp(q.x-e.x,q.y-e.y)<e.r+3){done=true;p10snd(m,f,'thorn',.6,1,q);m.hurt(e,D.dmg*.8*f.dmgMul*rage,f)}
       if(done)Q.splice(i,1);
     }
-  },
-  bounce(f,m){
-    const S=f.s,e=m.f[1-f.i];
-    if(S.turn>0||e.gone||e.hp<=0)return;
-    S.turn=1.2;
-    p10aim(f,e,(m.rnd()-.5)*.7);
   }};
 
 // ---------- art ----------
@@ -968,13 +993,15 @@ function p10claw(x,y,an,len,w,side,ink){
   g.restore();
 }
 // The Werewolf. The man carries a knife (the game draws it). The wolf has claws and nothing else: three curved talons on
-// each forepaw, at the front of the ball. They draw back as it crouches and reach out as it leaps.
+// each forepaw, at the front of the ball. They draw back as it gathers itself and reach out as it leaps.
 LOOKS.werewolf={
   under(f){                                               // the knife it dropped when it changed: it falls, turns over once and lies there
     const S=f.s,K=S.kn;
     if(!K)return;
-    const u=Math.min(1,S.since/.5),q=1-(1-u)*(1-u),hop=Math.sin(Math.min(1,S.since/.4)*Math.PI),an=K.a+K.way*2.4*q;
+    const u=Math.min(1,S.since/.5),q=1-(1-u)*(1-u),hop=Math.sin(Math.min(1,S.since/.4)*Math.PI),an=K.a+K.way*2.4*q,a0=g.globalAlpha;
+    if(S.kf<1)g.globalAlpha=a0*Math.max(0,S.kf);            // after the fight it is taken off the floor (see its rest)
     p10pic('knife',K.x+p10C(K.a)*13*q,K.y+p10S(K.a)*13*q-hop*3,an,K.l,{lift:1.3+hop*7});
+    g.globalAlpha=a0;
   },
   back(f){
     const S=f.s;
@@ -1239,8 +1266,11 @@ LOOKS.centaur={
   },
   // No tail. Three were tried after the owner's "Tail looks weird" (a tinted cat's tail, a hank of brown hair, fine dark
   // strands): none read plainly as a horse's tail at the size a fight is watched at, so it wears its bow and nothing else.
-  over(f){                                                // the bow, across its front
-    const h=p10heading(f),r=f.r;
+  over(f,m){                                              // the bow, across its front: it swings to a rival that is in its arc (the body does not turn)
+    const e=m&&m.f?m.f[1-f.i]:null,h0=p10heading(f),r=f.r;
+    let off=e&&e.hp>0&&!e.gone?p10way(h0,Math.atan2(e.y-f.y,e.x-f.x)):0;
+    if(Math.abs(off)>.9)off=0;
+    const h=h0+p10ease(f,'bow',off,9);
     if(p10pic('bow',f.x+p10C(h)*(r+2.5),f.y+p10S(h)*(r+2.5),h+1.5708,38,{mid:true,ball:f}))return;
     g.strokeStyle='#c98a4a';g.lineWidth=1.6;g.beginPath();g.arc(f.x,f.y,r+5,h-.7,h+.7);g.stroke();
   },
@@ -1251,6 +1281,168 @@ LOOKS.centaur={
       g.strokeStyle='#8a5a3c';g.lineWidth=1.2;g.beginPath();g.moveTo(q.x-c*len,q.y-s*len);g.lineTo(q.x,q.y);g.stroke();
     }
   }};
+
+// ---------- standing down ----------
+// Build 117. The owner: "a lot of the units when the game ends will leave stuff behind or like things will mess up at
+// the end of the fight, like the lighthouse lights stuck, treant roots left behind". The rules stop the moment a fight
+// is decided, so whatever a class was in the middle of stayed as it was. rest(f,m,won,t,first) is called by the page
+// every step after the end, for both fighters (won: this one won; t: seconds since the knockout; first: the first
+// call). It only puts away: the winner keeps its body, what it holds and what it has earned; what it was in the
+// middle of is let go or finished, and what it left on the floor for its rival goes. Nothing here is a rule (the
+// fight is over) and nothing here is drawn for the one that lost (the game stops drawing it), so each of these acts
+// on the winner alone. The Golem and the Troll keep nothing and have none.
+// Held to the spot for one more step: the page moves the winner by its own speed plus what it was knocked by, so
+// the knock is set against the speed.
+function p10hold(f,x,y){f.x=x;f.y=y;f.kx=-f.vx;f.ky=-f.vy}
+// a thing in flight (x, y, vx, vy) goes on its way; true once it has left the arena
+function p10fly(q){q.x+=q.vx*DT;q.y+=q.vy*DT;if(q.t!==undefined)q.t+=DT;return q.x<-24||q.x>AW+24||q.y<-24||q.y>AW+24}
+// The Dragon: the cone gutters out (as it does when a breath ends), a breath it was drawing is let out again, the
+// burning floor burns down in half a second, and it picks up its usual speed.
+LOOKS.dragon.rest=function(f,m,won,t,first){
+  const S=f.s,P=S.fire;
+  if(!won||!P)return;
+  S.lit=0;S.tch=0;
+  for(let i=P.length-1;i>=0;i--){const q=P[i];if(first&&q.life-q.t>.5)q.life=q.t+.5;q.t+=DT;if(q.t>q.life)P.splice(i,1)}
+  if(S.in>0){S.in+=DT*1.5;if(S.in>=.45)S.in=0}
+  if(S.br>0){if(S.br>.25)S.br=.25;S.br-=DT}
+  S.k+=(1-S.k)*Math.min(1,DT*10);
+  if(!(S.in>0||S.br>0)){const dw=p10way(S.head,Math.atan2(f.vy,f.vx)),mx=10*DT;S.head+=dw>mx?mx:dw<-mx?-mx:dw}
+};
+// The Hydra keeps its heads. What was in the air goes on as the rules had it: a head that was flying lands, and the
+// ones lying on the floor fade (the drawing fades a head over its last 0.4 s); a neck that was drawing back finishes
+// and its two heads grow out, and they make room for each other.
+LOOKS.hydra.rest=function(f,m,won){
+  const S=f.s,H=S.heads,Q=S.lost;
+  if(!won||!H||!Q)return;
+  for(let i=Q.length-1;i>=0;i--){
+    const q=Q[i];
+    q.t+=DT;q.x+=q.vx*DT;q.y+=q.vy*DT;q.rot+=q.vr*DT;
+    const k=q.t<.32?.985:.9;q.vx*=k;q.vy*=k;q.vr*=k;
+    if(q.x<5){q.x=5;q.vx=Math.abs(q.vx)}else if(q.x>AW-5){q.x=AW-5;q.vx=-Math.abs(q.vx)}
+    if(q.y<5){q.y=5;q.vy=Math.abs(q.vy)}else if(q.y>AW-5){q.y=AW-5;q.vy=-Math.abs(q.vy)}
+    if(q.t>.8&&q.t<2.2)q.t=2.2;
+    if(q.t>2.6)Q.splice(i,1);
+  }
+  for(let i=H.length-1;i>=0;i--){
+    const h=H[i];
+    h.bt+=DT;
+    if(h.cut){
+      h.g-=DT/.22;
+      if(h.g>0)continue;
+      h.g=0;h.cut=0;h.N=null;
+      if(H.length<S.max){
+        let dp=(h.a-H[(i+H.length-1)%H.length].a)%P10.TAU,dq=(H[(i+1)%H.length].a-h.a)%P10.TAU;if(dp<=0)dp+=P10.TAU;if(dq<=0)dq+=P10.TAU;
+        const a=h.a;
+        h.a=a-Math.min(.15,dp*.35);H.splice(i+1,0,{a:a+Math.min(.15,dq*.35),g:0,cut:0,cd:0,bt:9,fl:1-h.fl,N:null,safe:0});
+        p10crowd(f);
+      }
+    }else if(h.g<1)h.g=Math.min(1,h.g+DT/.58);
+  }
+  if(H.length>1){
+    const mv=[];
+    for(let i=0;i<H.length;i++){
+      const a=H[i].a,p=H[(i+H.length-1)%H.length].a,q=H[(i+1)%H.length].a;
+      let dp=(a-p)%P10.TAU,dq=(q-a)%P10.TAU;if(dp<=0)dp+=P10.TAU;if(dq<=0)dq+=P10.TAU;
+      if(H.length===2)dq=P10.TAU-dp;
+      const w=(dq-dp)*.5*2.4*DT,mx=Math.min(1.5*DT,Math.min(dp,dq)*.4);
+      mv.push(w>mx?mx:w<-mx?-mx:w);
+    }
+    for(let i=0;i<H.length;i++)H[i].a+=mv[i];
+  }
+};
+// The Werewolf: a change it had begun is finished as it rolls on (its knife is already on the floor), a leap is let go
+// and the wolf runs on at its usual pace. The knife it dropped is taken off the floor (S.kf fades it, see `under`).
+LOOKS.werewolf.rest=function(f,m,won){
+  const S=f.s;
+  if(!won||S.since===undefined)return;
+  S.since+=DT;S.hit+=DT;S.claw=0;
+  if(S.kn&&S.since>.5){S.kf=(S.kf===undefined?1:S.kf)-DT/.45;if(S.kf<=0){S.kn=null;S.kf=0}}
+  if(S.ch>0){
+    S.ch-=DT;
+    S.k+=(1-S.k)*Math.min(1,DT*6);
+    f.col=p10tone(S.col,-.42*Math.round((1-Math.max(0,S.ch)/.8)*6)/6);
+    if(!S.howl&&S.ch<=.5){S.howl=1;p10snd(m,f,'howl',1)}
+    if(S.ch<=0){S.wolf=1;S.ph=0;S.pt=0}
+    return;
+  }
+  if(!S.wolf)return;
+  S.ph=0;
+  S.k+=(1.15-S.k)*Math.min(1,DT*6);
+};
+// Sisyphus: a boulder he was heaving up sinks back into the floor at his front, and the ones rolling about roll on
+// for a moment and crumble, one after another (their own end, brought forward). He goes on at his usual speed.
+LOOKS.sisyphus.rest=function(f,m,won,t,first){
+  const S=f.s,Q=S.rocks;
+  if(!won||!Q)return;
+  S.k+=(1-S.k)*Math.min(1,DT*9);
+  const h=S.held;
+  if(h){
+    h.g=Math.min(1,h.g)-DT/.25;
+    const hd=Math.atan2(f.vy,f.vx);
+    if(h.a===undefined)h.a=hd;
+    {const w=p10way(h.a,hd),mx=14*DT;h.a+=w>mx?mx:w<-mx?-mx:w}      // it stays at his front, as in a fight
+    const c=p10C(h.a),s=p10S(h.a),out=f.r+h.r*(.2+.8*Math.max(0,h.g));
+    h.x=p10clamp(f.x+c*out,h.r);h.y=p10clamp(f.y+s*out,h.r);
+    if(h.g<=0){S.held=null;m.events.push({k:'fx',n:'shards',x:h.x,y:h.y,num:4,col:'#8d8a84',lo:30,hi:90,i:f.i})}
+  }
+  for(let i=Q.length-1;i>=0;i--){
+    const q=Q[i];
+    if(first)q.t=Math.max(q.t,S.life-.25-.15*i);
+    q.t+=DT;q.x+=q.vx*DT;q.y+=q.vy*DT;
+    if(q.x<q.r){q.x=q.r;q.vx=Math.abs(q.vx)}else if(q.x>AW-q.r){q.x=AW-q.r;q.vx=-Math.abs(q.vx)}
+    if(q.y<q.r){q.y=q.r;q.vy=Math.abs(q.vy)}else if(q.y>AW-q.r){q.y=AW-q.r;q.vy=-Math.abs(q.vy)}
+    p10roll(q,f);
+    q.x=p10clamp(q.x,q.r);q.y=p10clamp(q.y,q.r);
+    if(q.t>S.life){
+      m.events.push({k:'fx',n:'shards',x:q.x,y:q.y,num:9,col:'#a3a5ab',lo:40,hi:150,i:f.i});
+      p10snd(m,f,'stone',.35,1.4,q);
+      Q.splice(i,1);
+    }
+  }
+};
+// The Treant: its roots come up out of the floor (a third of a second, as when it walks on in a fight) and it is
+// held to them until they are up; then it walks, and its branches turn at their usual speed again.
+LOOKS.treant.rest=function(f,m,won){
+  const S=f.s;
+  if(!won||S.grow===undefined)return;
+  if(!S.mode){if(S.grow>0)S.grow=Math.max(0,S.grow-DT/.25);return}
+  S.grow=Math.max(0,S.grow-DT/.3);
+  if(S.grow>0){p10hold(f,S.rx,S.ry);return}
+  S.mode=0;S.t=3.2;f.spin/=S.k;f.kx=0;f.ky=0;
+  p10snd(m,f,'twig',.35);
+};
+// The Spirit: with no body left to be inside, it is whole and in plain sight again (the game draws a fighter that
+// is "gone" as a faint ghost, and that is how it was left when its last throw won the fight).
+LOOKS.spirit.rest=function(f,m,won){
+  const S=f.s;
+  if(!won||S.pale===undefined)return;
+  f.gone=false;S.in=0;S.pale=0;S.felt=0;
+  if(S.dash>0)S.dash-=DT;
+  S.k+=((S.dash>0?1.7:1)-S.k)*Math.min(1,DT*8);
+};
+// The Skeleton: if it won in pieces, the pieces gather and it stands up where they lie, exactly as in a fight (it
+// is held there meanwhile); a bone it threw flies on out of the arena.
+LOOKS.skeleton.rest=function(f,m,won){
+  const S=f.s,B=S.bones;
+  if(!won||!B)return;
+  for(let i=B.length-1;i>=0;i--)if(p10fly(B[i])||B[i].t>1.5)B.splice(i,1);
+  if(S.rush>0)S.rush-=DT;
+  if(!(S.apart>0))return;
+  S.apart-=DT;
+  const el=S.T-S.apart,u=Math.min(1,el/.45),q=1-(1-u)*(1-u);
+  p10hold(f,S.px+(S.nx-S.px)*q,S.py+(S.ny-S.py)*q);f.ang=S.ang;
+  if(S.clk<1&&el>=.78){S.clk=1;p10snd(m,f,'bones',.9)}
+  if(S.clk<2&&el>=S.T-.1){S.clk=2;p10snd(m,f,'knock',.7,1.3)}
+  if(S.apart>0)return;
+  f.gone=false;S.rush=.2;f.kx=0;f.ky=0;
+};
+// The Centaur: arrows in the air fly on out of the arena, and its hoof prints fade in half a second.
+LOOKS.centaur.rest=function(f,m,won,t,first){
+  const S=f.s,Q=S.arrows,M=S.marks;
+  if(!won||!Q||!M)return;
+  for(let i=M.length-1;i>=0;i--){if(first&&M[i].t<.8)M[i].t=.8;M[i].t+=DT;if(M[i].t>1.3)M.splice(i,1)}
+  for(let i=Q.length-1;i>=0;i--)if(p10fly(Q[i]))Q.splice(i,1);
+};
 
 // every class asks for its pictures the first time it is drawn
 for(const p10k of ['dragon','hydra','werewolf','golem','troll','sisyphus','treant','spirit','skeleton','centaur']){

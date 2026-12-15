@@ -100,13 +100,17 @@ Object.assign(UPGRADES,{
   partingshot:{name:'Parting shot',text:'The first time you would fall, blast the rival for 22% of its health',max:1,
     hooks:{lethal(f,e,m){if(f.u.ps||e.hp<=0)return;f.u.ps=1;m.events.push({k:'blast',x:f.x,y:f.y,r:90,i:f.i});m.events.push({k:'proc',id:'partingshot',i:f.i});m.hurt(e,e.max*.22/(e.armor||1),f,true)}}},
   // ----- where you go and what you bump into
-  lunge:    {name:'Lunge',        text:'Every 3.5 seconds, charge the rival. The first hit after deals 75% more',max:2,
+  // Build 117: no upgrade steers a fighter any more. The user: "I don't like units that defy natural movement like it's
+  // weird when they start drifting or moving towards the rival autonomously it like doesn't make sense." Lunge turned a
+  // fighter to face its rival every 3.5 seconds and Keep away turned it round; both keep their timing and their bonus
+  // and leave the fighter's path alone (the ids stay, so builds and first upgrades are as they were).
+  lunge:    {name:'Charged blow', text:'Every 3.5 seconds your next hit is charged: it deals 75% more',max:2,
     hooks:{init(f,n){f.u.lgT=2},
-      tick(f,e,m,n){f.u.lgT-=DT;if(f.u.lgT>0||e.gone)return;f.u.lgT=n>1?2.2:3.5;f.u.lgH=m.t+1.5;bnAim(f,e,false);m.events.push({k:'proc',id:'lunge',i:f.i})},
+      tick(f,e,m,n){f.u.lgT-=DT;if(f.u.lgT>0||e.gone)return;f.u.lgT=n>1?2.2:3.5;f.u.lgH=m.t+1.5;m.events.push({k:'proc',id:'lunge',i:f.i})},
       deal(f,v,dmg,m){if(m.t<(f.u.lgH||0)){f.u.lgH=0;return dmg*1.75}return dmg}}},
-  keepaway: {name:'Keep away',    text:'Veer away from a close rival every 2.5 seconds, taking 35% less for a second',max:1,
+  keepaway: {name:'Guard up',     text:'When the rival comes close, take 35% less for a second (every 2.5 seconds)',max:1,
     hooks:{init(f){f.u.kaT=1},
-      tick(f,e,m){f.u.kaT-=DT;if(f.u.kaT>0||e.gone||dhyp(e.x-f.x,e.y-f.y)>f.r+e.r+70)return;f.u.kaT=2.5;f.u.kaG=m.t+1;bnAim(f,e,true);m.events.push({k:'proc',id:'keepaway',i:f.i})},
+      tick(f,e,m){f.u.kaT-=DT;if(f.u.kaT>0||e.gone||dhyp(e.x-f.x,e.y-f.y)>f.r+e.r+70)return;f.u.kaT=2.5;f.u.kaG=m.t+1;m.events.push({k:'proc',id:'keepaway',i:f.i})},
       take:(f,s,dmg,m)=>m.t<(f.u.kaG||0)?dmg*.65:dmg}},
   shoulder: {name:'Shoulder charge',text:'Bumping bodies hurts the rival for 6 and shoves it (once a second)',max:3,
     hooks:{bump(f,e,m,n){if(m.t<(f.u.shT||0)||e.gone||f.stunT>0)return;f.u.shT=m.t+1;m.events.push({k:'proc',id:'shoulder',i:f.i});m.hurt(e,6*n*f.dmgMul,f);m.knock(e,f)}}},
@@ -139,7 +143,7 @@ Object.assign(PREFIX,{glass:'Glass',heavyhit:'Heavy',bloodpact:'Bloodbound',wild
   slowburn:'Smouldering',combo:'Relentless',patient:'Patient',riposte:'Vengeful',momentum:'Rushing',
   ricochet:'Bouncing',giantkill:'Slayer',sunder:'Sundering',decay:'Withering',dodge:'Nimble',plating:'Thick-skinned',
   brace:'Braced',rebound:'Springy',clutch:'Stubborn',barrier:'Warded',static:'Static',icyskin:'Icy',mending:'Mending',siphon:'Draining',
-  adrenaline:'Frantic',partingshot:'Spiteful',lunge:'Lunging',keepaway:'Wary',shoulder:'Barging',nova:'Blasting',concuss:'Stunning',pocket:'Pocket',
+  adrenaline:'Frantic',partingshot:'Spiteful',lunge:'Charged',keepaway:'Wary',shoulder:'Barging',nova:'Blasting',concuss:'Stunning',pocket:'Pocket',
   colossus:'Stalwart',whirlwind:'Spinning',hornet:'Buzzing',packlead:'Swarming',rounds:'Loaded'});
 UP_IDS.push('glass','heavyhit','bloodpact','wild','execute','blitz','slowburn','combo','patient','riposte','momentum',
   

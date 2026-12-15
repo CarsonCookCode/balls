@@ -126,7 +126,7 @@
     thorn:'bramble cactus archer',goo:'spider plague chef',buzz:'chainsaw',sting:'bees',spark:'netrunner drone battery',
     touch:'painter pharaoh comet beacon',glass:'wizard',soft:'mirror',wood:'necro','':'miner volcano tesla magnet'};
   const HIT_SFX={};for(const snd in HIT_KINDS)for(const k of HIT_KINDS[snd].split(' '))HIT_SFX[k]=snd;
-  const HIT_VOL={archer:.7,blaster:.8},SHOT_SFX={blaster:'gun',cowboy:'revolver',railgun:'rail',archer:'loose',wizard:'cast',pirate:'whoosh',tide:'wave'};
+  const HIT_VOL={archer:.7,blaster:.8},SHOT_SFX={blaster:'gun',cowboy:'revolver',railgun:'rail',archer:'loose',wizard:'cast',pirate:'whoosh',tide:'wave',engineer:'gun'},SHOT_VOICE={engineer:[.6,1.15]};
   const LOUD_SHOT={gun:1,revolver:1,rail:1,rifle:1,cannon:1,mg:1,launch:1};
   function hitSound(e){
     if(e.ind){sfx('tick',.6);return}
@@ -144,7 +144,7 @@
     else if(k==='revive')sfx('toll',1);
     else if(k==='parry')sfx('clang',.55,1.12);
     else if(k==='bump'){let dr=false;for(const f of m.f)if(f.key==='drum'&&f.hp>0&&Math.hypot(e.x-f.x,e.y-f.y)<f.r*.6)dr=true;sfx(dr?'drum':'soft',dr?.8:.4)}
-    else if(k==='shot'){const n=SHOT_SFX[key]||(FIGHTERS[key]&&FIGHTERS[key].sfx&&FIGHTERS[key].sfx.shot)||'whoosh';sfx(n,n==='loose'?.8:LOUD_SHOT[n]?.75:.6,n==='loose'?1.2:1)}
+    else if(k==='shot'){const n=SHOT_SFX[key]||(FIGHTERS[key]&&FIGHTERS[key].sfx&&FIGHTERS[key].sfx.shot)||'whoosh';const sv=SHOT_VOICE[key];sfx(n,sv?sv[0]:n==='loose'?.8:LOUD_SHOT[n]?.75:.6,sv?sv[1]:n==='loose'?1.2:1)}
     else if(k==='mine')sfx('latch',.6);
     else if(k==='boom')sfx('boom',.9);
     else if(k==='zap')sfx(key==='storm'?'thunder':'zap',.55);

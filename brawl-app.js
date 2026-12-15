@@ -1,5 +1,5 @@
 // ---------- Page ----------
-const BUILD='Build 118';   // bump on every deploy so the phone shows which version is loaded
+const BUILD='Build 119';   // bump on every deploy so the phone shows which version is loaded
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -249,7 +249,11 @@ for(const [snd,who] of Object.entries(HIT_KINDS))for(const k of who.split(' '))H
 const HIT_VOL={archer:.7,blaster:.8};
 // each ranged weapon has a voice of its own (these come before a class's own sfx.shot): a pistol for the Gunner, a revolver for
 // the Cowboy, an energy pulse for the Railgun, a soft release for the bow
-const SHOT_SFX={blaster:'gun',cowboy:'revolver',railgun:'rail',archer:'loose',wizard:'cast',pirate:'whoosh',tide:'wave'};
+const SHOT_SFX={blaster:'gun',cowboy:'revolver',railgun:'rail',archer:'loose',wizard:'cast',pirate:'whoosh',tide:'wave',engineer:'gun'};
+// The Engineer's turrets fire a gun (Build 119; the user: "Make engineer turrets have gun bullet sounds when they shoot"; they
+// made a soft pop). Only its turrets shoot, so every shot of its own is one of theirs. A little quieter and higher than the
+// Gunner's pistol: they are small, and three or four of them fire in turn. [volume, rate]
+const SHOT_VOICE={engineer:[.6,1.15]};
 const LOUD_SHOT={gun:1,revolver:1,rail:1,rifle:1,cannon:1,mg:1,launch:1};   // guns are louder than thrown and cast things
 const UI_SFX={weapon:'place',str:'place',size:'place',others:'page',back:'page',col:'click',new:'page',start:'page',up:'coins',fight:'draw',arm:'latch',tip:'page',duel:'draw',recduel:'draw',board:'open',closeboard:'page'};
 function hitSound(e){
@@ -344,7 +348,7 @@ function onEvents(ev){
       if(dr)sfx('drum',.8);else sfx('soft',.4);
     }
     else if(e.k==='shot'&&side&&side.has(e)){sfx('gun',.65,1.08)}
-    else if(e.k==='shot'){const sk=match&&e.i>=0?match.f[e.i].key:'',n=SHOT_SFX[sk]||(FIGHTERS[sk]&&FIGHTERS[sk].sfx&&FIGHTERS[sk].sfx.shot)||'whoosh';sfx(n,n==='loose'?.8:LOUD_SHOT[n]?.75:.6,n==='loose'?1.2:1)}
+    else if(e.k==='shot'){const sk=match&&e.i>=0?match.f[e.i].key:'',n=SHOT_SFX[sk]||(FIGHTERS[sk]&&FIGHTERS[sk].sfx&&FIGHTERS[sk].sfx.shot)||'whoosh';const sv=SHOT_VOICE[sk];sfx(n,sv?sv[0]:n==='loose'?.8:LOUD_SHOT[n]?.75:.6,sv?sv[1]:n==='loose'?1.2:1)}
     else if(e.k==='mine'){sfx('latch',.6)}
     else if(e.k==='boom'){if(!FX.off)shake=Math.max(shake,4);sfx('boom',.9)}
     else if(e.k==='zap'){

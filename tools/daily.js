@@ -10,6 +10,8 @@
 //   node tools/daily.js --pair a,b --punchy    a short duel of heavy blows and comebacks (--total S: at most S seconds of fighting, 46 unless told)
 //   node tools/daily.js --from videos/D/take-N   the same duel as an earlier take, made again (from its ladder.json)
 //   node tools/daily.js --pair a,b --dry         only look for the even duel and say what it would be: no video, no files
+//   node tools/daily.js --pair a,b --loose --avg 55 --round 60   for two whose even fights are longer still (Dark Lord v Adventurer: over 40 s a round):
+//                                              --avg = the longest average fight allowed, --round = the longest round in the duel
 //   node tools/daily.js --pair a,b --loose       for two classes whose even fights are long (Goblin v Robot, Witch v Soldier):
 //                                                rounds of up to 45 s are allowed, the bottom rungs are searched too, and the
 //                                                shortest even duel found on any rung is taken. The video comes out long.
@@ -116,7 +118,7 @@ function findPair(ka, kb, days) {
   if (!LOOSE) { for (const band of BANDS) { const p = findIn(ka, kb, days, band); if (p) return p; } return null; }
   let best = null; for (const band of [...BANDS, [1, 4, 24]]) { const p = findIn(ka, kb, days, band); if (p && (!best || p.score > best.score)) best = p; } return best;
 }
-const T_AVG = LOOSE ? 40 : 24, T_ROUND = LOOSE ? 45 : PUNCHY ? 20 : 27, T_MIN = PUNCHY ? 9 : 12, T_ALL = PUNCHY ? +arg('total', 46) : 1e9;
+const T_AVG = +arg('avg', LOOSE ? 40 : 24), T_ROUND = +arg('round', LOOSE ? 45 : PUNCHY ? 20 : 27), T_MIN = PUNCHY ? 9 : 12, T_ALL = PUNCHY ? +arg('total', 46) : 1e9;
 // --punchy: the videos the owner posts soonest are short (about a minute: three rounds, under 47 s of fighting), are
 // decided by few, heavy blows rather than a stream of small ones, and have a fighter come back from behind. So: every
 // band is searched, a duel over --total seconds of fighting is refused, and heavy blows and comebacks score.

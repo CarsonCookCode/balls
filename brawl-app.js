@@ -327,6 +327,8 @@ function sideShots(ev){
   }
   return out;
 }
+// the stage a fight has just entered and for how many seconds, for whoever draws its announcement: [stage, seconds]
+let stageAt=[0,9];
 function onEvents(ev){
   const side=sideShots(ev);
   for(const e of ev){
@@ -365,6 +367,7 @@ function onEvents(ev){
     else if(e.k==='spawn'){sfx('pop',.6)}
     else if(e.k==='pop'){if(!(match&&e.i>=0&&match.f[e.i].key==='archer'))sfx('tick',.5)}
     else if(e.k==='text'){const MU=match&&e.i>=0&&FX.mute?FX.mute[match.f[e.i].key]:null;if(!(MU&&MU.text)&&wordOk(e))say(e.x,e.y,String(e.txt),e.col||col,e.big)}   // a class's words can be switched off (FX.mute)
+    else if(e.k==='stage'){sfx('bell',.9,.8);sfx('drum',.8);shake=Math.max(shake,4);stageAt=[e.n,0]}
     else if(e.k==='ko'){shake=9;if(e.draw)say(AW/2,AW/2+20,'Double knockout','#ffd447',true);else sfx('ko',1)}
   }
   ev.length=0;
@@ -533,13 +536,13 @@ function frame(ts){
   // fast and silent, so that no effect, number or letter is drawn for the first time on camera; then the real round is put back.
   const warm=!!(window.Broadcast&&Broadcast.warming)&&mode==='duel'&&!!duel&&!duel.done&&duel.seed!==undefined;
   if(warm&&!rehearsal&&match){rehearsal=match;match=createMatch(duel.a,duel.b,duel.seed);hush=true;acc=0}
-  else if(!warm&&rehearsal){match=rehearsal;rehearsal=null;hush=false;floats.length=0;sparks.length=0;rings.length=0;bolts.length=0;shake=0;overFor=0;acc=0}
+  else if(!warm&&rehearsal){match=rehearsal;rehearsal=null;hush=false;stageAt=[0,9];floats.length=0;sparks.length=0;rings.length=0;bolts.length=0;shake=0;overFor=0;acc=0}
   if(match&&(mode==='make'||playing)){
-    acc+=dt*(rehearsal?6:playing?pace:1);
+    acc+=dt*(rehearsal?6:playing?pace:1)*(match.pace||1);      // match.pace: the fight's own stages run it faster (STAGES in brawl-sim.js)
     let n=0;
     while(acc>=DT&&n<10){snap(match);if(match.over)coast(match);else match.step();onEvents(match.events);acc-=DT;n++}
     if(n===10)acc=0;
-    lerpA=acc/DT;
+    lerpA=acc/DT;stageAt[1]+=dt;
     FX.rate=!playing||pace<=1?1:pace===2?.75:.55;       // at higher speeds each moment throws fewer sparks, so the arena stays readable
     if(mode!=='ready')FX.ambient(match,dt);
     if(match.over&&!rehearsal){
@@ -565,7 +568,7 @@ function frame(ts){
 
 // ----- the climb -----
 function begin(m,youSide,label,isLoud){
-  match=m;you=youSide;loud=isLoud;overFor=0;acc=0;floats.length=0;sparks.length=0;rings.length=0;bolts.length=0;
+  match=m;you=youSide;loud=isLoud;overFor=0;acc=0;stageAt=[0,9];floats.length=0;sparks.length=0;rings.length=0;bolts.length=0;
   $('round').textContent=label;setNames();
   try{if(typeof warmFighters==='function')warmFighters(m)}catch(e){}      // their pictures are made now, not in the fight's first frame
 }
@@ -687,7 +690,7 @@ function fightDone(){
   render();
 }
 
-// ----- today's duel: the top two on the ladder, best of three -----
+// ----- today's duel: the top two on the ladder, one round (DUEL_WINS; best of three before Build 121) -----
 // In the video the two sides must be told apart at a glance. When their colours are close, the second fighter wears a
 // warm colour against a cool one, or a cool colour against a warm one, for the duel only.
 // ---------- the colour wheel ----------
@@ -767,7 +770,10 @@ function apart(a,b){
   const ha=hueOf(a.color),hb=hueOf(b.color),gap=ha<0||hb<0?(ha<0&&hb<0?0:180):Math.min(Math.abs(ha-hb),360-Math.abs(ha-hb));
   if(gap<70)b.color=ha>=150&&ha<=300?'#e0662b':'#3f8fd1';
 }
-const DUEL_LONG=2;
+// Build 121: the duel is ONE round (DUEL_WINS), at three times the rung's health. The user, on what YouTube showed (people
+// watch 16 to 27 s of a video whatever its length): "25-50 seconds rounds mostly", with the stages (STAGES in brawl-sim.js)
+// to end every fight inside that; and "let's start with 1.5x" (the health of Build 107's doubled duel, times 1.5).
+const DUEL_LONG=3,DUEL_WINS=1;
 function startDuel(){
   const r=duelPair();
   if(!boardReady()||r.length<2)return;
@@ -789,12 +795,12 @@ function duelRound(){
   duel.tries=(duel.tries||0)+1;
   const seed=daySeed([dayKey(),duel.a.key,duel.a.ups.join('.'),duel.b.key,duel.b.ups.join('.'),duel.tries].join('|'))&0x7fffffff;
   duel.seed=seed;
-  begin(createMatch(duel.a,duel.b,seed),duel.you,'Today’s duel · round '+duel.round,true);render();
+  begin(createMatch(duel.a,duel.b,seed),duel.you,DUEL_WINS>1?'Today’s duel · round '+duel.round:'Today’s duel',true);render();
 }
 function duelDone(){
   if(match.draw){duelRound();return}                      // a double knockout settles nothing: the round is fought again
   duel.score[match.winner]++;
-  if(duel.score[match.winner]>=2){duel.done=true;duel.winner=match.winner;log('duelend',{score:duel.score,win:duel.winner});if(window.Broadcast&&Broadcast.finish)Broadcast.finish();sfx('toll',1,1,true);sfx('coins',.8,1,true);render()}
+  if(duel.score[match.winner]>=DUEL_WINS){duel.done=true;duel.winner=match.winner;log('duelend',{score:duel.score,win:duel.winner});if(window.Broadcast&&Broadcast.finish)Broadcast.finish();sfx('toll',1,1,true);sfx('coins',.8,1,true);render()}
   else{duel.round++;duelRound()}
 }
 
@@ -871,7 +877,7 @@ function boardBody(){
 function duelBody(){
   // kept short so the arena has the screen; the fighters' names are already above the health bars
   const t=[typeOf(duel.a),typeOf(duel.b)];
-  return `<p class="stepn">Today’s duel · best of three</p>`+
+  return `<p class="stepn">Today’s duel · ${DUEL_WINS>1?'best of three':'one round'}</p>`+
     `<p class="duelrow"><span>${t[0]}<small>${esc(duel.who[0])}</small></span><b>${duel.score[0]} – ${duel.score[1]}</b><span>${t[1]}<small>${esc(duel.who[1])}</small></span></p>`+
     (duel.done?`<h2 class="ph">${t[duel.winner]} is today’s Duel King</h2>`+
       `<button type="button" id="btnToBoard" class="go" data-act="board">Back to the ladder</button>`

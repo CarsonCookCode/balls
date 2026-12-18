@@ -134,14 +134,14 @@ assert(inNow === (top >= tgt), 'you are in the duel exactly when you reached the
 assert(inNow ? /You are in today/.test(g.els.panel.innerHTML) : /Clear <b>\d+<\/b> rungs to get in/.test(g.els.panel.innerHTML), 'end screen says whether you are in');
 console.log('30 climbs ok. Best today', top, '| in the duel:', inNow, '| reached rung 5:', seenShield, '| fights with the shield raised:', armedFights, '| upgrade tags tapped:', tips, '| upgrades read on the sheet:', sheets, '| fights replayed:', replays);
 
-// 4. today's duel plays best of three to a result
+// 4. today's duel plays to a result: one round since Build 121 (a drawn round is fought again)
 g.els.btnBoard._h.click(); g.click('duel');
-assert(g.p().mode === 'duel' && /best of three/.test(g.els.panel.innerHTML) && g.els.panel.innerHTML.includes('duelrow') && g.els.panel.innerHTML.includes('btnLeave') && clean(g.els.panel.innerHTML), 'duel screen shows two types');
+assert(g.p().mode === 'duel' && /one round/.test(g.els.panel.innerHTML) && g.els.panel.innerHTML.includes('duelrow') && g.els.panel.innerHTML.includes('btnLeave') && clean(g.els.panel.innerHTML), 'duel screen shows two types');
 g.tick(120); g.click('board'); assert(g.p().mode === 'board' && g.els.panel.innerHTML.includes('class="lb"'), 'leaving the duel returns to the ladder');
 g.click('duel'); assert(g.p().mode === 'duel' && g.p().duel.score.join() === '0,0', 'a fresh duel starts after leaving');
 let guard = 0; while (!g.p().duel.done && guard++ < 200000) g.tick(1);
 p = g.p();
-assert(p.duel.done && Math.max(...p.duel.score) === 2 && p.duel.score[0] + p.duel.score[1] <= 3, 'duel ends at two wins: ' + p.duel.score);
+assert(p.duel.done && Math.max(...p.duel.score) === 1 && p.duel.score[0] + p.duel.score[1] === 1, 'duel ends at one win: ' + p.duel.score);
 assert(/is today’s Duel King/.test(g.els.panel.innerHTML) && clean(g.els.panel.innerHTML), 'winner announced');
 g.tick(200); assert(g.p().duel.score[0] + g.p().duel.score[1] === p.duel.score[0] + p.duel.score[1], 'no extra rounds after the result');
 console.log('duel ok:', g.ctx.__type(p.duel.a), p.duel.score.join('-'), g.ctx.__type(p.duel.b));

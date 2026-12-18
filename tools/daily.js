@@ -54,7 +54,10 @@ function rules() {
   if (S) return S;
   const { load } = require('./loadbrawl');
   S = new Function(load('sim') + '\n;' + fs.readFileSync(path.join(ROOT, 'brawl-boons.js'), 'utf8') + '\n;' + fs.readFileSync(path.join(ROOT, 'brawl-proof.js'), 'utf8') +
-    ';return {Climb,mulberry32,makeBuild,addUpgrade,canTake,createMatch,quickMatch,rival,offers,UPGRADES,lenOf,LV_GROW,RULES,ROSTER,FIGHTERS}')();
+    ';return {Climb,mulberry32,makeBuild,addUpgrade,canTake,createMatch,quickMatch,rival,offers,UPGRADES,lenOf,LV_GROW,RULES,ROSTER,FIGHTERS,STAGES:typeof STAGES==="undefined"?null:STAGES}')();
+  // how many rounds win the duel (one since Build 121), and the viewer's seconds for a fight's own (the stages run it faster)
+  S.WINS = +((/DUEL_WINS=(\d+)/.exec(fs.readFileSync(path.join(ROOT, 'brawl-app.js'), 'utf8')) || [])[1] || 2);
+  S.view = t => { const G = S.STAGES; return !G || t <= G[1] ? t : t <= G[2] ? G[1] + (t - G[1]) / 1.5 : G[1] + (G[2] - G[1]) / 1.5 + (t - G[2]) / 2; };
   // a duel is fought at this many times its rung's health (brawl-app.js, startDuel)
   S.DUEL_LONG = +((/const DUEL_LONG=([\d.]+)/.exec(fs.readFileSync(path.join(ROOT, 'brawl-app.js'), 'utf8')) || [])[1] || 1);
   S.BOTS = +((/const BOTS=(d+)/.exec(fs.readFileSync(path.join(ROOT, 'brawl-app.js'), 'utf8')) || [])[1] || 14);
@@ -100,12 +103,12 @@ function fight(ea, eb, seed) {
     for (const f of m.f) { const d = (was[f.i] - f.hp) / f.max; was[f.i] = f.hp; if (d > .012) { hits++; if (d > big) big = d; } }   // a blow: more than 1.2% of its health gone in one step
     if (s % 30 === 0) { const g = m.f[0].hp / m.f[0].max - m.f[1].hp / m.f[1].max; if (g > gap[1]) gap[1] = g; if (-g > gap[0]) gap[0] = -g; }
     if (s % 30 === 0) { const d = m.f[0].hp / m.f[0].max - m.f[1].hp / m.f[1].max, now = d > .06 ? 1 : d < -.06 ? -1 : lead; if (now !== lead && lead !== 0) swaps++; lead = now; } }
-  const w = m.f[m.winner] || m.f[0]; return { t: +m.t.toFixed(1), w: m.draw ? -1 : m.winner, left: +(Math.max(0, w.hp) / w.max).toFixed(2), swaps, to: m.t >= m.timeout, hits, big: +big.toFixed(2), behind: m.draw ? 0 : +gap[m.winner].toFixed(2) };
+  const w = m.f[m.winner] || m.f[0]; return { t: +S.view(m.t).toFixed(1), w: m.draw ? -1 : m.winner, left: +(Math.max(0, w.hp) / w.max).toFixed(2), swaps, to: m.t >= m.timeout, hits, big: +big.toFixed(2), behind: m.draw ? 0 : +gap[m.winner].toFixed(2) };
 }
 // the duel as the page plays it: a = the higher climb, seeds from the day and both builds, a draw is fought again
 function duel(day, ea, eb) {
   const a = build(ea), b = build(eb), score = [0, 0], rounds = []; let tries = 0;
-  while (score[0] < 2 && score[1] < 2 && tries < 9) { tries++; const r = fight(ea, eb, daySeed([day, a.key, a.ups.join('.'), b.key, b.ups.join('.'), tries].join('|')) & 0x7fffffff); if (r.w < 0) continue; score[r.w]++; rounds.push(r); }
+  while (score[0] < S.WINS && score[1] < S.WINS && tries < 9) { tries++; const r = fight(ea, eb, daySeed([day, a.key, a.ups.join('.'), b.key, b.ups.join('.'), tries].join('|')) & 0x7fffffff); if (r.w < 0) continue; score[r.w]++; rounds.push(r); }
   return { score, rounds, draws: tries - rounds.length, foreign: foreignOf(ea) + foreignOf(eb) };
 }
 // an even, good-to-watch pair of the two classes: close over many seeds, and a real duel that goes three close rounds.
@@ -118,7 +121,9 @@ function findPair(ka, kb, days) {
   if (!LOOSE) { for (const band of BANDS) { const p = findIn(ka, kb, days, band); if (p) return p; } return null; }
   let best = null; for (const band of [...BANDS, [1, 4, 24]]) { const p = findIn(ka, kb, days, band); if (p && (!best || p.score > best.score)) best = p; } return best;
 }
-const T_AVG = +arg('avg', LOOSE ? 40 : 24), T_ROUND = +arg('round', LOOSE ? 45 : PUNCHY ? 20 : 27), T_MIN = PUNCHY ? 9 : 12, T_ALL = PUNCHY ? +arg('total', 46) : 1e9;
+// One round (Build 121): the round is 20 to 50 s on screen and the pair's fights average 45 s at most; --avg and --round still override.
+const ONE = /DUEL_WINS=1\b/.test(fs.readFileSync(path.join(ROOT, 'brawl-app.js'), 'utf8'));
+const T_AVG = +arg('avg', ONE ? 45 : LOOSE ? 40 : 24), T_ROUND = +arg('round', ONE ? 50 : LOOSE ? 45 : PUNCHY ? 20 : 27), T_MIN = ONE ? 20 : PUNCHY ? 9 : 12, T_ALL = PUNCHY && !ONE ? +arg('total', 46) : 1e9;
 // --punchy: the videos the owner posts soonest are short (about a minute: three rounds, under 47 s of fighting), are
 // decided by few, heavy blows rather than a stream of small ones, and have a fighter come back from behind. So: every
 // band is searched, a duel over --total seconds of fighting is refused, and heavy blows and comebacks score.
@@ -135,9 +140,9 @@ function findIn(ka, kb, days, [lo, hi, want]) {
   for (const p of even) for (const day of days.filter(d => houseTop(d) < p.y.r).slice(0, 6)) {
     const d = duel(day, p.x, p.y);
     if (d.draws) continue;                                  // a drawn round is fought again on camera: Goblin v Robot came out 3 min 35 s that way
-    if (d.rounds.length !== 3 || !d.rounds.every(r => r.t >= 9 && r.t <= T_ROUND)) continue;
+    if (S.WINS === 1 ? !(d.rounds[0].t >= T_MIN && d.rounds[0].t <= T_ROUND) : d.rounds.length !== 3 || !d.rounds.every(r => r.t >= 9 && r.t <= T_ROUND)) continue;
     if (d.rounds.reduce((s, r) => s + r.t, 0) > T_ALL) continue;
-    const score = d.rounds.reduce((s, r) => s + r.swaps, 0) * .12 - d.rounds.reduce((s, r) => s + r.left, 0) / 3 - Math.abs(p.wr - .5) - (LOOSE ? d.rounds.reduce((s, r) => s + r.t, 0) / 25 : 0) + (PUNCHY ? punch(d) : 0) - d.foreign * .06;   // (--loose: the shorter duel wins) // lead changes are good, a winner with much health left is not
+    const score = d.rounds.reduce((s, r) => s + r.swaps, 0) * .12 - d.rounds.reduce((s, r) => s + r.left, 0) / d.rounds.length + (S.WINS === 1 ? Math.min(.4, d.rounds[0].behind) * .5 : 0) - Math.abs(p.wr - .5) - (LOOSE ? d.rounds.reduce((s, r) => s + r.t, 0) / 25 : 0) + (PUNCHY ? punch(d) : 0) - d.foreign * .06;   // (--loose: the shorter duel wins) // lead changes are good, a winner with much health left is not
     if (!best || score > best.score) best = { score, day, a: p.x, b: p.y, duel: d, low: false };
   }
   return best;
@@ -242,10 +247,10 @@ const TAIL = '\n\nMake a fighter, climb the ladder. The top two each day duel in
   else {
     // a showcase is not a day's duel and its fighters are not players': the words say neither
     post.title = post.classes[0] + ' vs ' + post.classes[1] + ': who takes the crown? | Duel King ball battle';
-    post.description = d.a + ' vs ' + d.b + '. Best of three for the crown.' + TAIL;
+    post.description = d.a + ' vs ' + d.b + (S && S.WINS === 1 || ONE ? '. One round for the crown.' : '. Best of three for the crown.') + TAIL;
   }
   if (post.title.length > 100) post.title = post.title.replace(' | Duel King ball battle', ' | Duel King');
-  if (Math.min(d.score[0], d.score[1]) === 0) post.notes.push('a walkover: ' + d.score.join('-'));
+  if (!ONE && Math.min(d.score[0], d.score[1]) === 0) post.notes.push('a walkover: ' + d.score.join('-'));
   if (meta.seconds < 30) post.notes.push('short: ' + meta.seconds + ' s');
   if (meta.seconds > 100) post.notes.push('long: ' + meta.seconds + ' s');
   if (d.house.some(Boolean)) post.notes.push('one side is the house’s fighter');

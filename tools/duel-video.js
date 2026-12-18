@@ -113,7 +113,7 @@ function words(day, d) {
   return {
     title: d.a_b[0] + ' vs ' + d.a_b[1] + ': who takes the crown? | Duel King ball battle',     // "ball" is how people search for these; the day is in the description
     // kept as short as the channel's own description (the user, 2026-12-06: "Cut down to match"); the credits are owed (CC BY)
-    description: nice(day) + ': ' + side(0) + ' (' + rungs(0) + ') vs ' + side(1) + ' (' + rungs(1) + '). Best of three for the crown.' +
+    description: nice(day) + ': ' + side(0) + ' (' + rungs(0) + ') vs ' + side(1) + ' (' + rungs(1) + ')' + (/DUEL_WINS=1\b/.test(fs.readFileSync(path.join(__dirname, '..', 'brawl-app.js'), 'utf8')) ? '. One round for the crown.' : '. Best of three for the crown.') +
       '\n\nMake a fighter, climb the ladder. The top two each day duel in the next video. playduelking.com\n\nEmblems: game-icons.net, crown: Poly by Google (CC BY 3.0)\n#shorts #duelking #ballbattle',
     tags: ['Duel King', 'ball battle', 'ball fight', 'bouncing balls', 'shorts', d.a_b[0], d.a_b[1]],
   };
@@ -166,7 +166,7 @@ function words(day, d) {
   const srv = await serve(dir, arg('db', null), sink), profile = fs.mkdtempSync(path.join(os.tmpdir(), 'duel-king-chrome-'));
   let page = null, code = 0;
   try {
-    page = await openPage(findChrome(), profile, 'http://127.0.0.1:' + srv.address().port + '/?video=' + DAY + '&min=' + MIN + (VW !== 1080 ? '&vw=' + VW : ''), ex ? require('./exact-page').script : '');
+    page = await openPage(findChrome(), profile, 'http://127.0.0.1:' + srv.address().port + '/?video=' + DAY + '&min=' + MIN + (VW !== 1080 ? '&vw=' + VW : '') + (process.env.DK_BAR ? '&bar=' + process.env.DK_BAR : ''), ex ? require('./exact-page').script : '');
     // 2. wait for the page to finish
     const t0 = Date.now(); let st = null, last = '';
     for (;;) {

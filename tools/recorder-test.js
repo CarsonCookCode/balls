@@ -152,7 +152,8 @@ assert(sawZero && !movedInIntro, 'the fight is held for its first moments');
 const rounds = p.duel.score[0] + p.duel.score[1];
 const expectFrozen = (0.45 + 0.8 * (rounds - 1)) / 0.0167;      // the short hold at the start, then each later round call
 assert(sawZero && Math.abs(frozen - expectFrozen) < 14, 'held at the start and for each later round call: ' + frozen + ' frames, expected about ' + Math.round(expectFrozen));
-for (const s of ['VS', 'ROUND 1', 'ROUND 2', 'FINAL', 'is today’s Duel King', 'EXAMPLE.TEST/BALLS'])
+// (one round since Build 121: no round is called; with best of three it also drew ROUND 1, ROUND 2 and FINAL)
+for (const s of rounds > 1 ? ['VS', 'ROUND 1', 'ROUND 2', 'FINAL', 'is today’s Duel King', 'EXAMPLE.TEST/BALLS'] : ['VS', 'is today’s Duel King', 'EXAMPLE.TEST/BALLS'])
   assert(T.has(s), 'frame text drawn: ' + s + ' (have ' + [...T].slice(0, 40).join(' | ') + ')');
 if (rounds === 3) assert(T.has('FINAL ROUND'), 'third round is announced');
 assert(g.recorders.length === 1 && g.recorders[0].starts === 1 && g.recorders[0].stops === 1, 'recorder started once and stopped once');

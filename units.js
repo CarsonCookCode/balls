@@ -140,7 +140,7 @@
     if(k==='hit')hitSound(e);
     else if(k==='snd')sfx(e.n,e.v==null?.8:e.v,e.r||1);
     else if(k==='block')sfx('block',.8);
-    else if(k==='wall')sfx('wall',.5);
+    else if(k==='wall')sfx('wall',.6);
     else if(k==='revive')sfx('toll',1);
     else if(k==='parry')sfx('clang',.55,1.12);
     else if(k==='bump'){let dr=false;for(const f of m.f)if(f.key==='drum'&&f.hp>0&&Math.hypot(e.x-f.x,e.y-f.y)<f.r*.6)dr=true;sfx(dr?'drum':'soft',dr?.8:.4)}

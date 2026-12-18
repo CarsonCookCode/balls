@@ -1,5 +1,5 @@
 // ---------- Page ----------
-const BUILD='Build 119';   // bump on every deploy so the phone shows which version is loaded
+const BUILD='Build 120';   // bump on every deploy so the phone shows which version is loaded
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -339,7 +339,7 @@ function onEvents(ev){
     }else if(e.k==='heal'){say(e.x,e.y,'+'+Math.max(1,Math.round(e.dmg)),'#7ddc5a')}
     else if(e.k==='snd'){sfx(e.n,e.v==null?.8:e.v,e.r||1)}       // a class voicing its own mechanic (the 47 units of Build 113): a name in brawl-sfx.js, volume, rate
     else if(e.k==='block'){sfx('block',.8)}                        // (the word "Blocked" went in Build 117: see QUIET_WORDS)
-    else if(e.k==='wall'){sfx('wall',.5)}
+    else if(e.k==='wall'){sfx('wall',.6)}
     else if(e.k==='revive'){say(e.x,e.y,'Second life','#ffd447',true);sfx('toll',1)}
     else if(e.k==='parry'){sfx('clang',.55,1.12)}
     else if(e.k==='bump'){

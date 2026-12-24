@@ -278,8 +278,14 @@ body[data-mode="ready"] #btnFight{margin-top:auto}
 .mecard .chips,.optc .chips{justify-content:center;margin-top:3px}
 /* (the old matchup's rules place #btnFight by its own margins; in a rival's card it stands at the foot like the other) */
 body[data-mode="ready"] .optc #btnFight{margin:auto 0 0}
-.ph.rungh{font-size:26px;letter-spacing:.14em;padding-bottom:2px;margin-top:auto}
+.ph.rungh{font-size:26px;letter-spacing:.14em;padding-bottom:2px}
+/* The matchup starts at the top of the scroll and stays put: nothing is centred, and the line that explains a tapped
+   upgrade or picture has its place under the cards from the start (an empty paragraph until something is tapped), so a
+   tap never moves the page. (The user, Build 124: "There shouldn't be space at the top like that" and "It like
+   awkwardly shifts up when I click my upgrade".) */
+body[data-mode="ready"] #panel>.rungh:first-child{margin-top:2px}
 body[data-mode="ready"] #panel>.ph.rungh+.stepn{margin-top:0}
+body[data-mode="ready"] #panel>.opts+.ps{margin-top:6px}
 /* the fight page's strips, drawn as the videos draw them (Build 124): the stage track under the health bars, the
    upgrade tiles of both fighters under the arena, where the two lines of text used to be */
 #stg{display:block;flex:0 0 auto;width:100%;aspect-ratio:1080/86;margin-top:3px}

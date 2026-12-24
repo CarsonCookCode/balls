@@ -1,5 +1,5 @@
 // ---------- Page ----------
-const BUILD='Build 124';   // bump on every deploy so the phone shows which version is loaded
+const BUILD='Build 125';   // bump on every deploy so the phone shows which version is loaded
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -61,7 +61,7 @@ function chips(b,side,compact){
 function tipLine(a,b,b2){
   const o=tip&&(tip.side===2?b2:tip.side?b:a);
   if(o&&tip.id==='desc')return `<p class="ps what"><b>${FIGHTERS[o.key].name}.</b> ${FIGHTERS[o.key].desc}</p>`;
-  if(!o||!allUps(o).includes(tip.id))return b2?'':`<p class="ps what"><b>${FIGHTERS[b.key].name}.</b> ${FIGHTERS[b.key].desc}</p>`;      // (with two rivals nothing is written until something is tapped: the user asked for the "Tap a picture..." line to go)
+  if(!o||!allUps(o).includes(tip.id))return b2?`<p class="ps what" aria-hidden="true"></p>`:`<p class="ps what"><b>${FIGHTERS[b.key].name}.</b> ${FIGHTERS[b.key].desc}</p>`;      // (with two rivals nothing is written until something is tapped: the user asked for the "Tap a picture..." line to go)
   const K=kindOf(tip.id),n=allUps(o).filter(x=>x===tip.id).length;
   return `<p class="ps tipline" id="tipLine" style="--k:${K.col}"><b>${upName(o,tip.id)}${n>1?' ×'+n:''}</b><em>${K.label}</em>${upLine(o,tip.id,false,!tip.side)}${n>1&&tip.id!=='momentum'?' (each)':''}</p>`;
 }

@@ -1,0 +1,94 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="robots" content="noindex">
+<!-- everything is asked for from the site's own folder, so the game's art finds its pictures -->
+<base href="../">
+<title>wait</title>
+<!-- The thumbnail of a video: "X VS X", nothing that gives the result away. Drawn by tools/thumb.js (which opens this
+     page in headless Chrome and saves the canvas). The user, 2026-12-24: "We should design out thumbnails to be non
+     spoilers and probably specially made. Like clearly showing x vs x on the screen." Of three designs they chose this
+     one: the frame split down a slant, each half in its fighter's colour, the two fighters drawn by the game's own art,
+     their names top and bottom and the VS shield on the seam.
+     ?a=skeleton&b=goblin   the two classes (keys);  &ca=e0662b&cb=3f8fd1  their colours as a climb stores them (six hex
+     digits; left out = the class's own);
+     &na=..&nb=..  names to print instead of the classes' names. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&display=swap">
+<body style="margin:0;background:#111"><canvas id="cv" width="1080" height="1920" style="display:block"></canvas>
+<script>
+(async()=>{
+  // the game's own scripts, in the order its page loads them, without the page itself, the recorder, the network or the sound
+  const html=await (await fetch('index.html',{cache:'no-store'})).text();
+  const skip=/^brawl-(app|video|net|sfx|proof|names|stages|panel|upicons)\.js$/;
+  for(const m of html.matchAll(/<script src="([^"?]+)[^"]*"><\/script>/g)){
+    if(skip.test(m[1]))continue;
+    await new Promise((res,rej)=>{const s=document.createElement('script');s.src=m[1];s.onload=res;s.onerror=()=>rej(new Error('could not load '+m[1]));document.head.appendChild(s)});
+  }
+  try{await document.fonts.load("900 40px Cinzel");await document.fonts.ready}catch(e){}
+  const q=new URLSearchParams(location.search);
+  const A=q.get('a')||'skeleton',B=q.get('b')||'goblin';
+  if(!FIGHTERS[A]||!FIGHTERS[B]){document.title='failed: unknown class '+(!FIGHTERS[A]?A:B);return}
+  const DISPLAY="Cinzel, 'Times New Roman', serif",PAPER='#f3ead6',GOLD='#c9a45c',EDGE='#090b0d';
+  const W=1080,H=1920,c=document.getElementById('cv').getContext('2d');
+  // The colours are the video's own. A fighter wears its maker's colour, or its class's; and when the two are close the
+  // second one is given a warm colour against a cool one or a cool against a warm, for the duel only. That rule is
+  // `apart` in brawl-app.js (which this page does not load): the two functions below are copies of it and of hueOf, and
+  // must be kept in step with them. (The user, 2026-12-25: "A lot of the thumbnails don't match the color of the units
+  // fighting, they should": the first thumbnails used each class's own colour and left this rule out.)
+  const okColor=c=>/^#[0-9a-fA-F]{6}$/.test(c||''),hexOf=k=>{const v=q.get(k)||'';return /^[0-9a-fA-F]{6}$/.test(v)?'#'+v:''};
+  function hueOf(hex){
+    const r=parseInt(hex.slice(1,3),16)/255,g=parseInt(hex.slice(3,5),16)/255,b=parseInt(hex.slice(5,7),16)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;
+    if(d<.12)return -1;
+    const h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;
+    return (h*60+360)%360;
+  }
+  function apart(a,b){
+    if(!okColor(a.color)||!okColor(b.color))return;
+    const ha=hueOf(a.color),hb=hueOf(b.color),gap=ha<0||hb<0?(ha<0&&hb<0?0:180):Math.min(Math.abs(ha-hb),360-Math.abs(ha-hb));
+    if(gap<70)b.color=ha>=150&&ha<=300?'#e0662b':'#3f8fd1';
+  }
+  const ba=makeBuild(A,-1,1,'',hexOf('ca')),bb=makeBuild(B,-1,1,'',hexOf('cb'));
+  if(q.get('apart')!=='0')apart(ba,bb);
+  const m=createMatch(ba,bb,7),F=m.f;
+  const nm=i=>String(q.get(i?'nb':'na')||FIGHTERS[F[i].key].name).toUpperCase(),col=i=>F[i].col||FIGHTERS[F[i].key].color;
+  const rgba=(hex,a)=>{let h=String(hex).replace('#','');if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];return 'rgba('+parseInt(h.slice(0,2),16)+','+parseInt(h.slice(2,4),16)+','+parseInt(h.slice(4,6),16)+','+a+')'};
+  // a fighter drawn by the game's own art, its centre at (cx,cy), k times arena size, its weapon turned to `aim` (radians)
+  function fighter(i,cx,cy,k,aim){
+    const f=F[i];f.label='';f.x=130;f.y=130;
+    if(f.arms&&f.arms.length&&f.arms[0].rate)f.ang=(aim-f.arms[0].a)/f.arms[0].rate;
+    c.save();c.setTransform(k,0,0,k,cx-f.x*k,cy-f.y*k);
+    g=c;MATCH=m;NOW=0;PX=k;LIVE=false;
+    try{drawFighter(f,false)}catch(e){console.error('fighter '+f.key+': '+e.message)}
+    c.restore();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;
+  }
+  function words(str,x,y,size,maxW,fill,lw){
+    let s=size;c.font='900 '+s+'px '+DISPLAY;while(s>40&&c.measureText(str).width>maxW){s-=2;c.font='900 '+s+'px '+DISPLAY}
+    c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
+    c.fillStyle='rgba(0,0,0,.55)';c.fillText(str,x,y+s*.07);
+    c.lineWidth=lw;c.strokeStyle=EDGE;c.strokeText(str,x,y);c.fillStyle=fill;c.fillText(str,x,y);
+  }
+  const TOP=760,BOT=1160;                                   // where the slant meets the right and the left edge
+  function half(i){
+    c.save();c.beginPath();
+    if(i===0){c.moveTo(0,0);c.lineTo(W,0);c.lineTo(W,TOP);c.lineTo(0,BOT)}else{c.moveTo(0,BOT);c.lineTo(W,TOP);c.lineTo(W,H);c.lineTo(0,H)}
+    c.closePath();c.clip();
+    const gr=c.createLinearGradient(0,i?H:0,0,960);gr.addColorStop(0,rgba(col(i),.75));gr.addColorStop(1,rgba(col(i),.18));
+    c.fillStyle='#0c1013';c.fillRect(0,0,W,H);c.fillStyle=gr;c.fillRect(0,0,W,H);
+    c.globalAlpha=.1;c.fillStyle='#000';for(let y=0;y<H;y+=96)for(let x=((y/96)%2)*90;x<W;x+=180)c.fillRect(x,y,176,92);     // a hint of the arena's stone courses
+    c.globalAlpha=1;c.restore();
+  }
+  function draw(){
+    c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);
+    half(0);half(1);
+    c.beginPath();c.moveTo(0,BOT-13);c.lineTo(W,TOP-13);c.lineTo(W,TOP+13);c.lineTo(0,BOT+13);c.closePath();c.fillStyle=EDGE;c.fill();
+    c.beginPath();c.moveTo(0,BOT-6);c.lineTo(W,TOP-6);c.lineTo(W,TOP+6);c.lineTo(0,BOT+6);c.closePath();c.fillStyle=GOLD;c.fill();
+    // Everything that matters keeps to the middle of the frame. On the channel's Shorts page the phone app shows the
+    // picture cut by about 60 px top and bottom, lays the view count over its bottom left corner and a menu over its top
+    // right (the user's screenshot, 2026-12-25: the names, then at the very top and bottom, sat under both).
+    fighter(0,320,650,8.2,.1);fighter(1,760,1255,8.2,3.25);
+    words(nm(0),540,345,160,920,PAPER,22);words(nm(1),540,1545,160,920,PAPER,22);
+    try{Orn.shield(c,540,955,150,'VS')}catch(e){words('VS',540,960,150,400,GOLD,16)}
+  }
+  // the fighters' pictures are made the first time they are asked for: draw once to ask, then again when they are ready
+  draw();await new Promise(r=>setTimeout(r,2000));draw();
+  document.title='ready';
+})().catch(e=>{document.title='failed: '+(e&&e.message||e)});
+</script>

@@ -24,32 +24,33 @@ body{margin:0 auto;max-width:560px;padding:0 max(12px,env(safe-area-inset-right,
 .who.b .hp i{left:auto;right:0}
 .hp b{position:absolute;inset:0;text-align:center;font:700 10px/11px system-ui,sans-serif;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}
 #score{font:700 14px/1 Cinzel,serif;color:#98a1a4;white-space:nowrap;padding-bottom:1px}
-#cv{display:block;width:min(100%,50vh);aspect-ratio:1;margin:0 auto}
-#bar{display:flex;align-items:center;gap:8px;margin-top:8px}
-#name{flex:1;min-width:0;text-align:center;font:700 19px/1.15 Cinzel,serif;overflow-wrap:anywhere}
+/* a small battlefield, so the ratings have most of the screen (the user: "Make the battlefield smaller so there's much more room for the rating part") */
+#cv{display:block;width:min(60%,26vh);aspect-ratio:1;margin:0 auto}
+#bar{display:flex;align-items:center;gap:8px;margin-top:6px}
+#name{flex:1;min-width:0;text-align:center;font:700 18px/1.1 Cinzel,serif;overflow-wrap:anywhere}
 #name small{display:block;font:500 11px/1.2 system-ui,sans-serif;color:#98a1a4;letter-spacing:.06em}
 button,select,textarea{font:inherit;color:inherit;background:#1d2328;border:1px solid #3a444b;border-radius:8px}
 button{padding:9px 12px;min-height:40px;cursor:pointer}
 button.on{background:#c9a45c;border-color:#c9a45c;color:#16110a;font-weight:700}
 #bar button{min-width:46px}
-#desc{margin:12px 0 4px;font-size:16px}
-#sig{margin:0 0 12px;font-size:13px;color:#98a1a4}
+#desc{margin:8px 0 2px;font-size:14px;line-height:1.3}
+#sig{margin:0 0 8px;font-size:12px;color:#98a1a4}
 #r1{margin:0 0 12px;padding:8px 10px;border-left:3px solid #c9a45c;background:#12181c;border-radius:0 8px 8px 0;font-size:13.5px}
 #r1 p{margin:0 0 5px}#r1 p:last-child{margin:0}
 #r1 b{color:#c9a45c;font-weight:700}
 #sndhint{margin:-8px 0 12px;font-size:12px;color:#d9b343;min-height:0}
 #sndhint:empty{display:none}
-#ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px}
+#ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 4px}
 #ctl label{color:#98a1a4;font-size:13px}
 #vs{flex:1;min-width:120px;min-height:40px;padding:6px 8px}
-#fb{border:1px solid #2b343a;border-radius:10px;padding:10px;background:#12181c}
+#fb{border:1px solid #2b343a;border-radius:10px;padding:8px 10px;background:#12181c}
 #who{display:flex;align-items:center;gap:8px;font-size:13px;color:#98a1a4;margin-bottom:4px}
-#by{flex:1;min-width:0;min-height:40px;padding:6px 10px;font:inherit;color:inherit;background:#1d2328;border:1px solid #3a444b;border-radius:8px}
-.rrow{margin-top:10px}
-.rrow p{margin:0 0 5px;font-size:13px;color:#98a1a4}
+#by{flex:1;min-width:0;min-height:34px;padding:4px 10px;font:inherit;color:inherit;background:#1d2328;border:1px solid #3a444b;border-radius:8px}
+.rrow{margin-top:7px}
+.rrow p{margin:0 0 3px;font-size:13px;color:#98a1a4}
 .rrow p b{font:700 15px/1 Cinzel,serif;letter-spacing:.04em;text-transform:uppercase;color:#f3ead6}
 .nums{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
-.nums button{padding:0;min-width:0;min-height:40px;font-size:15px;font-weight:700}
+.nums button{padding:0;min-width:0;min-height:36px;font-size:15px;font-weight:700}
 .go{display:flex;gap:8px;margin-top:10px}
 .go button{flex:1}
 .list button[data-v=done]{border-color:#5fae5a;box-shadow:inset 0 -3px 0 #5fae5a}
@@ -99,6 +100,12 @@ body.sheet #sheet{display:block}
 </div>
 <p id="desc"></p>
 <p id="sig"></p>
+<div id="fb">
+  <label id="who">Your name <input id="by" type="text" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="so your ratings can be told apart"></label>
+  <div id="rows"></div>
+  <div id="saved"></div>
+  <div class="go"><button type="button" id="todo">Next unrated</button><button type="button" id="next2">Next &#8250;</button></div>
+</div>
 <div id="ctl">
   <label for="vs">Against</label>
   <select id="vs"></select>
@@ -108,12 +115,6 @@ body.sheet #sheet{display:block}
   <button type="button" id="snd" aria-pressed="true">Sound on</button>
 </div>
 <p id="sndhint"></p>
-<div id="fb">
-  <label id="who">Your name <input id="by" type="text" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="so your ratings can be told apart"></label>
-  <div id="rows"></div>
-  <div id="saved"></div>
-  <div class="go"><button type="button" id="todo">Next unrated</button><button type="button" id="next2">Next &#8250;</button></div>
-</div>
 <h2>All fighters</h2>
 <p id="tally"></p>
 <div class="list" id="list"></div>

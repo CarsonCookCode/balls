@@ -96,33 +96,37 @@ if (opt.exportDir) {
 // ---- search
 const terms = rest.join(' ').toLowerCase().split(/\s+/).filter(Boolean);
 const want = terms.filter(w => !w.startsWith('-')).map(w => w.split('|')), not = terms.filter(w => w.startsWith('-') && w.length > 1).map(w => w.slice(1));
-// 3: the word is a category or a tag; 2: a tag starts with it; 1: it is somewhere in the title, pack or file name
+// 4: the word names one of the take's categories (whole, or a part: 'whip', 'blade' of blade-metal); 3: it is one of its tags;
+// 2: a tag starts with it; 1: it is somewhere in the title, pack or file name
+// and half a point more when the sound's own title says it
 function hit(t, w) {
-  if (t.cats.includes(w) || t.tags.includes(w)) return 3;
-  if (t.tags.some(g => g.startsWith(w)) || t.cats.some(g => g.split('-').includes(w))) return 2;
-  return t._hay.includes(w) ? 1 : 0;
+  const own = t._title.includes(w) ? .5 : 0;
+  if (t.cats.includes(w) || t.cats.some(g => g.split('-').includes(w))) return 4 + own;
+  if (t.tags.includes(w)) return 3 + own;
+  if (t.tags.some(g => g.startsWith(w))) return 2 + own;
+  return t._hay.includes(w) ? 1 + own : 0;
 }
 const found = [];
 for (const t of ALL) {
   if (!allowed(t)) continue;
-  t._hay = (t.title + ' ' + t.pack + ' ' + t.file).toLowerCase();
+  t._hay = (t.title + ' ' + t.pack + ' ' + t.file).toLowerCase(); t._title = String(t.title || '').toLowerCase();
   if (not.some(w => hit(t, w))) continue;
   let score = 0, ok = true;
   for (const alts of want) { const s = Math.max(...alts.map(w => hit(t, w))); if (!s) { ok = false; break; } score += s; }
   if (ok) found.push({ t, score });
 }
-// best matches first; among equals, sounds that are not marked synthetic or low-rate, then by pack and file
-const pen = t => (t.tags.includes('synthetic') ? 1 : 0) + (t.tags.includes('lowrate') ? 1 : 0) + (t.tags.includes('excerpt') ? .5 : 0);
+// best matches first; among equals, sounds that are not marked synthetic, low-rate, an excerpt or quiet, then by pack and file
+const pen = t => (t.tags.includes('synthetic') ? 1 : 0) + (t.tags.includes('lowrate') ? 1 : 0) + (t.tags.includes('excerpt') ? .5 : 0) + (t.tags.includes('quiet') ? .5 : 0);
 found.sort((a, b) => b.score - a.score || pen(a.t) - pen(b.t) || (a.t.file < b.t.file ? -1 : a.t.file > b.t.file ? 1 : a.t.start - b.t.start));
 // among equally good matches, take turns between packs so one big pack does not fill the list
 const turn = {}; for (const f of found) { const k = f.score + '|' + pen(f.t) + '|' + f.t.pack; f.turn = turn[k] = (turn[k] || 0) + 1; }
 found.sort((a, b) => b.score - a.score || pen(a.t) - pen(b.t) || a.turn - b.turn || (a.t.pack < b.t.pack ? -1 : a.t.pack > b.t.pack ? 1 : 0));
 const perFile = {}, shown = [];
 for (const f of found) { if (opt.perFile > 0) { perFile[f.t.file] = (perFile[f.t.file] || 0) + 1; if (perFile[f.t.file] > opt.perFile) continue; } shown.push(f.t); if (shown.length >= opt.n) break; }
-if (opt.json) { console.log(JSON.stringify(shown.map(t => { const o = Object.assign({}, t); delete o._hay; return o; }), null, 1)); process.exit(0); }
+if (opt.json) { console.log(JSON.stringify(shown.map(t => { const o = Object.assign({}, t); delete o._hay; delete o._title; return o; }), null, 1)); process.exit(0); }
 console.log(found.length + ' takes match' + (found.length ? ' (' + found.filter(f => f.t.publishable).length + ' publishable, in ' + new Set(found.map(f => f.t.file)).size + ' files); showing ' + shown.length : '') + '\n');
 if (shown.length) {
   console.log('id        len s  peak   rms   pub  licence      take   title                                 file @ start');
-  for (const t of shown) console.log(t.id.padEnd(9) + t.len.toFixed(2).padStart(6) + String(t.peak_db).padStart(6) + String(t.rms_db).padStart(6) + '   ' + (t.publishable ? 'yes' : 'NO ') + '  ' + short(t.licence).padEnd(12).slice(0, 12) + ' ' + String(t.take).padEnd(6) + ' ' + String(t.title || '').slice(0, 36).padEnd(37) + ' ' + t.file + ' @ ' + t.start + (t.tags.includes('synthetic') ? '  [synthetic]' : '') + (t.tags.includes('excerpt') ? '  [excerpt]' : ''));
+  for (const t of shown) console.log(t.id.padEnd(9) + t.len.toFixed(2).padStart(6) + String(t.peak_db).padStart(6) + String(t.rms_db).padStart(6) + '   ' + (t.publishable ? 'yes' : 'NO ') + '  ' + short(t.licence).padEnd(12).slice(0, 12) + ' ' + String(t.take).padEnd(6) + ' ' + String(t.title || '').slice(0, 36).padEnd(37) + ' ' + t.file + ' @ ' + t.start + (t.tags.includes('synthetic') ? '  [synthetic]' : '') + (t.tags.includes('excerpt') ? '  [excerpt]' : '') + (t.tags.includes('quiet') ? '  [quiet]' : ''));
   console.log('\nexport:  node tools/sfx-find.js --export <dir> ' + shown.slice(0, 3).map(t => t.id).join(',') + ',...');
 }

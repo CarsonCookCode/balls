@@ -38,7 +38,7 @@
   // full speed; CROWN is how long the ending stays once the duel is decided (the page waits 1.7 s after the blow before
   // it decides, so the fight is on screen about five seconds after it ends). CLAP_LEAD is the extra hold at the very
   // start, and CLAP_TAIL the one at the very end, that carry the sync marks and are cut off afterwards.
-  const START_HOLD=.45,UI_IN=.45,STING=.8,KO_SLOW=.22,KO_HOLD=.8,CROWN=4.4,CLAP_LEAD=2.6,CLAP_AT=2.1,CLAP_LEN=.13,CLAP_TAIL=1.2,TAIL_AT=.3;
+  const START_HOLD=.45,UI_IN=.45,STING=.8,KO_SLOW=.22,KO_HOLD=.8,CROWN=5.4,CLAP_LEAD=2.6,CLAP_AT=2.1,CLAP_LEN=.13,CLAP_TAIL=1.2,TAIL_AT=.3;
   // the announcer: sfx/voice.mp3 holds every line end to end and sfx/voice.json says where each starts (tools/voice-build.js).
   // Without those files the video is the same, only silent where the voice would be.
   const VOICE_V=3,VOICE_GAIN=.85;
@@ -234,7 +234,9 @@
   // fight or whatever you think that might be interesting at the end there". So: a dark plate over the middle of the
   // arena. It first held three numbers of the fight; since 2026-12-25 it holds the ladder (see below).
   // (With one round only; a best-of-three video keeps the three lines under the arena.)
-  // (The plate waits a second, so the crown is seen landing on the winner first; CROWN is a second longer for it.)
+  // (The plate waits a second, so the crown is seen landing on the winner first. CROWN was 3.4 s under the old three
+  // lines, 4.4 with the plate, and is 5.4 since 2026-12-24: the user agreed to one more second to read the ladder plate,
+  // no more, because seconds after the result are seconds most viewers do not watch.)
   function drawOutro(t,who){
     const w=winnerIs(who),a=clamp01((t-(wins()>1?.3:1))/.25);
     if(a<=0)return;

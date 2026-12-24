@@ -61,7 +61,7 @@ let seenShield = false, armedFights = 0, tips = 0, sheets = 0, replays = 0;
 for (let n = 0; n < 30; n++) {
   g.click('start');
   assert(g.p().mode === 'ready' && g.p().run.rung === 1 && g.els.round.textContent === 'Rung 1' && g.p().you === 0, 'climb starts on the rung 1 matchup');
-  assert(/Choose your rival/.test(g.els.panel.innerHTML) && g.els.panel.innerHTML.includes('id="btnFight"') && g.els.panel.innerHTML.includes('id="btnFight2"') && /Health/.test(g.els.panel.innerHTML) && clean(g.els.panel.innerHTML), 'matchup screen drawn, with two rivals to choose from');
+  assert(/class="opts"/.test(g.els.panel.innerHTML) && /class="mehearts"/.test(g.els.panel.innerHTML) && g.els.panel.innerHTML.includes('id="btnFight"') && g.els.panel.innerHTML.includes('id="btnFight2"') && /Health/.test(g.els.panel.innerHTML) && clean(g.els.panel.innerHTML), 'matchup screen drawn, with two rivals to choose from');
   { const O = g.p().run.opts; assert(O && O.length === 2 && O[0] !== O[1] && O[0].key !== O[1].key, 'the two rivals offered are different fighters'); }
   g.tick(30); assert(g.p().mode === 'ready', 'nothing happens until Fight is tapped');
   g.click('fight'); assert(g.p().mode === 'fight', 'Fight starts the fight');

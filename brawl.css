@@ -483,3 +483,13 @@ body[data-mode="fight"],body[data-mode="replay"]{gap:5px}
 .hp b{font-size:14px}
 .who{gap:6px}
 .who span{font-size:14px}
+/* Build 127: the header's layout. Shown four arrangements of the fight page, the user took the first ("1 but slightly
+   longer and thinner put it in"): the rung and the hearts on a line of their own at the top, and under it the two names
+   and two long bars that run from the screen's edges and nearly meet in the middle. Thinner than the day before (16px). */
+.top{grid-template-columns:1fr 1fr;grid-template-areas:"mid mid" "a b";gap:6px 6px;padding:0 1px}
+.top .mid{grid-area:mid;flex-direction:row;justify-content:center;align-items:center;gap:10px}
+.who.a{grid-area:a}
+.who.b{grid-area:b}
+.hp{height:16px;padding:1.5px}
+.hp b{font-size:13px}
+.hp::before{width:11px;height:11px}

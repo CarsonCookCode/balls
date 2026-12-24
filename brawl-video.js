@@ -232,8 +232,7 @@
   // The ending. It used to stand under the arena; the user, 2026-12-24: "The skeleton is today's duel king text that's at
   // the bottom at the end have it be overlayed on the center, and still in the center have some kind of stats from the
   // fight or whatever you think that might be interesting at the end there". So: a dark plate over the middle of the
-  // arena with the winner's name and that line, then three numbers of the fight for each side in its own colour (damage
-  // dealt, heaviest blow, blows landed: fightStats in brawl-app.js; the larger of each pair stands out), then the site.
+  // arena. It first held three numbers of the fight; since 2026-12-25 it holds the ladder (see below).
   // (With one round only; a best-of-three video keeps the three lines under the arena.)
   // (The plate waits a second, so the crown is seen landing on the winner first; CROWN is a second longer for it.)
   function drawOutro(t,who){
@@ -246,27 +245,56 @@
       text(siteLine().toUpperCase(),x,AY+AS+214,52,wd,{fill:PAPER,stroke:EDGE_C,lw:8,weight:900,min:28});
       c.globalAlpha=1;return;
     }
-    const cx=540,cy=AY+AS/2,pw=820,ph=610,top=cy-ph/2,e=1-(1-a)*(1-a),k=.94+.06*e;
-    const ST=typeof fightStats!=='undefined'&&fightStats?fightStats:[{dmg:0,big:0,hits:0},{dmg:0,big:0,hits:0}];
-    const colOf=i=>{const f=fighter(i),col=f&&f.col?f.col:GOLD_C;try{return typeof PanelUI!=='undefined'?PanelUI.ink(col).on:col}catch(err){return col}};
+    // The plate. The user chose the ladder for it (2026-12-25: "I like the ladder one but it should be more clear that the
+    // winner is still the champion"): the winner's name and its title stay at the head, large; under them the top five
+    // of the ladder the two came from, the winner's row in gold with the crown where its place would be and "DUEL KING"
+    // beside it, the one it beat marked too. (The fight's numbers, shown here for a day, are still kept in fightStats.)
+    const cx=540,cy=AY+AS/2,pw=840,ph=770,top=cy-ph/2,e=1-(1-a)*(1-a),k=.94+.06*e;
+    const colOf=col=>{try{return typeof PanelUI!=='undefined'?PanelUI.ink(col).on:col}catch(err){return col}};
     c.save();c.globalAlpha=a;c.translate(cx,cy);c.scale(k,k);c.translate(-cx,-cy);
     box(cx-pw/2-7,top-5,pw+14,ph+16,32);c.fillStyle='rgba(0,0,0,.5)';c.fill();
-    box(cx-pw/2,top,pw,ph,26);c.fillStyle='rgba(13,17,20,.88)';c.fill();c.strokeStyle=GOLD_C;c.lineWidth=4;c.stroke();
+    box(cx-pw/2,top,pw,ph,26);c.fillStyle='rgba(13,17,20,.9)';c.fill();c.strokeStyle=GOLD_C;c.lineWidth=4;c.stroke();
     box(cx-pw/2+11,top+11,pw-22,ph-22,17);c.strokeStyle=GOLD_LO_C;c.lineWidth=1.5;c.stroke();
-    text(unit(w),cx,top+96,96,pw-100,{fill:PAPER,stroke:EDGE_C,lw:14,weight:900,min:44});
-    text((maker(w)?maker(w)+' is':'is')+' today’s Duel King',cx,top+172,46,pw-100,{text:true,italic:true,fill:SUN,stroke:'rgba(0,0,0,.8)',lw:6});
-    c.fillStyle=GOLD_LO_C;c.fillRect(cx-pw/2+70,top+214,pw-140,2);
-    const lx=cx-262,rx=cx+262;
-    for(let i=0;i<2;i++)text(unit(i),i?rx:lx,top+256,32,250,{fill:colOf(i),stroke:'rgba(0,0,0,.8)',lw:5,weight:700,min:18});
-    const rows=[['DAMAGE',s=>s.dmg],['BIGGEST HIT',s=>s.big],['HITS',s=>s.hits]];
-    rows.forEach((r,n)=>{
-      const y=top+326+n*72,v=[Math.round(r[1](ST[0])||0),Math.round(r[1](ST[1])||0)];
-      spaced(r[0],cx,y+2,25,2,{fill:'#aeb6ba',maxW:230,weight:700});
-      for(let i=0;i<2;i++){c.globalAlpha=a*(v[i]>=v[1-i]?1:.55);text(v[i].toLocaleString('en-US'),i?rx:lx,y,60,250,{fill:colOf(i),stroke:'rgba(0,0,0,.85)',lw:8,weight:900,min:30})}
-      c.globalAlpha=a;
+    text(unit(w),cx,top+84,88,pw-100,{fill:PAPER,stroke:EDGE_C,lw:14,weight:900,min:44});
+    text((maker(w)?maker(w)+' is':'is')+' today’s Duel King',cx,top+152,44,pw-100,{text:true,italic:true,fill:SUN,stroke:'rgba(0,0,0,.8)',lw:6});
+    c.fillStyle=GOLD_LO_C;c.fillRect(cx-pw/2+70,top+190,pw-140,2);
+    spaced('YESTERDAY’S LADDER',cx,top+224,23,3,{fill:'#aeb6ba',maxW:500,weight:700});
+    const rows=ladderRows(),x0=cx-pw/2+46,x1=cx+pw/2-46;
+    rows.forEach((r,i)=>{
+      const y=top+286+i*80,won=r.side===w,lost=r.side>=0&&!won;
+      if(won){box(x0,y-36,x1-x0,72,12);const g=c.createLinearGradient(0,y-36,0,y+36);g.addColorStop(0,'rgba(240,220,164,.34)');g.addColorStop(1,'rgba(201,164,92,.2)');c.fillStyle=g;c.fill();c.strokeStyle=SUN;c.lineWidth=3;c.stroke()}
+      else if(lost){box(x0,y-36,x1-x0,72,12);c.fillStyle='rgba(255,255,255,.05)';c.fill();c.strokeStyle='rgba(201,164,92,.5)';c.lineWidth=1.5;c.stroke()}
+      if(won)drawCrownShape(x0+42,y+2,24);else text(String(i+1),x0+42,y+2,40,60,{fill:lost?PAPER:'#8d969b',weight:900,stroke:'rgba(0,0,0,.8)',lw:6});
+      if(r.pic)try{c.drawImage(r.pic,x0+84,y-31,62,62)}catch(err){}
+      const dim=r.side<0,nameW=won?330:400;
+      text(r.name,x0+162,r.by?y-11:y+2,won?36:32,nameW,{align:'left',fill:won?'#fff6dc':dim?'#c3c9cc':PAPER,stroke:'rgba(0,0,0,.85)',lw:6,weight:won?900:700,min:18});
+      if(r.by)text(r.by,x0+162,y+20,23,nameW,{align:'left',text:true,italic:true,fill:won?SUN:'#9aa3a8',stroke:'rgba(0,0,0,.8)',lw:4});
+      if(won){spaced('DUEL KING',x1-18,y-12,25,2,{align:'right',fill:SUN,stroke:'rgba(0,0,0,.85)',lw:5,weight:900,maxW:210});text('RUNG '+r.rung,x1-18,y+19,21,150,{align:'right',fill:'#e9dcb4',stroke:'rgba(0,0,0,.8)',lw:4,weight:700})}
+      else text('RUNG '+r.rung,x1-18,y+2,27,150,{align:'right',fill:dim?'#8d969b':PAPER,stroke:'rgba(0,0,0,.8)',lw:5,weight:700});
     });
-    text(siteLine().toUpperCase(),cx,top+ph-56,44,pw-100,{fill:PAPER,stroke:EDGE_C,lw:8,weight:900,min:26});
+    text(siteLine().toUpperCase(),cx,top+ph-50,40,pw-100,{fill:PAPER,stroke:EDGE_C,lw:8,weight:900,min:26});
     c.restore();c.globalAlpha=1;
+  }
+  // The top five of the ladder the duel was drawn from, one row a player (each by its best climb): its fighter's picture,
+  // name, whose it is and the rung it reached; side = 0 or 1 for the two who fought, else -1. Made once a duel and kept.
+  let ladRows=null,ladFor=null;
+  function ladderRows(){
+    try{
+      if(ladRows&&ladFor===duel)return ladRows;
+      const out=[],seen=new Set(),pair=typeof duelPair==='function'?duelPair():[];
+      for(const r of standings()){
+        if(seen.has(r.who))continue;seen.add(r.who);
+        const side=pair.findIndex(p=>p.who===r.who),b=side===0?duel.a:side===1?duel.b:rebuild(r.e),cls=FIGHTERS[b.key].name,by=r.you||r.player?String(b.name||''):'';
+        let pic=null;
+        try{
+          const col=/^#[0-9a-fA-F]{6}$/.test(b.color||'')?b.color:FIGHTERS[b.key].color,m=createMatch(makeBuild(b.key,-1,1,'',col),makeBuild(b.key,-1,1),7),f=m.f[0];
+          f.x=AW/2;f.y=AW/2;f.ang=-.6;pic=document.createElement('canvas');pic.width=pic.height=Math.round(124*K);picture(pic,m,0);
+        }catch(err){pic=null}
+        out.push({side,name:cls.toUpperCase(),by:by&&by.toLowerCase()!==cls.toLowerCase()?by:'',rung:r.cleared,pic});
+        if(out.length===5)break;
+      }
+      ladRows=out;ladFor=duel;return out;
+    }catch(err){failNote=failNote||String(err&&err.message||err);return ladRows||[]}
   }
   function drawArenaBox(){
     const s=AS/AW,k=(typeof calm!=='undefined'&&calm)?0:(typeof shake==='number'?shake:0);

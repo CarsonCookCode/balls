@@ -1,5 +1,5 @@
 // ---------- Page ----------
-const BUILD='Build 127';   // bump on every deploy so the phone shows which version is loaded
+const BUILD='Build 128';   // bump on every deploy so the phone shows which version is loaded
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -719,6 +719,17 @@ function picture(el,m,i){
   drawPortrait(c,m,i);
   c.setTransform(1,0,0,1,0,0);
 }
+// The matchup must never need scrolling (the user, Build 127, at rung 9 with two rows of upgrades and the shield button:
+// "I shouldn't ever have to scroll the whole page here"). So when it is taller than the scroll it is drawn tighter, a
+// step at a time (classes t1 to t4 in brawl.css: smaller pictures, discs, gaps and lettering), until it fits.
+function fitReady(){
+  const P=$('panel');
+  try{
+    if(!P.classList)return;
+    P.classList.remove('t1','t2','t3','t4');
+    for(const t of ['t1','t2','t3','t4']){if(P.scrollHeight<=P.clientHeight+1)break;P.classList.add(t)}
+  }catch(e){}
+}
 // The matchup's three pictures: you (0) and the two rivals offered (1, 2), each drawn from a fighter standing in a match
 // of its own, made once a matchup and kept (run.faces).
 function faces(){
@@ -741,9 +752,11 @@ function readyBody(){
   const rows=(b,mine)=>st(b).map((v,k)=>`<div class="cmp"><i>${L[k]}</i><b class="${mine?'':v>s0[k]?'up':v<s0[k]?'dn':''}">${v}${U[k]}${mine?'':v>s0[k]?' ▲':v<s0[k]?' ▼':''}</b></div>`).join('');
   const card=(b,j)=>`<div class="optc"><div class="pic" data-act="tip" data-side="${j+1}" data-key="desc"><canvas data-face="${j+1}" width="${FACE}" height="${FACE}"></canvas></div><small>${b.owner?esc(b.owner):'House'}</small><b class="nm">${typeOf(b)}</b>`+
     rows(b,false)+`<div class="chips">${chips(b,j+1,true)}</div><button type="button" id="btnFight${j?'2':''}" class="go" data-act="fight" data-i="${j}">Fight</button></div>`;
-  return `<h2 class="ph rungh">Rung ${run.rung}</h2><p class="stepn">Choose your rival ${hearts()}</p>`+      // the rung large, as a title (the user: "rung 2 should be more prominent")
+  // the rung large, as a title (the user: "rung 2 should be more prominent"); no "Choose your rival" under it, and the
+  // hearts under your own fighter's name (Build 128: "Hearts should maybe go below master knight. And remove choose your rival")
+  return `<h2 class="ph rungh">Rung ${run.rung}</h2>`+
     (run.note?`<p class="ps note">${run.note}</p>`:'')+
-    `<div class="mecard"><div class="mewho"><canvas data-face="0" width="${FACE}" height="${FACE}"></canvas><small>${esc(a.name)}</small><b class="nm">${typeOf(a)}</b></div><div class="mestat">${rows(a,true)}<div class="chips">${chips(a,0,true)}</div></div></div>`+
+    `<div class="mecard"><div class="mewho"><canvas data-face="0" width="${FACE}" height="${FACE}"></canvas><small>${esc(a.name)}</small><b class="nm">${typeOf(a)}</b><span class="mehearts">${hearts()}</span></div><div class="mestat">${rows(a,true)}<div class="chips">${chips(a,0,true)}</div></div></div>`+
     (run.shield>0?`<button type="button" id="btnArm" class="arm" data-act="arm" aria-pressed="${run.armed}">${run.armed?'Shield raised: lose this fight and keep your lives':'Raise your shield for this fight'}</button>`:'')+
     `<div class="opts">${card(O[0],0)}${card(O[1],1)}</div>`+tipLine(a,O[0],O[1]);
 }
@@ -1001,7 +1014,7 @@ function render(){
   if(mode==='make'){P.innerHTML=makeBody();if(step===0)thumbsFill();if(step===3){wheelDraw();wheelFace()}}
   else if(mode==='board'){P.innerHTML=boardBody();unitsFill()}
   else if(mode==='duel')P.innerHTML=duelBody();
-  else if(mode==='ready'){P.innerHTML=readyBody();faces()}
+  else if(mode==='ready'){P.innerHTML=readyBody();faces();fitReady()}
   else if(mode==='fight'){
     P.innerHTML=`<p class="ps"><b>You, ${typeOf(run.build)}:</b> ${summary(run.build)}</p><p class="ps"><b>${whose(run.rival)}:</b> ${FIGHTERS[run.rival.key].desc}${run.rival.ups.length?' ('+summary(run.rival)+')':''}</p>`;
   }else if(mode==='pick'){

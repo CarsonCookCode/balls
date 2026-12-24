@@ -1,0 +1,71 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="robots" content="noindex">
+<!-- everything is asked for from the site's own folder, so the game's art finds its pictures -->
+<base href="../">
+<title>wait</title>
+<!-- The thumbnail of a video: "X VS X", nothing that gives the result away. Drawn by tools/thumb.js (which opens this
+     page in headless Chrome and saves the canvas). The user, 2026-12-24: "We should design out thumbnails to be non
+     spoilers and probably specially made. Like clearly showing x vs x on the screen." Of three designs they chose this
+     one: the frame split down a slant, each half in its fighter's colour, the two fighters drawn by the game's own art,
+     their names top and bottom and the VS shield on the seam.
+     ?a=skeleton&b=goblin   the two classes (keys);  &ca=3&cb=-1  their colours as a climb stores them (-1 = the class's own);
+     &na=..&nb=..  names to print instead of the classes' names. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&display=swap">
+<body style="margin:0;background:#111"><canvas id="cv" width="1080" height="1920" style="display:block"></canvas>
+<script>
+(async()=>{
+  // the game's own scripts, in the order its page loads them, without the page itself, the recorder, the network or the sound
+  const html=await (await fetch('index.html',{cache:'no-store'})).text();
+  const skip=/^brawl-(app|video|net|sfx|proof|names|stages|panel|upicons)\.js$/;
+  for(const m of html.matchAll(/<script src="([^"?]+)[^"]*"><\/script>/g)){
+    if(skip.test(m[1]))continue;
+    await new Promise((res,rej)=>{const s=document.createElement('script');s.src=m[1];s.onload=res;s.onerror=()=>rej(new Error('could not load '+m[1]));document.head.appendChild(s)});
+  }
+  try{await document.fonts.load("900 40px Cinzel");await document.fonts.ready}catch(e){}
+  const q=new URLSearchParams(location.search),num=(k,d)=>q.get(k)===null||q.get(k)===''||isNaN(+q.get(k))?d:+q.get(k);
+  const A=q.get('a')||'skeleton',B=q.get('b')||'goblin';
+  if(!FIGHTERS[A]||!FIGHTERS[B]){document.title='failed: unknown class '+(!FIGHTERS[A]?A:B);return}
+  const DISPLAY="Cinzel, 'Times New Roman', serif",PAPER='#f3ead6',GOLD='#c9a45c',EDGE='#090b0d';
+  const W=1080,H=1920,c=document.getElementById('cv').getContext('2d');
+  const m=createMatch(makeBuild(A,num('ca',-1),1),makeBuild(B,num('cb',-1),1),7),F=m.f;
+  const nm=i=>String(q.get(i?'nb':'na')||FIGHTERS[F[i].key].name).toUpperCase(),col=i=>F[i].col||FIGHTERS[F[i].key].color;
+  const rgba=(hex,a)=>{let h=String(hex).replace('#','');if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];return 'rgba('+parseInt(h.slice(0,2),16)+','+parseInt(h.slice(2,4),16)+','+parseInt(h.slice(4,6),16)+','+a+')'};
+  // a fighter drawn by the game's own art, its centre at (cx,cy), k times arena size, its weapon turned to `aim` (radians)
+  function fighter(i,cx,cy,k,aim){
+    const f=F[i];f.label='';f.x=130;f.y=130;
+    if(f.arms&&f.arms.length&&f.arms[0].rate)f.ang=(aim-f.arms[0].a)/f.arms[0].rate;
+    c.save();c.setTransform(k,0,0,k,cx-f.x*k,cy-f.y*k);
+    g=c;MATCH=m;NOW=0;PX=k;LIVE=false;
+    try{drawFighter(f,false)}catch(e){console.error('fighter '+f.key+': '+e.message)}
+    c.restore();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;
+  }
+  function words(str,x,y,size,maxW,fill,lw){
+    let s=size;c.font='900 '+s+'px '+DISPLAY;while(s>40&&c.measureText(str).width>maxW){s-=2;c.font='900 '+s+'px '+DISPLAY}
+    c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
+    c.fillStyle='rgba(0,0,0,.55)';c.fillText(str,x,y+s*.07);
+    c.lineWidth=lw;c.strokeStyle=EDGE;c.strokeText(str,x,y);c.fillStyle=fill;c.fillText(str,x,y);
+  }
+  const TOP=760,BOT=1160;                                   // where the slant meets the right and the left edge
+  function half(i){
+    c.save();c.beginPath();
+    if(i===0){c.moveTo(0,0);c.lineTo(W,0);c.lineTo(W,TOP);c.lineTo(0,BOT)}else{c.moveTo(0,BOT);c.lineTo(W,TOP);c.lineTo(W,H);c.lineTo(0,H)}
+    c.closePath();c.clip();
+    const gr=c.createLinearGradient(0,i?H:0,0,960);gr.addColorStop(0,rgba(col(i),.75));gr.addColorStop(1,rgba(col(i),.18));
+    c.fillStyle='#0c1013';c.fillRect(0,0,W,H);c.fillStyle=gr;c.fillRect(0,0,W,H);
+    c.globalAlpha=.1;c.fillStyle='#000';for(let y=0;y<H;y+=96)for(let x=((y/96)%2)*90;x<W;x+=180)c.fillRect(x,y,176,92);     // a hint of the arena's stone courses
+    c.globalAlpha=1;c.restore();
+  }
+  function draw(){
+    c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);
+    half(0);half(1);
+    c.beginPath();c.moveTo(0,BOT-13);c.lineTo(W,TOP-13);c.lineTo(W,TOP+13);c.lineTo(0,BOT+13);c.closePath();c.fillStyle=EDGE;c.fill();
+    c.beginPath();c.moveTo(0,BOT-6);c.lineTo(W,TOP-6);c.lineTo(W,TOP+6);c.lineTo(0,BOT+6);c.closePath();c.fillStyle=GOLD;c.fill();
+    fighter(0,320,610,8.6,.1);fighter(1,760,1310,8.6,3.25);
+    words(nm(0),540,250,170,960,PAPER,22);words(nm(1),540,1690,170,960,PAPER,22);
+    try{Orn.shield(c,540,960,160,'VS')}catch(e){words('VS',540,960,150,400,GOLD,16)}
+  }
+  // the fighters' pictures are made the first time they are asked for: draw once to ask, then again when they are ready
+  draw();await new Promise(r=>setTimeout(r,2000));draw();
+  document.title='ready';
+})().catch(e=>{document.title='failed: '+(e&&e.message||e)});
+</script>

@@ -1,5 +1,5 @@
 // ---------- Page ----------
-const BUILD='Build 128';   // bump on every deploy so the phone shows which version is loaded
+const BUILD='Build 129';   // bump on every deploy so the phone shows which version is loaded
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -430,11 +430,11 @@ function furniture(dt){
   const st=match.stage|0,t=Math.max(0,stageClock(match.t)),sp=stageAt[0]>0&&stageAt[0]===st?stageAt:null,ch=st>=3?match.chaos|0:0,cp=chaosAt[0]>0&&chaosAt[0]===ch?chaosAt:null;
   try{
     fitLike(stg);let k=stg.width/1080;
-    sctx.setTransform(1,0,0,1,0,0);sctx.clearRect(0,0,stg.width,stg.height);sctx.globalAlpha=1;sctx.setTransform(k,0,0,k,0,-434*k);
-    StageUI.top(sctx,st,t,sp,uiT,ch,cp);StageUI.pop(sctx,sp,cp,60,530,960);        // (of the pop only the burst at the medallion falls on this strip)
+    sctx.setTransform(1,0,0,1,0,0);sctx.clearRect(0,0,stg.width,stg.height);sctx.globalAlpha=1;sctx.setTransform(k,0,0,k,0,-423*k);
+    StageUI.top(sctx,st,t,sp,uiT,ch,cp);StageUI.pop(sctx,sp,cp,60,530,960,{over:true});       // the burst at the medallion, and the stage's plate standing over the track
     const side=Math.min(cv.width,cv.height);k=side/960;
     ctx.setTransform(k,0,0,k,(cv.width-side)/2-60*k,(cv.height-side)/2-530*k);ctx.globalAlpha=1;
-    StageUI.pop(ctx,sp,cp,60,530,960);ctx.setTransform(1,0,0,1,0,0);              // the arena's edge glows and the plate drops on its top wall
+    StageUI.pop(ctx,sp,cp,60,530,960,{plate:false});ctx.setTransform(1,0,0,1,0,0);      // the arena's edge glows (the plate is over the track, not on the arena)
     fitLike(ups);k=ups.width/760;                                                   // (the tiles a little larger than in a video: here there is room under the arena)
     uctx.setTransform(1,0,0,1,0,0);uctx.clearRect(0,0,ups.width,ups.height);uctx.globalAlpha=1;uctx.setTransform(k,0,0,k,0,0);
     PanelUI.draw(uctx,16,4,350,match.f[0],match.f[1],'',upAt[0],upClock,false);

@@ -136,10 +136,11 @@ const StageUI=(()=>{
     c.restore();
   }
   // a plate in the stage's colour dropped onto the arena's top wall, with the stage's medallion at its left end
-  function plate(c,k,txt,ts,life,ay,pw,ph,size){
+  // (at: where its middle stands instead, with no drop: the game's fight page puts it over the track itself)
+  function plate(c,k,txt,ts,life,ay,pw,ph,size,at){
     if(ts<0||ts>=life)return;
     const T=TH[k],pin=cl(ts/.16),e=1-(1-pin)*(1-pin),out=cl((life-ts)/.25);
-    c.save();c.globalAlpha=out;c.translate(540,ay+ph/2+46-(1-e)*70);c.scale(.7+.3*e,.7+.3*e);
+    c.save();c.globalAlpha=out;c.translate(540,at!=null?at:ay+ph/2+46-(1-e)*70);c.scale(.7+.3*e,.7+.3*e);
     rr(c,-pw/2-6,-ph/2-6,pw+12,ph+12,18);c.fillStyle=EDGE;c.fill();
     rr(c,-pw/2-2,-ph/2-2,pw+4,ph+4,15);c.fillStyle=GOLD;c.fill();
     const g=c.createLinearGradient(0,-ph/2,0,ph/2);g.addColorStop(0,T.col);g.addColorStop(1,T.lo);rr(c,-pw/2+3,-ph/2+3,pw-6,ph-6,11);c.fillStyle=g;c.fill();
@@ -167,15 +168,19 @@ const StageUI=(()=>{
   }
   // what happens the moment a stage begins (or Chaos deepens): the arena's edge glows, pieces fly off the track at
   // the stage's medallion, and a plate with its name drops onto the arena's top wall
-  function pop(c,sp,cp,ax,ay,as){
+  // o (the game's fight page, which draws on two canvases): {plate:false} leaves the plate out; {over:true} stands the
+  // plate over the track itself instead of dropping it on the arena's wall (the user, 2026-12-24: "the double damage,
+  // speed etc banner should go over the stage bar in the gameplay"). The videos call it without o.
+  function pop(c,sp,cp,ax,ay,as,o){
+    const P=!o||o.plate!==false,at=o&&o.over?my:null;
     if(sp){
       const ts=sp[1],k=sp[0]-1;
-      if(k>=0&&k<=2){glow(c,k,ts,ax,ay,as,1.1,.85);burst(c,k,mx(k),my,10,ts,26,1);plate(c,k,TH[k].name,ts,1.6,ay,k===2?440:560,92,50)}
+      if(k>=0&&k<=2){glow(c,k,ts,ax,ay,as,1.1,.85);burst(c,k,mx(k),my,10,ts,26,1);if(P)plate(c,k,TH[k].name,ts,1.6,ay,k===2?440:560,92,50,at)}
     }
     if(cp&&cp[0]>0){
       const ts=cp[1];
       glow(c,2,ts,ax,ay,as,.8,.7);burst(c,2,mx(2),my,10,ts,20,.9);
-      plate(c,2,'CHAOS '+(cp[0]+1),ts,1.2,ay,400,76,42);
+      if(P)plate(c,2,'CHAOS '+(cp[0]+1),ts,1.2,ay,400,at!=null?88:76,at!=null?48:42,at);
     }
   }
   return {TH,top,pop,bar,medal};

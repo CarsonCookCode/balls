@@ -326,7 +326,7 @@ body[data-mode="ready"] #panel>.opts+.ps{margin-top:6px;font-size:14px;line-heig
 #panel.t4 .optc button.go{min-height:30px}
 /* the fight page's strips, drawn as the videos draw them (Build 124): the stage track under the health bars, the
    upgrade tiles of both fighters under the arena, where the two lines of text used to be */
-#stg{display:block;flex:0 0 auto;width:100%;aspect-ratio:1080/86;margin-top:3px}
+#stg{display:block;flex:0 0 auto;width:100%;aspect-ratio:1080/108;margin-top:1px}      /* tall enough for a stage's plate to stand over the track */
 #ups{display:block;flex:0 0 auto;width:100%;aspect-ratio:760/226;margin:6px 0 auto}
 #stg[hidden],#ups[hidden]{display:none}
 body[data-mode="fight"] #panel{display:none}

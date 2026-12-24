@@ -276,6 +276,16 @@ body[data-mode="ready"] #btnFight{margin-top:auto}
 .cmp b.up{color:var(--crimson)}
 .cmp b.dn{color:#2f6b3a}
 .mecard .chips,.optc .chips{justify-content:center;margin-top:3px}
+/* (the old matchup's rules place #btnFight by its own margins; in a rival's card it stands at the foot like the other) */
+body[data-mode="ready"] .optc #btnFight{margin:auto 0 0}
+.ph.rungh{font-size:26px;letter-spacing:.14em;padding-bottom:2px;margin-top:auto}
+body[data-mode="ready"] #panel>.ph.rungh+.stepn{margin-top:0}
+/* the fight page's strips, drawn as the videos draw them (Build 124): the stage track under the health bars, the
+   upgrade tiles of both fighters under the arena, where the two lines of text used to be */
+#stg{display:block;flex:0 0 auto;width:100%;aspect-ratio:1080/86;margin-top:3px}
+#ups{display:block;flex:0 0 auto;width:100%;aspect-ratio:760/226;margin:6px 0 auto}
+#stg[hidden],#ups[hidden]{display:none}
+body[data-mode="fight"] #panel{display:none}
 .optc .chips{margin-bottom:5px}
 .optc button.go{margin-top:auto;min-height:38px;width:100%}      /* at the foot of its card, so the two Fight buttons stand level */
 .ps.hint{text-align:center;opacity:.7}

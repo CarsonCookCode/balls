@@ -152,7 +152,8 @@ assert(sawZero && !movedInIntro, 'the fight is held for its first moments');
 const rounds = p.duel.score[0] + p.duel.score[1];
 const expectFrozen = (0.45 + 0.8 * (rounds - 1)) / 0.0167;      // the short hold at the start, then each later round call
 assert(sawZero && Math.abs(frozen - expectFrozen) < 14, 'held at the start and for each later round call: ' + frozen + ' frames, expected about ' + Math.round(expectFrozen));
-for (const s of ['VS', 'ROUND 1', 'ROUND 2', 'FINAL', 'is today’s Duel King', 'EXAMPLE.TEST/BALLS'])
+// (one round since Build 121: no round is called; with best of three it also drew ROUND 1, ROUND 2 and FINAL)
+for (const s of rounds > 1 ? ['VS', 'ROUND 1', 'ROUND 2', 'FINAL', 'is today’s Duel King', 'EXAMPLE.TEST/BALLS'] : ['VS', 'is today’s Duel King', 'EXAMPLE.TEST/BALLS'])
   assert(T.has(s), 'frame text drawn: ' + s + ' (have ' + [...T].slice(0, 40).join(' | ') + ')');
 if (rounds === 3) assert(T.has('FINAL ROUND'), 'third round is announced');
 assert(g.recorders.length === 1 && g.recorders[0].starts === 1 && g.recorders[0].stops === 1, 'recorder started once and stopped once');
@@ -170,7 +171,7 @@ assert(!g.body.children.some(c => c.tagName === 'CANVAS'), 'the recording canvas
 assert(g.report.outside.length === 0, 'text outside the frame: ' + g.report.outside.slice(0, 4).join(' ; '));
 assert(g.report.bad.length === 0, 'non-finite numbers: ' + g.report.bad.slice(0, 3).join(' ; '));
 console.log('recorded duel ok:', rounds, 'rounds,', st.frames, 'frames,', st.seconds.toFixed(1) + 's,', g.report.calls, 'canvas calls, file', save.download);
-assert(Math.abs(endFrames * 0.0167 - 3.4) < 0.25, 'the video runs about 3.4s past the end of the duel: ' + (endFrames * 0.0167).toFixed(2));
+assert(Math.abs(endFrames * 0.0167 - 5.4) < 0.25, 'the video runs about 5.4s past the end of the duel (CROWN in brawl-video.js: a second for the crown, then the plate with the fight\'s numbers): ' + (endFrames * 0.0167).toFixed(2));
 console.log('  held', frozen, 'frames for round calls; the closing screen ends', (endFrames * 0.0167).toFixed(1) + 's after the duel is decided');
 
 // 2. a second recording straight after

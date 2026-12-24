@@ -2,6 +2,24 @@
 // Pure simulation, no DOM. Two balls bounce around a square arena at constant speed; each class brings one mechanic of its own.
 // To add a class: one row in FIGHTERS, one block in BEHAVE, and (on the page side) one block in LOOKS.
 const AW=260,DT=1/60,R=24,SUDDEN=30,TIMEOUT=70,GP=13,PC=AW/GP;
+// The stages of a fight (Build 121; the user: "at 15 seconds double damage starts. 30 seconds 1.5x speed starts. 45 seconds
+// triple damage and 2x speed"). The times are the viewer's: from the second stage the whole fight runs faster (m.pace, which
+// the page obeys by stepping the fight more often; the rules themselves only count steps), so on the fight's own clock the
+// third stage comes at 30 + 15 x 1.5 s. m.hard multiplies every loss of health, once (see hurt). The old sudden death
+// (m.sudden, a hidden 20% a second after 30 s x the rung's length) is gone: m.sudden is never reached.
+// The third stage is "Chaos" (the user, 2026-12-24: "Call the third stage chaos. And every 10 seconds from there it
+// should speed up +.5x and +.5x damage"): it begins at triple damage and 2x speed, and every CHAOS_EVERY seconds of the
+// viewer's clock after that m.chaos goes up one, the pace by a half and the damage by a half (event {k:'chaos',n}).
+// That took the place of the damage that rose a tenth a second past a minute; it is also what keeps a fight from stalling.
+const STAGES=[15,30,52.5],CHAOS_EVERY=10;
+// the viewer's seconds for a moment t of the fight's own clock (the stages run the fight faster than it counts)
+function stageClock(t){
+  if(t<=STAGES[1])return t;
+  if(t<=STAGES[2])return STAGES[1]+(t-STAGES[1])/1.5;
+  let v=STAGES[1]+(STAGES[2]-STAGES[1])/1.5,a=STAGES[2],p=2;
+  while(t>a+CHAOS_EVERY*p){a+=CHAOS_EVERY*p;v+=CHAOS_EVERY;p+=.5}
+  return v+(t-a)/p;
+}
 // ----- the same answers on every device -----
 // A climb is checked by playing it again somewhere else (brawl-proof.js), so a fight has to come out identical in every
 // browser. Plus, minus, times, divide and square root are exact everywhere; sine, cosine, arctangent, hypot and pow are
@@ -102,26 +120,26 @@ const WEAPON_HALF=2.5;
 // The rest are within about 1 of their line, but for the Knight's cross-guard and the Pirate's hilt, which are not blades.
 // dmg is the class's one damage dial: everything the class does scales from it, so the balance test can tune a single number.
 const FIGHTERS={
-  blade:  {name:'Knight',     color:'#ff6a4d',hp:100,speed:170,spin:5.0,dmg:26.85,long:0.048,long3:0.065,  cd:.35,arms:[{a:0,l:36}],desc:'A long sword that never stops spinning.',sig:['Greatsword','A slightly longer sword that hits much harder']},
-  mace:   {name:'Ogre',       color:'#ffb23e',hp:100,speed:150,spin:3.2,dmg:39.95,long:0.041,long3:0.065,  cd:.6, arms:[{a:0,l:34,head:4.5,hs:[.62,0,.868,0]}],desc:'Slow and heavy. One hit really hurts.',sig:['Great club','A bigger, heavier club']},
-  spikes: {name:'Urchin',     color:'#7ddc5a',hp:100,speed:215,spin:0,  dmg:17.73,long:0.07,long3:0.104,  cd:.3, arms:[],desc:'No weapon. Its whole body hurts to touch.',sig:['Longer spines','Its touch hurts 30% more']},
-  blaster:{name:'Gunner',     color:'#38c6ff',hp:100,speed:160,spin:0,  dmg:11.27,long:0.065,long3:0.067, cd:1,  arms:[],desc:'Fires a shot at its rival, again and again.',sig:['Rapid fire','Shoots 30% faster']},
-  leech:  {name:'Vampire',    color:'#c77dff',hp:100,speed:180,spin:6.5,dmg:28.77,long:-0.04,long3:-0.079,  cd:.3, arms:[{a:0,l:20}],heal:.7,desc:'Short fangs. Heals with every bite.',sig:['Deep bite','Heals more with every bite']},
-  miner:  {name:'Sapper',     color:'#ffd447',hp:100,speed:175,spin:0,  dmg:19.05,long:-0.078,long3:-0.1,cd:2,  arms:[],desc:'Leaves mines behind for rivals to hit.',sig:['Minefield','More mines, bigger blasts']},
-  twin:   {name:'Ninja',      color:'#ff6ac1',hp:100,speed:170,spin:6.0,dmg:15.67,long:0.047,long3:0.058,cd:.22,arms:[{a:0,l:24},{a:Math.PI,l:24}],desc:'Two short blades, twice the spin.',sig:['Another blade','One more blade in the whirl']},
-  fury:   {name:'Berserker',  color:'#2fd6b5',hp:100,speed:170,spin:4.5,dmg:17.87,long:0.002,long3:0.026,  cd:.35,arms:[{a:0,l:30,head:5.8,hs:[.8,-.31,.8,.31]}],rage:17,desc:'Hits harder the closer it is to losing.',sig:['Blood rage','Its rage builds 40% higher']},
-  comet:  {name:'Comet',      color:'#ff9d2e',hp:100,speed:215,spin:0,  dmg:6.23,long:0.023,long3:0.033,   cd:.3, arms:[],desc:'Leaves a burning trail that hurts to cross.',sig:['Long tail','The trail burns for longer']},
-  bramble:{name:'Bramble',    color:'#4fbf5b',hp:100,speed:185,spin:0,  dmg:10.22,long:-0.104,long3:-0.124,  cd:.7, arms:[],desc:'Every wall it touches grows thorns.',sig:['Overgrowth','More thorns, and longer ones']},
-  bees:   {name:'Beekeeper',  color:'#f2c230',hp:100,speed:160,spin:0,  dmg:7.08,long:0.025,long3:0.02,   cd:1.0,arms:[],desc:'Releases bees that chase the rival.',sig:['Angry swarm','Faster bees that each sting once more']},
-  ghost:  {name:'Ghost',      color:'#cfd6ff',hp:100,speed:165,spin:0,  dmg:39.95,long:0.001,long3:0.032,  cd:.5, arms:[],desc:'Fades out of reach, then strikes as it returns.',sig:['Haunting','Fades out more often']},
-  snow:   {name:'Snowball',   color:'#dff3ff',hp:100,speed:190,spin:0,  dmg:11.02,long:-0.116,long3:-0.162,   cd:.5, arms:[],desc:'Grows with every bounce: bigger, slower, harder hitting.',sig:['Avalanche','Grows faster']},
-  tesla:  {name:'Tesla',      color:'#7fe7ff',hp:100,speed:165,spin:0,  dmg:5.99,long:0.078,long3:0.077,   cd:.45,arms:[],desc:'Arcs lightning to the rival whenever they get close.',sig:['High voltage','Lightning reaches further']},
-  magnet: {name:'Magnet',     color:'#e2526f',hp:100,speed:160,spin:0,  dmg:26.12,long:-0.021,long3:0.008,  cd:1.4,arms:[],desc:'Drags the rival in, then blasts them away.',sig:['Stronger field','A bigger, harder blast, more often']},
-  mirror: {name:'Duplicator', color:'#a9b8d9',hp:100,speed:175,spin:0,  dmg:11.73,long:-0.259,long3:-0.329,   cd:.5, arms:[],desc:'Every few seconds it prints a double of itself, sharing out its health. A double that lasts brings its share back.',sig:['Multiply','One more double, sooner; doubles are tougher and hit harder']},
-  spider: {name:'Spider',     color:'#8a6bd1',hp:100,speed:195,spin:0,  dmg:8.86,long:0.035,long3:0.053,   cd:.5, arms:[],desc:'Strings webs between walls that slow whoever crosses.',sig:['More silk','More webs at once']},
-  necro:  {name:'Necromancer',color:'#6fd3a0',hp:100,speed:160,spin:4.6,dmg:9.3,long:-0.121,long3:-0.137,  cd:.45,arms:[{a:0,l:30,head:2.6,hs:[.96,-.47,.96,.61]}],desc:'Every wound it deals raises a minion.',sig:['Horde','More minions, tougher and quicker']},
-  painter:{name:'Painter',    color:'#ff7fd0',hp:100,speed:200,spin:0,  dmg:2.55,long:-0.228,long3:-0.376, cd:.25,arms:[],desc:'Paints the floor. Its paint heals it and hurts the rival.',sig:['Wide brush','Paints a wider stripe']},
-  clock:  {name:'Clockmaker', color:'#d9b36c',hp:100,speed:160,spin:4.2,dmg:21.03,long:0.048,long3:0.031,  cd:.4, arms:[{a:0,l:34},{a:Math.PI,l:20,d:.6,rate:.4}],desc:'Freezes the rival for a moment every few seconds.',sig:['Slow time','Longer freezes, more often']},
+  blade:  {name:'Knight',     color:'#ff6a4d',hp:100,speed:170,spin:5.0,dmg:26.59,long:0.026,long3:0.02,  cd:.35,arms:[{a:0,l:36}],desc:'A long sword that never stops spinning.',sig:['Greatsword','A slightly longer sword that hits much harder']},
+  mace:   {name:'Ogre',       color:'#ffb23e',hp:100,speed:150,spin:3.2,dmg:39.16,long:0.077,long3:0.063,  cd:.6, arms:[{a:0,l:34,head:4.5,hs:[.62,0,.868,0]}],desc:'Slow and heavy. One hit really hurts.',sig:['Great club','A bigger, heavier club']},
+  spikes: {name:'Urchin',     color:'#7ddc5a',hp:100,speed:215,spin:0,  dmg:17.92,long:0.026,long3:0.086,  cd:.3, arms:[],desc:'No weapon. Its whole body hurts to touch.',sig:['Longer spines','Its touch hurts 30% more']},
+  blaster:{name:'Gunner',     color:'#38c6ff',hp:100,speed:160,spin:0,  dmg:11.13,long:0.034,long3:0.024, cd:1,  arms:[],desc:'Fires a shot at its rival, again and again.',sig:['Rapid fire','Shoots 30% faster']},
+  leech:  {name:'Vampire',    color:'#c77dff',hp:100,speed:180,spin:6.5,dmg:30.59,long:-0.079,long3:-0.113,  cd:.3, arms:[{a:0,l:20}],heal:.7,desc:'Short fangs. Heals with every bite.',sig:['Deep bite','Heals more with every bite']},
+  miner:  {name:'Sapper',     color:'#ffd447',hp:100,speed:175,spin:0,  dmg:19.03,long:-0.124,long3:-0.124,cd:2,  arms:[],desc:'Leaves mines behind for rivals to hit.',sig:['Minefield','More mines, bigger blasts']},
+  twin:   {name:'Ninja',      color:'#ff6ac1',hp:100,speed:170,spin:6.0,dmg:15.73,long:0.016,long3:0.03,cd:.22,arms:[{a:0,l:24},{a:Math.PI,l:24}],desc:'Two short blades, twice the spin.',sig:['Another blade','One more blade in the whirl']},
+  fury:   {name:'Berserker',  color:'#2fd6b5',hp:100,speed:170,spin:4.5,dmg:17.69,long:0.03,long3:-0.009,  cd:.35,arms:[{a:0,l:30,head:5.8,hs:[.8,-.31,.8,.31]}],rage:17,desc:'Hits harder the closer it is to losing.',sig:['Blood rage','Its rage builds 40% higher']},
+  comet:  {name:'Comet',      color:'#ff9d2e',hp:100,speed:215,spin:0,  dmg:6.46,long:0.017,long3:0.012,   cd:.3, arms:[],desc:'Leaves a burning trail that hurts to cross.',sig:['Long tail','The trail burns for longer']},
+  bramble:{name:'Bramble',    color:'#4fbf5b',hp:100,speed:185,spin:0,  dmg:10.08,long:-0.111,long3:-0.151,  cd:.7, arms:[],desc:'Every wall it touches grows thorns.',sig:['Overgrowth','More thorns, and longer ones']},
+  bees:   {name:'Beekeeper',  color:'#f2c230',hp:100,speed:160,spin:0,  dmg:7.14,long:-0.009,long3:-0.024,   cd:1.0,arms:[],desc:'Releases bees that chase the rival.',sig:['Angry swarm','Faster bees that each sting once more']},
+  ghost:  {name:'Ghost',      color:'#cfd6ff',hp:100,speed:165,spin:0,  dmg:35.81,long:0.039,long3:0.076,  cd:.5, arms:[],desc:'Fades out of reach, then strikes as it returns.',sig:['Haunting','Fades out more often']},
+  snow:   {name:'Snowball',   color:'#dff3ff',hp:100,speed:190,spin:0,  dmg:11.24,long:-0.088,long3:-0.145,   cd:.5, arms:[],desc:'Grows with every bounce: bigger, slower, harder hitting.',sig:['Avalanche','Grows faster']},
+  tesla:  {name:'Tesla',      color:'#7fe7ff',hp:100,speed:165,spin:0,  dmg:5.95,long:0.054,long3:0.09,   cd:.45,arms:[],desc:'Arcs lightning to the rival whenever they get close.',sig:['High voltage','Lightning reaches further']},
+  magnet: {name:'Magnet',     color:'#e2526f',hp:100,speed:160,spin:0,  dmg:25.23,long:-0.025,long3:0.006,  cd:1.4,arms:[],desc:'Drags the rival in, then blasts them away.',sig:['Stronger field','A bigger, harder blast, more often']},
+  mirror: {name:'Duplicator', color:'#a9b8d9',hp:100,speed:175,spin:0,  dmg:11.43,long:-0.205,long3:-0.282,   cd:.5, arms:[],desc:'Every few seconds it prints a double of itself, sharing out its health. A double that lasts brings its share back.',sig:['Multiply','One more double, sooner; doubles are tougher and hit harder']},
+  spider: {name:'Spider',     color:'#8a6bd1',hp:100,speed:195,spin:0,  dmg:8.72,long:0.005,long3:-0.021,   cd:.5, arms:[],desc:'Strings webs between walls that slow whoever crosses.',sig:['More silk','More webs at once']},
+  necro:  {name:'Necromancer',color:'#6fd3a0',hp:100,speed:160,spin:4.6,dmg:9.55,long:-0.129,long3:-0.175,  cd:.45,arms:[{a:0,l:30,head:2.6,hs:[.96,-.47,.96,.61]}],desc:'Every wound it deals raises a minion.',sig:['Horde','More minions, tougher and quicker']},
+  painter:{name:'Painter',    color:'#ff7fd0',hp:100,speed:200,spin:0,  dmg:2.55,long:-0.195,long3:-0.259, cd:.25,arms:[],desc:'Paints the floor. Its paint heals it and hurts the rival.',sig:['Wide brush','Paints a wider stripe']},
+  clock:  {name:'Clockmaker', color:'#d9b36c',hp:100,speed:160,spin:4.2,dmg:20.63,long:-0.007,long3:0.044,  cd:.4, arms:[{a:0,l:34},{a:Math.PI,l:20,d:.6,rate:.4}],desc:'Freezes the rival for a moment every few seconds.',sig:['Slow time','Longer freezes, more often']},
 };
 const ROSTER=Object.keys(FIGHTERS);
 // The second tap when making a fighter. Until Build 71 it was Tough, Strong or Quick: a plain 35% on one number. The user:
@@ -521,7 +539,7 @@ function createMatch(A,B,seed){
   const LEN=lenOf(Math.max(A.lv>1?A.lv:1,B.lv>1?B.lv:1));       // how much longer than a rung-1 fight this one is (see LV_GROW)
   const rnd=mulberry32(seed),bullets=[],minions=[],events=[],paint=new Int8Array(GP*GP).fill(-1);
   const F=[mk(A,0),mk(B,1)];
-  const m={f:F,bullets,minions,events,paint,t:0,len:LEN,sudden:SUDDEN*LEN,timeout:TIMEOUT*LEN,over:false,winner:-1,draw:false,step,rnd,hurt,knock,shove,push,renorm,shoot,spawn};
+  const m={f:F,bullets,minions,events,paint,t:0,len:LEN,stage:0,chaos:0,chaosAt:0,hard:1,pace:1,sudden:1e9,timeout:TIMEOUT*LEN,over:false,winner:-1,draw:false,step,rnd,hurt,knock,shove,push,renorm,shoot,spawn};
   let atX=null,atY=0;                                    // where on the victim the hit now being dealt lands (a weapon's or a shot's), for the page
   for(const f of F){const H=BEHAVE[f.key];if(H&&H.init)H.init(f,m);for(const h of f.uh)if(h[0].init)h[0].init(f,h[1],m)}
   for(const f of F)if(f.was){events.push({k:'fx',n:'poof',x:f.x,y:f.y,r:f.r*1.5,i:f.i});events.push({k:'text',x:f.x,y:f.y-f.r,txt:'Copied',col:'#ffce78',i:f.i})}
@@ -576,7 +594,14 @@ function createMatch(A,B,seed){
     events.push({k:'spawn',x,y,i:f.i});
   }
   // indirect = damage that is not a hit (thorns), so it cannot be blocked or trigger on-hit effects
+  // A stage's harder hitting is applied once to a blow: what a blow sets off in turn (thorns, a reflected share) is
+  // worked out from the blow's own, already multiplied, damage and is not multiplied again.
+  let hurting=0;
   function hurt(v,dmg,s,indirect){
+    if(hurting||m.hard===1||!(dmg>0)){hurt0(v,dmg,s,indirect);return}
+    hurting=1;try{hurt0(v,dmg*m.hard,s,indirect)}finally{hurting=0}
+  }
+  function hurt0(v,dmg,s,indirect){
     if(v.gone)return;
     let crit=false,amb=false;
     if(!indirect){
@@ -605,7 +630,7 @@ function createMatch(A,B,seed){
     if(s.vamp){const h=Math.min(dmg*s.vamp,s.max-s.hp);if(h>.05){s.hp+=h;events.push({k:'heal',x:s.x,y:s.y,dmg:h,i:s.i,fx:v.x,fy:v.y})}}
     if(s.poison){v.poisonT=3;v.poisonDps=Math.max(v.poisonDps,s.poison);events.push({k:'proc',id:'poison',i:s.i})}
     if(s.frost){v.slowT=Math.max(v.slowT,2);events.push({k:'proc',id:'frost',i:s.i})}
-    if(v.thorns&&s.hp>0){events.push({k:'proc',id:'thorns',i:v.i});hurt(s,dmg*v.thorns,v,true)}
+    if(v.thorns&&s.hp>0){events.push({k:'proc',id:'thorns',i:v.i});hurt0(s,dmg*v.thorns,v,true)}
     const Hv=BEHAVE[v.key],Hs=BEHAVE[s.key];
     if(Hv&&Hv.hurt)Hv.hurt(v,s,dmg,m);
     if(Hs&&Hs.dealt)Hs.dealt(s,v,dmg,m);
@@ -666,7 +691,11 @@ function createMatch(A,B,seed){
   function step(){
     if(m.over)return;
     m.t+=DT;
-    const rage=m.t>m.sudden?1+(m.t-m.sudden)*.2:1,a=F[0],b=F[1];
+    const st=m.t>=STAGES[2]?3:m.t>=STAGES[1]?2:m.t>=STAGES[0]?1:0;
+    if(st!==m.stage){m.stage=st;m.pace=st>2?2:st>1?1.5:1;events.push({k:'stage',n:st});if(st>2){m.chaos=0;m.chaosAt=STAGES[2]+CHAOS_EVERY*m.pace}}
+    if(st>2&&m.t>=m.chaosAt){m.chaos++;m.pace=2+.5*m.chaos;m.chaosAt+=CHAOS_EVERY*m.pace;events.push({k:'chaos',n:m.chaos})}     // Chaos deepens
+    m.hard=st>2?3+.5*m.chaos:st>0?2:1;
+    const rage=1,a=F[0],b=F[1];
     for(const f of F){
       const D=FIGHTERS[f.key],H=BEHAVE[f.key],e=F[1-f.i];
       f.aim=datan2(e.y-f.y,e.x-f.x);
@@ -705,7 +734,7 @@ function createMatch(A,B,seed){
       if(f.flash>0)f.flash-=DT;
       if(f.shieldT>0)f.shieldT-=DT;
       if(f.regen&&f.hp>0)f.hp=Math.min(f.max,f.hp+f.regen*DT);
-      if(f.poisonT>0){f.poisonT-=DT;f.hp-=f.poisonDps*rage*DT}
+      if(f.poisonT>0){f.poisonT-=DT;f.hp-=f.poisonDps*m.hard*DT}
     }
     // bodies bounce off each other; some classes hurt on touch
     if(!a.gone&&!b.gone){

@@ -61,7 +61,7 @@ let seenShield = false, armedFights = 0, tips = 0, sheets = 0, replays = 0;
 for (let n = 0; n < 30; n++) {
   g.click('start');
   assert(g.p().mode === 'ready' && g.p().run.rung === 1 && g.els.round.textContent === 'Rung 1' && g.p().you === 0, 'climb starts on the rung 1 matchup');
-  assert(/choose your rival/.test(g.els.panel.innerHTML) && g.els.panel.innerHTML.includes('id="btnFight"') && g.els.panel.innerHTML.includes('id="btnFight2"') && /Health/.test(g.els.panel.innerHTML) && clean(g.els.panel.innerHTML), 'matchup screen drawn, with two rivals to choose from');
+  assert(/Choose your rival/.test(g.els.panel.innerHTML) && g.els.panel.innerHTML.includes('id="btnFight"') && g.els.panel.innerHTML.includes('id="btnFight2"') && /Health/.test(g.els.panel.innerHTML) && clean(g.els.panel.innerHTML), 'matchup screen drawn, with two rivals to choose from');
   { const O = g.p().run.opts; assert(O && O.length === 2 && O[0] !== O[1] && O[0].key !== O[1].key, 'the two rivals offered are different fighters'); }
   g.tick(30); assert(g.p().mode === 'ready', 'nothing happens until Fight is tapped');
   g.click('fight'); assert(g.p().mode === 'fight', 'Fight starts the fight');
@@ -135,14 +135,14 @@ assert(inNow === (top >= tgt), 'you are in the duel exactly when you reached the
 assert(inNow ? /You are in today/.test(g.els.panel.innerHTML) : /Clear <b>\d+<\/b> rungs to get in/.test(g.els.panel.innerHTML), 'end screen says whether you are in');
 console.log('30 climbs ok. Best today', top, '| in the duel:', inNow, '| reached rung 5:', seenShield, '| fights with the shield raised:', armedFights, '| upgrade tags tapped:', tips, '| upgrades read on the sheet:', sheets, '| fights replayed:', replays);
 
-// 4. today's duel plays best of three to a result
+// 4. today's duel plays to a result: one round since Build 121 (a drawn round is fought again)
 g.els.btnBoard._h.click(); g.click('duel');
-assert(g.p().mode === 'duel' && /best of three/.test(g.els.panel.innerHTML) && g.els.panel.innerHTML.includes('duelrow') && g.els.panel.innerHTML.includes('btnLeave') && clean(g.els.panel.innerHTML), 'duel screen shows two types');
+assert(g.p().mode === 'duel' && /one round/.test(g.els.panel.innerHTML) && g.els.panel.innerHTML.includes('duelrow') && g.els.panel.innerHTML.includes('btnLeave') && clean(g.els.panel.innerHTML), 'duel screen shows two types');
 g.tick(120); g.click('board'); assert(g.p().mode === 'board' && g.els.panel.innerHTML.includes('class="lb"'), 'leaving the duel returns to the ladder');
 g.click('duel'); assert(g.p().mode === 'duel' && g.p().duel.score.join() === '0,0', 'a fresh duel starts after leaving');
 let guard = 0; while (!g.p().duel.done && guard++ < 200000) g.tick(1);
 p = g.p();
-assert(p.duel.done && Math.max(...p.duel.score) === 2 && p.duel.score[0] + p.duel.score[1] <= 3, 'duel ends at two wins: ' + p.duel.score);
+assert(p.duel.done && Math.max(...p.duel.score) === 1 && p.duel.score[0] + p.duel.score[1] === 1, 'duel ends at one win: ' + p.duel.score);
 assert(/is today’s Duel King/.test(g.els.panel.innerHTML) && clean(g.els.panel.innerHTML), 'winner announced');
 g.tick(200); assert(g.p().duel.score[0] + g.p().duel.score[1] === p.duel.score[0] + p.duel.score[1], 'no extra rounds after the result');
 console.log('duel ok:', g.ctx.__type(p.duel.a), p.duel.score.join('-'), g.ctx.__type(p.duel.b));

@@ -38,7 +38,7 @@
   // full speed; CROWN is how long the ending stays once the duel is decided (the page waits 1.7 s after the blow before
   // it decides, so the fight is on screen about five seconds after it ends). CLAP_LEAD is the extra hold at the very
   // start, and CLAP_TAIL the one at the very end, that carry the sync marks and are cut off afterwards.
-  const START_HOLD=.45,UI_IN=.45,STING=.8,KO_SLOW=.22,KO_HOLD=.8,CROWN=3.4,CLAP_LEAD=2.6,CLAP_AT=2.1,CLAP_LEN=.13,CLAP_TAIL=1.2,TAIL_AT=.3;
+  const START_HOLD=.45,UI_IN=.45,STING=.8,KO_SLOW=.22,KO_HOLD=.8,CROWN=5.4,CLAP_LEAD=2.6,CLAP_AT=2.1,CLAP_LEN=.13,CLAP_TAIL=1.2,TAIL_AT=.3;
   // the announcer: sfx/voice.mp3 holds every line end to end and sfx/voice.json says where each starts (tools/voice-build.js).
   // Without those files the video is the same, only silent where the voice would be.
   const VOICE_V=3,VOICE_GAIN=.85;
@@ -152,14 +152,42 @@
       if(by)text(by,mid,350,38,w-40,{text:true,italic:true,fill:'#c9d0d4',min:22});
       Orn.bar(c,x0,392,w,part,b.color,!left,46);
       if(f)text(String(Math.max(0,Math.ceil(f.hp))),left?x0+w-18:x0+18,416,34,110,{align:left?'right':'left',fill:'#ffffff',stroke:'rgba(0,0,0,.7)',lw:6,weight:900});
-      for(let k=0;k<2;k++)gem(left?x0+24+k*50:x0+w-24-k*50,472,16,b.color,duel.score[i]>k);
+      if(wins()>1)for(let k=0;k<wins();k++)gem(left?x0+24+k*50:x0+w-24-k*50,472,16,b.color,duel.score[i]>k);
       c.globalAlpha=1;
     }
     Orn.shield(c,540,L(262,292),L(58,44),'VS');
     if(e<=0)return;
     c.globalAlpha=e;
-    const label=duel.done?'FINAL':duel.round>=3?'FINAL ROUND':'ROUND '+duel.round;
-    spaced(label,540,472,34,3,{fill:SUN,stroke:EDGE_C,lw:8,maxW:330});
+    if(wins()>1){const label=duel.done?'FINAL':duel.round>=3?'FINAL ROUND':'ROUND '+duel.round;spaced(label,540,472,34,3,{fill:SUN,stroke:EDGE_C,lw:8,maxW:330})}
+    else drawStageBar();
+    c.globalAlpha=1;
+  }
+  // ----- the stages of a fight (STAGES in brawl-sim.js): 15 s double damage, 30 s faster, 45 s triple damage -----
+  // The user: "what if at the top or somewhere there's a loading bar and then something pops up or something indicates
+  // the change in effect". Of three layouts they chose the thin track with a medallion at each stage (2026-12-24).
+  // (asked for when used: brawl-app.js, which says how many rounds win the duel, loads after this file)
+  const wins=()=>typeof DUEL_WINS==='number'?DUEL_WINS:2;
+  // the viewer's clock: from the second stage the fight runs faster than the seconds it counts (stageClock in brawl-sim.js)
+  const stageNow=()=>{try{return match.stage|0}catch(e){return 0}},stageSecs=()=>{try{return Math.max(0,stageClock(match.t))}catch(e){return 0}};
+  const stamp=()=>{try{return stageAt&&stageAt[0]>0&&stageAt[0]===stageNow()?stageAt:null}catch(e){return null}};
+  // Chaos deepening: how far it has gone, and [level, seconds since] while its announcement may still show
+  const chaosNow=()=>{try{return match.stage>=3?match.chaos|0:0}catch(e){return 0}};
+  const chaosStamp=()=>{try{return chaosAt&&chaosAt[0]>0&&chaosAt[0]===chaosNow()?chaosAt:null}catch(e){return null}};
+  // The drawing itself is StageUI (brawl-stages.js): each stage has a colour, an icon and a moving pattern of its own,
+  // and a burst when it begins (the user, 2026-12-24: "make the bars more visually interesting and like themed to the effect").
+  const stageUI=()=>typeof StageUI!=='undefined'?StageUI:null;
+  function drawStageBar(){const U=stageUI();if(U)U.top(c,stageNow(),stageSecs(),stamp(),secs,chaosNow(),chaosStamp())}
+  // what happens when a stage starts or Chaos deepens: the arena's edge glows, pieces fly off the track, a plate names it
+  function drawStageStamp(force){const U=stageUI();if(U&&wins()===1)U.pop(c,force?[Math.min(3,force),.3]:stamp(),force>3?[1,.3]:force?null:chaosStamp(),AX,AY,AS)}
+  // Under the arena, each fighter's upgrades on its own side (PanelUI, brawl-panel.js). Kept to x 60..880: the YouTube
+  // app's buttons run down the right edge from x=898. They stay through the ending (its words stand over the arena).
+  function drawPanels(u){
+    if(typeof PanelUI==='undefined'||wins()!==1||!(u>0))return;
+    try{
+      const at=typeof upAt!=='undefined'?upAt:[{},{}],now=typeof upClock==='number'?upClock:0;
+      c.globalAlpha=clamp01(u);
+      for(let i=0;i<2;i++)PanelUI.draw(c,i?485:60,AY+AS+26,395,fighter(i),fighter(1-i),unit(i),at[i],now,!!i);
+    }catch(e){failNote=failNote||String(e&&e.message||e)}
     c.globalAlpha=1;
   }
   // One of the fighters, drawn by the game's own art with its centre at (cx,cy) in the frame, k times arena size.
@@ -201,14 +229,87 @@
       }
     }
   }
+  // The ending. It used to stand under the arena; the user, 2026-12-24: "The skeleton is today's duel king text that's at
+  // the bottom at the end have it be overlayed on the center, and still in the center have some kind of stats from the
+  // fight or whatever you think that might be interesting at the end there". So: a dark plate over the middle of the
+  // arena. It first held three numbers of the fight; since 2026-12-25 it holds the ladder (see below).
+  // (With one round only; a best-of-three video keeps the three lines under the arena.)
+  // (The plate waits a second, so the crown is seen landing on the winner first. CROWN was 3.4 s under the old three
+  // lines, 4.4 with the plate, and is 5.4 since 2026-12-24: the user agreed to one more second to read the ladder plate,
+  // no more, because seconds after the result are seconds most viewers do not watch.)
   function drawOutro(t,who){
-    const w=winnerIs(who),x=480,wd=760,a=clamp01((t-.3)/.25);
+    const w=winnerIs(who),a=clamp01((t-(wins()>1?.3:1))/.25);
     if(a<=0)return;
-    c.globalAlpha=a;
-    text(unit(w),x,AY+AS+78,98,wd,{fill:PAPER,stroke:EDGE_C,lw:14,weight:900,min:44});
-    text((maker(w)?maker(w)+' is':'is')+' today’s Duel King',x,AY+AS+152,48,wd,{text:true,italic:true,fill:SUN,stroke:'rgba(0,0,0,.8)',lw:6});
-    text(siteLine().toUpperCase(),x,AY+AS+214,52,wd,{fill:PAPER,stroke:EDGE_C,lw:8,weight:900,min:28});
-    c.globalAlpha=1;
+    if(wins()>1){
+      const x=480,wd=760;c.globalAlpha=a;
+      text(unit(w),x,AY+AS+78,98,wd,{fill:PAPER,stroke:EDGE_C,lw:14,weight:900,min:44});
+      text((maker(w)?maker(w)+' is':'is')+' today’s Duel King',x,AY+AS+152,48,wd,{text:true,italic:true,fill:SUN,stroke:'rgba(0,0,0,.8)',lw:6});
+      text(siteLine().toUpperCase(),x,AY+AS+214,52,wd,{fill:PAPER,stroke:EDGE_C,lw:8,weight:900,min:28});
+      c.globalAlpha=1;return;
+    }
+    // The plate. The user chose the ladder for it (2026-12-25: "I like the ladder one but it should be more clear that the
+    // winner is still the champion"): the winner's name and its title stay at the head, large; under them the top five
+    // of the ladder the two came from, the winner's row in gold with the crown where its place would be and "DUEL KING"
+    // beside it, the one it beat marked too. (The fight's numbers, shown here for a day, are still kept in fightStats.)
+    // (Its wording, settled with the user over several samples on 2026-12-25: no "yesterday's ladder" label; the date
+    // sits in the winner's row, "DEC 24 · DUEL KING", in the same lettering; and the foot invites: "GET YOUR FIGHTER IN
+    // THE NEXT VIDEO" over the site's name.)
+    const cx=540,cy=AY+AS/2,pw=840,hh=190,ph=hh+18+5*80+150,top=cy-ph/2,e=1-(1-a)*(1-a),k=.94+.06*e;
+    c.save();c.globalAlpha=a;c.translate(cx,cy);c.scale(k,k);c.translate(-cx,-cy);
+    box(cx-pw/2-7,top-5,pw+14,ph+16,32);c.fillStyle='rgba(0,0,0,.5)';c.fill();
+    box(cx-pw/2,top,pw,ph,26);c.fillStyle='rgba(13,17,20,.9)';c.fill();c.strokeStyle=GOLD_C;c.lineWidth=4;c.stroke();
+    box(cx-pw/2+11,top+11,pw-22,ph-22,17);c.strokeStyle=GOLD_LO_C;c.lineWidth=1.5;c.stroke();
+    text(unit(w),cx,top+84,88,pw-100,{fill:PAPER,stroke:EDGE_C,lw:14,weight:900,min:44});
+    text((maker(w)?maker(w)+' is':'is')+' today’s Duel King',cx,top+152,44,pw-100,{text:true,italic:true,fill:SUN,stroke:'rgba(0,0,0,.8)',lw:6});
+    c.fillStyle=GOLD_LO_C;c.fillRect(cx-pw/2+70,top+hh,pw-140,2);
+    const rows=ladderRows(),x0=cx-pw/2+46,x1=cx+pw/2-46,when=shownDay();
+    rows.forEach((r,i)=>{
+      const y=top+hh+54+i*80,won=r.side===w,lost=r.side>=0&&!won;
+      if(won){box(x0,y-36,x1-x0,72,12);const g=c.createLinearGradient(0,y-36,0,y+36);g.addColorStop(0,'rgba(240,220,164,.34)');g.addColorStop(1,'rgba(201,164,92,.2)');c.fillStyle=g;c.fill();c.strokeStyle=SUN;c.lineWidth=3;c.stroke()}
+      else if(lost){box(x0,y-36,x1-x0,72,12);c.fillStyle='rgba(255,255,255,.05)';c.fill();c.strokeStyle='rgba(201,164,92,.5)';c.lineWidth=1.5;c.stroke()}
+      if(won)drawCrownShape(x0+42,y+2,24);else text(String(i+1),x0+42,y+2,40,60,{fill:lost?PAPER:'#8d969b',weight:900,stroke:'rgba(0,0,0,.8)',lw:6});
+      if(r.pic)try{c.drawImage(r.pic,x0+84,y-31,62,62)}catch(err){}
+      const dim=r.side<0,nameW=won?250:400;
+      text(r.name,x0+162,r.by?y-11:y+2,won?36:32,nameW,{align:'left',fill:won?'#fff6dc':dim?'#c3c9cc':PAPER,stroke:'rgba(0,0,0,.85)',lw:6,weight:won?900:700,min:18});
+      if(r.by)text(r.by,x0+162,y+20,23,nameW,{align:'left',text:true,italic:true,fill:won?SUN:'#9aa3a8',stroke:'rgba(0,0,0,.8)',lw:4});
+      if(won){spaced((when?when+' · ':'')+'DUEL KING',x1-18,y-12,25,2,{align:'right',fill:SUN,stroke:'rgba(0,0,0,.85)',lw:5,weight:900,maxW:340});text('RUNG '+r.rung,x1-18,y+19,21,150,{align:'right',fill:'#e9dcb4',stroke:'rgba(0,0,0,.8)',lw:4,weight:700})}
+      else text('RUNG '+r.rung,x1-18,y+2,27,150,{align:'right',fill:dim?'#8d969b':PAPER,stroke:'rgba(0,0,0,.8)',lw:5,weight:700});
+    });
+    const fy=top+hh+18+5*80;
+    c.fillStyle=GOLD_LO_C;c.fillRect(cx-pw/2+70,fy+8,pw-140,2);
+    spaced('GET YOUR FIGHTER IN THE NEXT VIDEO',cx,fy+50,28,2,{fill:SUN,stroke:'rgba(0,0,0,.85)',lw:6,weight:900,maxW:pw-100});
+    text(siteLine().toUpperCase(),cx,fy+104,44,pw-100,{fill:PAPER,stroke:EDGE_C,lw:8,weight:900,min:26});
+    c.restore();c.globalAlpha=1;
+  }
+  // The day the ladder is of, as the plate prints it ("DEC 24"). A real duel's day is the page's own (?video=); a
+  // showcase is recorded on a made-up day, so the recorder says which day to print (?date=, tools/duel-video.js).
+  function shownDay(){
+    try{
+      const m=/[?&]date=(\d{4})-(\d{2})-(\d{2})(?:&|$)/.exec(location.search||'')||/[?&]video=(\d{4})-(\d{2})-(\d{2})(?:&|$)/.exec(location.search||'');
+      if(!m)return '';
+      return ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][+m[2]-1]+' '+(+m[3]);
+    }catch(e){return ''}
+  }
+  // The top five of the ladder the duel was drawn from, one row a player (each by its best climb): its fighter's picture,
+  // name, whose it is and the rung it reached; side = 0 or 1 for the two who fought, else -1. Made once a duel and kept.
+  let ladRows=null,ladFor=null;
+  function ladderRows(){
+    try{
+      if(ladRows&&ladFor===duel)return ladRows;
+      const out=[],seen=new Set(),pair=typeof duelPair==='function'?duelPair():[];
+      for(const r of standings()){
+        if(seen.has(r.who))continue;seen.add(r.who);
+        const side=pair.findIndex(p=>p.who===r.who),b=side===0?duel.a:side===1?duel.b:rebuild(r.e),cls=FIGHTERS[b.key].name,by=r.you||r.player?String(b.name||''):'';
+        let pic=null;
+        try{
+          const col=/^#[0-9a-fA-F]{6}$/.test(b.color||'')?b.color:FIGHTERS[b.key].color,m=createMatch(makeBuild(b.key,-1,1,'',col),makeBuild(b.key,-1,1),7),f=m.f[0];
+          f.x=AW/2;f.y=AW/2;f.ang=-.6;pic=document.createElement('canvas');pic.width=pic.height=Math.round(124*K);picture(pic,m,0);
+        }catch(err){pic=null}
+        out.push({side,name:cls.toUpperCase(),by:by&&by.toLowerCase()!==cls.toLowerCase()?by:'',rung:r.cleared,pic});
+        if(out.length===5)break;
+      }
+      ladRows=out;ladFor=duel;return out;
+    }catch(err){failNote=failNote||String(err&&err.message||err);return ladRows||[]}
   }
   function drawArenaBox(){
     const s=AS/AW,k=(typeof calm!=='undefined'&&calm)?0:(typeof shake==='number'?shake:0);
@@ -251,9 +352,12 @@
   function drawFrame(){
     drawBackground();
     // the rehearsal (cut off afterwards) draws each of this file's screens once, so none is drawn for the first time on camera
-    drawHud(warming()?(frames%3)/2:state==='rec'&&plan?(lead>0?0:(intro-plan.ui)/UI_IN):1);
+    const hudU=warming()?(frames%3)/2:state==='rec'&&plan?(lead>0?0:(intro-plan.ui)/UI_IN):1;
+    drawHud(hudU);
     drawArenaBox();
-    if(warming()){const k=frames%6;if(k<2)drawBand(['ROUND 2','FINAL ROUND'][k],'',1,AY+AS/2);else if(k<4){drawCrownRide(1,k-2);drawOutro(1,k-2)}}
+    drawPanels(hudU);
+    if(warming()){const k=frames%6;if(k<2){if(wins()>1)drawBand(['ROUND 2','FINAL ROUND'][k],'',1,AY+AS/2);else drawStageStamp(frames%8<4?k+1:k+3)}else if(k<4){drawCrownRide(1,k-2);drawOutro(1,k-2)}}
+    else if(state==='rec'&&lead<=0)drawStageStamp();
     else if(state==='rec'&&lead<=0&&sting>0)drawBand(stingText,'',Math.min((stingLen-sting)/.14,sting/.12),AY+AS/2);
     if(state==='ending'){drawCrownRide(endT);drawOutro(endT)}
     // the sync mark: a white square in the corner for the same few moments the beep sounds (cut off afterwards)
@@ -432,7 +536,7 @@
     }catch(e){}
   }
   // the blow that has just ended this round also ends the duel
-  function deciding(){try{return !!(match&&match.over&&!match.draw&&!duel.done&&duel.score[match.winner]===1)}catch(e){return false}}
+  function deciding(){try{return !!(match&&match.over&&!match.draw&&!duel.done&&duel.score[match.winner]===wins()-1)}catch(e){return false}}
   function finish(){
     if(state==='armed'){cancel();return}
     if(state!=='rec')return;

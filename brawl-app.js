@@ -1,5 +1,5 @@
 // ---------- Page ----------
-const BUILD='Build 123';   // bump on every deploy so the phone shows which version is loaded
+const BUILD='Build 124';   // bump on every deploy so the phone shows which version is loaded
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -61,7 +61,7 @@ function chips(b,side,compact){
 function tipLine(a,b,b2){
   const o=tip&&(tip.side===2?b2:tip.side?b:a);
   if(o&&tip.id==='desc')return `<p class="ps what"><b>${FIGHTERS[o.key].name}.</b> ${FIGHTERS[o.key].desc}</p>`;
-  if(!o||!allUps(o).includes(tip.id))return b2?`<p class="ps what hint">Tap a picture or an upgrade to read about it</p>`:`<p class="ps what"><b>${FIGHTERS[b.key].name}.</b> ${FIGHTERS[b.key].desc}</p>`;
+  if(!o||!allUps(o).includes(tip.id))return b2?'':`<p class="ps what"><b>${FIGHTERS[b.key].name}.</b> ${FIGHTERS[b.key].desc}</p>`;      // (with two rivals nothing is written until something is tapped: the user asked for the "Tap a picture..." line to go)
   const K=kindOf(tip.id),n=allUps(o).filter(x=>x===tip.id).length;
   return `<p class="ps tipline" id="tipLine" style="--k:${K.col}"><b>${upName(o,tip.id)}${n>1?' ×'+n:''}</b><em>${K.label}</em>${upLine(o,tip.id,false,!tip.side)}${n>1&&tip.id!=='momentum'?' (each)':''}</p>`;
 }
@@ -331,11 +331,24 @@ function sideShots(ev){
   }
   return out;
 }
+// the stage a fight has just entered and for how many seconds, for whoever draws its announcement: [stage, seconds]
+let stageAt=[0,9];
+// Chaos (the third stage) deepening: [level, seconds since]. And, for the panels under the arena in the videos
+// (brawl-panel.js), when each side's upgrades last did something: upAt[side][upgrade id] = upClock at that moment.
+let chaosAt=[0,9],upClock=0,upAt=[{},{}];
+// the fight's own numbers, for the video's ending: per side, the damage it dealt, its heaviest blow, how many blows landed
+const fightNew=()=>[{dmg:0,big:0,hits:0},{dmg:0,big:0,hits:0}];
+let fightStats=fightNew();
+const stageReset=()=>{stageAt=[0,9];chaosAt=[0,9];upClock=0;upAt=[{},{}];fightStats=fightNew()};
 function onEvents(ev){
   const side=sideShots(ev);
   for(const e of ev){
     const col=e.i>=0&&match?match.f[e.i].col:'#fff4c2';
     FX.on(e,match);
+    if(e.i>=0&&e.i<2){        // (a hit names the one struck: its critical belongs to the other side)
+      if(e.k==='hit'){if(e.crit)upAt[1-e.i].crit=upClock;const S=fightStats[1-e.i],d=+e.dmg||0;S.dmg+=d;S.hits++;if(d>S.big)S.big=d}
+      else{const id=e.k==='proc'?e.id:e.k==='revive'?'revive':e.k==='block'?'shield':'';if(id)upAt[e.i][id]=upClock}
+    }
     if(e.k==='hit'){
       say(e.x,e.y,'-'+Math.max(1,Math.round(e.dmg))+(e.crit?'!':''),e.crit?'#ffd447':'#ff5a4f',e.crit);
       // (no shake for a hit, however heavy: the user approved the hit as the review page showed it, which had none)
@@ -369,6 +382,8 @@ function onEvents(ev){
     else if(e.k==='spawn'){sfx('pop',.6)}
     else if(e.k==='pop'){if(!(match&&e.i>=0&&match.f[e.i].key==='archer'))sfx('tick',.5)}
     else if(e.k==='text'){const MU=match&&e.i>=0&&FX.mute?FX.mute[match.f[e.i].key]:null;if(!(MU&&MU.text)&&wordOk(e))say(e.x,e.y,String(e.txt),e.col||col,e.big)}   // a class's words can be switched off (FX.mute)
+    else if(e.k==='stage'){sfx('stage'+e.n,1);shake=Math.max(shake,e.n===3?6:4);stageAt=[e.n,0]}
+    else if(e.k==='chaos'){sfx('stage3',.9,1+.1*Math.min(e.n,6));shake=Math.max(shake,5);chaosAt=[e.n,0]}      // Chaos deepens: the same horn, a step higher each time      // each stage has a sound of its own (tools/sfx-build.js: a drawn sword and a drum, a whoosh, a horn and a boom)
     else if(e.k==='ko'){shake=9;if(e.draw)say(AW/2,AW/2+20,'Double knockout','#ffd447',true);else sfx('ko',1)}
   }
   ev.length=0;
@@ -395,6 +410,36 @@ function fit(){
   const r=cv.getBoundingClientRect(),d0=Math.min(3,window.devicePixelRatio||1),dpr=Math.max(Math.min(1,d0),d0*rscale);
   const w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));
   if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+}
+// ----- the fight page wears the videos' furniture (Build 124) -----
+// The user, 2026-12-24: "Let's try to have this page resemble the shorts videos. The fights following the 3 different
+// stages. And the abilities and stuff at the bottom and the stage bar at the top." The fights follow the stages because
+// the rules do (STAGES in brawl-sim.js, which came to the game with this build). What is drawn is the videos' own:
+// StageUI's track on a strip under the health bars (#stg), its plate, glow and burst over the arena when a stage begins,
+// and PanelUI's upgrade tiles for both fighters on a strip under the arena (#ups), where the two lines of text were.
+// Each strip is a canvas drawn in the video frame's own 1080-wide measure, so the two can never look different.
+const stg=$('stg'),ups=$('ups'),sctx=stg&&stg.getContext?stg.getContext('2d'):null,uctx=ups&&ups.getContext?ups.getContext('2d'):null;
+let uiT=0;
+function fitLike(c){
+  const r=c.getBoundingClientRect(),d0=Math.min(3,window.devicePixelRatio||1),dpr=Math.max(Math.min(1,d0),d0*rscale),w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));
+  if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+}
+function furniture(dt){
+  if(!match||typeof StageUI==='undefined'||typeof PanelUI==='undefined'||!sctx||!uctx)return;
+  uiT+=dt;
+  const st=match.stage|0,t=Math.max(0,stageClock(match.t)),sp=stageAt[0]>0&&stageAt[0]===st?stageAt:null,ch=st>=3?match.chaos|0:0,cp=chaosAt[0]>0&&chaosAt[0]===ch?chaosAt:null;
+  try{
+    fitLike(stg);let k=stg.width/1080;
+    sctx.setTransform(1,0,0,1,0,0);sctx.clearRect(0,0,stg.width,stg.height);sctx.globalAlpha=1;sctx.setTransform(k,0,0,k,0,-434*k);
+    StageUI.top(sctx,st,t,sp,uiT,ch,cp);StageUI.pop(sctx,sp,cp,60,530,960);        // (of the pop only the burst at the medallion falls on this strip)
+    const side=Math.min(cv.width,cv.height);k=side/960;
+    ctx.setTransform(k,0,0,k,(cv.width-side)/2-60*k,(cv.height-side)/2-530*k);ctx.globalAlpha=1;
+    StageUI.pop(ctx,sp,cp,60,530,960);ctx.setTransform(1,0,0,1,0,0);              // the arena's edge glows and the plate drops on its top wall
+    fitLike(ups);k=ups.width/760;                                                   // (the tiles a little larger than in a video: here there is room under the arena)
+    uctx.setTransform(1,0,0,1,0,0);uctx.clearRect(0,0,ups.width,ups.height);uctx.globalAlpha=1;uctx.setTransform(k,0,0,k,0,0);
+    PanelUI.draw(uctx,16,4,350,match.f[0],match.f[1],'',upAt[0],upClock,false);
+    PanelUI.draw(uctx,394,4,350,match.f[1],match.f[0],'',upAt[1],upClock,true);
+  }catch(e){}
 }
 function draw(){
   const cw=cv.width,ch=cv.height,M=WALL_T+.4;   // room for the arena's wall and nothing more: the arena is as large as the canvas allows
@@ -553,13 +598,13 @@ function frame(ts){
   // fast and silent, so that no effect, number or letter is drawn for the first time on camera; then the real round is put back.
   const warm=!!(window.Broadcast&&Broadcast.warming)&&mode==='duel'&&!!duel&&!duel.done&&duel.seed!==undefined;
   if(warm&&!rehearsal&&match){rehearsal=match;match=createMatch(duel.a,duel.b,duel.seed);hush=true;acc=0}
-  else if(!warm&&rehearsal){match=rehearsal;rehearsal=null;hush=false;floats.length=0;sparks.length=0;rings.length=0;bolts.length=0;shake=0;overFor=0;acc=0}
+  else if(!warm&&rehearsal){match=rehearsal;rehearsal=null;hush=false;stageReset();floats.length=0;sparks.length=0;rings.length=0;bolts.length=0;shake=0;overFor=0;acc=0}
   if(match&&(mode==='make'||playing)){
-    acc+=dt*(rehearsal?6:playing?pace:1);
+    acc+=dt*(rehearsal?6:playing?pace:1)*(match.pace||1);      // match.pace: the fight's own stages run it faster (STAGES in brawl-sim.js)
     let n=0;
     while(acc>=DT&&n<10){snap(match);if(match.over)coast(match);else match.step();onEvents(match.events);acc-=DT;n++}
     if(n===10)acc=0;
-    lerpA=acc/DT;
+    lerpA=acc/DT;stageAt[1]+=dt;chaosAt[1]+=dt;upClock+=dt;
     FX.rate=!playing||pace<=1?1:pace===2?.75:.55;       // at higher speeds each moment throws fewer sparks, so the arena stays readable
     if(mode!=='ready')FX.ambient(match,dt);
     if(match.over&&!rehearsal){
@@ -579,6 +624,7 @@ function frame(ts){
   shake*=.78;if(shake<.3)shake=0;                       // while effects are off (FX.off) only a knockout shakes the arena: see onEvents
   if(mode!=='ready')draw();                             // the arena is hidden behind the matchup
   hud();
+  if(mode==='fight'||mode==='replay')furniture(dt);
   if(!booted){booted=true;try{document.body.classList.remove('loading');const sp=document.getElementById('splash');if(sp&&sp.parentNode)sp.parentNode.removeChild(sp)}catch(e){}}     // the first picture is drawn: the loading screen goes
   if(window.Broadcast&&Broadcast.onFrame)Broadcast.onFrame(dt);
   requestAnimationFrame(frame);
@@ -586,7 +632,7 @@ function frame(ts){
 
 // ----- the climb -----
 function begin(m,youSide,label,isLoud){
-  match=m;you=youSide;loud=isLoud;overFor=0;acc=0;floats.length=0;sparks.length=0;rings.length=0;bolts.length=0;
+  match=m;you=youSide;loud=isLoud;overFor=0;acc=0;stageReset();floats.length=0;sparks.length=0;rings.length=0;bolts.length=0;
   $('round').textContent=label;setNames();
   try{if(typeof warmFighters==='function')warmFighters(m)}catch(e){}      // their pictures are made now, not in the fight's first frame
 }
@@ -642,7 +688,7 @@ function nextFight(note){
   const st=run.st;
   run.rival=pickRival(st);run.opts=st.opts.slice();run.faces=null;run.seed=st.fseed;run.armed=false;run.note=note||'';tip=null;
   run.rung=st.rung;run.shield=st.shield;run.life=st.life;
-  if(st.rung>1)run.note+=(run.note?' ':'')+'Rung '+st.rung+': both fighters have +'+Math.round((lenOf(st.rung)-1)*100)+'% health.';
+  // (no line saying how much longer the rung's fights are: the user asked for "Rung 2: both fighters have +10% health." to go, Build 124)
   if(st.earned==='shield'||st.earned==='both')run.note+=(run.note?' ':'')+'You have earned a shield.';
   if(st.earned==='life'||st.earned==='both')run.note+=(run.note?' ':'')+'You have earned another life.';
   mode='ready';
@@ -695,7 +741,7 @@ function readyBody(){
   const rows=(b,mine)=>st(b).map((v,k)=>`<div class="cmp"><i>${L[k]}</i><b class="${mine?'':v>s0[k]?'up':v<s0[k]?'dn':''}">${v}${U[k]}${mine?'':v>s0[k]?' ▲':v<s0[k]?' ▼':''}</b></div>`).join('');
   const card=(b,j)=>`<div class="optc"><div class="pic" data-act="tip" data-side="${j+1}" data-key="desc"><canvas data-face="${j+1}" width="${FACE}" height="${FACE}"></canvas></div><small>${b.owner?esc(b.owner):'House'}</small><b class="nm">${typeOf(b)}</b>`+
     rows(b,false)+`<div class="chips">${chips(b,j+1,true)}</div><button type="button" id="btnFight${j?'2':''}" class="go" data-act="fight" data-i="${j}">Fight</button></div>`;
-  return `<p class="stepn">Rung ${run.rung} · choose your rival ${hearts()}</p>`+
+  return `<h2 class="ph rungh">Rung ${run.rung}</h2><p class="stepn">Choose your rival ${hearts()}</p>`+      // the rung large, as a title (the user: "rung 2 should be more prominent")
     (run.note?`<p class="ps note">${run.note}</p>`:'')+
     `<div class="mecard"><div class="mewho"><canvas data-face="0" width="${FACE}" height="${FACE}"></canvas><small>You</small><b class="nm">${typeOf(a)}</b></div><div class="mestat">${rows(a,true)}<div class="chips">${chips(a,0,true)}</div></div></div>`+
     (run.shield>0?`<button type="button" id="btnArm" class="arm" data-act="arm" aria-pressed="${run.armed}">${run.armed?'Shield raised: lose this fight and keep your lives':'Raise your shield for this fight'}</button>`:'')+
@@ -744,7 +790,7 @@ function fightDone(){
   render();
 }
 
-// ----- today's duel: the top two on the ladder, best of three -----
+// ----- today's duel: the top two on the ladder, one round (DUEL_WINS; best of three before Build 121) -----
 // In the video the two sides must be told apart at a glance. When their colours are close, the second fighter wears a
 // warm colour against a cool one, or a cool colour against a warm one, for the duel only.
 // ---------- the colour wheel ----------
@@ -824,7 +870,10 @@ function apart(a,b){
   const ha=hueOf(a.color),hb=hueOf(b.color),gap=ha<0||hb<0?(ha<0&&hb<0?0:180):Math.min(Math.abs(ha-hb),360-Math.abs(ha-hb));
   if(gap<70)b.color=ha>=150&&ha<=300?'#e0662b':'#3f8fd1';
 }
-const DUEL_LONG=2;
+// Build 121: the duel is ONE round (DUEL_WINS), at three times the rung's health. The user, on what YouTube showed (people
+// watch 16 to 27 s of a video whatever its length): "25-50 seconds rounds mostly", with the stages (STAGES in brawl-sim.js)
+// to end every fight inside that; and "let's start with 1.5x" (the health of Build 107's doubled duel, times 1.5).
+const DUEL_LONG=3,DUEL_WINS=1;
 function startDuel(){
   const r=duelPair();
   if(!boardReady()||r.length<2)return;
@@ -846,12 +895,12 @@ function duelRound(){
   duel.tries=(duel.tries||0)+1;
   const seed=daySeed([dayKey(),duel.a.key,duel.a.ups.join('.'),duel.b.key,duel.b.ups.join('.'),duel.tries].join('|'))&0x7fffffff;
   duel.seed=seed;
-  begin(createMatch(duel.a,duel.b,seed),duel.you,'Today’s duel · round '+duel.round,true);render();
+  begin(createMatch(duel.a,duel.b,seed),duel.you,DUEL_WINS>1?'Today’s duel · round '+duel.round:'Today’s duel',true);render();
 }
 function duelDone(){
   if(match.draw){duelRound();return}                      // a double knockout settles nothing: the round is fought again
   duel.score[match.winner]++;
-  if(duel.score[match.winner]>=2){duel.done=true;duel.winner=match.winner;log('duelend',{score:duel.score,win:duel.winner});if(window.Broadcast&&Broadcast.finish)Broadcast.finish();sfx('toll',1,1,true);sfx('coins',.8,1,true);render()}
+  if(duel.score[match.winner]>=DUEL_WINS){duel.done=true;duel.winner=match.winner;log('duelend',{score:duel.score,win:duel.winner});if(window.Broadcast&&Broadcast.finish)Broadcast.finish();sfx('toll',1,1,true);sfx('coins',.8,1,true);render()}
   else{duel.round++;duelRound()}
 }
 
@@ -929,7 +978,7 @@ function boardBody(){
 function duelBody(){
   // kept short so the arena has the screen; the fighters' names are already above the health bars
   const t=[typeOf(duel.a),typeOf(duel.b)];
-  return `<p class="stepn">Today’s duel · best of three</p>`+
+  return `<p class="stepn">Today’s duel · ${DUEL_WINS>1?'best of three':'one round'}</p>`+
     `<p class="duelrow"><span>${t[0]}<small>${esc(duel.who[0])}</small></span><b>${duel.score[0]} – ${duel.score[1]}</b><span>${t[1]}<small>${esc(duel.who[1])}</small></span></p>`+
     (duel.done?`<h2 class="ph">${t[duel.winner]} is today’s Duel King</h2>`+
       `<button type="button" id="btnToBoard" class="go" data-act="board">Back to the ladder</button>`
@@ -944,6 +993,7 @@ function render(){
   $('btnSound').hidden=mode==='pick';                                      // the upgrade screen has no footer but the replay mark
   $('lives').innerHTML=mode==='fight'||mode==='replay'||mode==='over'?hearts():'';      // under the rung, between the two health bars
   $('btnReplay').hidden=!canReplay();                                      // a small round mark in the corner, beside the sound one
+  { const show=mode==='fight'||mode==='replay';try{$('stg').hidden=!show;$('ups').hidden=!show}catch(e){} }      // the stage track and the upgrade tiles, as in the videos
   $('btnMenu').hidden=!(run&&(mode==='ready'||mode==='fight'||mode==='pick'));          // the way out of a climb, back to the fighter's page
   $('btnBoard').textContent=mode==='board'?'Back':'Ladder';          // the same plate opens the ladder and leaves it
   const SH=$('sheet');SH.hidden=mode!=='pick';

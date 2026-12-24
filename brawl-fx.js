@@ -415,16 +415,14 @@ const FX=(()=>{
     if(!m)return;
     stateAmbient(m,dt);
     if(api.calm)return;
-    const sudden=typeof SUDDEN==='number'&&m.t>(m.sudden||SUDDEN)&&!m.over,A=typeof AW==='number'?AW:360;
+    const sudden=m.stage>=3&&!m.over,A=typeof AW==='number'?AW:360;
     if(!entered){                                           // the fighters arrive with a flourish
       entered=true;
       if(m.t<1.5)for(const f of m.f)dust(f.x,f.y+f.r*.5,5,null,{jit:f.r*1.3,lo:10,hi:40});       // they land in a little dust
     }
     if(sudden&&!sdOn){                                      // the moment the arena turns on both of them
       sdOn=true;const c=A/2;
-      if(api.say)api.say(c,c+26,'Sudden death','#ff6a4a',true);
-      wave(c,c,10,A*.75,.8,'#ff4a2a',3);kick(4);
-      for(const f of m.f)embers(f.x,f.y,10,'#ff5a2a',{jit:f.r*2});
+      kick(4);      // (Build 121: the last stage is announced by whoever shows the stages; no words, wave or embers on the fighters here)
     }
     if(sudden){for(let n=due(0,'sd',9,dt);n>0;n--){const side=(R()*4)|0,t=R()*A;embers(side===0?t:side===1?t:side===2?3:A-3,side===0?A-3:side===1?3:t,1,'#ff5a2a',{life:1.1,lo:6,hi:30})}}
     for(const f of m.f){
@@ -440,7 +438,6 @@ const FX=(()=>{
       if(f.regen>0&&f.hp<f.max-.5)for(n=due(i,'rg',1.2+f.regen*.35,dt);n>0;n--){const c=around();plus(c[0],c[1],1,'#8be07a')}
       if(f.last&&f.hp<f.max*.4)for(n=due(i,'ls',13,dt);n>0;n--){const c=around();embers(c[0],c[1],1,'#ff5a3a')}
       if(f.ambush>0)for(n=due(i,'am',6,dt);n>0;n--){const c=around();wisps(c[0],c[1],1,'#a67cff',{life:.6})}
-      if(sudden)for(n=due(i,'sdf',5,dt);n>0;n--){const c=around();embers(c[0],c[1],1,'#ff7a3a')}
       if(p.blitz&&m.t<6)for(n=due(i,'bz',24,dt);n>0;n--)sparks(f.x+bx*r*.6+(R()-.5)*r,f.y+by*r*.6+(R()-.5)*r,1,R()<.5?'#ffb347':'#ffe27a',{dir:Math.atan2(by,bx),spread:.9,lo:20,hi:90,life:.3});
       if(p.slowburn){const st=Math.min(10,Math.floor(m.t/2));for(n=due(i,'sb',1.3*st,dt);n>0;n--){const c=around();embers(c[0],c[1],1,'#ff8a3a')}}
       if(p.momentum&&f.speed>180)for(n=due(i,'mo',Math.min(22,(f.speed-170)*.22),dt);n>0;n--)streak(f,bx,by,'#ffffff');

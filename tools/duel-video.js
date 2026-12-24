@@ -29,6 +29,9 @@ const stamp = require('./stamp'), av = require('./av');
 const ROOT = path.join(__dirname, '..');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 && process.argv[i + 1] !== undefined ? process.argv[i + 1] : d; };
 const EXACT = process.argv.includes('--exact');
+// The day the ending's plate prints ("DEC 24 · DUEL KING"): a real duel's own day. A showcase is recorded on a made-up
+// day, one in the future, so it prints yesterday's date instead (--date YYYY-MM-DD says another).
+const SHOWN = arg('date', '') || (arg('day', '') > new Date().toISOString().slice(0, 10) ? new Date(Date.now() - 86400000).toISOString().slice(0, 10) : arg('day', ''));
 const DAY = arg('day', ''), OUT = path.resolve(arg('out', 'out')), MIN = Math.max(0, Math.min(2, +arg('min', 1) || 0)), TIMEOUT = (+arg('timeout', EXACT ? 1500 : 420) || 420) * 1000;
 const VW = [1440, 2160].includes(+arg('width', 1080)) ? +arg('width', 1080) : 1080, VH = VW / 9 * 16;
 const say = (...a) => console.log('[duel-video]', ...a);
@@ -113,7 +116,7 @@ function words(day, d) {
   return {
     title: d.a_b[0] + ' vs ' + d.a_b[1] + ': who takes the crown? | Duel King ball battle',     // "ball" is how people search for these; the day is in the description
     // kept as short as the channel's own description (the user, 2026-12-06: "Cut down to match"); the credits are owed (CC BY)
-    description: nice(day) + ': ' + side(0) + ' (' + rungs(0) + ') vs ' + side(1) + ' (' + rungs(1) + '). Best of three for the crown.' +
+    description: nice(day) + ': ' + side(0) + ' (' + rungs(0) + ') vs ' + side(1) + ' (' + rungs(1) + ')' + (/DUEL_WINS=1\b/.test(fs.readFileSync(path.join(__dirname, '..', 'brawl-app.js'), 'utf8')) ? '. One round for the crown.' : '. Best of three for the crown.') +
       '\n\nMake a fighter, climb the ladder. The top two each day duel in the next video. playduelking.com\n\nEmblems: game-icons.net, crown: Poly by Google (CC BY 3.0)\n#shorts #duelking #ballbattle',
     tags: ['Duel King', 'ball battle', 'ball fight', 'bouncing balls', 'shorts', d.a_b[0], d.a_b[1]],
   };
@@ -166,7 +169,7 @@ function words(day, d) {
   const srv = await serve(dir, arg('db', null), sink), profile = fs.mkdtempSync(path.join(os.tmpdir(), 'duel-king-chrome-'));
   let page = null, code = 0;
   try {
-    page = await openPage(findChrome(), profile, 'http://127.0.0.1:' + srv.address().port + '/?video=' + DAY + '&min=' + MIN + (VW !== 1080 ? '&vw=' + VW : ''), ex ? require('./exact-page').script : '');
+    page = await openPage(findChrome(), profile, 'http://127.0.0.1:' + srv.address().port + '/?video=' + DAY + '&min=' + MIN + '&date=' + SHOWN + (VW !== 1080 ? '&vw=' + VW : ''), ex ? require('./exact-page').script : '');
     // 2. wait for the page to finish
     const t0 = Date.now(); let st = null, last = '';
     for (;;) {

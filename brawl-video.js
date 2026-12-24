@@ -249,31 +249,44 @@
     // winner is still the champion"): the winner's name and its title stay at the head, large; under them the top five
     // of the ladder the two came from, the winner's row in gold with the crown where its place would be and "DUEL KING"
     // beside it, the one it beat marked too. (The fight's numbers, shown here for a day, are still kept in fightStats.)
-    const cx=540,cy=AY+AS/2,pw=840,ph=770,top=cy-ph/2,e=1-(1-a)*(1-a),k=.94+.06*e;
-    const colOf=col=>{try{return typeof PanelUI!=='undefined'?PanelUI.ink(col).on:col}catch(err){return col}};
+    // (Its wording, settled with the user over several samples on 2026-12-25: no "yesterday's ladder" label; the date
+    // sits in the winner's row, "DEC 24 · DUEL KING", in the same lettering; and the foot invites: "GET YOUR FIGHTER IN
+    // THE NEXT VIDEO" over the site's name.)
+    const cx=540,cy=AY+AS/2,pw=840,hh=190,ph=hh+18+5*80+150,top=cy-ph/2,e=1-(1-a)*(1-a),k=.94+.06*e;
     c.save();c.globalAlpha=a;c.translate(cx,cy);c.scale(k,k);c.translate(-cx,-cy);
     box(cx-pw/2-7,top-5,pw+14,ph+16,32);c.fillStyle='rgba(0,0,0,.5)';c.fill();
     box(cx-pw/2,top,pw,ph,26);c.fillStyle='rgba(13,17,20,.9)';c.fill();c.strokeStyle=GOLD_C;c.lineWidth=4;c.stroke();
     box(cx-pw/2+11,top+11,pw-22,ph-22,17);c.strokeStyle=GOLD_LO_C;c.lineWidth=1.5;c.stroke();
     text(unit(w),cx,top+84,88,pw-100,{fill:PAPER,stroke:EDGE_C,lw:14,weight:900,min:44});
     text((maker(w)?maker(w)+' is':'is')+' today’s Duel King',cx,top+152,44,pw-100,{text:true,italic:true,fill:SUN,stroke:'rgba(0,0,0,.8)',lw:6});
-    c.fillStyle=GOLD_LO_C;c.fillRect(cx-pw/2+70,top+190,pw-140,2);
-    spaced('YESTERDAY’S LADDER',cx,top+224,23,3,{fill:'#aeb6ba',maxW:500,weight:700});
-    const rows=ladderRows(),x0=cx-pw/2+46,x1=cx+pw/2-46;
+    c.fillStyle=GOLD_LO_C;c.fillRect(cx-pw/2+70,top+hh,pw-140,2);
+    const rows=ladderRows(),x0=cx-pw/2+46,x1=cx+pw/2-46,when=shownDay();
     rows.forEach((r,i)=>{
-      const y=top+286+i*80,won=r.side===w,lost=r.side>=0&&!won;
+      const y=top+hh+54+i*80,won=r.side===w,lost=r.side>=0&&!won;
       if(won){box(x0,y-36,x1-x0,72,12);const g=c.createLinearGradient(0,y-36,0,y+36);g.addColorStop(0,'rgba(240,220,164,.34)');g.addColorStop(1,'rgba(201,164,92,.2)');c.fillStyle=g;c.fill();c.strokeStyle=SUN;c.lineWidth=3;c.stroke()}
       else if(lost){box(x0,y-36,x1-x0,72,12);c.fillStyle='rgba(255,255,255,.05)';c.fill();c.strokeStyle='rgba(201,164,92,.5)';c.lineWidth=1.5;c.stroke()}
       if(won)drawCrownShape(x0+42,y+2,24);else text(String(i+1),x0+42,y+2,40,60,{fill:lost?PAPER:'#8d969b',weight:900,stroke:'rgba(0,0,0,.8)',lw:6});
       if(r.pic)try{c.drawImage(r.pic,x0+84,y-31,62,62)}catch(err){}
-      const dim=r.side<0,nameW=won?330:400;
+      const dim=r.side<0,nameW=won?250:400;
       text(r.name,x0+162,r.by?y-11:y+2,won?36:32,nameW,{align:'left',fill:won?'#fff6dc':dim?'#c3c9cc':PAPER,stroke:'rgba(0,0,0,.85)',lw:6,weight:won?900:700,min:18});
       if(r.by)text(r.by,x0+162,y+20,23,nameW,{align:'left',text:true,italic:true,fill:won?SUN:'#9aa3a8',stroke:'rgba(0,0,0,.8)',lw:4});
-      if(won){spaced('DUEL KING',x1-18,y-12,25,2,{align:'right',fill:SUN,stroke:'rgba(0,0,0,.85)',lw:5,weight:900,maxW:210});text('RUNG '+r.rung,x1-18,y+19,21,150,{align:'right',fill:'#e9dcb4',stroke:'rgba(0,0,0,.8)',lw:4,weight:700})}
+      if(won){spaced((when?when+' · ':'')+'DUEL KING',x1-18,y-12,25,2,{align:'right',fill:SUN,stroke:'rgba(0,0,0,.85)',lw:5,weight:900,maxW:340});text('RUNG '+r.rung,x1-18,y+19,21,150,{align:'right',fill:'#e9dcb4',stroke:'rgba(0,0,0,.8)',lw:4,weight:700})}
       else text('RUNG '+r.rung,x1-18,y+2,27,150,{align:'right',fill:dim?'#8d969b':PAPER,stroke:'rgba(0,0,0,.8)',lw:5,weight:700});
     });
-    text(siteLine().toUpperCase(),cx,top+ph-50,40,pw-100,{fill:PAPER,stroke:EDGE_C,lw:8,weight:900,min:26});
+    const fy=top+hh+18+5*80;
+    c.fillStyle=GOLD_LO_C;c.fillRect(cx-pw/2+70,fy+8,pw-140,2);
+    spaced('GET YOUR FIGHTER IN THE NEXT VIDEO',cx,fy+50,28,2,{fill:SUN,stroke:'rgba(0,0,0,.85)',lw:6,weight:900,maxW:pw-100});
+    text(siteLine().toUpperCase(),cx,fy+104,44,pw-100,{fill:PAPER,stroke:EDGE_C,lw:8,weight:900,min:26});
     c.restore();c.globalAlpha=1;
+  }
+  // The day the ladder is of, as the plate prints it ("DEC 24"). A real duel's day is the page's own (?video=); a
+  // showcase is recorded on a made-up day, so the recorder says which day to print (?date=, tools/duel-video.js).
+  function shownDay(){
+    try{
+      const m=/[?&]date=(\d{4})-(\d{2})-(\d{2})(?:&|$)/.exec(location.search||'')||/[?&]video=(\d{4})-(\d{2})-(\d{2})(?:&|$)/.exec(location.search||'');
+      if(!m)return '';
+      return ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][+m[2]-1]+' '+(+m[3]);
+    }catch(e){return ''}
   }
   // The top five of the ladder the duel was drawn from, one row a player (each by its best climb): its fighter's picture,
   // name, whose it is and the rung it reached; side = 0 or 1 for the two who fought, else -1. Made once a duel and kept.

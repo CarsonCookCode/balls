@@ -1,5 +1,5 @@
 // ---------- Page ----------
-const BUILD='Build 129';   // bump on every deploy so the phone shows which version is loaded
+const BUILD='Build 131';   // bump on every deploy so the phone shows which version is loaded
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -241,11 +241,11 @@ const HIT_KINDS={
   slash:'blade leech pirate',                                              // swords (and, for now, the Vampire)
   katana:'samurai',dagger:'twin',axe:'fury viking mimic',
   heavy:'mace jugger',punch:'spikes jester blaster',
-  slam:'ghost snow drum snail medusa void tornado tide quake fisher',   // body slams
+  slam:'ghost snow drum medusa tornado tide fisher',   // body slams
   metal:'spartan smith railgun',                                    // armour and shells
   clunk:'clock engineer emperor gladiator',                           // clockwork and machines
-  thorn:'bramble cactus archer',goo:'spider plague chef',buzz:'chainsaw',sting:'bees',
-  spark:'netrunner drone battery',touch:'painter pharaoh comet beacon',
+  thorn:'bramble cactus archer',goo:'spider plague',buzz:'chainsaw',sting:'bees',
+  touch:'painter pharaoh comet beacon',
   glass:'wizard',soft:'mirror',wood:'necro','':'miner volcano tesla magnet',
 };
 const HIT_SFX={};
@@ -372,7 +372,7 @@ function onEvents(ev){
       // a main stroke and a thinner fork that peels off it
       const pts=bolt(e.x,e.y,e.x2,e.y2,6,18,.14),mid=pts[2+((Math.random()*2)|0)],a=Math.atan2(e.y2-e.y,e.x2-e.x)+(Math.random()<.5?.9:-.9),l=14+Math.random()*18;
       bolt(mid[0],mid[1],mid[0]+Math.cos(a)*l,mid[1]+Math.sin(a)*l,3,8,.1);
-      sfx(match&&e.i>=0&&match.f[e.i].key==='storm'?'thunder':'zap',.55);   // the Storm Cloud's bolts crack like thunder, one crack a volley
+      sfx('zap',.55);
     }
     else if(e.k==='fade'){sfx('fall',.6)}
     else if(e.k==='appear'){sfx('rise',.7)}

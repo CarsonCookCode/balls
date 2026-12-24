@@ -54,8 +54,8 @@ must('a different seed', E({}, Object.assign(P(), { s: P().s + 1 })));
 { const p = P(); const i = p.f.findIndex(x => x[2] >= 0); p.f[i][2] = 7; must('a boon that was never offered', E({}, p)); }
 { const p = P(); p.f[0][1] = 1; must('a shield raised before it was earned', E({}, p)); }
 { const p = P(); p.f[p.f.length - 1][2] = 0; must('a boon taken after a loss', E({}, p)); }
-{ const p = P(); p.f = p.f.map(x => [{ i: 'zzzzzzzzzzzzzzzz', k: 'snail', s: 0, z: 0, u: [] }, x[1], x[2]]); must('a hand-picked weak rival on every rung', E({}, p)); }
-{ const p = P(); const i = p.f.length - 1; p.f[i] = [{ i: 'zzzzzzzzzzzzzzzz', k: 'snail', s: 0, z: 0, u: ['tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher'] }, p.f[i][1], p.f[i][2]]; must('a rival with boons it could not hold', E({}, p)); }
+{ const p = P(); p.f = p.f.map(x => [{ i: 'zzzzzzzzzzzzzzzz', k: 'cat', s: 0, z: 0, u: [] }, x[1], x[2]]); must('a hand-picked weak rival on every rung', E({}, p)); }
+{ const p = P(); const i = p.f.length - 1; p.f[i] = [{ i: 'zzzzzzzzzzzzzzzz', k: 'cat', s: 0, z: 0, u: ['tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher', 'tougher'] }, p.f[i][1], p.f[i][2]]; must('a rival with boons it could not hold', E({}, p)); }
 { // a real fighter from the ladder, but claimed on a rung it never reached, or with one of its upgrades swapped
   const p = P(), i = p.f.findIndex(x => x[0] && x[0].u.length >= 1);
   if (i >= 0) {

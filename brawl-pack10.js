@@ -26,7 +26,6 @@
 // ---------- simulation ----------
 // As in brawl-sim.js, dmg is each class's single damage dial and f.sig (0-3) is the level of its own upgrade.
 FIGHTERS.dragon  ={name:'Dragon',  color:'#2f9e5b',hp:100,speed:170,spin:0,  dmg:10.47,long:0.012,long3:0.046,cd:.4, arms:[],desc:'Draws breath, then pours out a long cone of fire that leaves the floor burning.',sig:['Inferno','A longer cone of fire that lasts longer, more often'],sfx:{hit:''}};
-FIGHTERS.hydra   ={name:'Hydra',   color:'#2d7f9e',hp:100,speed:185,spin:3.8,dmg:14.33,long:-0.065,long3:-0.051,cd:1.5,arms:[],desc:'Knock off one of its heads and two grow in its place. Every head bites on its own.',sig:['Many heads','One more head to start with, and one more at most'],sfx:{hit:'bite'}};
 FIGHTERS.werewolf={name:'Werewolf',color:'#6e6a78',hp:100,speed:165,spin:5.5,dmg:15.08,long:-0.038,long3:-0.056,cd:.35,arms:[{a:0,l:20}],desc:'Fights as a man with a knife until it is wounded. Then it changes, and the wolf leaps at a rival that comes in front of it.',sig:['Full moon','Changes sooner, and its claws heal it more'],sfx:{hit:''}};
 FIGHTERS.golem   ={name:'Golem',   color:'#8d8f98',hp:85, speed:135,spin:3,  dmg:17.47,long:0.116,long3:0.137,cd:.6, arms:[{a:0,l:22,head:9},{a:Math.PI,l:22,head:9}],desc:'Stone skin: every blow against it loses a fixed amount, so light hits barely scratch it.',sig:['Granite','Shrugs off more'],sfx:{hit:'heavy'}};
 FIGHTERS.troll   ={name:'Troll',   color:'#6f9a8a',hp:100,speed:155,spin:3.4,dmg:31.2,long:0.055,long3:0.072,cd:.55,arms:[{a:0,l:32,head:4.5,hs:[.62,0,.868,0]}],desc:'Its wounds close fast, but only while nobody has hit it for two seconds.',sig:['Thick hide','Starts healing sooner, and faster'],sfx:{hit:'heavy'}};
@@ -35,7 +34,7 @@ FIGHTERS.treant  ={name:'Treant',  color:'#7a5a35',hp:85, speed:160,spin:2.3,dmg
 FIGHTERS.spirit  ={name:'Spirit',  color:'#bfeaf0',hp:100,speed:185,spin:0,  dmg:23.11,long:0.081,long3:0.111,cd:2,   arms:[],desc:'When its path crosses its rival\'s it passes into the body, carries it off into a wall, and slides out again.',sig:['Poltergeist','Hurls its rival harder, and more often'],sfx:{hit:'slam'}};
 FIGHTERS.skeleton={name:'Skeleton',color:'#e6dfc8',hp:100,speed:170,spin:5,  dmg:31.57,long:0.011,long3:0.039,cd:.4, arms:[{a:0,l:34}],desc:'Hit it hard and it is knocked to pieces. Its bones cannot be hurt, and they pull themselves together again.',sig:['Loose bones','Falls apart more often, and throws a bone as it rises'],sfx:{hit:'slash'}};
 FIGHTERS.centaur ={name:'Centaur', color:'#a0522d',hp:100,speed:180,spin:0,  dmg:7.95,long:0.019,long3:0.024,cd:.9, arms:[],desc:'Shoots whatever is ahead of it and kicks whatever is behind.',sig:['Gallop','Faster, and shoots faster'],sfx:{hit:'',shot:'loose'}};
-ROSTER.push('dragon','hydra','werewolf','golem','troll','sisyphus','treant','spirit','skeleton','centaur');
+ROSTER.push('dragon','werewolf','golem','troll','sisyphus','treant','spirit','skeleton','centaur');
 
 const p10clamp=(v,r)=>Math.min(AW-r,Math.max(r,v));
 // the angle between two directions, 0..PI
@@ -139,209 +138,6 @@ BEHAVE.dragon={
   touch(f){f.s.tch=1;return FIGHTERS.dragon.dmg*.4},
   dealt(f,v,dmg,m){if(f.s.tch){f.s.tch=0;p10snd(m,f,'thump',.7)}}};
 
-// Hydra. Round 3, the owner (spelling tidied): "Hitting a head should like instantly chop it off and spawn another or
-// something, make the mechanic make more sense. Also their hit sound is weird." So it is the legend, and at once:
-//   - Its heads are solid things on necks, set evenly round it and turning with it (two to start, one more for each level
-//     of its own upgrade). They are not arms in the game's sense: they are kept in f.s.heads and everything about them
-//     is done here, so that a rival's weapon cuts a head where the game would have two weapons clash.
-//   - Anything of the rival's that strikes a head takes it off, there and then: any part of any of its weapons (every
-//     head against every weapon along its whole length, every tick, and at three moments between ticks, so nothing
-//     passes through between one tick and the next), or a plain shot (which goes on its way). And any real blow that
-//     lands on the Hydra takes the head on the side it came from, if there is one within about forty degrees (see
-//     hurt and p10from below): a thrown axe, an arrow, a bullet, a boulder, a mine, lightning, a body that slams it.
-//     The head falls to the floor and lies there. The neck draws back into the body, and two heads come out of the
-//     same place and grow to full length, the whole thing in under a second. Never more than P10HEADS heads (one more
-//     for each level of its own upgrade): at that number one head grows back for one lost.
-//   - A head lost costs a little health (S.cost, a hundredth of its health), and that head's bites for the 0.8 s
-//     until the new ones are out; and a head is no guard: the blade that took it goes on to the body.
-//   - Every head bites on its own (the class's cd, a second and a half, is each head's own), stops on its rival's
-//     surface as a weapon does, and snaps at the rival's minions. A head that is drawing back or still growing bites
-//     nothing and cannot be cut; nor can a head be cut for S.safe seconds after it has grown.
-// Balance (round 3, second pass; measured over 40 fights against each of the 92 other classes). The first build threw
-// its rival back with every bite, as a weapon does: with heads all round, nothing whose attack is its body could get
-// near it (fifteen classes lost nine fights in ten) and it could do nothing to anything that kept away. So a bite
-// does not throw the rival (the Hydra recoils, the rival is only bitten), each head bites less often and harder, a
-// head that reaches the body bites before it can be cut, new heads have their moment of safety (a wide weapon kept
-// it headless: the Crab), and a snap at a minion is half a bite. A frozen Hydra's heads cannot be cut (nothing of a
-// frozen fighter's runs).
-// A head is {a, g, cut, cd, bt, fl, safe}: a = where it is round the body (added to f.ang), g = how far out it is (0 to
-// 1), cut = it has lost its head and is drawing back, cd = until it can bite again, bt = since it bit, fl = which way
-// its neck curves, safe = how much longer it cannot be cut. What hits is what is drawn (see P10SNAKE in the art half): the head is a ball of P10HEAD about its
-// middle, with its far edge at the reach S.l; the neck is a line to that middle, P10NECK each side, from where the
-// drawn neck leaves the body, which is P10RIM radians round to one side of the head (the neck comes out at a slant).
-const P10HEADS=6,P10HEAD=5.2,P10NECK=3.3,P10RIM=.31;
-// the least distance between two lines (0 where they cross)
-function p10segd(a,b,c,d,e,f,g,h){
-  if(segX([a,b,c,d],[e,f,g,h]))return 0;
-  return Math.min(distPS(a,b,e,f,g,h),distPS(c,d,e,f,g,h),distPS(e,f,a,b,c,d),distPS(g,h,a,b,c,d));
-}
-// head h of f, turned by t more: [rim x, rim y, the middle of its head x, y]
-function p10neck(f,h,t){
-  const an=f.ang+h.a+t,d=f.r+Math.max(0,f.s.l*h.g-P10HEAD),ar=an+(h.fl?P10RIM:-P10RIM);
-  return [f.x+dcos(ar)*f.r,f.y+dsin(ar)*f.r,f.x+dcos(an)*d,f.y+dsin(an)*d];
-}
-// how far that head, turned by t more, is inside v's body (above 0 = inside)
-function p10deep(f,h,v,t){
-  const N=p10neck(f,h,t);
-  return Math.max(v.r+P10NECK-distPS(v.x,v.y,N[0],N[1],N[2],N[3]),v.r+P10HEAD-dhyp(v.x-N[2],v.y-N[3]));
-}
-// is the weapon w (a row of segs(): its line, and its thick end if it has one) touching the neck or head N?
-function p10cut(N,w){
-  if(p10segd(N[0],N[1],N[2],N[3],w[0],w[1],w[2],w[3])<P10NECK+WEAPON_HALF||distPS(N[2],N[3],w[0],w[1],w[2],w[3])<P10HEAD+WEAPON_HALF)return true;
-  return !!w[4]&&(p10segd(N[0],N[1],N[2],N[3],w[7],w[8],w[9],w[10])<P10NECK+w[4]||distPS(N[2],N[3],w[7],w[8],w[9],w[10])<P10HEAD+w[4]);
-}
-// is the thing at (x, y), q across its half, touching the neck or head N?
-const p10on=(N,x,y,q)=>distPS(x,y,N[0],N[1],N[2],N[3])<q+P10NECK||dhyp(x-N[2],y-N[3])<q+P10HEAD;
-// it has more heads: they crowd each other and turn slower
-function p10crowd(f){const k=1.1-.05*Math.min(6,f.s.heads.length);f.spin*=k/(f.s.sk||1);f.s.sk=k}
-// head h of f comes off: (sx, sy) is the way whatever took it was going, n the sound of it
-function p10chop(f,h,m,sx,sy,n){
-  const S=f.s,N=p10neck(f,h,0),an=f.ang+h.a,c=dcos(an),s=dsin(an),sp=dhyp(sx,sy)||1,cap=Math.min(1,170/sp),tw=f.dir*f.spin*f.spdMul*(f.r+S.l)*.35;
-  h.cut=1;h.N=null;S.cuts++;S.cutT=m.t;
-  const pay=Math.min(S.cost,f.hp-1);                       // a head lost is a little health lost (never its last)
-  if(pay>0){f.hp-=pay;m.events.push({k:'text',x:N[2],y:N[3]-6,txt:'-'+Math.max(1,Math.round(pay)),col:'#ff5a4f',i:f.i})}
-  S.lost.push({x:N[2],y:N[3],vx:sx*cap*.55+c*45-s*tw,vy:sy*cap*.55+s*45+c*tw,rot:an,vr:(m.rnd()<.5?-1:1)*(7+5*m.rnd()),t:0,fl:h.fl});
-  if(S.lost.length>8)S.lost.shift();
-  m.events.push({k:'fx',n:'drops',x:N[2]-c*P10HEAD,y:N[3]-s*P10HEAD,num:5,col:'#1d5a4a',dir:an,spread:1.6,lo:20,hi:80,i:f.i});
-  p10snd(m,f,n,n==='slash'?.9:.7,1,{x:N[2],y:N[3]});
-}
-// Which way a blow that src has just landed on f came from. The game does not say where a blow lands, so: the nearest
-// thing of src's that is at the Hydra (within reach of its heads): anything with a place that src keeps in a list of
-// its own (thrown axes, arrows, bullets, boulders, mines, burning floor), its plain shots, its minions. With nothing
-// there, src itself. Only the fighters' own state is read, so it is the same on every device.
-function p10from(f,src,m){
-  let bx=src.x,by=src.y,bd=f.r+f.s.l+8;
-  const see=q=>{
-    if(!q||typeof q!=='object'||!(q.x-q.x===0)||!(q.y-q.y===0))return;
-    const d=dhyp(q.x-f.x,q.y-f.y);
-    if(d<bd&&d>3){bd=d;bx=q.x;by=q.y}
-  };
-  if(src.s)for(const k in src.s){const A=src.s[k];if(Array.isArray(A))for(const q of A)see(q)}
-  for(const q of m.bullets)if(q.own===src.i)see(q);
-  for(const q of m.minions)if(q.own===src.i)see(q);
-  return datan2(by-f.y,bx-f.x);
-}
-BEHAVE.hydra={
-  init(f,m){
-    const S=f.s,n=2+f.sig;S.max=P10HEADS+f.sig;
-    S.l=30*(1+.3*((f.p&&f.p.reach)||0));S.heads=[];S.lost=[];S.pw=null;S.sk=1;S.cuts=0;S.said=0;S.gap=0;S.cutT=-9;
-    S.safe=1.5;                                            // a head just grown cannot be cut for this long (or a wide weapon would keep it headless)
-    S.win=.65;S.lim=1;S.blowT=-9;                          // a blow takes the head within this of a radian of the side it came from, not more than one a second
-    S.cost=f.max*.01/m.len;                                // what a lost head costs it (its health on the first rung: a long fight has more cuts in it, not dearer ones)
-    for(let k=0;k<n;k++)S.heads.push({a:k/n*6.2832,g:1,cut:0,cd:0,bt:9,fl:k%2,N:null,safe:0});
-    p10crowd(f);
-  },
-  tick(f,e,m,rage){
-    const D=FIGHTERS.hydra,S=f.s,H=S.heads,Q=S.lost;
-    // heads that have come off: they fly, land, slide to rest and lie there a while
-    for(let i=Q.length-1;i>=0;i--){
-      const q=Q[i];
-      q.t+=DT;q.x+=q.vx*DT;q.y+=q.vy*DT;q.rot+=q.vr*DT;
-      const k=q.t<.32?.985:.9;q.vx*=k;q.vy*=k;q.vr*=k;       // in the air it keeps its speed; on the floor it soon stops
-      if(q.x<5){q.x=5;q.vx=Math.abs(q.vx)}else if(q.x>AW-5){q.x=AW-5;q.vx=-Math.abs(q.vx)}
-      if(q.y<5){q.y=5;q.vy=Math.abs(q.vy)}else if(q.y>AW-5){q.y=AW-5;q.vy=-Math.abs(q.vy)}
-      if(q.t>2.6)Q.splice(i,1);
-    }
-    // necks draw back and grow out; a neck that is right back in splits in two
-    for(let i=H.length-1;i>=0;i--){
-      const h=H[i];
-      if(h.cd>0)h.cd-=DT;
-      if(h.safe>0)h.safe-=DT;
-      h.bt+=DT;
-      if(h.cut){
-        h.g-=DT/.22;
-        if(h.g>0)continue;
-        h.g=0;h.cut=0;h.N=null;
-        if(H.length<S.max){
-          // the two come out side by side, never past a neighbour (the heads stay in their order round the body)
-          let dp=(h.a-H[(i+H.length-1)%H.length].a)%6.2832,dq=(H[(i+1)%H.length].a-h.a)%6.2832;if(dp<=0)dp+=6.2832;if(dq<=0)dq+=6.2832;
-          const a=h.a;
-          h.a=a-Math.min(.15,dp*.35);H.splice(i+1,0,{a:a+Math.min(.15,dq*.35),g:0,cut:0,cd:0,bt:9,fl:1-h.fl,N:null,safe:0});
-          p10crowd(f);
-          if(!S.said){S.said=1;m.events.push({k:'text',x:f.x,y:f.y-f.r,txt:'Two grow back',col:'#bfe8f5',i:f.i})}   // said once: after that it is plain to see
-          p10snd(m,f,'roar',.6,1.5);                       // a smaller beast than the Dragon: the same roar, higher
-        }
-      }else if(h.g<1){h.g=Math.min(1,h.g+DT/.58);if(h.g>=1)h.safe=S.safe}   // a new head cannot be cut at once
-    }
-    // they make room for each other round the body: each head moves towards the middle of the gap between its neighbours
-    if(H.length>1){
-      const mv=[];
-      for(let i=0;i<H.length;i++){
-        const a=H[i].a,p=H[(i+H.length-1)%H.length].a,q=H[(i+1)%H.length].a;
-        let dp=(a-p)%6.2832,dq=(q-a)%6.2832;if(dp<=0)dp+=6.2832;if(dq<=0)dq+=6.2832;
-        if(H.length===2)dq=6.2832-dp;
-        const w=(dq-dp)*.5*2.4*DT,mx=Math.min(1.5*DT,Math.min(dp,dq)*.4);
-        mv.push(w>mx?mx:w<-mx?-mx:w);
-      }
-      for(let i=0;i<H.length;i++)H[i].a+=mv[i];
-    }
-    // The rival's weapons, now and as they were a tick ago. Since this was last run the rival has moved (P to W) and
-    // then the Hydra has (a head from N0 to N), so a head is tested at four moments: with the weapon half way and all
-    // the way to where it is now, and then with the head half way and all the way to where it is now.
-    const W=e.gone?[]:segs(e),P=S.pw&&S.pw.length===W.length?S.pw:null,B=m.bullets;
-    S.pw=W;
-    if(S.gap>0)S.gap-=DT;
-    let bit=S.gap>0;                                       // two heads that reach it together bite one after the other, not as one
-    for(const h of H){
-      if(h.cut||h.g<.4)continue;
-      // The rival's body first: a head stops on its surface (the whole Hydra is turned back, as a weapon is), and bites
-      // if it can. A head that reaches the body through a rival's weapons gets its bite in before it is cut.
-      if(!e.gone&&p10deep(f,h,e,0)>0){
-        const a0=f.ang+h.a,cr=dcos(a0)*(e.y-f.y)-dsin(a0)*(e.x-f.x),way=cr>0?-1:cr<0?1:-f.dir;
-        let lo=0,hi=0;
-        for(let t=.05;t<2;t*=2){if(p10deep(f,h,e,way*t)<=0){hi=t;break}lo=t}
-        if(hi){
-          for(let i=0;i<7;i++){const mid=(lo+hi)/2;if(p10deep(f,h,e,way*mid)<=0)hi=mid;else lo=mid}
-          f.ang+=way*hi;
-        }
-        if(!bit&&h.g>=1&&h.cd<=0&&f.cd<=0){              // (f.cd is the game's own: nothing here sets it, but a rival that jams weapons does)
-          const dx=e.x-f.x,dy=e.y-f.y,d=Math.sqrt(dx*dx+dy*dy)||1,heavy=Math.min(1.6,.7+D.dmg/40);
-          h.cd=D.cd/f.spdMul;h.bt=0;f.dir*=-1;bit=true;S.gap=.15;
-          m.hurt(e,D.dmg*f.dmgMul*rage,f);
-          m.shove(f,-dx/d,-dy/d,KICK*.3*heavy);             // the Hydra recoils; its rival is bitten, not thrown (see the note on balance above)
-        }
-      }
-      if(h.g<1||h.cut)continue;
-      const N0=h.N,N=p10neck(f,h,0);
-      if(!(h.safe>0)){                                     // has anything struck it? (a head just grown is let be: see S.safe)
-        let by=null,sx=0,sy=0;
-        for(let k=0;k<W.length&&!by;k++){
-          const w=W[k],p=P?P[k]:null;
-          let sweep=!!(p&&N0);                              // (not across a jump: a rival that was moved somewhere at a stroke)
-          if(sweep)for(const j of [0,1,2,3])if(Math.abs(w[j]-p[j])>30)sweep=false;
-          if(!sweep){if(p10cut(N,w))by=w}
-          else for(let u=0;u<4&&!by;u++){
-            const kw=u<1?.5:1,kn=u<2?0:u<3?.5:1;
-            if(p10cut(N.map((v,j)=>N0[j]+(v-N0[j])*kn),w.map((v,j)=>j<4||j>6?p[j]+(v-p[j])*kw:v)))by=w;
-          }
-          if(by&&p){sx=(w[2]-p[2])/DT;sy=(w[3]-p[3])/DT}     // the way the blade was going
-        }
-        let shot=false;                                    // a shot takes a head off and goes on (were it spent, heads would be a shield that grows)
-        if(!by)for(const q of B)if(q.own!==f.i&&p10on(N,q.x,q.y,3)){by=q;shot=true;sx=q.vx*.4;sy=q.vy*.4;break}
-        if(by){p10chop(f,h,m,sx,sy,shot?'punch':'slash');continue}   // off it comes
-      }
-      // it snaps at a minion (half a bite's worth: six heads would otherwise eat every swarm), and that is that head's bite for now
-      if(h.cd<=0)for(const q of m.minions)if(q.own!==f.i&&!(q.icd>0)&&p10on(N,q.x,q.y,q.r)){q.hp-=D.dmg*.5;q.icd=.3;h.cd=D.cd/f.spdMul;h.bt=0;break}
-    }
-    for(const h of H)h.N=h.cut||h.g<1?null:p10neck(f,h,0);   // where each grown head is left, for the next tick's test
-  },
-  // When a real blow lands on the Hydra (this is not called for poison, thorns or other damage that is not a hit).
-  // A weapon that has been stopped on the body's surface (the game turns it back to rest there, after the Hydra's own
-  // tick) may now be lying across a neck: it cuts it. Otherwise the blow takes the head on the side it came from: the
-  // nearest head that can be cut within S.win of a radian of that way (p10from: the thrown axe, arrow, bullet, boulder,
-  // mine, bee or patch of fire that is at the Hydra; with none there, the rival itself, which is right for its body,
-  // its lightning and anything else it sends straight across). A blow from a side with no head is a blow to the body
-  // and nothing more. Not more than one head for one blow, and none if a head was cut this instant by what flew into it.
-  hurt(f,src,dmg,m){
-    const S=f.s;
-    if(f.hp<=0)return;
-    let n=0;
-    for(const w of segs(src))for(const h of S.heads)if(!h.cut&&h.g>=1&&!(h.safe>0)&&p10cut(p10neck(f,h,0),w)){p10chop(f,h,m,0,0,'slash');n++}
-    if(n||m.t-S.cutT<.1||m.t-S.blowT<S.lim)return;
-    const to=p10from(f,src,m),near=gap(src,f)<f.r+src.r+3;let best=null,bd=near?S.win+.2:S.win;   // (a head that rests against a body that slams it is a little further round)
-    for(const h of S.heads)if(!h.cut&&h.g>=1&&!(h.safe>0)){const d=p10turn(f.ang+h.a,to);if(d<bd){bd=d;best=h}}
-    if(best){p10chop(f,best,m,-dcos(to)*120,-dsin(to)*120,'slash');S.blowT=m.t}
-  }};
 
 // Werewolf: a man with a knife until its health falls to six tenths. Then, once, it changes: the knife falls, it howls,
 // its claws push out and its coat darkens, and it rolls on all the while. The wolf never turns itself (Build 117, the
@@ -750,7 +546,7 @@ function p10art(){
   try{
     if(ART.HELD){ART.HELD.werewolf='knife';ART.HELD.troll='bat'}
     if(ART.use){
-      ART.use('hydra',['snake']);ART.use('werewolf',['knife']);ART.use('troll',['bat']);
+      ART.use('werewolf',['knife']);ART.use('troll',['bat']);
       ART.use('treant',['bramble','tail']);ART.use('skeleton',['sword1']);ART.use('centaur',['bow','arrow']);
     }
   }catch(err){}
@@ -914,71 +710,6 @@ LOOKS.dragon={
     }
   }};
 
-// The Hydra's heads are the snake picture (a neck seen from above, its head at the far end), in the Hydra's own colour
-// made pale. The picture's head lies to one side of its length, so each is turned a little to bring the middle of the
-// head on to the line the rules use (P10SNAKE: where the middle of the head and the back of the head are in the picture,
-// in its own lengths, and how far it is turned). A neck grows by sliding out of the body, head first, and a neck that
-// has lost its head slides back in: nothing is stretched.
-// The picture's own end is set deep in the body (P10SNAKE.base of the way out from the middle), so what shows is the
-// last, straighter half of the neck and a head big enough to count from across the arena.
-// A head comes off with a short length of neck (from P10SNAKE.at pixels along the picture), so that what falls is
-// plainly a snake's head and not a pale ball.
-const P10SNAKE={hx:1.018,hy:.189,off:.1836,len:1.035,neck:.718,ny:.103,at:70,wide:1.55,base:.3};
-function p10necks(f){
-  const S=f.s,r=f.r,b=r*P10SNAKE.base,D=r+S.l-P10HEAD-b,L=D/P10SNAKE.len,tint=p10tone(f.col||FIGHTERS.hydra.color,.62),a0=g.globalAlpha;
-  for(const h of S.heads){
-    if(!(h.g>.03))continue;
-    const an=f.ang+h.a,c=p10C(an),s=p10S(an),sg=h.fl?1:-1,pa=an+sg*P10SNAKE.off;
-    const back=h.bt<.2?3.5*p10S(h.bt/.2*Math.PI):0,o=b-S.l*(1-h.g)-back,ox=f.x+c*o,oy=f.y+s*o;   // a head that has just bitten draws back a little, and returns
-    g.save();g.translate(f.x,f.y);g.rotate(an);g.beginPath();g.rect(r*.5,-80,160,160);g.clip();g.rotate(-an);g.translate(-f.x,-f.y);   // only what is out of the body on this side
-    const ok=p10pic('snake',ox,oy,pa,L,{flip:!!h.fl,lift:3,wide:P10SNAKE.wide,tint,upto:h.cut?P10SNAKE.neck:0});
-    g.restore();g.globalAlpha=a0;
-    if(!ok){
-      g.lineCap='round';g.strokeStyle='#8fc4c9';g.lineWidth=4;g.beginPath();g.moveTo(f.x+c*r,f.y+s*r);g.lineTo(f.x+c*(o+D),f.y+s*(o+D));g.stroke();
-      continue;
-    }
-    if(h.cut){                                             // where the head came off: the dark of the cut
-      const pc=p10C(pa),ps=p10S(pa),al=P10SNAKE.neck*L,ac=-sg*P10SNAKE.ny*L,qx=ox+pc*al-ps*ac,qy=oy+ps*al+pc*ac;
-      if(Math.hypot(qx-f.x,qy-f.y)>r+1.5){g.save();g.translate(qx,qy);g.rotate(pa-sg*.5);g.fillStyle='#16302f';g.beginPath();g.ellipse(0,0,1.3,3.1,0,0,P10.TAU);g.fill();g.restore();g.globalAlpha=a0}
-    }else if(h.bt<.24&&h.g>=1){                            // a bite: for a moment its mouth is open, dark, with two pale fangs
-      const k=p10S(h.bt/.24*Math.PI),d=o+D,w=3.8*k;
-      g.save();g.translate(f.x+c*d,f.y+s*d);g.rotate(an);
-      g.fillStyle='#2a0d10';g.beginPath();g.moveTo(-2.8,0);g.lineTo(4.3,-w);g.lineTo(5.6,0);g.lineTo(4.3,w);g.closePath();g.fill();
-      g.fillStyle='#f6f1df';
-      for(const q of [-1,1]){g.beginPath();g.moveTo(1.6,q*w*.6);g.lineTo(4.2,q*w*.97);g.lineTo(3.6,q*w*.1);g.closePath();g.fill()}
-      g.restore();g.globalAlpha=a0;
-    }
-  }
-}
-// The heads it has lost: the head end of the same picture, thrown, turning over, landing with a bounce and lying on
-// the floor with a small hard shadow until it is gone. layer 0: those on the floor; 1: those in the air.
-function p10lost(f,layer){
-  const S=f.s,Q=S.lost;
-  if(!Q||!Q.length||!p10art())return;
-  const T=ART.strip('snake');if(!T||!T.img)return;
-  const tint=p10tone(f.col||FIGHTERS.hydra.color,.62),img=T.tints&&T.tints[tint]||T.img,a0=g.globalAlpha;
-  const L=(f.r+S.l-P10HEAD-f.r*P10SNAKE.base)/P10SNAKE.len,k=L/T.rp,kw=k*P10SNAKE.wide,sx=P10SNAKE.at,sw=T.fw-sx,cx=97,cy=38;
-  for(const q of Q){
-    const u=q.t/.32,v=(q.t-.32)/.16,h=u<1?11*4*u*(1-u):v<1?2.6*4*v*(1-v):0;
-    if((h>3?1:0)!==layer)continue;
-    const al=Math.min(1,(2.6-q.t)/.4),sy=q.fl?-1:1,la=q.fl?-4.529-q.rot:q.rot,fp=((la/P10.TAU*T.n)%T.n+T.n)%T.n,row=Math.floor(fp)%T.n,off=1.2+h*.6;
-    g.save();g.imageSmoothingEnabled=true;
-    g.globalAlpha=a0*.4*al;g.translate(q.x+.64*off,q.y+.768*off);g.rotate(q.rot);g.scale(1,sy);
-    g.drawImage(T.sh,sx,row*T.fh,sw,T.fh,(sx-cx)*k,-cy*kw,sw*k,T.fh*kw);
-    g.restore();g.save();g.imageSmoothingEnabled=true;
-    g.globalAlpha=a0*al;g.translate(q.x,q.y-h*.45);g.rotate(q.rot);g.scale(1,sy);
-    g.drawImage(img,sx,row*T.fh,sw,T.fh,(sx-cx)*k,-cy*kw,sw*k,T.fh*kw);
-    const dull=.38*p10ss((q.t-.3)/.5);                     // once it lies still it goes dull, so it is not taken for a living head
-    if(dull>.01){g.globalAlpha=a0*al*dull;g.drawImage(T.sh,sx,row*T.fh,sw,T.fh,(sx-cx)*k,-cy*kw,sw*k,T.fh*kw);g.globalAlpha=a0*al}
-    g.fillStyle='#16302f';g.beginPath();g.ellipse((sx-cx)*k+.9,-5*kw,1.3,3.1,-.5,0,P10.TAU);g.fill();   // the cut
-    g.restore();
-  }
-  g.globalAlpha=a0;
-}
-LOOKS.hydra={
-  under(f){p10lost(f,0)},
-  back(f){p10necks(f)},
-  top(f){p10lost(f,1)}};
 
 // One claw: a curved talon, ivory with a dark edge, from its root at (x, y) to its point `len` away along `an`, hooking
 // to one side (side = 1 or -1). ink 0 = its shadow.
@@ -1308,48 +1039,6 @@ LOOKS.dragon.rest=function(f,m,won,t,first){
   S.k+=(1-S.k)*Math.min(1,DT*10);
   if(!(S.in>0||S.br>0)){const dw=p10way(S.head,Math.atan2(f.vy,f.vx)),mx=10*DT;S.head+=dw>mx?mx:dw<-mx?-mx:dw}
 };
-// The Hydra keeps its heads. What was in the air goes on as the rules had it: a head that was flying lands, and the
-// ones lying on the floor fade (the drawing fades a head over its last 0.4 s); a neck that was drawing back finishes
-// and its two heads grow out, and they make room for each other.
-LOOKS.hydra.rest=function(f,m,won){
-  const S=f.s,H=S.heads,Q=S.lost;
-  if(!won||!H||!Q)return;
-  for(let i=Q.length-1;i>=0;i--){
-    const q=Q[i];
-    q.t+=DT;q.x+=q.vx*DT;q.y+=q.vy*DT;q.rot+=q.vr*DT;
-    const k=q.t<.32?.985:.9;q.vx*=k;q.vy*=k;q.vr*=k;
-    if(q.x<5){q.x=5;q.vx=Math.abs(q.vx)}else if(q.x>AW-5){q.x=AW-5;q.vx=-Math.abs(q.vx)}
-    if(q.y<5){q.y=5;q.vy=Math.abs(q.vy)}else if(q.y>AW-5){q.y=AW-5;q.vy=-Math.abs(q.vy)}
-    if(q.t>.8&&q.t<2.2)q.t=2.2;
-    if(q.t>2.6)Q.splice(i,1);
-  }
-  for(let i=H.length-1;i>=0;i--){
-    const h=H[i];
-    h.bt+=DT;
-    if(h.cut){
-      h.g-=DT/.22;
-      if(h.g>0)continue;
-      h.g=0;h.cut=0;h.N=null;
-      if(H.length<S.max){
-        let dp=(h.a-H[(i+H.length-1)%H.length].a)%P10.TAU,dq=(H[(i+1)%H.length].a-h.a)%P10.TAU;if(dp<=0)dp+=P10.TAU;if(dq<=0)dq+=P10.TAU;
-        const a=h.a;
-        h.a=a-Math.min(.15,dp*.35);H.splice(i+1,0,{a:a+Math.min(.15,dq*.35),g:0,cut:0,cd:0,bt:9,fl:1-h.fl,N:null,safe:0});
-        p10crowd(f);
-      }
-    }else if(h.g<1)h.g=Math.min(1,h.g+DT/.58);
-  }
-  if(H.length>1){
-    const mv=[];
-    for(let i=0;i<H.length;i++){
-      const a=H[i].a,p=H[(i+H.length-1)%H.length].a,q=H[(i+1)%H.length].a;
-      let dp=(a-p)%P10.TAU,dq=(q-a)%P10.TAU;if(dp<=0)dp+=P10.TAU;if(dq<=0)dq+=P10.TAU;
-      if(H.length===2)dq=P10.TAU-dp;
-      const w=(dq-dp)*.5*2.4*DT,mx=Math.min(1.5*DT,Math.min(dp,dq)*.4);
-      mv.push(w>mx?mx:w<-mx?-mx:w);
-    }
-    for(let i=0;i<H.length;i++)H[i].a+=mv[i];
-  }
-};
 // The Werewolf: a change it had begun is finished as it rolls on (its knife is already on the floor), a leap is let go
 // and the wolf runs on at its usual pace. The knife it dropped is taken off the floor (S.kf fades it, see `under`).
 LOOKS.werewolf.rest=function(f,m,won){
@@ -1445,7 +1134,7 @@ LOOKS.centaur.rest=function(f,m,won,t,first){
 };
 
 // every class asks for its pictures the first time it is drawn
-for(const p10k of ['dragon','hydra','werewolf','golem','troll','sisyphus','treant','spirit','skeleton','centaur']){
+for(const p10k of ['dragon','werewolf','golem','troll','sisyphus','treant','spirit','skeleton','centaur']){
   const L=LOOKS[p10k],was=L.under;
   L.under=function(f,m){p10art();if(was)was.call(this,f,m)};
 }

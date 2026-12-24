@@ -37,8 +37,6 @@ FIGHTERS.lich      ={name:'Lich',      color:'#4f7f8f',hp:100,speed:160,spin:0, 
 FIGHTERS.phoenix   ={name:'Phoenix',   color:'#ff5a1f',hp:75,speed:205,spin:0,  dmg:13.82,long:0.04,long3:0.068,cd:.5, arms:[],desc:'Rushes ahead on wings of fire, burning a rival in its way and leaving flames on the floor. Falls to ashes when it dies and rises again, unless the rival scatters the ashes first.',sig:['Eternal flame','Rises sooner and stronger'],sfx:{hit:'fire'}};
 ROSTER.push('paladin','priest','angel','demon','zeus','prometheus','reaper','lich','phoenix');
 
-// what sudden death multiplies damage by, for the hooks that are not handed it
-const p9rage=m=>m.t>m.sudden?1+(m.t-m.sudden)*.2:1;
 const p9clamp=(v,lo,hi)=>v<lo?lo:v>hi?hi:v;
 // a sound of f's mechanic, for the review page: v is its volume (0 to 1.5), r its playback rate (lower = deeper)
 function p9snd(m,f,n,v,r){const e={k:'snd',n,x:f.x,y:f.y,i:f.i};if(v!==undefined)e.v=v;if(r!==undefined)e.r=r;m.events.push(e)}
@@ -759,8 +757,6 @@ const p9hash=(i,k)=>{const v=Math.sin(i*127.1+k*311.7)*43758.5453;return v-Math.
 const p9foe=(f,m)=>m&&m.f?m.f[1-f.i]:null;
 const p9ease=u=>{u=u<0?0:u>1?1:u;return u*u*(3-2*u)};
 function p9pic(name){return p9art()?ART.strip(name):null}
-// a picture anywhere: (x,y) is where its model's origin goes, len the arena length of one model unit
-function p9loose(name,x,y,an,len,o){const T=p9pic(name);if(!T)return false;const a=g.globalAlpha;ART.drawAt(g,T,x,y,an,len,a,o);resetInk(a);return true}
 // a picture set into a ball's side like an arm's weapon
 function p9held(x,y,r,name,an,len,coat){const T=p9pic(name);if(!T)return false;const a=g.globalAlpha;ART.drawHeld(g,x,y,r,T,an,len,a,coat||0);resetInk(a);return true}
 // real fire; false until the engine's film of it is ready

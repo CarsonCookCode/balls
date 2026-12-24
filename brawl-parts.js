@@ -53,13 +53,6 @@
     const was=p4axe;
     p4axe=function(x,y,rot,size){if(!loose('axe',x,y,rot,size*2.5,{mid:true}))was(x,y,rot,size)};
   }
-  if(typeof p5drone==='function'){                        // Drone Pilot: a quadcopter from above, 8.5 from hub to rotor rim
-    const was=p5drone;
-    p5drone=function(x,y,rot){
-      if(!loose('drone',x,y,rot,8.2,{lift:7}))return was(x,y,rot);
-      p5lite(x,y,6,P5.CYAN,.5);
-    };
-  }
 
   // ----- classes whose `over` draws the weapon (Build 91) -----
   swap('archer','over',was=>function(f,m){                // the bow, held across its front, towards the rival
@@ -98,13 +91,6 @@
       g.lineCap='round';g.beginPath();g.moveTo(S.x1,S.y1);g.lineTo(S.x2+vx*30,S.y2+vy*30);
       g.strokeStyle='rgba(255,255,255,'+(.3*p).toFixed(3)+')';g.lineWidth=2+9*p;g.stroke();
       g.strokeStyle='rgba(255,255,255,'+(.95*p).toFixed(3)+')';g.lineWidth=1.6;g.stroke();
-    }
-  });
-  swap('chef','over',was=>function(f,m){                  // cleavers turning end over end, and cream pies
-    if(!ready('cleaver','pie'))return was.call(this,f,m);
-    for(const q of f.s.food){
-      if(q.knife)loose('cleaver',q.x,q.y,q.rot,19,{mid:true});
-      else loose('pie',q.x,q.y,0,14,{lift:3});            // the pack's pie is 6.6 in radius
     }
   });
 
@@ -204,22 +190,7 @@
       p2lite(q.x,q.y-11,9+q.t*30,'#ffd76a',.6);
     }
   });
-  swap('mime','over',was=>function(f,m){                  // white gloves, pressed flat against nothing
-    if(!ready('glove'))return was.call(this,f,m);
-    for(const s of [-1,1]){const a=f.aim+s*.55;loose('glove',f.x+C(a)*(f.r+4.5),f.y+S_(a)*(f.r+4.5),a,10.5,{flip:s<0,ball:f,lift:f.r*.4})}
-  });
 
-  swap('glacier','under',was=>function(f,m){              // blocks of ice, cracking as they are hit
-    if(!ready('ice'))return was.call(this,f,m);
-    for(const q of f.s.ice){
-      const old=q.t>7&&Math.sin(q.t*26)>0,r=q.r,al=g.globalAlpha;
-      p7glow(q.x,q.y,r+7,'170,225,250',.22);
-      g.globalAlpha=al*(old?.6:.95);loose('ice',q.x,q.y,q.rot,r/.98,{lift:2});g.globalAlpha=al;
-      g.strokeStyle='rgba(30,70,100,.8)';g.lineWidth=.8;g.lineCap='round';g.beginPath();
-      for(let k=0;k<2-q.hp;k++){const a=q.rot+1+k*2.3;g.moveTo(q.x,q.y);g.lineTo(q.x+C(a)*r*.5,q.y+S_(a)*r*.5);g.lineTo(q.x+C(a+.5)*r*.9,q.y+S_(a+.5)*r*.9)}
-      g.stroke();
-    }
-  });
 
   // ----- Build 92: what is worn on the ball. These are drawn before the ball, so it covers where they join it. -----
   swap('bull','back',was=>function(f){
@@ -292,10 +263,5 @@
       const w=Math.sin(S.age*6+k*1.9),a=S.head+k*.7854+w*.2,L=r+9+(k%2)*3;
       loose('snake',f.x+C(a)*b,f.y+S_(a)*b,a,(L+1.5-b)/1.14,{flip:k%2===1,lift:3,snap:true,wide:1.25});
     }
-  });
-  swap('snail','back',was=>function(f){                   // eye stalks, out in front (while it spins in its shell the pack's arcs are drawn)
-    if(f.s.shell>0||!ready('stalk'))return was.call(this,f);
-    const r=f.r,a=Math.atan2(f.vy,f.vx);
-    for(const s of [-1,1]){const B=polar(f,a+s*.3,r*.86),T=polar(f,a+s*.36,r+9);span('stalk',B[0],B[1],T[0],T[1],{lift:3},1/1.06)}
   });
 })();

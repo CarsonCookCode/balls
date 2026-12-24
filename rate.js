@@ -111,8 +111,8 @@
   // Who sounds like what among the fighters already in the game: a copy of HIT_KINDS, HIT_VOL and SHOT_SFX in
   // brawl-app.js (which cannot be loaded here because it starts the game). A new unit uses its own row's sfx.
   const HIT_KINDS={slash:'blade leech pirate',katana:'samurai',dagger:'twin',axe:'fury viking mimic',heavy:'mace jugger',punch:'spikes jester blaster',
-    slam:'ghost snow drum snail medusa void tornado tide quake fisher',metal:'spartan smith railgun',clunk:'clock engineer emperor gladiator',
-    thorn:'bramble cactus archer',goo:'spider plague chef',buzz:'chainsaw',sting:'bees',spark:'netrunner drone battery',
+    slam:'ghost snow drum medusa tornado tide fisher',metal:'spartan smith railgun',clunk:'clock engineer emperor gladiator',
+    thorn:'bramble cactus archer',goo:'spider plague',buzz:'chainsaw',sting:'bees',
     touch:'painter pharaoh comet beacon',glass:'wizard',soft:'mirror',wood:'necro','':'miner volcano tesla magnet'};
   const HIT_SFX={};for(const snd in HIT_KINDS)for(const k of HIT_KINDS[snd].split(' '))HIT_SFX[k]=snd;
   const HIT_VOL={archer:.7,blaster:.8},SHOT_SFX={blaster:'gun',cowboy:'revolver',railgun:'rail',archer:'loose',wizard:'cast',pirate:'whoosh',tide:'wave',engineer:'gun'},SHOT_VOICE={engineer:[.6,1.15]};
@@ -136,7 +136,7 @@
     else if(k==='shot'){const n=SHOT_SFX[key]||(FIGHTERS[key]&&FIGHTERS[key].sfx&&FIGHTERS[key].sfx.shot)||'whoosh';const sv=SHOT_VOICE[key];sfx(n,sv?sv[0]:n==='loose'?.8:LOUD_SHOT[n]?.75:.6,sv?sv[1]:n==='loose'?1.2:1)}
     else if(k==='mine')sfx('latch',.6);
     else if(k==='boom')sfx('boom',.9);
-    else if(k==='zap')sfx(key==='storm'?'thunder':'zap',.55);
+    else if(k==='zap')sfx('zap',.55);
     else if(k==='fade')sfx('fall',.6);
     else if(k==='appear')sfx('rise',.7);
     else if(k==='pull')sfx('hum',.7);

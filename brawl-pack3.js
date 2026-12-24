@@ -7,10 +7,8 @@
 FIGHTERS.cat     ={name:'Cat',     color:'#f0895a',hp:100,speed:175,spin:0,dmg:25.64,long:0.075,long3:0.159,  cd:.5, arms:[],desc:'Crouches, then pounces. A blow that would finish it costs a spare life instead.',sig:['Nine lives','One more spare life, and it pounces sooner'],sfx:{hit:'slash'}};
 FIGHTERS.crab    ={name:'Crab',    color:'#e0563f',hp:100,speed:175,spin:0,dmg:8.93,long:0.118,long3:0.138,  cd:.55,arms:[{a:-.5,l:15,head:5.2,hs:[.33,-.04,.66,-.04]},{a:.5,l:15,head:5.2,hs:[.33,-.04,.66,-.04]}],desc:'Scuttles in straight lines. Heavy pincers in front, a hard shell behind.',sig:['Bigger claws','Larger pincers that pinch harder'],sfx:{hit:'chop'}};
 FIGHTERS.bull    ={name:'Bull',    color:'#a5482f',hp:100,speed:160,spin:0,dmg:18.1,long:0.033,long3:0.063,  cd:.5, arms:[],desc:'Charges whenever the rival is dead ahead. Hitting it only makes it angrier.',sig:['Sharper horns','Gores harder and shakes off a crash sooner'],sfx:{hit:'heavy'}};
-FIGHTERS.snail   ={name:'Snail',   color:'#b08a5a',hp:100,speed:115,spin:0,dmg:21.94,long:0.046,long3:0.09,  cd:.45,arms:[],desc:'Slow, on a trail of slowing slime. Hit it or run into it and it becomes a spinning shell.',sig:['Harder shell','Spins for longer and hits harder'],sfx:{hit:'thump'}};
-ROSTER.push('cat','crab','bull','snail');
+ROSTER.push('cat','crab','bull');
 
-const p3clamp=(v,r)=>Math.min(AW-r,Math.max(r,v));
 // signed difference between two angles, in -PI..PI
 function p3turn(a,b){let d=(a-b)%6.2832;if(d>Math.PI)d-=6.2832;else if(d<-Math.PI)d+=6.2832;return d}
 // NATURAL MOVEMENT (Build 117). The user: "I don't like units that defy natural movement like it's weird when they start
@@ -166,42 +164,6 @@ BEHAVE.bull={
     f.s.anger=Math.min(3,f.s.anger+1);
   }};
 
-// Snail: the trail slows the rival. A hit, or the rival's body bumping into it, sends it into its shell: a few moments
-// as a fast, hard, ricocheting shell that is the only way it does real damage. It is never aimed: the shell goes the
-// way the blow or the bump sent it, and off the walls from there. (A rival that runs into it meets the shell at once.)
-function p3shell(f,m){
-  const S=f.s;
-  S.shell=1.3+.25*f.sig;f.cd=0;
-  m.events.push({k:'burst',x:f.x,y:f.y,n:8,i:f.i});      // it snaps into its shell
-}
-BEHAVE.snail={
-  init(f){f.s.trail=[];f.s.acc=0;f.s.shell=0;f.s.cd=0},
-  tick(f,e,m){
-    const S=f.s,T=S.trail;
-    S.acc+=DT;
-    if(S.acc>=.08&&S.shell<=0){S.acc=0;T.push({x:f.x,y:f.y,t:m.t})}
-    while(T.length&&m.t-T[0].t>4.5)T.shift();
-    if(!e.gone)for(const p of T)if(m.t-p.t>.2&&dhyp(e.x-p.x,e.y-p.y)<e.r+4){e.slowT=Math.max(e.slowT,.35);break}
-    if(S.cd>0)S.cd-=DT;
-    if(S.shell>0){S.shell-=DT;if(S.shell<=0){S.cd=2.2/f.spdMul;m.events.push({k:'fx',n:'poof',x:f.x,y:f.y,r:f.r,col:'#d6eeb0',i:f.i});m.events.push({k:'fx',n:'bubbles',x:f.x,y:f.y,num:5,col:'#cfeea0',jit:f.r,i:f.i})}}      // and comes back out
-  },
-  fast:f=>f.s.shell>0?1+2.4*Math.min(1,f.s.shell/.25):1,      // the spin runs down over its last quarter second
-  bump(f,e,m){if(f.s.shell<=0&&f.s.cd<=0&&f.hp>0)p3shell(f,m)},
-  guard(f,src,dmg,m){
-    if(!(f.s.shell>0))return 1;
-    const a=datan2(src.y-f.y,src.x-f.x);            // hits skitter off the spinning shell
-    m.events.push({k:'fx',n:'sparks',x:f.x+dcos(a)*f.r,y:f.y+dsin(a)*f.r,num:5,col:'#f3ead6',dir:a+1.2,spread:1,lo:100,hi:240,life:.2,size:1,i:f.i});
-    return .3;
-  },
-  hurt(f,src,dmg,m){if(f.s.shell<=0&&f.s.cd<=0&&f.hp>0)p3shell(f,m)},
-  touch:f=>f.s.shell>0?FIGHTERS.snail.dmg*(1+.15*f.sig):0,
-  dealt(f,v,dmg,m){
-    if(f.s.shell>0){
-      m.knock(v,f);
-      const a=datan2(v.y-f.y,v.x-f.x),x=(f.x+v.x)/2,y=(f.y+v.y)/2;      // the shell cracks into them
-      m.events.push({k:'fx',n:'wave',x,y,r0:4,r:26,w:2.6,life:.26,col:'#e2c896',fill:.25,i:f.i});m.events.push({k:'fx',n:'sparks',x,y,num:8,col:'#f3ead6',dir:a,spread:2.2,lo:90,hi:250,i:f.i});m.events.push({k:'fx',n:'shake',r:2.5,i:f.i});
-    }
-  }};
 
 
 
@@ -224,11 +186,6 @@ function p3tone(hex,k){
   const m=/^#([0-9a-f]{6})$/i.exec(hex);if(!m)return hex;
   const n=parseInt(m[1],16),f=v=>Math.round(k>=0?v+(255-v)*k:v*(1+k));
   return 'rgb('+f(n>>16)+','+f((n>>8)&255)+','+f(n&255)+')';
-}
-function p3glow(x,y,r,rgb,a){
-  if(!(r>0))return;
-  const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'rgba('+rgb+','+a+')');q.addColorStop(1,'rgba('+rgb+',0)');
-  g.fillStyle=q;p3disc(x,y,r);g.fill();
 }
 // stroke the current path as a solid rod: dark edge underneath, the material on top
 function p3rod(col,w){g.lineCap='round';g.lineJoin='round';g.strokeStyle=P3.EDGE;g.lineWidth=w+1.6;g.stroke();g.strokeStyle=col;g.lineWidth=w;g.stroke()}
@@ -366,62 +323,6 @@ LOOKS.bull={
     }
   }};
 
-LOOKS.snail={
-  crest(fg,bg){                                           // a snail
-    g.lineCap='round';g.lineJoin='round';g.fillStyle=fg;g.strokeStyle=fg;
-    g.beginPath();g.ellipse(-.02,.5,.66,.12,0,0,P3_TAU);g.fill();
-    g.lineWidth=.2;g.beginPath();g.moveTo(-.4,.46);g.quadraticCurveTo(-.6,.36,-.56,.06);g.stroke();
-    g.lineWidth=.05;g.beginPath();g.moveTo(-.6,0);g.lineTo(-.72,-.3);g.moveTo(-.52,0);g.lineTo(-.44,-.32);g.stroke();
-    g.beginPath();g.arc(-.72,-.32,.055,0,P3_TAU);g.fill();g.beginPath();g.arc(-.44,-.34,.055,0,P3_TAU);g.fill();
-    g.beginPath();g.arc(.14,.04,.43,0,P3_TAU);g.fill();
-    g.strokeStyle=bg;g.lineWidth=.06;
-    g.beginPath();g.arc(.14,.04,.27,.6,5.4);g.stroke();
-    g.beginPath();g.arc(.17,.06,.12,2.2,7.2);g.stroke();
-  },
-  under(f){                                               // slime
-    const T=f.s.trail,t=typeof MATCH!=='undefined'&&MATCH?MATCH.t:p3now();
-    if(T.length<2)return;
-    g.lineCap='round';g.lineJoin='round';
-    for(let pass=0;pass<2;pass++){
-      g.strokeStyle=pass?'rgba(226,246,190,.3)':'rgba(170,214,130,.2)';g.lineWidth=pass?3:8.5;
-      g.beginPath();
-      for(let i=0;i<T.length;i++){const p=T[i],q=T[i-1];if(!i||dhyp(p.x-q.x,p.y-q.y)>14)g.moveTo(p.x,p.y);else g.lineTo(p.x,p.y)}
-      g.stroke();
-    }
-    const p=T[0],age=Math.max(0,Math.min(1,(t-p.t)/4.5));
-    g.fillStyle='rgba(226,246,190,'+(.3*(1-age)).toFixed(3)+')';p3disc(p.x,p.y,2.2);g.fill();
-  },
-  back(f){
-    const r=f.r,a=datan2(f.vy,f.vx);
-    if(f.s.shell>0){                                      // spinning: arcs whipping round it
-      const ph=p3now()*24;
-      g.lineCap='round';g.strokeStyle='rgba(243,234,214,.65)';g.lineWidth=1.5;
-      for(let k=0;k<3;k++){g.beginPath();g.arc(f.x,f.y,r+3.5,ph+k*2.094,ph+k*2.094+1.1);g.stroke()}
-      return;
-    }
-    for(const s of [-1,1]){                               // eye stalks, out in front
-      const bx=f.x+dcos(a+s*.3)*(r-1),by=f.y+dsin(a+s*.3)*(r-1),tx=f.x+dcos(a+s*.36)*(r+7),ty=f.y+dsin(a+s*.36)*(r+7);
-      g.beginPath();g.moveTo(bx,by);g.lineTo(tx,ty);p3rod(p3tone(p3col(f),.25),1.5);
-      p3disc(tx,ty,2);p3solid(P3.IVORY);g.fillStyle=P3.EDGE;p3disc(tx+dcos(a)*.6,ty+dsin(a)*.6,.8);g.fill();
-    }
-  },
-  over(f){                                                // withdrawn: the shell's lip closes over the rim
-    if(!(f.s.shell>0))return;
-    const ph=p3now()*24;
-    g.strokeStyle='rgba(226,200,150,.9)';g.lineWidth=2.2;p3disc(f.x,f.y,f.r*.93);g.stroke();
-    g.lineCap='round';g.strokeStyle='rgba(60,40,20,.55)';g.lineWidth=1.3;
-    for(let k=0;k<2;k++){g.beginPath();g.arc(f.x,f.y,f.r*.55,ph+k*3.1416,ph+k*3.1416+1.6);g.stroke()}
-  },
-  amb(f,e,m,dt){
-    const S=f.s,T=S.trail,r=f.r;
-    if(T.length)for(let n=p3due(f,'sm',3.5,dt);n>0;n--){const p=T[(Math.random()*T.length)|0];FX.bubbles(p.x+p3r1()*4,p.y+p3r1()*4,1,'#cfeea0',{life:.6,size:1.1})}      // the slime glistens
-    if(!e.gone&&e.hp>0){                                  // a rival wading through it drags strings of slime
-      let on=false;
-      for(const p of T)if(m.t-p.t>.2&&dhyp(e.x-p.x,e.y-p.y)<e.r+4){on=true;break}
-      if(on)for(let n=p3due(f,'ss',10,dt);n>0;n--)FX.drops(e.x+p3r1()*e.r*.8,e.y+e.r*.5,1,'#bfe28a',{dir:-1.57,spread:1.6,lo:20,hi:70});
-    }
-    if(S.shell>0&&!f.gone)for(let n=p3due(f,'sp',16,dt);n>0;n--){const a=Math.random()*P3_TAU;FX.sparks(f.x+dcos(a)*r,f.y+dsin(a)*r,1,'#f3ead6',{dir:a+1.57,spread:.4,lo:60,hi:160,life:.2,size:1})}      // the spin throws grit
-  }};
 
 
 
@@ -458,13 +359,4 @@ LOOKS.bull.rest=function(f,m,won){
   if(!won){S.mode=0;return}
   if(S.mode===2){p3ease(f,1+1.9*Math.min(1,(S.run||0)/.1));S.mode=0;S.run=0;S.t=.5}
   else if(S.mode===3){if(S.t>.25)S.t=.25;S.t-=DT;if(S.t<=0){S.mode=0;S.t=.6}}
-};
-// Snail: the slime dries away (it ages as the rules age it, only faster), and it comes out of its shell
-LOOKS.snail.rest=function(f,m,won){
-  const S=f.s,T=S.trail;
-  if(T&&T.length){
-    if(!won)T.length=0;
-    else{for(const p of T)p.t-=9*DT;while(T.length&&m.t-T[0].t>4.5)T.shift()}
-  }
-  if(S.shell>0){if(won)p3ease(f,1+2.4*Math.min(1,S.shell/.25));S.shell=0}
 };

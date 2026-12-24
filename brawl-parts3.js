@@ -272,42 +272,6 @@
   });
 
 
-  // ================= Snail =================
-  set('snail','under',function(f,m){                      // slime: a wet film with an uneven edge, drying away at its old end
-    const T=f.s.trail,t=m?m.t:typeof MATCH!=='undefined'&&MATCH?MATCH.t:now();
-    if(T.length<2)return;
-    const al=g.globalAlpha,W=i=>4.6+2.6*hash(T[i].x*.31+T[i].y*.17);
-    for(let band=0;band<3;band++){                        // three ages, so it fades along its length
-      let any=false;g.beginPath();
-      for(let i=0;i<T.length;i++){
-        const p=T[i],age=(t-p.t)/4.5;
-        if((age>.7?0:age>.36?1:2)!==band)continue;
-        const w=W(i)*(band?1:.82);
-        g.moveTo(p.x+w,p.y);g.arc(p.x,p.y,w,0,TAU);any=true;
-        const q=T[i+1];
-        if(q&&Math.hypot(q.x-p.x,q.y-p.y)<14){const mx=(p.x+q.x)/2,my=(p.y+q.y)/2,mw=(w+W(i+1))*.47;g.moveTo(mx+mw,my);g.arc(mx,my,mw,0,TAU)}
-      }
-      if(!any)continue;
-      g.globalAlpha=al*[.06,.1,.14][band];g.fillStyle='#d6e8c6';g.fill();
-    }
-    g.strokeStyle='#f4fbe9';g.lineWidth=.6;g.lineCap='round';        // where the light catches the wet
-    for(let i=1;i<T.length;i+=3){
-      const p=T[i],q=T[i-1],d=Math.hypot(p.x-q.x,p.y-q.y)||1;if(d>14)continue;
-      const age=(t-p.t)/4.5,h=hash(p.x*.7+p.y*.3),ox=(h-.5)*5,oy=(hash(p.x*.2+p.y*.9)-.5)*5,ux=(p.x-q.x)/d,uy=(p.y-q.y)/d;
-      g.globalAlpha=al*.3*Math.max(0,1-age);g.beginPath();g.moveTo(p.x+ox,p.y+oy);g.lineTo(p.x+ox+ux*(1.2+h*1.6),p.y+oy+uy*(1.2+h*1.6));g.stroke();
-    }
-    g.globalAlpha=al;
-  });
-  set('snail','amb',function(f,e,m,dt){                   // as before, without the bubbles on the slime
-    const S=f.s,T=S.trail,r=f.r;
-    if(!on(m))return;
-    if(!e.gone&&e.hp>0){
-      let wet=false;
-      for(const p of T)if(m.t-p.t>.2&&Math.hypot(e.x-p.x,e.y-p.y)<e.r+4){wet=true;break}
-      if(wet)for(let n=FX.due(f.i,'p3ss',10,dt);n>0;n--)FX.drops(e.x+r1()*e.r*.8,e.y+e.r*.5,1,'#cfe2b4',{dir:-1.57,spread:1.6,lo:20,hi:70});
-    }
-    if(S.shell>0&&!f.gone)for(let n=FX.due(f.i,'p3sp',16,dt);n>0;n--){const a=Math.random()*TAU;FX.sparks(f.x+C(a)*r,f.y+S_(a)*r,1,'#f3ead6',{dir:a+1.57,spread:.4,lo:60,hi:160,life:.2,size:1})}
-  });
 
   // ================= no dotted lines and no plain circles for an area =================
   set('jester','under',function(f){                       // the casket it left behind; the star on its lid still flickers faster as it is about to pop
@@ -318,53 +282,6 @@
       }
       p2star(q.x,q.y-11,3+S_(q.t*60)*1.2,P2.GOLD_HI);
     }
-  });
-  set('storm','under',function(f){                        // where the lightning is about to fall: a shadow gathers and static crackles in it
-    const al=g.globalAlpha,tick=Math.floor(now()*16);
-    for(const q of f.s.marks){
-      const seed=q.x*.23+q.y*.41;
-      if(q.lit){g.globalAlpha=al*.6*Math.max(0,1-q.t/.2);blob(q.x,q.y,q.r*1.2,seed,14,.3);g.fillStyle='#d6eeff';g.fill();continue}
-      const p=Math.max(0,Math.min(1,q.t/.7));
-      g.globalAlpha=al*(.16+.3*p);blob(q.x,q.y,q.r*1.03,seed,14,.2);g.fillStyle='#080c16';g.fill();
-      if(p>.3){                                           // static: small jagged threads, never twice in the same place
-        g.globalAlpha=al*(.35+.6*p);g.strokeStyle='#cfeaff';g.lineWidth=.7;g.lineJoin='miter';g.lineCap='round';g.beginPath();
-        for(let k=0;k<(p>.7?4:2);k++){
-          const h=seed+k*9.7+tick*3.3,a=hash(h)*TAU,d=q.r*.75*hash(h+1),b=hash(h+2)*TAU,l=q.r*(.14+.2*hash(h+3));
-          let x=q.x+C(a)*d,y=q.y+S_(a)*d;g.moveTo(x,y);
-          for(let j=0;j<3;j++){const bb=b+(hash(h+4+j)-.5)*1.8;x+=C(bb)*l;y+=S_(bb)*l;g.lineTo(x,y)}
-        }
-        g.stroke();
-      }
-    }
-    g.globalAlpha=al;
-  });
-  set('quake','under',function(f){                        // the unsafe strip along the walls is cracked ground; it flashes when the ground shakes
-    const S=f.s,mg=S.margin||22,a=Math.max(0,S.shake)/.3,al=g.globalAlpha,A=AW;
-    g.lineCap='round';g.lineJoin='round';g.strokeStyle='#0e0a08';g.lineWidth=.8;g.globalAlpha=al*(.5+.4*Math.min(1,a));
-    g.beginPath();
-    for(let side=0;side<4;side++)for(let k=0;k<9;k++){
-      const h=side*31+k*7.7,u=(k+.2+.6*hash(h))/9*A,d0=mg*(.08+.2*hash(h+1)),d1=mg*(.5+.2*hash(h+2)),d2=mg*(.88+.1*hash(h+3)),j1=(hash(h+4)-.5)*9,j2=(hash(h+5)-.5)*12;
-      const P=(uu,d)=>side===0?[uu,d]:side===1?[uu,A-d]:side===2?[d,uu]:[A-d,uu],p0=P(u,d0),p1=P(u+j1,d1),p2=P(u+j2,d2);
-      g.moveTo(p0[0],p0[1]);g.lineTo(p1[0],p1[1]);g.lineTo(p2[0],p2[1]);
-      if(k%2){const p3=P(u+j1+(hash(h+6)-.5)*14,d1+mg*.22);g.moveTo(p1[0],p1[1]);g.lineTo(p3[0],p3[1])}
-    }
-    g.stroke();g.globalAlpha=al;
-    if(a<=0)return;
-    g.fillStyle='rgba(214,150,80,'+(.36*a)+')';
-    g.fillRect(0,0,A,mg);g.fillRect(0,A-mg,A,mg);g.fillRect(0,mg,mg,A-2*mg);g.fillRect(A-mg,mg,mg,A-2*mg);
-    g.strokeStyle='rgba(20,12,6,'+(.8*a)+')';g.lineWidth=1.4;g.beginPath();      // cracks from where it struck, as before
-    const cx=A/2,cy=A/2,dx=cx-S.bx,dy=cy-S.by,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d;
-    for(let k=-1;k<=1;k++){
-      const c=C(k*.7),s=S_(k*.7),vx=ux*c-uy*s,vy=ux*s+uy*c;
-      g.moveTo(S.bx,S.by);g.lineTo(S.bx+vx*12-vy*4,S.by+vy*12+vx*4);g.lineTo(S.bx+vx*24+vy*3,S.by+vy*24-vx*3);g.lineTo(S.bx+vx*36-vy*2,S.by+vy*36+vx*2);
-    }
-    g.stroke();
-  });
-  set('quake','amb',function(f,e,m,dt){                   // while the ground shakes, pebbles jump along the walls (no dust)
-    if(!on(m))return;
-    const S=f.s,mg=S.margin||22;
-    if(!(S.shake>0))return;
-    for(let n=FX.due(f.i,'p7qs',30,dt);n>0;n--){const side=(Math.random()*4)|0,u=Math.random()*AW,d=Math.random()*mg,p=side===0?[u,d]:side===1?[u,AW-d]:side===2?[d,u]:[AW-d,u];FX.shards(p[0],p[1],1,'#8a6a45',{dir:-1.5708,spread:1.2,lo:40,hi:110,size:1.6,life:.35})}
   });
 
   // ----- Tide: a real wave (Build 97) -----

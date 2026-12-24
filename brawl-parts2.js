@@ -281,14 +281,6 @@
   };
   set('laser','under',was=>was?solid(was):function(){});
   set('railgun','under',was=>was?solid(was):function(){});
-  // Void: the well is its darkness, with no dotted edge and no arcs winding round it
-  set('void','under',was=>function(f,m){
-    try{
-      const R=(f.s.range||78)+f.r*.4,q=g.createRadialGradient(f.x,f.y,f.r*.6,f.x,f.y,R);
-      q.addColorStop(0,'rgba(6,4,14,.78)');q.addColorStop(.6,'rgba(10,8,24,.3)');q.addColorStop(1,'rgba(10,8,24,0)');
-      g.fillStyle=q;g.beginPath();g.arc(f.x,f.y,R,0,TAU);g.fill();
-    }catch(e){if(was)was.call(this,f,m)}
-  });
 
   // ----- Engineer: a real turret (Build 95) -----
   // The user: "Engineer needs better more realistic turrets it puts down." Until now a turret was a drawn dot with three

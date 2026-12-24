@@ -323,16 +323,16 @@ void main(){
   // name -> [width, height] of its picture. Every picture was made at 170 pixels of reach, with a tenth of that
   // behind the grip.
   const STRIPS={sword4:[194,58],sword3:[194,66],sword2:[194,102],sword1:[194,84],axe2:[194,176],bat:[194,52],dagger:[194,68],knife:[194,68],scythe:[194,254],cutlass:[194,92],spear:[194,32],wrench:[194,74],crystal:[194,186],hammer:[194,156],rifle:[194,226],clock:[194,40],pincer:[194,116],ballr:[96,96],ballb:[96,96],
-    katana:[194,52],staff:[194,114],axe:[194,144],trident:[194,136],raygun:[194,208],cleaver:[194,104],cane:[194,108],arrow:[194,76],bow:[194,122]};         // the last ten: Build 91, drawn by brawl-parts.js
+    katana:[194,52],staff:[194,114],axe:[194,144],trident:[194,136],raygun:[194,208],cane:[194,108],arrow:[194,76],bow:[194,122]};         // the last ten: Build 91, drawn by brawl-parts.js
   // PARTS (Build 92): the rest of what fighters carry and wear, drawn by brawl-parts.js. These are small and many, so
   // each says its own scale and they are fetched only for a fight that needs them (USES), never all at the start:
   //   name:[frame width, frame height, pixels to one model unit, where the model's origin is across the frame, frames]
   // A picture with one frame is for a thing that never turns (it is lit for one direction only).
   const PARTS={
     stick:[124,28,110,4.4,8],rod:[146,58,130,9.1,8],float:[56,84,44,27.28,1],railgun:[160,60,140,12.6,8],pod:[44,72,60,21.6,1],
-    drone:[88,88,40,44,8],horn:[114,102,90,18,8],leg:[94,52,80,9.6,8],sleg:[94,56,80,9.6,8],spike:[48,40,44,1.76,8],spine:[44,14,40,1.6,8],
+    horn:[114,102,90,18,8],leg:[94,52,80,9.6,8],sleg:[94,56,80,9.6,8],spike:[48,40,44,1.76,8],spine:[44,14,40,1.6,8],
     thorn:[44,32,40,1.6,8],plate:[44,70,110,-88,8],tail:[106,50,90,5.4,8],snake:[110,54,90,5.4,8],
-    stalk:[76,34,64,2.56,8],casket:[70,64,56,34.72,1],ice:[88,88,36,43.92,8],
+    casket:[70,64,56,34.72,1],ice:[88,88,36,43.92,8],
     saw:[172,82,140,23.8,8],saw2:[172,82,140,23.8,8],
     shield:[110,107,96,57.6,1],flask0:[68,45,60,36,8],flask1:[68,45,60,36,8],
     flask2:[68,45,60,36,8],pie:[73,69,64,38.4,1],mine:[64,76,56,33.6,1],revolver:[96,85,84,8.4,8],missile:[73,31,64,38.4,8],
@@ -342,12 +342,11 @@ void main(){
   // the pictures a class's own drawing uses (brawl-parts.js), so they can be fetched before its fight starts
   const USES={
     archer:['bow','arrow'],wizard:['staff'],samurai:['katana'],viking:['axe'],gladiator:['trident'],
-    plague:['cane'],laser:['raygun'],chef:['cleaver','pie'],drum:['stick'],cowboy:['revolver'],fisher:['rod','float'],
+    plague:['cane'],laser:['raygun'],drum:['stick'],cowboy:['revolver'],fisher:['rod','float'],
     chainsaw:['saw','saw2'],spartan:['shield'],railgun:['railgun'],mech:['pod','missile'],alchemist:['flask0','flask1','flask2'],
-    drone:['drone'],miner:['mine'],jester:['casket'],mime:['glove'],
+    miner:['mine'],jester:['casket'],
     bull:['horn'],crab:['leg'],spider:['sleg'],spikes:['spike'],cactus:['spine'],bramble:['thorn'],
-    smith:['plate'],cat:['tail'],medusa:['snake'],
-    snail:['stalk'],glacier:['ice']
+    smith:['plate'],cat:['tail'],medusa:['snake']
   };
   const uses=key=>USES[key]||[];
   // Other drawing files (brawl-parts2.js and later) add pictures of their own without editing the tables above:
@@ -362,7 +361,7 @@ void main(){
   // The Knight's sword is sword3 since Build 109: a slim longsword made for the game (bright ridged steel, a gold guard,
   // a ruby in the cross). The user: "change the knights sword. It should be skinnier and cooler." Before it was sword2,
   // a library two-hander broadened to read at fight size; that picture is still in art/weapons.
-  const HELD={blade:'sword3',mace:'bat',leech:'dagger',twin:'knife',fury:'axe2',necro:'scythe',pirate:'cutlass',spartan:'spear',engineer:'wrench',crystal:'crystal',smith:'hammer',clock:'clock',crab:'pincer'};
+  const HELD={blade:'sword3',mace:'bat',leech:'dagger',twin:'knife',fury:'axe2',necro:'scythe',pirate:'cutlass',spartan:'spear',engineer:'wrench',smith:'hammer',clock:'clock',crab:'pincer'};
   // the picture for one of a fighter's arms
   // the Extra blade is sword4 since Build 110 (the Knight's sword's plainer brother; it was sword1, a broad library blade,
   // which the Emperor's guards still carry). The user: "make that sword slightly slimmer too".

@@ -5,15 +5,12 @@
 // ---------- simulation ----------
 // As in brawl-sim.js, dmg is each class's single damage dial and f.sig (0-3) is the level of its signature upgrade.
 // cd is the pause between body or weapon hits; the bigger abilities keep their own timers.
-FIGHTERS.netrunner={name:'Netrunner',  color:'#6a4fb0',hp:100,speed:170,spin:0,  dmg:12.4,long:0.065,long3:0.083,cd:.5, arms:[],desc:'Sends data packets that jam the rival’s weapons. Its touch burns them while they are jammed.',sig:['Deep hack','Weapons stay jammed for longer'],sfx:{hit:'tick',shot:'cast'}};
-FIGHTERS.drone    ={name:'Drone Pilot',color:'#4fa8a0',hp:100,speed:165,spin:0,  dmg:5.36,long:0.005,long3:0.067, cd:1.5,arms:[],desc:'Harmless itself. Its drones circle it and fire in bursts.',sig:['Bigger swarm','One more drone'],sfx:{hit:'tick',shot:'pop'}};
 FIGHTERS.mech     ={name:'Mech',       color:'#7d8b57',hp:100,speed:130,spin:0,  dmg:30.01,long:0.037,long3:0.032,cd:.8, arms:[],desc:'Slow and heavy. Marks the floor, then a missile lands there.',sig:['Salvo','One more missile in every volley'],sfx:{hit:'',shot:'whoosh'}};
 FIGHTERS.laser    ={name:'Laser',      color:'#d43b3b',hp:100,speed:170,spin:0,  dmg:13.96,long:0.026,long3:-0.013, cd:1.5,arms:[],desc:'Charges as it rolls, then sweeps a burning beam right across the arena.',sig:['Overcharge','A wider beam that burns for longer'],sfx:{hit:''}};
 FIGHTERS.railgun  ={name:'Railgun',    color:'#3f6fd8',hp:100,speed:160,spin:0,  dmg:42.92,long:0.045,long3:0.063,cd:2.55,arms:[],desc:'Takes aim for a second, then one shot that really hurts.',sig:['Capacitors','Reloads sooner and locks on later'],sfx:{hit:'iron',shot:'gun'}};
 FIGHTERS.engineer ={name:'Engineer',   color:'#d98a2b',hp:100,speed:165,spin:4.4,dmg:11.18,long:-0.003,long3:-0.029,cd:.5, arms:[{a:0,l:16,d:.6}],desc:'Builds little turrets. Each one takes three knocks to break.',sig:['Better turrets','One more turret, and they all shoot faster'],sfx:{hit:'metal',shot:'pop'}};
-FIGHTERS.battery  ={name:'Battery',    color:'#8fbf2f',hp:100,speed:185,spin:0,  dmg:22.51,long:0.196,long3:0.382,cd:.5, arms:[],desc:'Stores every hit it takes and gives it back on the next touch.',sig:['Bigger cells','A stronger discharge'],sfx:{hit:'punch'}};
 FIGHTERS.chainsaw ={name:'Chainsaw',   color:'#c9562e',hp:100,speed:165,spin:0,  dmg:10.11,long:-0.018,long3:-0.057, cd:.5, arms:[],desc:'Every pass of its bar revs the engine, and it cuts faster. A hard hit stalls it.',sig:['Bigger engine','Revs up sooner and cuts faster'],sfx:{hit:'tin'}};
-ROSTER.push('netrunner','drone','mech','laser','railgun','engineer','battery','chainsaw');
+ROSTER.push('mech','laser','railgun','engineer','chainsaw');
 
 const P5_TAU=6.2832;
 const p5clamp=(v,r)=>Math.min(AW-r,Math.max(r,v));
@@ -29,81 +26,7 @@ function p5shot(f,m,x,y,an,d){
   m.events.push({k:'fx',n:'flash',x,y,r:8,life:.1,i:f.i});m.events.push({k:'fx',n:'sparks',x,y,num:4,dir:an,spread:.7,lo:120,hi:260,life:.15,i:f.i});
 }
 
-// Netrunner: a slow packet that follows the rival. A weapon can swat it. If it lands it knocks the rival off its line
-// and jams it for a moment: its weapons and its touch do nothing, and the Netrunner's own touch, harmless otherwise,
-// burns it. The Netrunner itself only bounces (until Build 117 it turned and rushed at a jammed rival).
-BEHAVE.netrunner={
-  init(f){f.s.t=1;f.s.pk=[];f.s.jam=0},
-  tick(f,e,m,rage){
-    const D=FIGHTERS.netrunner,S=f.s,Q=S.pk;
-    if(S.jam>0){
-      S.jam-=DT;
-      if(!e.gone){e.cd=Math.max(e.cd,.15);e.xcd=Math.max(e.xcd,.15)}
-    }
-    S.t-=DT;
-    if(S.t<=0&&!e.gone){
-      S.t=2.6/f.spdMul;
-      Q.push({x:f.x+dcos(f.aim)*f.r,y:f.y+dsin(f.aim)*f.r,vx:dcos(f.aim)*235,vy:dsin(f.aim)*235,t:0});
-      m.events.push({k:'shot',x:f.x,y:f.y,i:f.i});
-    }
-    for(let i=Q.length-1;i>=0;i--){
-      const q=Q[i];
-      q.t+=DT;
-      if(!e.gone){
-        const d=dhyp(e.x-q.x,e.y-q.y)||1;
-        q.vx+=(e.x-q.x)/d*560*DT;q.vy+=(e.y-q.y)/d*560*DT;
-        const sp=dhyp(q.vx,q.vy)||1;q.vx*=235/sp;q.vy*=235/sp;
-      }
-      q.x+=q.vx*DT;q.y+=q.vy*DT;
-      if(p5cut(e,q.x,q.y,5)){m.events.push({k:'parry',x:q.x,y:q.y});Q.splice(i,1);continue}
-      if(!e.gone&&dhyp(e.x-q.x,e.y-q.y)<e.r+4){
-        m.hurt(e,D.dmg*f.dmgMul*rage,f);
-        S.jam=1.4+.4*f.sig;
-        m.knock(e,q,.8);e.dir*=-1;                         // struck: it is thrown the way the packet was going
-        m.events.push({k:'text',x:e.x,y:e.y-e.r,txt:'Jammed',col:'#7fe7ff',i:f.i});
-        m.events.push({k:'fx',n:'tele',x:e.x,y:e.y,r:e.r+6,col:'#55e6ff',i:f.i});
-        m.events.push({k:'fx',n:'shards',x:q.x,y:q.y,num:7,col:'#d6fbff',lo:60,hi:190,i:f.i});
-        m.events.push({k:'fx',n:'zap',x:e.x,y:e.y,col:'#7fe7ff',i:f.i});
-        Q.splice(i,1);continue;
-      }
-      if(q.t>2.6||q.x<-10||q.x>AW+10||q.y<-10||q.y>AW+10)Q.splice(i,1);
-    }
-  },
-  touch:f=>f.s.jam>0?FIGHTERS.netrunner.dmg*1.5:0,
-  dealt(f,v,dmg,m){if(f.s.jam>0&&gap(f,v)<f.r+v.r+6)m.knock(v,f)}};
 
-// Drone Pilot: the drones circle the pilot and fire two-shot bursts. A drone that the rival touches, or that a weapon
-// reaches, is knocked out and takes a while to rebuild, so the answer to this class is to get in close.
-BEHAVE.drone={
-  init(f){
-    const n=2+f.sig;f.s.rot=0;f.s.d=[];
-    for(let k=0;k<n;k++)f.s.d.push({a:k/n*P5_TAU,x:f.x,y:f.y,alive:1,t:.7+k*.55,burst:0,re:0});
-  },
-  tick(f,e,m){
-    const D=FIGHTERS.drone,S=f.s,R=f.r+24;
-    S.rot+=1.5*DT;
-    for(const q of S.d){
-      const tx=p5clamp(f.x+dcos(S.rot+q.a)*R,5),ty=p5clamp(f.y+dsin(S.rot+q.a)*R,5);
-      if(!q.alive){
-        q.re-=DT;q.x=f.x;q.y=f.y;
-        if(q.re<=0){q.alive=1;q.t=.8;q.burst=0;m.events.push({k:'spawn',x:f.x,y:f.y,i:f.i});m.events.push({k:'fx',n:'line',x:f.x,y:f.y,x2:tx,y2:ty,col:'#55e6ff',w:1.6,life:.25,i:f.i})}
-        continue;
-      }
-      const dx=tx-q.x,dy=ty-q.y,d=dhyp(dx,dy)||1,st=Math.min(d,420*DT);
-      q.x+=dx/d*st;q.y+=dy/d*st;
-      if(!e.gone&&(dhyp(q.x-e.x,q.y-e.y)<e.r+5||p5cut(e,q.x,q.y,5))){
-        q.alive=0;q.re=4.5/f.spdMul;m.events.push({k:'pop',x:q.x,y:q.y,i:f.i});
-        m.events.push({k:'fx',n:'shatter',x:q.x,y:q.y,num:7,col:'#8b959d',r:10,i:f.i});m.events.push({k:'fx',n:'smoke',x:q.x,y:q.y,num:3,i:f.i});continue;
-      }
-      q.t-=DT;
-      if(q.t<=0&&!e.gone){
-        const dd=dhyp(e.x-q.x,e.y-q.y)||1,lead=dd/330*.6;
-        p5shot(f,m,q.x,q.y,datan2(e.y+e.vy*lead-q.y,e.x+e.vx*lead-q.x)+(m.rnd()-.5)*.2,D.dmg);
-        q.burst++;
-        if(q.burst>=2){q.burst=0;q.t=D.cd*(1+.12*f.sig)/f.spdMul}else q.t=.16;
-      }
-    }
-  }};
 
 // Mech: picks the spot the rival is heading for, marks it, and a missile comes down on the mark one second later.
 // Anything quick simply is not there any more. Its own bulk hurts a little to run into.
@@ -240,37 +163,6 @@ BEHAVE.engineer={
     }
   }};
 
-// Battery: every direct hit it takes fills its cells (a hit worth a third of its health fills them completely). The
-// next time it touches the rival the whole charge goes into them at once.
-BEHAVE.battery={
-  init(f){f.s.ch=0;f.s.rel=0},
-  tick(f){f.s.rel=0},
-  hurt(f,src,dmg,m){
-    const was=f.s.ch;
-    f.s.ch=Math.min(1,f.s.ch+dmg/(f.max*.33));
-    if(!m)return;
-    m.events.push({k:'fx',n:'seek',x:src.x,y:src.y,to:f.i,num:2+Math.min(4,dmg/6),col:'#d8ff5a',i:f.i});            // the hit, flowing into the cells
-    if(was<1&&f.s.ch>=1){
-      m.events.push({k:'text',x:f.x,y:f.y-f.r,txt:'Charged',col:'#d8ff5a',i:f.i});
-      m.events.push({k:'fx',n:'holy',x:f.x,y:f.y,r:f.r+12,col:'#d8ff5a',i:f.i});
-    }
-  },
-  touch(f){f.s.rel=1;return FIGHTERS.battery.dmg*(.3+(1.5+.5*f.sig)*f.s.ch)},
-  dealt(f,v,dmg,m){
-    if(!f.s.rel)return;
-    f.s.rel=0;
-    if(f.s.ch>.2){
-      const ch=f.s.ch;
-      m.events.push({k:'zap',x:f.x,y:f.y,x2:v.x,y2:v.y,i:f.i});
-      m.events.push({k:'fx',n:'flash',x:v.x,y:v.y,r:v.r*(1.2+1.2*ch),col:'#d8ff5a',life:.2,i:f.i});
-      m.events.push({k:'fx',n:'wave',x:v.x,y:v.y,r0:v.r*.5,r:v.r+10+26*ch,life:.34,col:'#d8ff5a',w:2+2*ch,fill:.35,i:f.i});
-      m.events.push({k:'fx',n:'sparks',x:v.x,y:v.y,num:6+16*ch,col:'#eaffa0',lo:90,hi:200+160*ch,life:.3,i:f.i});
-      m.events.push({k:'fx',n:'wave',x:f.x,y:f.y,r0:f.r+8,r:f.r,life:.24,col:'#8fbf2f',w:2,i:f.i});                 // the cells empty
-      if(ch>.6)m.events.push({k:'fx',n:'shake',r:1.5+2.5*ch,i:f.i});
-      m.knock(v,f);
-    }
-    f.s.ch=0;
-  }};
 
 // Chainsaw: the bar points at the rival. Every moment it is on them the engine revs higher and the cuts come faster,
 // and the engine keeps most of its revs between one pass and the next, so it is at its worst late in a fight. The saw
@@ -350,16 +242,6 @@ function p5lite(x,y,r,col,a){
   FX.glow(g,x,y,r,col,a);
 }
 const p5rnd=Math.random;
-// a quadcopter seen from above
-function p5drone(x,y,rot){
-  const c=dcos(rot+.785),s=dsin(rot+.785),L=5.6;
-  p5seg(x-c*L,y-s*L,x+c*L,y+s*L,P5.STEEL_LO,1.3);p5seg(x+s*L,y-c*L,x-s*L,y+c*L,P5.STEEL_LO,1.3);
-  g.fillStyle='rgba(215,221,226,.22)';g.strokeStyle='rgba(215,221,226,.7)';g.lineWidth=.6;
-  for(const p of [[c,s],[-c,-s],[-s,c],[s,-c]]){p5disc(x+p[0]*L,y+p[1]*L,2.9);g.fill();g.stroke()}
-  p5disc(x,y,2.7);p5solid(P5.GUN);
-  g.fillStyle=P5.CYAN;p5disc(x,y,1.05);g.fill();
-  p5lite(x,y,6,P5.CYAN,.5);
-}
 // a turret on three legs, barrel along an; left is how much of its life remains (0-1)
 function p5turret(x,y,an,left){
   for(let k=0;k<3;k++){const a=k*2.094+.5;p5seg(x,y,x+dcos(a)*7,y+dsin(a)*7,P5.STEEL_LO,1.3)}
@@ -368,117 +250,8 @@ function p5turret(x,y,an,left){
   g.strokeStyle=P5.GOLD;g.lineWidth=.9;g.beginPath();g.arc(x,y,3,-1.5708,-1.5708+P5_TAU*Math.max(.02,left));g.stroke();
   g.fillStyle='#ffb347';p5disc(x,y,1.1);g.fill();
 }
-// Standing down (Build 117). The rules stop the moment a fight is decided, so whatever a class was in the middle of
-// stayed frozen: the Laser's beam stayed lit, the Railgun's shot hung across the arena, the drones
-// stood where they were while their pilot rolled away. Each class below that keeps such things has
-// rest(f,m,won,t,first), which the page calls every step after the end for both fighters. It finishes or lets go of
-// what was under way and keeps alive what the winner carries; the winner is left as itself. None of this is a rule.
-// Where the winner will be after this step's move (the page moves it after calling rest), so what circles it stays centred.
-function p5ahead(f){
-  if(f.stunT>0)return [f.x,f.y];
-  const k=(f.slowT>0?.6:1);
-  return [p5clamp(f.x+(f.vx*k+(f.kx||0))*DT,f.r),p5clamp(f.y+(f.vy*k+(f.ky||0))*DT,f.r)];
-}
 
-LOOKS.netrunner={
-  crest(fg,bg){                                           // a visor helmet with a lit strip
-    g.fillStyle=fg;p5rr(-.46,-.56,.92,1.08,.22);g.fill();
-    g.fillStyle=bg;p5rr(-.37,-.2,.74,.26,.08);g.fill();
-    g.fillStyle=P5.CYAN;g.fillRect(-.3,-.11,.6,.08);
-    g.strokeStyle=bg;g.lineWidth=.045;g.lineCap='round';g.lineJoin='round';
-    g.beginPath();g.moveTo(-.25,.22);g.lineTo(-.25,.36);g.lineTo(0,.36);g.moveTo(.25,.2);g.lineTo(.25,.4);g.stroke();
-    g.fillStyle=bg;for(const p of [[0,.36],[.25,.4],[-.25,.22]]){g.beginPath();g.arc(p[0],p[1],.05,0,P5_TAU);g.fill()}
-    g.strokeStyle=fg;g.lineWidth=.06;g.beginPath();g.moveTo(.3,-.56);g.lineTo(.4,-.76);g.stroke();
-  },
-  back(f){if(f.s.jam>0)p5lite(f.x,f.y,f.r*1.5,P5.CYAN,.3+.12*dsin(p5now()*22))},   // its own touch is live while the rival is jammed
-  over(f,m){
-    for(const q of f.s.pk){                               // data packets: a bright square with a tail of smaller ones
-      const sp=dhyp(q.vx,q.vy)||1,ux=q.vx/sp,uy=q.vy/sp;
-      p5glow(q.x,q.y,10,'85,230,255',.5);
-      g.fillStyle='rgba(85,230,255,.55)';
-      for(let k=1;k<=3;k++){const z=2.4-k*.5;g.fillRect(q.x-ux*k*5.5-z/2,q.y-uy*k*5.5-z/2,z,z)}
-      g.beginPath();g.rect(q.x-3,q.y-3,6,6);p5solid('#d6fbff');
-      g.fillStyle='#1c6f86';g.fillRect(q.x-1,q.y-1,2,2);
-      p5lite(q.x,q.y,13,P5.CYAN,.6);
-    }
-  },
-  top(f,m){                                               // drawn above both fighters, so the rival's medallion cannot hide it
-    const e=m&&m.f?m.f[1-f.i]:null;
-    if(f.s.jam>0&&e&&e.hp>0&&!e.gone){                    // the rival, jammed: target brackets and scan lines across it
-      const r=e.r+4,x=e.x,y=e.y,t=p5now(),c=r*.45;
-      g.strokeStyle='rgba(85,230,255,.95)';g.lineWidth=1.3;g.lineCap='butt';g.lineJoin='miter';g.beginPath();
-      for(const sx of [-1,1])for(const sy of [-1,1]){g.moveTo(x+sx*r,y+sy*(r-c));g.lineTo(x+sx*r,y+sy*r);g.lineTo(x+sx*(r-c),y+sy*r)}
-      g.stroke();
-      g.fillStyle='rgba(85,230,255,.4)';
-      for(let k=0;k<3;k++){const yy=y+dsin(t*9+k*2.1)*e.r*.75,w=e.r*(1.1+.5*dsin(t*17+k));g.fillRect(x-w+dsin(t*31+k*4)*3,yy-1,w*2,2)}
-      p5lite(x,y,e.r*1.8,P5.CYAN,.25);
-    }
-  },
-  amb(f,e,m,dt){
-    const S=f.s,Q=S.pk;
-    if(!Q||m.over)return;
-    if(Q.length)for(let n=FX.due(f.i,'p5pk',10*Q.length,dt);n>0;n--){   // a packet sheds bits as it flies
-      const q=Q[(p5rnd()*Q.length)|0];
-      FX.sparks(q.x,q.y,1,p5rnd()<.3?'#ffffff':P5.CYAN,{dir:datan2(-q.vy,-q.vx),spread:.9,lo:10,hi:55,life:.3,size:1});
-    }
-    if(S.jam>0&&e.hp>0&&!e.gone){
-      for(let n=FX.due(f.i,'p5jm',11,dt);n>0;n--){                      // static crawling over the jammed rival
-        const a=p5rnd()*P5_TAU,d=e.r*(.3+p5rnd()*.9);
-        FX.sparks(e.x+dcos(a)*d,e.y+dsin(a)*d,1,P5.CYAN,{lo:10,hi:70,life:.2,size:1});
-      }
-      for(let n=FX.due(f.i,'p5jb',5,dt);n>0;n--){const yy=e.y+(p5rnd()-.5)*e.r*1.6,w=e.r*(.5+p5rnd()*.8),ox=(p5rnd()-.5)*8;FX.line(e.x-w+ox,yy,e.x+w+ox,yy,p5rnd()<.5?P5.CYAN:'#ffffff',1.8,.1)}
-    }
-  },
-  rest(f,m,won){
-    const S=f.s,Q=S&&S.pk;
-    if(!won||!Q)return;
-    S.jam=0;                                              // nobody left to jam: its own light goes out
-    for(let i=Q.length-1;i>=0;i--){                       // a packet with nothing to follow flies straight on and out
-      const q=Q[i];
-      q.t+=DT;q.x+=q.vx*DT;q.y+=q.vy*DT;
-      if(q.t>2.6||q.x<-10||q.x>AW+10||q.y<-10||q.y>AW+10)Q.splice(i,1);
-    }
-  }};
 
-LOOKS.drone={
-  crest(fg){                                              // a quadcopter from above
-    g.strokeStyle=fg;g.fillStyle=fg;g.lineCap='round';g.lineWidth=.1;
-    g.beginPath();g.moveTo(-.38,-.38);g.lineTo(.38,.38);g.moveTo(.38,-.38);g.lineTo(-.38,.38);g.stroke();
-    g.lineWidth=.07;for(const p of [[-.38,-.38],[.38,-.38],[-.38,.38],[.38,.38]]){g.beginPath();g.arc(p[0],p[1],.2,0,P5_TAU);g.stroke()}
-    g.beginPath();g.arc(0,0,.2,0,P5_TAU);g.fill();
-    g.fillStyle=P5.CYAN;g.beginPath();g.arc(0,0,.08,0,P5_TAU);g.fill();
-  },
-  over(f){
-    for(const q of f.s.d){
-      if(!q.alive)continue;
-      g.strokeStyle='rgba(85,230,255,.16)';g.lineWidth=.7;g.beginPath();g.moveTo(f.x,f.y);g.lineTo(q.x,q.y);g.stroke();   // the control link
-      p5drone(q.x,q.y,f.s.rot*3+q.a);
-    }
-  },
-  amb(f,e,m,dt){
-    const D=f.s.d;
-    if(!D||m.over||f.gone)return;
-    let dead=0;
-    for(const q of D){
-      if(!q.alive){dead++;continue}
-      if(FX.due(f.i,'p5dr',2.5,dt))FX.embers(q.x,q.y+2,1,P5.CYAN,{life:.3,lo:2,hi:10,grav:30,size:1.1});             // rotor wash
-    }
-    for(let n=FX.due(f.i,'p5rb',4*dead,dt);n>0;n--){                    // a drone being rebuilt: welding sparks at the pilot
-      const a=p5rnd()*P5_TAU;
-      FX.sparks(f.x+dcos(a)*f.r,f.y+dsin(a)*f.r,1,'#ffd27a',{dir:a,spread:1.2,lo:30,hi:110,life:.25,grav:200,size:1});
-    }
-  },
-  rest(f,m,won){                                          // the drones go on circling their pilot (the rules flew them; they have stopped)
-    const S=f.s;
-    if(!won||!S||!S.d)return;
-    const R=f.r+24,p=p5ahead(f);
-    S.rot+=1.5*DT;
-    for(const q of S.d){
-      if(!q.alive){q.x=p[0];q.y=p[1];continue}
-      const tx=p5clamp(p[0]+dcos(S.rot+q.a)*R,5),ty=p5clamp(p[1]+dsin(S.rot+q.a)*R,5),dx=tx-q.x,dy=ty-q.y,d=dhyp(dx,dy)||1,st=Math.min(d,420*DT);
-      q.x+=dx/d*st;q.y+=dy/d*st;
-    }
-  }};
 
 LOOKS.mech={
   crest(fg,bg){                                           // a walker: cockpit, two weapon pods, two legs
@@ -673,37 +446,6 @@ LOOKS.engineer={
     }
   }};
 
-LOOKS.battery={
-  crest(fg,bg){                                           // a cell with a bolt through it
-    g.fillStyle=fg;p5rr(-.34,-.48,.68,1.08,.1);g.fill();g.fillRect(-.14,-.64,.28,.2);
-    g.fillStyle=bg;g.beginPath();g.moveTo(.1,-.32);g.lineTo(-.2,.1);g.lineTo(-.03,.1);g.lineTo(-.1,.46);g.lineTo(.2,0);g.lineTo(.03,0);g.closePath();g.fill();
-  },
-  over(f){                                                // the charge, on its body: it fills with light from the bottom up, and a full one pulses
-    const ch=Math.max(0,Math.min(1,f.s.ch||0));
-    if(ch<=.02)return;
-    const r=f.r*.93,full=ch>=.99,top=f.y+r-2*r*ch,pulse=full?.5+.5*dsin(p5now()*18):0;
-    g.save();
-    p5disc(f.x,f.y,r);g.clip();
-    g.fillStyle='rgba(246,255,176,'+(.46+.1*ch+.2*pulse).toFixed(3)+')';g.fillRect(f.x-r,top,2*r,f.y+r-top);
-    if(!full){g.fillStyle='rgba(255,255,255,.95)';g.fillRect(f.x-r,top-.8,2*r,1.6)}      // the level
-    g.restore();
-    p5lite(f.x,f.y,f.r*(.9+.3*ch),P5.LIME,.1+.3*ch*(.8+.2*dsin(p5now()*18)));
-  },
-  amb(f,e,m,dt){
-    const ch=f.s.ch||0;
-    if(ch<.05||m.over||f.gone)return;
-    for(let n=FX.due(f.i,'p5bc',2+12*ch,dt);n>0;n--){     // the stored charge leaks sparks, more as the cells fill
-      const a=p5rnd()*P5_TAU;
-      FX.sparks(f.x+dcos(a)*f.r,f.y+dsin(a)*f.r,1,p5rnd()<.3?'#ffffff':P5.LIME,{dir:a,spread:1.6,lo:20,hi:90,life:.2,size:1});
-    }
-    if(ch>=.99){                                           // full: arcs jump across its face
-      for(let n=FX.due(f.i,'p5ba',7,dt);n>0;n--){
-        const a=p5rnd()*P5_TAU,b=a+1.6+p5rnd()*1.6,R=f.r*.85,mx=f.x+(p5rnd()-.5)*f.r*.8,my=f.y+(p5rnd()-.5)*f.r*.8;
-        FX.line(f.x+dcos(a)*R,f.y+dsin(a)*R,mx,my,'#f4ffd0',1.3,.1);FX.line(mx,my,f.x+dcos(b)*R,f.y+dsin(b)*R,'#f4ffd0',1.3,.1);
-      }
-      for(let n=FX.due(f.i,'p5bs',3,dt);n>0;n--){const a=p5rnd()*P5_TAU;FX.stars(f.x+dcos(a)*(f.r+6),f.y+dsin(a)*(f.r+6),1,P5.LIME,{lo:0,hi:10,size:3,life:.35})}
-    }
-  }};
 
 LOOKS.chainsaw={
   crest(fg,bg){                                           // the saw: engine block, guide bar, teeth

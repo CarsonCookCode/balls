@@ -21,13 +21,10 @@ FIGHTERS.lasher     ={name:'Lasher',     color:'#a23b4b',hp:100,speed:170,spin:3
 FIGHTERS.blademaster={name:'Blademaster',color:'#c8ccdc',hp:100,speed:165,spin:0,  dmg:7.58,long:0.032,long3:0.078,cd:.5, arms:[],desc:'Four swords float round it. One after another they fly out to strike and come back.',sig:['Fifth sword','One more sword'],sfx:{hit:'slash',shot:'whoosh'}};
 FIGHTERS.starknight ={name:'Star Knight',color:'#2fa8e0',hp:100,speed:175,spin:5,  dmg:12.65,long:0.045,long3:0.08,cd:.35,arms:[{a:0,l:34}],desc:'A sword of light that turns shots back at whoever fired them, and a wave of force that throws rivals at the wall.',sig:['Mastery','Pushes more often and harder'],sfx:{hit:'saberhit'}};
 FIGHTERS.darklord   ={name:'Dark Lord',  color:'#453a5e',hp:100,speed:165,spin:4.4,dmg:11.62,long:0.066,long3:0.1,cd:.4, arms:[{a:0,l:32}],desc:'A dark arm reaches across the arena, seizes its rival and holds it helpless, then hurls it at the wall.',sig:['Tighter grip','Holds longer and more often'],sfx:{hit:'saberhit'}};
-FIGHTERS.blueguy    ={name:'Blue Guy',   color:'#2f6bff',hp:120,speed:170,spin:0,  dmg:10.78,long:-0.023,long3:-0.029,cd:.5, arms:[],desc:'Winds up and charges headlong, fists flying: a hit is a flurry that sends its rival flying, a miss ends at the wall seeing stars.',sig:['Wild swings','Charges sooner and punches harder'],sfx:{hit:'slap'}};
 FIGHTERS.fatman     ={name:'Fat Man',    color:'#e6a15c',hp:115,speed:125,spin:0,  dmg:9.95,long:-0.131,long3:-0.236,cd:.5, arms:[],desc:'Huge and heavy. Whatever runs into his belly bounces off hurt, and every pie he eats makes him bigger.',sig:['Second helping','More health, and a harder bounce'],sfx:{hit:'thump'}};
-ROSTER.push('assassin','duelist','execut','jack','lasher','blademaster','starknight','darklord','blueguy','fatman');
+ROSTER.push('assassin','duelist','execut','jack','lasher','blademaster','starknight','darklord','fatman');
 
 const p12clamp=(v,r)=>Math.min(AW-r,Math.max(r,v));
-// how much harder everything hits in sudden death, for the hooks that are not handed it
-const p12rage=m=>m.t>m.sudden?1+(m.t-m.sudden)*.2:1;
 // a sound for the review page: its name, how loud (0 to 1.5), how fast it is played (lower is deeper), and where (p,
 // anything with x and y; the fighter itself if none is given)
 const p12snd=(m,f,n,v,r,p)=>{p=p||f;m.events.push({k:'snd',n,x:p.x,y:p.y,i:f.i,v:v===undefined?.8:v,r:r||1})};
@@ -50,30 +47,6 @@ function p12free(f){
   f.ang+=S.w*(f.slowT>0?.6:1)*DT;
   if(Math.abs(want-S.w)>.05)return false;
   f.spin=S.sp;return true;
-}
-// (Build 117, the owner: "I don't like units that defy natural movement like it's weird when they start drifting or
-// moving towards the rival autonomously it like doesn't make sense." Until then this file had p12steer, which curved a
-// fighter's course toward a point, and five classes here used it to hunt, home or fetch. It is gone: a body in this
-// file changes course only by bouncing or being struck. What a class aims is its weapon, never itself.)
-// Will a headlong run along the way f is already going meet its rival? Both are played forward a step at a time: f
-// straight on, its pace (now `pace`) eased toward p0 for `wind` seconds (gathering itself) and then toward p1 (the
-// run), by `ease` of the difference each step, as the class eases it; the rival as it is going, its kick dying away,
-// off the walls. True if their middles come within `near` during the run. False if a wall comes first, or if they
-// would meet before the run has begun.
-function p12chance(f,e,pace,wind,p0,p1,ease,near){
-  const sp=dhyp(f.vx,f.vy)||1,hx=f.vx/sp,hy=f.vy/sp,still=e.stunT>0,es=still?0:e.slowT>0?.6:1,fs=f.slowT>0?.6:1;
-  let x=f.x,y=f.y,ex=e.x,ey=e.y,evx=e.vx*es,evy=e.vy*es,kx=still?0:e.kx,ky=still?0:e.ky;
-  for(let t=0;t<wind+.62;t+=DT){
-    const v=f.speed*pace*fs*DT;
-    pace+=((t<wind?p0:p1)-pace)*ease;
-    x+=hx*v;y+=hy*v;
-    if(x<f.r||x>AW-f.r||y<f.r||y>AW-f.r)return false;
-    ex+=(evx+kx)*DT;ey+=(evy+ky)*DT;kx*=.93;ky*=.93;
-    if(ex<e.r){ex=2*e.r-ex;evx=-evx;kx=-kx}else if(ex>AW-e.r){ex=2*(AW-e.r)-ex;evx=-evx;kx=-kx}
-    if(ey<e.r){ey=2*e.r-ey;evy=-evy;ky=-ky}else if(ey>AW-e.r){ey=2*(AW-e.r)-ey;evy=-evy;ky=-ky}
-    if(dhyp(ex-x,ey-y)<near)return t>=wind;
-  }
-  return false;
 }
 // A rival that was thrown (f.s.slam is the time it still has to reach a wall): the moment it is carried into one it
 // takes k times the class's damage more. The wall does this, not a blow, so it cannot be blocked. Being thrown along a
@@ -644,86 +617,6 @@ BEHAVE.darklord={
     p12snd(m,f,'swish',.8,.6);
   }};
 
-// Blue Guy (round 2: "Should be more chaotic and funny but more understandably realistic movement"). The blinking is
-// gone: it moves like a body. It is a wild brawler that windmills both fists as it bounces about. Build 117 (the owner:
-// "it's weird when they start drifting or moving towards the rival autonomously"): it no longer weaves, curls away,
-// turns to face its rival, steers its run or sways when dazed; its course is only ever changed by a wall, its rival or
-// a blow. When its wind is back it waits for its chance: the moment its rival is going to cross the line it is
-// ALREADY running along (p12chance), it leans back (slows, fists cocked: a third of a second), then runs headlong
-// straight on along that same line, far faster than it walks. If it gets there it does not bounce off: it ploughs on
-// the way it was running, and a flurry of three to five punches drives the rival along in front of it (each punch
-// knocks the rival on ahead), the last of which sends the rival flying (and into a wall for more). If the rival has
-// got out of the way, it runs into the wall and comes off it dazed for a second: slow, stars round its head, and hurt
-// half as much again by whatever hits it then. (Running in and punching, it takes three tenths less from a blow:
-// without that it could not afford to close with anything that hurts to touch.)
-// S.ph: 0 roaming, 1 leaning back, 2 the run, 3 the flurry, 4 dazed. S.dx, S.dy: the way its fists are pointed (the way
-// it is going as it leans back and runs; at its rival in the flurry). S.hx, S.hy: the way it was running, a step ago.
-function p12rest(f,m){const S=f.s;S.ph=0;S.t=Math.max(.3,.4+m.rnd()*.9-.15*f.sig)/f.spdMul}      // how long until its wind is back; then it waits for its chance (about two seconds, never the same)
-BEHAVE.blueguy={
-  init(f,m){const S=f.s;S.ph=0;S.t=.9+m.rnd()*.8;S.pt=0;S.wa=0;S.wr=5.5;S.sf=1;S.ln=0;S.jab=0;S.n=0;S.pc=0;S.arm=0;S.pu=0;S.dx=f.i?-1:1;S.dy=0;S.hx=S.dx;S.hy=0;S.slam=0;S.pkx=0;S.pky=0},
-  tick(f,e,m,rage){
-    const D=FIGHTERS.blueguy,S=f.s,up=1+.15*f.sig,there=!e.gone&&e.hp>0&&!f.gone,sp=dhyp(f.vx,f.vy)||1,hx=f.vx/sp,hy=f.vy/sp;
-    p12slam(f,e,m,rage,.5*up);
-    if(S.pu>0)S.pu-=DT;
-    if(S.ph===0){
-      if(S.t>0)S.t-=DT;
-      else if(there&&p12chance(f,e,S.sf,.34,.4,2.6,.22,(f.r+e.r)*.85)){S.ph=1;S.pt=.34;S.dx=hx;S.dy=hy;p12snd(m,f,'swish',.9,.7)}      // its rival is about to cross its path
-    }else if(S.ph===1){
-      S.dx=hx;S.dy=hy;                                    // it leans back from the way it is going, and goes on that way
-      if((S.pt-=DT)<=0){
-        if(there&&p12chance(f,e,S.sf,0,.4,2.6,.22,f.r+e.r)){S.ph=2;S.pt=1.1;p12snd(m,f,'grunt',.9,1)}
-        else{S.ph=0;S.t=.25/f.spdMul}                     // a blow or a bounce has spoilt it: it lets the run go and looks again
-      }
-    }else if(S.ph===2){
-      S.dx=hx;S.dy=hy;
-      if((S.pt-=DT)<=0)p12rest(f,m);                      // out of breath
-    }else if(S.ph===3){
-      if(!there||gap(e,f)>f.r+e.r+46)p12rest(f,m);
-      else{
-        const d=gap(e,f)||1;
-        S.dx=(e.x-f.x)/d;S.dy=(e.y-f.y)/d;                // its fists go at its rival; its body keeps the course it ran in on
-        if((S.pc-=DT)<=0){
-          const last=--S.n<=0,sd=S.arm?1:-1,px=e.x-S.dx*e.r*.9-S.dy*sd*6,py=e.y-S.dy*e.r*.9+S.dx*sd*6;
-          S.arm^=1;S.pc=.12;S.pu=.12;
-          m.events.push({k:'fx',n:'flash',x:px,y:py,r:last?22:10,i:f.i});
-          if(last){
-            m.events.push({k:'fx',n:'shards',x:px,y:py,num:8,col:'#ffffff',dir:datan2(S.dy,S.dx),spread:1.8,lo:120,hi:320,life:.22,size:1.6,grav:0,i:f.i});
-            m.events.push({k:'fx',n:'shake',r:4});
-          }
-          m.hurt(e,D.dmg*(last?1.2:.45)*up*f.dmgMul*rage,f);
-          if(last){m.knock(e,f,2.1);S.slam=.7;S.pkx=e.kx;S.pky=e.ky;p12rest(f,m)}
-          else if(e.hp>0){const v=f.speed*1.5*(f.slowT>0?.6:1)*1.08;m.push(e,hx*v-e.vx-e.kx,hy*v-e.vy-e.ky)}      // the punch knocks its rival on ahead of it: just faster than the Blue Guy is coming on
-        }
-      }
-    }else if((S.pt-=DT)<=0)p12rest(f,m);                  // dazed: it comes off the wall slowly, the way the wall sent it
-    S.hx=hx;S.hy=hy;
-    // its fists (S.wa is where they are in their windmill, S.wr how fast that turns) and its pace, all eased
-    const wr=S.ph===2?26:S.ph===1?-2:S.ph===4?1:S.ph===3?0:5.5,sf=S.ph===1?.4:S.ph===2?2.6:S.ph===3?1.5:S.ph===4?.3:1;
-    S.wr+=(wr-S.wr)*.16;S.wa+=S.wr*DT;S.sf+=(sf-S.sf)*.22;
-    S.ln+=((S.ph===1?1:0)-S.ln)*.2;S.jab+=((S.ph===3?1:0)-S.jab)*.35;
-  },
-  fast:f=>f.s.sf,
-  bump(f,e,m){
-    const S=f.s;
-    if(S.ph!==2||e.gone||!(e.hp>0))return;
-    S.ph=3;S.n=3+((m.rnd()*3)|0);S.pc=0;                    // three to five punches
-    // It does not bounce off what it has run into: it ploughs on the way it was running (S.hx, S.hy: the game has
-    // just turned it, and that is undone), and most of the bounce is taken out of its rival, which its first punch
-    // will knock on ahead of it.
-    f.vx=S.hx*f.speed;f.vy=S.hy*f.speed;f.kx=0;f.ky=0;
-    m.push(e,-e.kx*.75,-e.ky*.75);
-  },
-  bounce(f,m,x,y,nx,ny){
-    const S=f.s;
-    if(S.ph!==2)return;
-    S.ph=4;S.pt=1.15;
-    m.events.push({k:'fx',n:'shards',x,y,num:9,col:'#9a968c',dir:datan2(ny,nx),spread:2.2,lo:60,hi:200,i:f.i});
-    m.events.push({k:'fx',n:'flash',x,y,r:18,i:f.i});
-    m.events.push({k:'fx',n:'shake',r:3.5});
-    p12snd(m,f,'bonk',1,1);p12snd(m,f,'ooh',.8,1);
-  },
-  guard:f=>f.s.ph===4?1.5:f.s.ph===2||f.s.ph===3?.7:1,   // dazed it is hurt half as much again; running in and punching it hardly feels a blow
-  touch:f=>f.s.ph===0?FIGHTERS.blueguy.dmg*.35:0};
 
 // Fat Man (round 2: "Shiuld be able to eat to grow even bigger"; the rule that nothing grows a fighter is lifted for
 // him, at the owner's word). Big (31 where a Medium is 22), slow, with more health. A push dies on him almost at
@@ -1260,45 +1153,6 @@ function p12fist(f,x,y,r,al){
   if(pic)ART.drawBall(g,pic,x,y,r,al,false,false);
   else{g.fillStyle=P12.FIST;g.beginPath();g.arc(x,y,r,0,P12_TAU);g.fill()}
 }
-function p12fists(f){
-  const S=f.s,al=g.globalAlpha,r=f.r,fr=r*.31,aim=Math.atan2(S.dy,S.dx),sm=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
-  for(const sd of [-1,1]){
-    const th=S.wa+(sd>0?0:Math.PI),wx=Math.cos(th)*(r+fr*.3),wy=Math.sin(th)*(r+fr*.3);              // windmilling
-    const bx=-S.dx*r*.6-S.dy*sd*r*.86,by=-S.dy*r*.6+S.dx*sd*r*.86;                                  // cocked: back, at its side
-    const out=sd===(S.arm?1:-1)?sm(1-S.pc/.12):sm(S.pu/.12);                                        // jabbing: the next to land goes out as the last comes back
-    const ja=aim+sd*.52*(1-.55*out),jd=r+fr*.25+out*8,jx=Math.cos(ja)*jd,jy=Math.sin(ja)*jd;
-    let x=wx+(bx-wx)*S.ln,y=wy+(by-wy)*S.ln;
-    x+=(jx-x)*S.jab;y+=(jy-y)*S.jab;
-    p12fist(f,f.x+x,f.y+y,fr,al);
-  }
-  g.globalAlpha=al;
-}
-// In a flurry the fists are on the rival, so they are drawn after both fighters (top); otherwise with its own ball.
-LOOKS.blueguy={
-  under(){p12art()},
-  top(f){if(f.hp>0&&f.s.jab>.05)p12fists(f)},
-  over(f){
-    const S=f.s,al=g.globalAlpha,r=f.r;
-    if(!(S.jab>.05))p12fists(f);
-    if(S.ph===4){                                           // seeing stars
-      const t=p12now(),k=Math.max(0,Math.min(1,S.pt/.2,(1.15-S.pt)/.12));
-      g.globalAlpha=al*k;
-      for(let j=0;j<3;j++){const a=t*5.2+j*2.094;p12glint(f.x+Math.cos(a)*r*.7,f.y-r*.8+Math.sin(a)*r*.22,3.2+1.5*(.5+.5*Math.sin(a)))}
-    }
-    g.globalAlpha=al;
-  },
-  // whatever it was at (leaning back, the run, a flurry) it goes back to roaming: its pace, its lean and its fists
-  // are eased as the rules ease them, and the fists go on windmilling. Dazed, the stars fade first (a fifth of a second).
-  rest(f,m,won){
-    const S=f.s;
-    S.slam=0;
-    if(!won||!(f.hp>0))return;
-    if(S.ph===4){S.pt=Math.min(S.pt,.2)-DT;if(S.pt<=0)S.ph=0}
-    else S.ph=0;
-    if(S.pu>0)S.pu-=DT;
-    if(S.pc>0)S.pc-=DT;
-    S.wr+=(5.5-S.wr)*.16;S.wa+=S.wr*DT;S.sf+=(1-S.sf)*.22;S.ln-=S.ln*.2;S.jab-=S.jab*.35;
-  }};
 
 // Fat Man: his size says it all; the pies on the floor are the game's pie, set down with a small bounce. A pie he
 // reaches is seen going in: it slides to his middle and is gone.

@@ -20,16 +20,14 @@ const build = (key, ups) => { const b = S.makeBuild(key, -1, 1); for (const id o
   if (!m.over && v.shieldT > 0) fail('the Shield did not come back after 8 seconds');
 }
 // 2. A Sapper's mine under a raised Shield breaks it. Left out: the fighters whose own defence may stop a mine first, by
-//    design (Spartan's shield, and the Chef's pie, which makes the Sapper's hits miss,
-//    mines included: Build 101 changed that and the user asked for it back, "how it was before is fine i didn't realize
-//    it was a mechanic"), and the Sapper and Mimic, which lay mines too. Build 113 added four more with a defence of
+//    design (Spartan's shield; the Chef, whose pie made the Sapper's hits miss, left the game in Build 131), and the Sapper and Mimic, which lay mines too. Build 113 added four more with a defence of
 //    their own: the Elf dodges, the Adventurer and the Duelist parry, and nothing hurts the Witch while her rival is a toad.
 //    Build 117: and the Phoenix, which falls to ashes by itself when nearly dead, and nothing hurts a heap of ashes (a mine
 //    that goes off in the step it falls is not a blow on its Shield).
 {
   let booms = 0;
   for (const key of S.ROSTER) {
-    if (['spartan', 'chef', 'miner', 'mimic', 'mech', 'bomb', 'grenadier', 'elf', 'hero', 'duelist', 'witch', 'phoenix'].includes(key)) continue;       // (Mech, Bomb and Grenadier make blasts of their own, which this cannot tell from a mine's)
+    if (['spartan', 'miner', 'mimic', 'mech', 'bomb', 'grenadier', 'elf', 'hero', 'duelist', 'witch', 'phoenix'].includes(key)) continue;       // (Mech, Bomb and Grenadier make blasts of their own, which this cannot tell from a mine's)
     for (let k = 0; k < 4; k++) {
       const m = S.createMatch(build('miner'), build(key, ['shield']), k * 977 + 13), v = m.f[1]; let steps = 0;
       while (!m.over && steps++ < 30000) {

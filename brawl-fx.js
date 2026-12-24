@@ -260,7 +260,7 @@ const FX=(()=>{
   }
 
   // ----- what each simulation event looks like -----
-  const GUNS={blaster:1,pirate:1,cowboy:1,mech:1,railgun:1,engineer:1,drone:1};      // only a gun has a muzzle flash; a bow, a thrown axe or a tongue has none
+  const GUNS={blaster:1,pirate:1,cowboy:1,mech:1,railgun:1,engineer:1};      // only a gun has a muzzle flash; a bow, a thrown axe or a tongue has none
   const W1='#ffffff';
   function on(e,m){
     if(!m)return;

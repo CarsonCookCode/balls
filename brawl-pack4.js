@@ -402,11 +402,6 @@ const P4_TAU=6.2832;
 const p4rnd=Math.random;
 const p4lit=(x,y,r,col,a)=>{if(typeof FX!=='undefined')FX.glow(g,x,y,r,col,a)};
 const p4disc=(x,y,r)=>{g.beginPath();g.arc(x,y,Math.max(.1,r),0,P4_TAU)};
-function p4shade(hex,k){
-  const m=/^#([0-9a-f]{6})$/i.exec(hex);if(!m)return hex;
-  const n=parseInt(m[1],16),f=v=>Math.round(k>=0?v+(255-v)*k:v*(1+k));
-  return 'rgb('+f(n>>16)+','+f((n>>8)&255)+','+f(n&255)+')';
-}
 function p4glow(x,y,r,rgb,a){
   r=Math.max(.5,r);a=Math.max(0,Math.min(1,a));
   const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'rgba('+rgb+','+a.toFixed(3)+')');q.addColorStop(1,'rgba('+rgb+',0)');

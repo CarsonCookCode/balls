@@ -5,13 +5,9 @@
 // ---------- simulation ----------
 // dmg is each class's single damage dial; f.sig (0-3) is the level of its signature upgrade.
 FIGHTERS.tornado  ={name:'Tornado',    color:'#8fb4c9',hp:100,speed:185,spin:0,  dmg:27.66,long:0.053,long3:0.087,cd:2.4,arms:[],desc:'Its wind catches the rival, swings them round and hurls them at a wall.',sig:['Bigger funnel','Catches from further away, and more often'],sfx:{hit:'thump',shot:'whoosh'}};
-FIGHTERS.storm    ={name:'Storm Cloud',color:'#5c6f9c',hp:100,speed:120,spin:0,  dmg:20.01,long:0.061,long3:0.058,cd:1.15,arms:[],desc:'Drifts slowly while lightning strikes the marked spots.',sig:['Thunderhead','One more bolt in every volley'],sfx:{hit:'',shot:'cast'}};
-FIGHTERS.glacier  ={name:'Glacier',    color:'#9fd6e8',hp:100,speed:150,spin:0,  dmg:23.92,long:-0.037,long3:-0.036,cd:1.2,arms:[],desc:'Leaves ice in its wake. Rivals bounce off it until it shatters on them.',sig:['Pack ice','Lays ice faster, and it shatters wider'],sfx:{hit:'glass'}};
 FIGHTERS.cactus   ={name:'Cactus',     color:'#5fae5a',hp:100,speed:160,spin:0,  dmg:6.64,long:0.023,long3:0.062,cd:.5, arms:[],desc:'Any bump or hit sends needles flying in all directions.',sig:['More needles','More needles in every burst'],sfx:{hit:'tick',shot:'loose'}};
 FIGHTERS.tide     ={name:'Tide',       color:'#3f8fd1',hp:100,speed:165,spin:0,  dmg:31.43,long:0.05,long3:0.075,cd:3.2,arms:[],desc:'Sends a wave across the arena that slams the rival into the far wall.',sig:['Spring tide','Waves come more often'],sfx:{hit:'thump',shot:'whoosh'}};
-FIGHTERS.quake    ={name:'Quake',      color:'#a8794a',hp:100,speed:200,spin:0,  dmg:18.78,long:0.038,long3:0.063,cd:.6, arms:[],desc:'Shakes the ground when it hits a wall. Rivals near any wall are hurt.',sig:['Aftershock','The danger reaches further from the walls'],sfx:{hit:'thump'}};
-FIGHTERS.crystal  ={name:'Crystal',    color:'#b9a7f0',hp:100,speed:165,spin:4.4,dmg:11.07,long:0.013,long3:0.042,cd:.4, arms:[{a:0,l:24,d:.8,head:8.5,hs:[.3,.02,.78,.05]},{a:Math.PI,l:24,d:.8,head:8.5,hs:[.3,.02,.78,.05]}],desc:'Part of every hit from a distance bounces back at whoever sent it.',sig:['Flawless','Sends back more, and grows another shard'],sfx:{hit:'glass'}};
-ROSTER.push('tornado','storm','glacier','cactus','tide','quake','crystal');
+ROSTER.push('tornado','cactus','tide');
 
 const p7clamp=(v,r)=>Math.min(AW-r,Math.max(r,v));
 
@@ -77,84 +73,7 @@ BEHAVE.tornado={
     }
   }};
 
-// Storm Cloud: every volley marks several spots, one of them near where the rival is heading. Each is struck a moment later.
-BEHAVE.storm={
-  init(f){f.s.t=.8;f.s.marks=[]},
-  tick(f,e,m,rage){
-    const D=FIGHTERS.storm,S=f.s,Q=S.marks;
-    S.t-=DT;
-    if(S.t<=0){
-      S.t=D.cd/f.spdMul;
-      const n=3+f.sig;
-      for(let k=0;k<n;k++){
-        let x,y;
-        if((k===0||k>2)&&!e.gone){const lead=.3+m.rnd()*.4,sc=k?90:50;x=e.x+e.vx*lead+(m.rnd()-.5)*sc;y=e.y+e.vy*lead+(m.rnd()-.5)*sc}
-        else{x=m.rnd()*AW;y=m.rnd()*AW}
-        Q.push({x:p7clamp(x,14),y:p7clamp(y,14),r:24,t:-k*.09,lit:0});
-      }
-      m.events.push({k:'shot',x:f.x,y:f.y,i:f.i});
-    }
-    for(let i=Q.length-1;i>=0;i--){
-      const q=Q[i];
-      q.t+=DT;
-      if(!q.lit){
-        if(q.t>=.7){
-          q.lit=1;q.t=0;
-          m.events.push({k:'zap',x:p7clamp(q.x+(m.rnd()-.5)*50,2),y:0,x2:q.x,y2:q.y,i:f.i});
-          m.events.push({k:'fx',n:'wave',x:q.x,y:q.y,r0:3,r:q.r,col:'#bfe6ff',w:2.4,fill:.35,life:.28,i:f.i});        // where it lands: a flash, sparks, a scorched stone
-          m.events.push({k:'fx',n:'sparks',x:q.x,y:q.y,num:6,col:'#dff3ff',lo:60,hi:200,life:.25,grav:120,i:f.i});
-          m.events.push({k:'fx',n:'scorch',x:q.x,y:q.y,r:q.r*.7,life:2.2});
-          const reach=q.r+e.r*.45,d=dhyp(e.x-q.x,e.y-q.y);
-          if(!e.gone&&d<reach){
-            m.events.push({k:'fx',n:'flash',x:e.x,y:e.y,r:e.r*1.8,col:'#dff3ff',life:.16});m.events.push({k:'fx',n:'shake',r:2});
-            m.hurt(e,D.dmg*(.6+.8*(1-d/reach))*f.dmgMul*rage,f);     // the middle of a bolt hurts most
-          }
-        }
-      }else if(q.t>.2)Q.splice(i,1);
-    }
-  }};
 
-// Glacier: drops a block of ice now and then. The rival bounces off a block; the second bounce (or old age) shatters it,
-// and the shards hurt and chill a rival standing next to it. A block that has stood for a while is thicker and hurts more.
-BEHAVE.glacier={
-  init(f){f.s.t=.6;f.s.ice=[]},
-  tick(f,e,m,rage){
-    const D=FIGHTERS.glacier,S=f.s,Q=S.ice;
-    S.t-=DT;
-    if(S.t<=0){
-      S.t=D.cd/(1+.3*f.sig)/f.spdMul;
-      let ok=Q.length<5+2*f.sig&&(e.gone||dhyp(e.x-f.x,e.y-f.y)>e.r+18);
-      for(const q of Q)if(dhyp(q.x-f.x,q.y-f.y)<32-3*f.sig)ok=false;
-      if(ok){
-        Q.push({x:f.x,y:f.y,r:10,hp:2,t:0,cd:0,rot:m.rnd()*6.2832});
-        m.events.push({k:'fx',n:'flakes',x:f.x,y:f.y,num:5,jit:14,i:f.i});                                  // the ice sets
-        m.events.push({k:'fx',n:'wave',x:f.x,y:f.y,r0:17,r:7,col:'#dff3ff',w:1.6,life:.25,i:f.i});
-      }
-    }
-    for(let i=Q.length-1;i>=0;i--){
-      const q=Q[i];
-      q.t+=DT;if(q.cd>0)q.cd-=DT;
-      q.r=10+5*Math.min(1,q.t/5);                         // the ice thickens as it stands
-      if(!e.gone){
-        const dx=e.x-q.x,dy=e.y-q.y,d=Math.sqrt(dx*dx+dy*dy)||.01;
-        if(d<e.r+q.r){
-          const nx=dx/d,ny=dy/d,vn=e.vx*nx+e.vy*ny;
-          e.x=p7clamp(q.x+nx*(e.r+q.r),e.r);e.y=p7clamp(q.y+ny*(e.r+q.r),e.r);
-          if(vn<0){e.vx-=2*vn*nx;e.vy-=2*vn*ny;m.renorm(e)}
-          if(q.cd<=0){q.cd=.25;q.hp--;m.events.push({k:'pop',x:q.x+nx*q.r,y:q.y+ny*q.r,i:f.i});m.events.push({k:'fx',n:'shards',x:q.x+nx*q.r,y:q.y+ny*q.r,num:3,col:'#dff3ff',dir:datan2(ny,nx),spread:1.6,lo:40,hi:120,size:1.8,i:f.i})}
-        }
-      }
-      if(q.hp<=0||q.t>8){
-        const reach=q.r+14+7*f.sig;
-        m.events.push({k:'ring',x:q.x,y:q.y,r0:q.r,r:reach,life:.3,col:'#dff3ff',w:3,i:f.i});
-        m.events.push({k:'burst',x:q.x,y:q.y,n:8,col:'#dff3ff',i:f.i});
-        m.events.push({k:'fx',n:'shatter',x:q.x,y:q.y,num:10,col:'#dff3ff',r:q.r,i:f.i});
-        m.events.push({k:'fx',n:'flakes',x:q.x,y:q.y,num:8,jit:reach,i:f.i});
-        if(!e.gone&&dhyp(e.x-q.x,e.y-q.y)<reach+e.r){m.events.push({k:'fx',n:'frost',x:e.x,y:e.y,r:e.r,num:6,i:f.i});m.hurt(e,D.dmg*(.55+.9*Math.min(1,q.t/5))*f.dmgMul*rage,f);e.slowT=Math.max(e.slowT,.8)}
-        Q.splice(i,1);
-      }
-    }
-  }};
 
 // Cactus: a prickly body, and a burst of needles every time something lands a hit on it. Up close a needle or two is
 // sure to find the attacker; from across the arena most of them miss.
@@ -234,57 +153,8 @@ BEHAVE.tide={
     if(w.p>AW+40)S.w=null;
   }};
 
-// Quake: each time it strikes a wall the ground shakes along every wall. A rival whose edge is within the danger strip
-// is hurt; the middle of the arena is safe.
-BEHAVE.quake={
-  init(f){f.s.last=-9;f.s.shake=0;f.s.pend=false;f.s.margin=22+7*f.sig;f.s.bx=0;f.s.by=0},
-  bounce(f,m,x,y){
-    const S=f.s;
-    if(m.t-S.last<FIGHTERS.quake.cd/f.spdMul)return;
-    S.last=m.t;S.pend=true;S.shake=.3;S.bx=x;S.by=y;
-  },
-  tick(f,e,m,rage){
-    const S=f.s;
-    if(S.shake>0)S.shake-=DT;
-    if(!S.pend)return;
-    S.pend=false;
-    m.events.push({k:'fx',n:'wave',x:S.bx,y:S.by,r0:5,r:54,col:'#e0b270',w:3.6,fill:.25,life:.34,i:f.i});              // where it struck
-    m.events.push({k:'fx',n:'shards',x:S.bx,y:S.by,num:6,col:'#a8794a',lo:60,hi:170,i:f.i});
-    m.events.push({k:'fx',n:'shake',r:1.8});
-    const d=Math.min(e.x,e.y,AW-e.x,AW-e.y)-e.r;
-    if(!e.gone&&d<S.margin){
-      m.events.push({k:'fx',n:'dust',x:e.x,y:e.y,num:7,col:'#c9a274',jit:e.r*1.6,lo:20,hi:80,i:f.i});                  // the ground heaves under the rival
-      m.events.push({k:'fx',n:'shards',x:e.x,y:e.y+e.r*.6,num:4,col:'#8a6a45',dir:-1.5708,spread:1.6,lo:60,hi:140,i:f.i});
-      m.events.push({k:'fx',n:'shake',r:3});
-      m.hurt(e,FIGHTERS.quake.dmg*(.6+.8*(1-Math.max(0,d)/S.margin))*f.dmgMul*rage,f);   // worst right against the wall
-    }
-  }};
 
 
-// Crystal: a hit that comes from further away than its attacker could reach by hand is split: part is taken, the rest
-// goes straight back. Up close it has only a short shard to fight with.
-BEHAVE.crystal={
-  init(f){
-    f.s.rays=[];f.s.busy=false;
-    const a0=f.arms[0];
-    if(a0)for(let k=0;k<f.sig;k++)f.arms.push({a:[Math.PI/2,Math.PI*1.5,Math.PI/4][k],l:a0.l,head:a0.head,hs:a0.hs,dmg:a0.dmg,extra:0,rate:1});   // a new shard is as wide as the others
-  },
-  tick(f){const Q=f.s.rays;for(let i=Q.length-1;i>=0;i--){Q[i].t-=DT;if(Q[i].t<=0)Q.splice(i,1)}},
-  guard(f,src,dmg,m){
-    const S=f.s;
-    if(S.busy||!src||src===f)return 1;
-    let L=2;for(const a of src.arms)L=Math.max(L,a.l+(a.hs?0:a.head||0));
-    if(gap(src,f)<=f.r+src.r+L+8)return 1;
-    S.busy=true;
-    m.hurt(src,dmg/Math.max(1,src.dmgMul)*Math.min(.9,FIGHTERS.crystal.dmg/15*(.4+.08*f.sig)*f.dmgMul),f);   // a share of the hit, never more than nine tenths; a stronger rival does not feed it more
-    S.busy=false;
-    S.rays.push({x:src.x,y:src.y,t:.2});
-    m.events.push({k:'parry',x:f.x,y:f.y});
-    m.events.push({k:'fx',n:'beam',x:f.x,y:f.y,x2:src.x,y2:src.y,col:'#c9b6ff',w:3.5,life:.22,i:f.i});                  // the part it sends back
-    m.events.push({k:'fx',n:'shards',x:src.x,y:src.y,num:5,col:'#cdbcf7',lo:60,hi:170,i:f.i});
-    m.events.push({k:'fx',n:'stars',x:f.x,y:f.y,num:4,col:'#e6d9ff',jit:f.r*1.6,i:f.i});
-    return .7-.06*f.sig;
-  }};
 
 
 // ---------- art ----------
@@ -299,15 +169,6 @@ const P7_TAU=6.2832;
 const p7r=()=>Math.random()-.5;                             // for the continuous effects only: never for the fight itself
 const p7now=()=>typeof NOW==='number'?NOW:0;
 const p7disc=(x,y,r)=>{g.beginPath();g.arc(x,y,Math.max(.1,r),0,P7_TAU)};
-// a soft round glow; rgb is an "r,g,b" triple
-function p7glow(x,y,r,rgb,a){
-  r=Math.max(.5,r);
-  const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'rgba('+rgb+','+a+')');q.addColorStop(1,'rgba('+rgb+',0)');
-  g.fillStyle=q;p7disc(x,y,r);g.fill();
-}
-// fill the current path and give it the thin dark edge everything solid has
-function p7solid(col){g.fillStyle=col;g.fill();g.strokeStyle=P7.EDGE;g.lineWidth=.9;g.lineJoin='round';g.stroke()}
-function p7poly(pts){g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(let k=1;k<pts.length;k++)g.lineTo(pts[k][0],pts[k][1]);g.closePath()}
 
 // Wind on a ball: three bands that run across its face and round behind it, one after another, so the ball reads as
 // something turning in a wind. They lie inside the ball's own outline (nothing circles it). dir: which way they run.
@@ -358,68 +219,7 @@ LOOKS.tornado={
     p7bands(e.x,e.y,e.r,p7now()*1.5,S.g,S.w>0?1:-1);
   }};
 
-LOOKS.storm={
-  crest(fg){                                              // a cloud, and the bolt under it
-    for(const p of [[-.3,-.16,.26],[.02,-.34,.32],[.34,-.14,.24]]){g.beginPath();g.arc(p[0],p[1],p[2],0,P7_TAU);g.fill()}
-    g.beginPath();g.rect(-.5,-.16,1,.26);g.fill();
-    g.fillStyle='#ffd27a';
-    p7poly([[.06,.16],[-.2,.48],[-.02,.48],[-.14,.76],[.24,.38],[.05,.38],[.2,.16]]);g.fill();
-  },
-  under(f){                                               // where the lightning is about to fall
-    for(const q of f.s.marks){
-      if(q.lit){p7glow(q.x,q.y,q.r*1.5,'200,236,255',.75*Math.max(0,1-q.t/.2));continue}
-      const p=Math.max(0,Math.min(1,q.t/.7));
-      g.fillStyle='rgba(8,12,22,'+(.18+.22*p)+')';p7disc(q.x,q.y,q.r);g.fill();
-      g.setLineDash([3,3]);g.strokeStyle='rgba(170,215,255,'+(.35+.55*p)+')';g.lineWidth=1.1;p7disc(q.x,q.y,q.r);g.stroke();g.setLineDash([]);
-      g.strokeStyle='rgba(200,236,255,'+(.3+.6*p)+')';g.lineWidth=1;p7disc(q.x,q.y,Math.max(1.5,q.r*(1-p)));g.stroke();
-    }
-  },
-  back(f){                                                // a dark cloud around it
-    const t=p7now();
-    for(let k=0;k<5;k++){
-      const a=k/5*P7_TAU+dsin(t*.8+k)*.15,d=f.r*.95;
-      p7glow(f.x+dcos(a)*d,f.y+dsin(a)*d*.8-2,f.r*.62,'70,82,112',.6);
-    }
-  },
-  amb(f,e,m,dt){                                          // rain under the cloud, a flicker inside it, static over the marked spots
-    if(m.over)return;
-    let n;
-    if(!f.gone){
-      for(n=FX.due(f.i,'p7r',9,dt);n>0;n--)FX.drops(f.x+p7r()*f.r*1.8,f.y+f.r*.5,1,'#9cc4ee',{dir:1.5708,spread:.25,lo:50,hi:100,life:.45});
-      for(n=FX.due(f.i,'p7k',1.1,dt);n>0;n--)FX.flash(f.x+p7r()*f.r,f.y-2,f.r*.9,'#dfe9ff',.1);
-    }
-    const Q=f.s.marks.filter(q=>!q.lit&&q.t>0);
-    if(Q.length)for(n=FX.due(f.i,'p7m',Math.min(14,5*Q.length),dt);n>0;n--){const q=Q[(Math.random()*Q.length)|0];FX.sparks(q.x+p7r()*q.r*1.4,q.y+p7r()*q.r*1.4,1,'#bfe6ff',{lo:10,hi:55,life:.2,size:1})}
-  }};
 
-LOOKS.glacier={
-  crest(fg,bg){                                           // an iceberg, most of it under the water
-    p7poly([[-.54,.1],[-.32,-.3],[-.14,-.14],[.08,-.68],[.36,-.2],[.54,.1]]);g.fill();
-    p7poly([[-.42,.24],[.44,.24],[.24,.5],[0,.64],[-.26,.48]]);g.fill();
-    g.strokeStyle=bg;g.lineWidth=.045;g.beginPath();g.moveTo(.08,-.68);g.lineTo(0,.1);g.moveTo(-.32,-.3);g.lineTo(-.22,.1);g.stroke();
-  },
-  under(f){                                               // blocks of ice, cracking as they are hit
-    for(const q of f.s.ice){
-      const old=q.t>7&&dsin(q.t*26)>0,r=q.r;
-      p7glow(q.x,q.y,r+7,'170,225,250',.22);
-      g.beginPath();for(let k=0;k<6;k++){const a=q.rot+k/6*P7_TAU,d=r*(k%2?1.06:.94);g.lineTo(q.x+dcos(a)*d,q.y+dsin(a)*d)}g.closePath();
-      const gr=g.createLinearGradient(q.x-r,q.y-r,q.x+r,q.y+r);gr.addColorStop(0,'#f4fcff');gr.addColorStop(.5,P7.ICE);gr.addColorStop(1,P7.ICE_LO);
-      g.globalAlpha=old?.6:.92;p7solid(gr);g.globalAlpha=1;
-      g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=.9;g.lineCap='round';g.beginPath();g.moveTo(q.x-r*.5,q.y-r*.15);g.lineTo(q.x-r*.1,q.y-r*.55);g.stroke();
-      g.strokeStyle='rgba(30,70,100,.8)';g.lineWidth=.8;g.beginPath();
-      for(let k=0;k<2-q.hp;k++){const a=q.rot+1+k*2.3;g.moveTo(q.x,q.y);g.lineTo(q.x+dcos(a)*r*.5,q.y+dsin(a)*r*.5);g.lineTo(q.x+dcos(a+.5)*r*.9,q.y+dsin(a+.5)*r*.9)}
-      g.stroke();
-    }
-  },
-  back(f){p7glow(f.x,f.y,f.r+9,'170,225,250',.3)},        // cold air
-  amb(f,e,m,dt){                                          // frost falling off it; mist on the blocks; a block about to go glitters
-    if(m.over)return;
-    let n;const Q=f.s.ice;
-    if(!f.gone)for(n=FX.due(f.i,'p7g',4,dt);n>0;n--)FX.flakes(f.x+p7r()*f.r*2,f.y+p7r()*f.r*2,1,'#dff3ff',{life:.6});
-    if(!Q.length)return;
-    for(n=FX.due(f.i,'p7i',Math.min(7,1.2*Q.length),dt);n>0;n--){const q=Q[(Math.random()*Q.length)|0];FX.wisps(q.x+p7r()*q.r,q.y+p7r()*q.r,1,'#bfe6f5',{life:.6,lo:2,hi:12})}
-    for(const q of Q)if(q.t>7||q.hp<2)for(n=FX.due(f.i,'p7o',q.t>7?7:2,dt);n>0;n--)FX.stars(q.x+p7r()*q.r*1.6,q.y+p7r()*q.r*1.6,1,'#ffffff',{lo:0,hi:8,size:2.6,life:.3});
-  }};
 
 LOOKS.cactus={
   crest(fg,bg){                                           // a saguaro
@@ -480,69 +280,8 @@ LOOKS.tide={
     if(e.hp>0&&!e.gone&&w.from[e.i]>=0&&!w.done[e.i])for(n=FX.due(f.i,'p7tc',12,dt);n>0;n--)FX.drops(e.x+p7r()*e.r*1.6,e.y+p7r()*e.r*1.6,1,'#dff1ff',{dir:ahead+Math.PI,spread:1.2,lo:30,hi:100});
   }};
 
-LOOKS.quake={
-  crest(fg){                                              // a slab of rock split by a fissure
-    p7poly([[-.58,-.52],[-.02,-.52],[-.16,-.2],[.06,0],[-.14,.22],[.02,.52],[-.58,.52]]);g.fill();
-    p7poly([[.2,-.44],[.62,-.44],[.62,.6],[.26,.6],[.1,.3],[.3,.08],[.08,-.12]]);g.fill();
-  },
-  under(f){                                               // the danger strip along the walls, flashing when the ground shakes
-    const S=f.s,mg=S.margin||22,a=Math.max(0,S.shake)/.3;
-    g.setLineDash([3,5]);g.strokeStyle='rgba(224,178,112,.3)';g.lineWidth=.8;g.beginPath();g.rect(mg,mg,AW-2*mg,AW-2*mg);g.stroke();g.setLineDash([]);
-    if(a<=0)return;
-    g.fillStyle='rgba(214,150,80,'+(.36*a)+')';
-    g.fillRect(0,0,AW,mg);g.fillRect(0,AW-mg,AW,mg);g.fillRect(0,mg,mg,AW-2*mg);g.fillRect(AW-mg,mg,mg,AW-2*mg);
-    g.strokeStyle='rgba(20,12,6,'+(.8*a)+')';g.lineWidth=1.4;g.lineJoin='round';g.lineCap='round';g.beginPath();   // cracks from where it struck
-    const cx=AW/2,cy=AW/2,dx=cx-S.bx,dy=cy-S.by,d=dhyp(dx,dy)||1,ux=dx/d,uy=dy/d;
-    for(let k=-1;k<=1;k++){
-      const c=dcos(k*.7),s=dsin(k*.7),vx=ux*c-uy*s,vy=ux*s+uy*c;
-      g.moveTo(S.bx,S.by);g.lineTo(S.bx+vx*12-vy*4,S.by+vy*12+vx*4);g.lineTo(S.bx+vx*24+vy*3,S.by+vy*24-vx*3);g.lineTo(S.bx+vx*36-vy*2,S.by+vy*36+vx*2);
-    }
-    g.stroke();
-  },
-  amb(f,e,m,dt){                                          // while the ground shakes, dust and pebbles jump all along the walls
-    if(m.over)return;
-    const S=f.s,mg=S.margin||22;let n;
-    const edge=()=>{const side=(Math.random()*4)|0,u=Math.random()*AW,d=Math.random()*mg;return side===0?[u,d]:side===1?[u,AW-d]:side===2?[d,u]:[AW-d,u]};
-    if(S.shake>0){
-      for(n=FX.due(f.i,'p7q',60,dt);n>0;n--){const p=edge();FX.dust(p[0],p[1],1,'#b99a70',{lo:8,hi:40,life:.45})}
-      for(n=FX.due(f.i,'p7qs',26,dt);n>0;n--){const p=edge();FX.shards(p[0],p[1],1,'#8a6a45',{dir:-1.5708,spread:1.2,lo:40,hi:110,size:1.6,life:.35})}
-    }
-    if(e.hp>0&&!e.gone&&Math.min(e.x,e.y,AW-e.x,AW-e.y)-e.r<mg)                       // the rival is standing where it is not safe
-      for(n=FX.due(f.i,'p7qd',5,dt);n>0;n--)FX.dust(e.x+p7r()*e.r*1.6,e.y+e.r*.5+p7r()*6,1,'#c9a274',{lo:4,hi:20,life:.4});
-  }};
 
 
-LOOKS.crystal={
-  crest(fg,bg){                                           // a cut gem between two smaller shards
-    p7poly([[0,-.72],[.3,-.3],[.3,.36],[0,.68],[-.3,.36],[-.3,-.3]]);g.fill();
-    p7poly([[-.4,.3],[-.62,.02],[-.66,.36],[-.46,.58]]);g.fill();
-    p7poly([[.4,.34],[.6,.12],[.64,.4],[.46,.58]]);g.fill();
-    g.strokeStyle=bg;g.lineWidth=.045;g.lineJoin='round';g.beginPath();g.moveTo(-.3,-.3);g.lineTo(0,-.06);g.lineTo(.3,-.3);g.moveTo(0,-.06);g.lineTo(0,.68);g.stroke();
-  },
-  arm(f,A,x1,y1,x2,y2,an){                                // a shard of crystal, not a blade
-    const L=dhyp(x2-x1,y2-y1);
-    g.save();g.translate(x1,y1);g.rotate(an);
-    const gr=g.createLinearGradient(0,-5,0,5);gr.addColorStop(0,'#f6f0ff');gr.addColorStop(.5,'#cdbcf7');gr.addColorStop(1,'#8f79cf');
-    p7poly([[-3,0],[L*.3,-5],[L+1,0],[L*.3,5]]);p7solid(gr);
-    g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=.7;g.beginPath();g.moveTo(-1,0);g.lineTo(L-1,0);g.stroke();
-    g.restore();
-  },
-  back(f){p7glow(f.x,f.y,f.r+8,'200,180,255',.3)},
-  amb(f,e,m,dt){                                          // light catching the facets
-    if(m.over||f.gone)return;
-    let n;
-    if(f.arms.length)for(n=FX.due(f.i,'p7x',3,dt);n>0;n--){const A=f.arms[(Math.random()*f.arms.length)|0],an=f.ang*(A.rate||1)+A.a,d=f.r+A.l*(.2+Math.random()*.8);FX.stars(f.x+dcos(an)*d,f.y+dsin(an)*d,1,'#f0e8ff',{lo:0,hi:6,size:3,life:.3})}
-    for(n=FX.due(f.i,'p7xb',1.5,dt);n>0;n--)FX.stars(f.x+p7r()*f.r*1.4,f.y+p7r()*f.r*1.4,1,'#d9c8ff',{lo:0,hi:6,size:2.6,life:.35});
-  },
-  top(f){                                                 // what it sends back, drawn above both fighters
-    g.lineCap='round';
-    for(const q of f.s.rays){
-      const a=Math.max(0,q.t/.2);
-      g.strokeStyle='rgba(190,160,255,'+(.55*a)+')';g.lineWidth=4.5;g.beginPath();g.moveTo(f.x,f.y);g.lineTo(q.x,q.y);g.stroke();
-      g.strokeStyle='rgba(255,255,255,'+(.95*a)+')';g.lineWidth=1.3;g.stroke();
-      p7glow(f.x,f.y,f.r+12,'230,215,255',.5*a);
-    }
-  }};
 
 // ---------- standing down (Build 117) ----------
 // rest(f,m,won,t,first): the page calls it every step once a fight is decided (coast in brawl-app.js), for both fighters.
@@ -551,24 +290,6 @@ LOOKS.crystal={
 // or a clock to drive), what is in flight flies on, and the winner is left as itself. They only touch the class's own
 // state (f.s), never a result, and can be called any number of times.
 LOOKS.tornado.rest=function(f){const S=f.s;S.hold=0;S.fl=null;S.wv=0;if(S.g>0)S.g=Math.max(0,S.g-DT/.2)};      // a rival it was whirling or had thrown is let go, and the wind that held it dies away
-LOOKS.storm.rest=function(f,m,won){                         // the marked spots close up without their bolts; a flash already there goes out
-  const Q=f.s.marks;
-  if(!won){Q.length=0;return}
-  for(let i=Q.length-1;i>=0;i--){
-    const q=Q[i];
-    if(q.lit){q.t+=DT;if(q.t>.2)Q.splice(i,1)}
-    else{q.r*=.86;if(q.r<1.5)Q.splice(i,1)}
-  }
-};
-LOOKS.glacier.rest=function(f,m,won,t,first){               // the ice melts away
-  const Q=f.s.ice;
-  if(!won){Q.length=0;return}
-  for(let i=Q.length-1;i>=0;i--){
-    const q=Q[i];
-    if(first)m.events.push({k:'fx',n:'flakes',x:q.x,y:q.y,num:4,jit:q.r,i:f.i});
-    q.r*=.88;if(q.r<1.2)Q.splice(i,1);
-  }
-};
 LOOKS.cactus.rest=function(f,m,won){                        // needles already in the air fly on to the wall
   const Q=f.s.needles;
   if(!won){Q.length=0;return}
@@ -580,10 +301,3 @@ LOOKS.tide.rest=function(f,m,won){                          // a wave on its way
   if(!won){S.w=null;return}
   w.p+=300*DT;if(w.p>AW+40)S.w=null;
 };
-LOOKS.quake.rest=function(f){                               // the last shock dies away, and the cracked ground along the walls closes up
-  const S=f.s;
-  S.pend=false;
-  if(S.shake>0)S.shake-=DT;
-  if(S.margin>.05)S.margin=Math.max(.05,S.margin*.8);
-};
-LOOKS.crystal.rest=function(f){const Q=f.s.rays;for(let i=Q.length-1;i>=0;i--){Q[i].t-=DT;if(Q[i].t<=0)Q.splice(i,1)}};      // the light it sent back fades as it would have

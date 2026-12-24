@@ -4,68 +4,15 @@
 
 // ---------- simulation ----------
 // As in brawl-sim.js, dmg is each class's single damage dial and f.sig (0-3) is the level of its signature upgrade.
-FIGHTERS.chef   ={name:'Chef',      color:'#3d5a80',hp:100,speed:165,spin:0,  dmg:8.21,long:0.018,long3:0.031,cd:1.15,arms:[],desc:'Throws cleavers. Every third throw is a pie in the face, and the rival misses.',sig:['Second helping','Throws faster, and a pie blinds for longer'],sfx:{hit:'soft',shot:'whoosh'}};
 FIGHTERS.smith  ={name:'Blacksmith',color:'#5c6770',hp:100,speed:155,spin:4.1,dmg:27.13,long:0.027,long3:0.026,cd:.6, arms:[{a:0,l:30,head:3.8,hs:[.873,-.327,.873,.327]}],desc:'Every hammer blow forges a plate of armour onto itself.',sig:['Thicker plate','One more plate, worn from the start, and each stops more'],sfx:{hit:'iron'}};
 FIGHTERS.fisher ={name:'Fisher',    color:'#1f7a8c',hp:100,speed:165,spin:0,  dmg:25.65,long:0.023,long3:0.036,cd:.4,arms:[],desc:'Casts a line across the arena. Cross it and you are hooked and reeled in for a heavy blow.',sig:['Heavy tackle','A longer line, a longer tangle and a harder hit'],sfx:{hit:'thump',shot:'loose'}};
 FIGHTERS.bomb   ={name:'Bomb',      color:'#26282c',hp:100,speed:180,spin:0,  dmg:53.71,long:0.173,long3:0.265,cd:1,  arms:[],desc:'A fuse burns down, then it blows up. Then it lights the fuse again.',sig:['Bigger charge','A wider blast and a shorter fuse'],sfx:{hit:''}};
-FIGHTERS.mime   ={name:'Mime',      color:'#5e548e',hp:100,speed:165,spin:0,  dmg:8.84,long:-0.004,long3:-0.025,cd:1.5,arms:[],desc:'Puts up panes of glass for the rival to run into.',sig:['Glass box','Wider walls, built more often'],sfx:{hit:'glass'}};
-ROSTER.push('chef','smith','fisher','bomb','mime');
+ROSTER.push('smith','fisher','bomb');
 
 const p8clamp=(v,r)=>Math.min(AW-r,Math.max(r,v));
 // the angle from f to where e will be when something moving at sp gets there (k = how much of the lead to trust)
 function p8lead(f,e,sp,k){const t=(gap(e,f)||1)/sp*k;return datan2(e.y+e.vy*t-f.y,e.x+e.vx*t-f.x)}
 
-// Chef: cleavers and, every third throw, a pie. A pie in the face means the rival's next attack on the chef misses.
-BEHAVE.chef={
-  init(f){f.s.t=.8;f.s.n=0;f.s.food=[];f.s.blind=0;f.s.blindT=0;f.s.pulse=0},
-  tick(f,e,m,rage){
-    const D=FIGHTERS.chef,S=f.s,Q=S.food;
-    if(S.blind>0){
-      S.blindT-=DT;S.pulse-=DT;
-      if(S.blindT<=0)S.blind=0;
-      else if(S.pulse<=0&&!e.gone){S.pulse=.3;m.events.push({k:'ring',x:e.x,y:e.y,r0:e.r*.5,r:e.r*1.05,life:.28,col:'#f3ead6',w:3,i:f.i})}
-    }
-    S.t-=DT;
-    if(S.t<=0&&!e.gone){
-      S.t=D.cd/(1+.12*f.sig)/f.spdMul;S.n++;
-      const knife=S.n%3!==0,sp=knife?360:240,an=p8lead(f,e,sp,.6)+(m.rnd()-.5)*(knife?.5:.26);
-      Q.push({knife,x:f.x+dcos(an)*f.r,y:f.y+dsin(an)*f.r,vx:dcos(an)*sp,vy:dsin(an)*sp,rot:an,t:0});
-      m.events.push({k:'shot',x:f.x,y:f.y,i:f.i});
-    }
-    for(let i=Q.length-1;i>=0;i--){
-      const q=Q[i];
-      q.x+=q.vx*DT;q.y+=q.vy*DT;q.t+=DT;if(q.knife)q.rot+=20*DT;
-      if(!e.gone&&dhyp(q.x-e.x,q.y-e.y)<e.r+(q.knife?5:7)){
-        if(q.knife){
-          m.events.push({k:'fx',n:'slash',x:q.x,y:q.y,dir:datan2(q.vy,q.vx),r:e.r*.9,col:'#eef2f4',i:f.i});
-          m.events.push({k:'fx',n:'sparks',x:q.x,y:q.y,num:5,col:'#d7dde2',lo:60,hi:170,life:.22,i:f.i});
-          m.hurt(e,D.dmg*f.dmgMul*rage,f);
-        }else{
-          m.hurt(e,D.dmg*.4*f.dmgMul*rage,f);
-          S.blind=1;S.blindT=1.4+.45*f.sig;S.pulse=0;
-          m.events.push({k:'text',x:e.x,y:e.y-e.r,txt:'Splat',col:'#f3ead6',i:f.i});
-          m.events.push({k:'fx',n:'splash',x:e.x,y:e.y,num:12,col:'#fbf3df',i:f.i});
-          m.events.push({k:'fx',n:'poof',x:e.x,y:e.y,r:e.r,col:'#fbf3df',i:f.i});
-        }
-        Q.splice(i,1);continue;
-      }
-      if(q.x<-8||q.x>AW+8||q.y<-8||q.y>AW+8){               // a miss ends on the wall: a clink, or a smear of cream
-        const wx=Math.min(AW,Math.max(0,q.x)),wy=Math.min(AW,Math.max(0,q.y));
-        if(q.knife)m.events.push({k:'fx',n:'sparks',x:wx,y:wy,num:4,col:'#d7dde2',lo:40,hi:130,life:.2,i:f.i});
-        else m.events.push({k:'fx',n:'splash',x:wx,y:wy,num:7,col:'#fbf3df',i:f.i});
-        Q.splice(i,1);
-      }
-    }
-  },
-  guard(f,src,dmg,m){
-    const S=f.s;
-    if(!(S.blind>0)||!src||src.i===f.i)return 1;
-    S.blind--;if(S.blind<=0)S.blindT=0;
-    m.events.push({k:'text',x:src.x,y:src.y-src.r,txt:'Miss',col:'#f3ead6',i:f.i});
-    m.events.push({k:'fx',n:'drops',x:src.x,y:src.y,num:7,col:'#fbf3df',jit:src.r,i:f.i});       // the cream flies off as it swings blind
-    m.events.push({k:'fx',n:'wave',x:f.x,y:f.y,r0:f.r+12,r:f.r+2,life:.22,col:'#f3ead6',w:1.6,i:f.i});
-    return 0;
-  }};
 
 // Blacksmith: a heavy hammer. Each blow it lands forges a plate; each hit it takes is mostly stopped by a plate, and knocks it off.
 BEHAVE.smith={
@@ -185,55 +132,6 @@ BEHAVE.bomb={
   }};
 
 
-// Mime: a pane of glass goes up in the rival's path. The rival bounces off it and is hurt; the mime walks through.
-// A pane breaks after a few knocks. It goes up a quarter to half a second ahead of the rival at the pace it is moving
-// (Build 117; it was 30 to 75 ahead whatever the pace, which left a fast rival a tenth of a second), so that it is seen
-// standing there before the rival meets it: the drawing makes it catch the light as the rival comes at it.
-BEHAVE.mime={
-  init(f){f.s.w=[];f.s.t=.9},
-  tick(f,e,m,rage){
-    const D=FIGHTERS.mime,S=f.s,W=S.w;
-    S.t-=DT;
-    if(S.t<=0&&!e.gone){
-      S.t=D.cd/(1+.25*f.sig)/f.spdMul;
-      const sp=dhyp(e.vx,e.vy)||1,ux=e.vx/sp,uy=e.vy/sp,ahead=e.r+sp*(.26+m.rnd()*.24),side=(m.rnd()-.5)*44,h=26+5*f.sig;
-      const cx=p8clamp(e.x+ux*ahead-uy*side,6),cy=p8clamp(e.y+uy*ahead+ux*side,6);
-      W.push({x1:cx-uy*h,y1:cy+ux*h,x2:cx+uy*h,y2:cy-ux*h,t:0,cd:0,hits:0,flash:0});
-      m.events.push({k:'fx',n:'line',x:cx-uy*h,y:cy+ux*h,x2:cx+uy*h,y2:cy-ux*h,col:'#ffffff',w:2.6,life:.4,i:f.i});   // a glint as the pane goes up
-      m.events.push({k:'fx',n:'stars',x:cx,y:cy,num:3,col:'#e6eeff',jit:h,lo:4,hi:26,i:f.i});
-      if(W.length>4+f.sig)W.shift();
-    }
-    for(let i=W.length-1;i>=0;i--){
-      const w=W[i];
-      w.t+=DT;if(w.cd>0)w.cd-=DT;if(w.flash>0)w.flash-=DT;
-      if(w.t>6||w.hits>=2){
-        if(w.hits<2)m.events.push({k:'fx',n:'wisps',x:(w.x1+w.x2)/2,y:(w.y1+w.y2)/2,num:4,col:'#e6eeff',jit:20,i:f.i});   // it was never there
-        W.splice(i,1);continue;
-      }
-      if(e.gone||e.stunT>0)continue;
-      const dx=w.x2-w.x1,dy=w.y2-w.y1,l2=dx*dx+dy*dy||1e-9;
-      let t=((e.x-w.x1)*dx+(e.y-w.y1)*dy)/l2;t=t<0?0:t>1?1:t;
-      const qx=w.x1+dx*t,qy=w.y1+dy*t;
-      let nx=e.x-qx,ny=e.y-qy;const d=Math.sqrt(nx*nx+ny*ny);
-      if(d>=e.r)continue;
-      if(d<.01){nx=-e.vx;ny=-e.vy;const q=dhyp(nx,ny)||1;nx/=q;ny/=q}else{nx/=d;ny/=d}
-      e.x=p8clamp(qx+nx*e.r,e.r);e.y=p8clamp(qy+ny*e.r,e.r);
-      const vn=e.vx*nx+e.vy*ny;
-      if(vn<0){e.vx-=2*vn*nx;e.vy-=2*vn*ny}
-      if(w.cd<=0){
-        w.cd=.6;w.hits++;w.flash=.3;
-        m.hurt(e,D.dmg*f.dmgMul*rage,f);
-        m.events.push({k:'text',x:qx,y:qy-6,txt:'Bonk',i:f.i});
-        m.events.push({k:'fx',n:'line',x:w.x1,y:w.y1,x2:w.x2,y2:w.y2,col:'#ffffff',w:3.4,life:.3,i:f.i});
-        m.events.push({k:'fx',n:'wave',x:qx,y:qy,r0:3,r:20,life:.26,col:'#e6eeff',w:2,i:f.i});
-        m.events.push({k:'fx',n:'sparks',x:qx,y:qy,num:7,col:'#e6eeff',dir:datan2(ny,nx),spread:2.2,lo:70,hi:200,i:f.i});
-        if(w.hits>=2){                                     // the second knock breaks the pane
-          m.events.push({k:'fx',n:'shatter',x:(w.x1+w.x2)/2,y:(w.y1+w.y2)/2,num:12,col:'#e6eeff',r:18,i:f.i});
-          m.events.push({k:'fx',n:'shards',x:w.x1,y:w.y1,num:4,col:'#e6eeff',i:f.i});m.events.push({k:'fx',n:'shards',x:w.x2,y:w.y2,num:4,col:'#e6eeff',i:f.i});
-        }
-      }
-    }
-  }};
 
 // ---------- art ----------
 // "Gilded": every fighter is a medallion drawn by the shared drawFighter in brawl-looks.js. These blocks add what makes
@@ -282,49 +180,6 @@ const p8foe=(f,m)=>m&&m.f?m.f[1-f.i]:null;
 function p8light(x,y,r,col,a){if(typeof FX!=='undefined'&&FX.glow&&r>0&&a>0)FX.glow(g,x,y,r,col,Math.min(1,a))}
 const p8rnd=()=>Math.random()-.5;
 
-LOOKS.chef={
-  crest(fg,bg){                                           // a chef's tall hat
-    g.fillStyle=fg;
-    for(const p of [[-.3,-.3,.26],[0,-.44,.3],[.3,-.3,.26]]){g.beginPath();g.arc(p[0],p[1],p[2],0,P8_TAU);g.fill()}
-    g.beginPath();g.rect(-.34,-.3,.68,.74);g.fill();
-    g.strokeStyle=bg;g.lineWidth=.06;g.lineCap='round';
-    g.beginPath();g.moveTo(-.34,.2);g.lineTo(.34,.2);g.stroke();
-    g.lineWidth=.045;g.beginPath();g.moveTo(-.12,-.16);g.lineTo(-.12,.06);g.moveTo(.12,-.16);g.lineTo(.12,.06);g.stroke();
-  },
-  top(f,m){                                               // cream on the rival's face: drawn above both fighters, so it is never hidden
-    const S=f.s,e=p8foe(f,m);
-    if(S.blind>0&&e&&e.hp>0&&!e.gone){
-      g.fillStyle='rgba(251,243,223,.92)';g.strokeStyle='rgba(120,96,60,.55)';g.lineWidth=.5;
-      for(const p of [[0,0,.5],[-.38,-.12,.26],[.34,-.2,.24],[.2,.34,.24],[-.26,.34,.2]]){p8disc(e.x+p[0]*e.r,e.y+p[1]*e.r,p[2]*e.r);g.fill();g.stroke()}
-      g.fillStyle='rgba(251,243,223,.95)';p8disc(e.x,e.y,e.r*.46);g.fill();
-      g.fillStyle='#c0303f';p8disc(e.x+e.r*.06,e.y-e.r*.08,e.r*.1);g.fill();     // the cherry
-    }
-  },
-  amb(f,e,m,dt){
-    const S=f.s;
-    if(m.over)return;
-    for(const q of S.food)for(let n=FX.due(f.i,'food',q.knife?9:13,dt);n>0;n--){
-      if(q.knife)FX.stars(q.x,q.y,1,'#eef2f4',{lo:0,hi:8,size:2.4,life:.22});           // the blade catches the light
-      else FX.drops(q.x,q.y,1,P8.CREAM,{lo:8,hi:40,life:.35});                           // cream flies off the pie
-    }
-    if(S.blind>0&&e.hp>0&&!e.gone)for(let n=FX.due(f.i,'cream',7,dt);n>0;n--)FX.drops(e.x+p8rnd()*e.r*1.3,e.y+e.r*.3,1,P8.CREAM,{dir:1.57,spread:.7,lo:10,hi:50});
-  },
-  over(f,m){
-    const S=f.s;
-    for(const q of S.food){
-      if(q.knife){                                        // the cleaver, turning end over end
-        g.save();g.translate(q.x,q.y);g.rotate(q.rot);
-        g.beginPath();g.rect(-9,-1.4,8,2.8);p8solid(P8.WOOD);
-        g.beginPath();g.moveTo(-1,-4.6);g.lineTo(9,-4.6);g.lineTo(9,3.4);g.lineTo(-1,3.4);g.closePath();p8solid(P8.STEEL);
-        g.fillStyle=P8.EDGE;p8disc(7,-2.6,.8);g.fill();
-        g.restore();
-      }else{                                              // a cream pie
-        p8disc(q.x,q.y,6.6);p8solid(P8.CRUST);
-        p8disc(q.x,q.y,4.9);g.fillStyle=P8.CREAM;g.fill();
-        p8disc(q.x,q.y,1.5);g.fillStyle='#c0303f';g.fill();
-      }
-    }
-  }};
 
 LOOKS.smith={
   amb(f,e,m,dt){                                          // a fresh plate glows and sheds sparks; cold plates glint
@@ -444,66 +299,8 @@ LOOKS.bomb={
   }};
 
 
-LOOKS.mime={
-  amb(f,e,m,dt){                                          // now and then a pane catches the light
-    if(m.over)return;
-    for(const w of f.s.w)for(let n=FX.due(f.i,'pane',1.6,dt);n>0;n--){const t=Math.random();FX.stars(w.x1+(w.x2-w.x1)*t,w.y1+(w.y2-w.y1)*t,1,'#e6eeff',{lo:0,hi:5,size:2.2,life:.3})}
-  },
-  crest(fg,bg){                                           // a white face under a black beret
-    g.fillStyle=fg;g.beginPath();g.ellipse(0,.08,.44,.54,0,0,P8_TAU);g.fill();
-    g.fillStyle='#0b0d10';g.beginPath();g.ellipse(.03,-.46,.5,.17,-.12,0,P8_TAU);g.fill();
-    g.beginPath();g.arc(.06,-.66,.06,0,P8_TAU);g.fill();
-    g.fillStyle=bg;for(const s of [-1,1]){g.beginPath();g.ellipse(s*.17,0,.055,.12,0,0,P8_TAU);g.fill()}
-    g.fillStyle='#b3313f';for(const s of [-1,1]){g.beginPath();g.arc(s*.27,.24,.06,0,P8_TAU);g.fill()}
-    g.strokeStyle='#0b0d10';g.lineWidth=.05;g.lineCap='round';g.beginPath();g.arc(0,.24,.15,.35,2.79);g.stroke();
-  },
-  // The walls: panes of glass standing on the floor. Thin, but there to be seen: a foot on the floor, a pale sheet rising
-  // from it, a bar of light crossing it. A pane catches the light as it goes up, as the rival comes at it, and when it is
-  // struck, so the rival is never turned back by something that was not there (Build 117).
-  under(f,m){
-    const al=g.globalAlpha,t=p8now(),e=p8foe(f,m),H=7;
-    g.lineCap='round';
-    for(const w of f.s.w){
-      const hit=w.flash>0?Math.min(1,w.flash/.3):0,fade=Math.max(0,Math.min(1,(6-w.t)/.6,w.t/.15+.2));
-      let near=0;
-      if(e&&e.hp>0&&!e.gone){const d=distPS(e.x,e.y,w.x1,w.y1,w.x2,w.y2)-e.r;near=Math.max(0,Math.min(1,1-d/55))}
-      const up=Math.max(hit,near,Math.max(0,1-w.t/.35)),dx=w.x2-w.x1,dy=w.y2-w.y1;
-      g.globalAlpha=al*fade*(.1+.2*up);g.fillStyle='#cfe0ff';                      // the sheet
-      g.beginPath();g.moveTo(w.x1,w.y1);g.lineTo(w.x2,w.y2);g.lineTo(w.x2,w.y2-H);g.lineTo(w.x1,w.y1-H);g.closePath();g.fill();
-      const u=((t*.4+w.x1*.071+w.y1*.033)%1.4+1.4)%1.4-.2,u0=Math.max(0,u-.07),u1=Math.min(1,u+.07);
-      if(u1>u0){                                                                     // the bar of light crossing it
-        g.globalAlpha=al*fade*(.3+.4*up);g.fillStyle='#ffffff';
-        g.beginPath();g.moveTo(w.x1+dx*u0,w.y1+dy*u0);g.lineTo(w.x1+dx*u1,w.y1+dy*u1);g.lineTo(w.x1+dx*Math.min(1,u1+.05),w.y1+dy*Math.min(1,u1+.05)-H);g.lineTo(w.x1+dx*Math.min(1,u0+.05),w.y1+dy*Math.min(1,u0+.05)-H);g.closePath();g.fill();
-      }
-      g.globalAlpha=al*fade*.45;g.strokeStyle='#05070a';g.lineWidth=3.2;g.beginPath();g.moveTo(w.x1+.5,w.y1+1.1);g.lineTo(w.x2+.5,w.y2+1.1);g.stroke();      // its foot, dark against the floor
-      g.globalAlpha=al*fade*(.6+.4*up);g.strokeStyle='#bcd0f5';g.lineWidth=2.2;g.beginPath();g.moveTo(w.x1,w.y1);g.lineTo(w.x2,w.y2);g.stroke();
-      g.globalAlpha=al*fade*(.55+.45*up);g.strokeStyle='#ffffff';g.lineWidth=.8+1.8*hit;g.beginPath();g.moveTo(w.x1,w.y1);g.lineTo(w.x2,w.y2);g.stroke();
-      g.globalAlpha=al*fade*(.35+.45*up);g.lineWidth=.7;g.beginPath();g.moveTo(w.x1,w.y1-H);g.lineTo(w.x2,w.y2-H);g.stroke();                                // and its top edge
-    }
-    g.globalAlpha=al;
-  },
-  over(f){                                                // white gloves, pressed flat against nothing
-    for(const s of [-1,1]){
-      const a=f.aim+s*.55,x=f.x+dcos(a)*(f.r+4),y=f.y+dsin(a)*(f.r+4);
-      p8disc(x,y,3.2);p8solid(P8.IVORY);
-    }
-  }};
 
 // ---------- standing down (Build 117) ----------
-// rest(f,m,won,t,first): the page calls it every step once a fight is decided (coast in brawl-app.js), for both fighters.
-// The rules have stopped by then, so whatever a class was in the middle of would stay frozen. Each of these puts away what
-// its class keeps: what was aimed at the rival goes, what is in flight flies on, and the winner is left as itself. They
-// only touch the class's own state (f.s) and its aim, never a result, and can be called any number of times.
-LOOKS.chef.rest=function(f,m,won){                          // the cream is off the rival's face at once; a cleaver or a pie in the air flies on to the wall
-  const S=f.s,Q=S.food;
-  S.blind=0;S.blindT=0;
-  if(!won){Q.length=0;return}
-  for(let i=Q.length-1;i>=0;i--){
-    const q=Q[i];
-    q.x+=q.vx*DT;q.y+=q.vy*DT;q.t+=DT;if(q.knife)q.rot+=20*DT;
-    if(q.x<-8||q.x>AW+8||q.y<-8||q.y>AW+8)Q.splice(i,1);
-  }
-};
 LOOKS.smith.rest=function(f){if(f.s.hot>0)f.s.hot-=DT};     // the plates are its own and stay; the glow of the last one forged cools as it would have
 LOOKS.fisher.rest=function(f,m,won){                        // the tangle is off the rival at once, and the line is reeled in
   const S=f.s,fl=S.fl;
@@ -517,13 +314,3 @@ LOOKS.fisher.rest=function(f,m,won){                        // the tangle is off
   fl.x-=dx/d*go;fl.y-=dy/d*go;
 };
 LOOKS.bomb.rest=function(f){const S=f.s;if(S.fuse<S.full)S.fuse=Math.min(S.full,S.fuse+S.full*DT/.45)};      // nothing left to blow up: the fuse is as it was before it was lit
-LOOKS.mime.rest=function(f,m,won){                          // the walls were never there
-  const W=f.s.w;
-  if(!won){W.length=0;return}
-  for(let i=W.length-1;i>=0;i--){
-    const w=W[i];
-    if(w.flash>0)w.flash-=DT;
-    if(w.t<5.4)w.t=6-.6*Math.min(1,w.t/.15+.2);            // as faint as it is now, on its way out
-    w.t+=DT;if(w.t>6)W.splice(i,1);
-  }
-};

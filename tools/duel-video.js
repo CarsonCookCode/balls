@@ -166,7 +166,7 @@ function words(day, d) {
   const srv = await serve(dir, arg('db', null), sink), profile = fs.mkdtempSync(path.join(os.tmpdir(), 'duel-king-chrome-'));
   let page = null, code = 0;
   try {
-    page = await openPage(findChrome(), profile, 'http://127.0.0.1:' + srv.address().port + '/?video=' + DAY + '&min=' + MIN + (VW !== 1080 ? '&vw=' + VW : '') + (process.env.DK_BAR ? '&bar=' + process.env.DK_BAR : ''), ex ? require('./exact-page').script : '');
+    page = await openPage(findChrome(), profile, 'http://127.0.0.1:' + srv.address().port + '/?video=' + DAY + '&min=' + MIN + (VW !== 1080 ? '&vw=' + VW : ''), ex ? require('./exact-page').script : '');
     // 2. wait for the page to finish
     const t0 = Date.now(); let st = null, last = '';
     for (;;) {

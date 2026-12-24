@@ -164,22 +164,32 @@
   }
   // ----- the stages of a fight (STAGES in brawl-sim.js): 15 s double damage, 30 s faster, 45 s triple damage -----
   // The user: "what if at the top or somewhere there's a loading bar and then something pops up or something indicates
-  // the change in effect". Three ways of showing it, for them to choose from (?bar=a|b|c on the page's address).
+  // the change in effect". Of three layouts they chose the thin track with a medallion at each stage (2026-12-24).
   // (asked for when used: brawl-app.js, which says how many rounds win the duel, loads after this file)
   const wins=()=>typeof DUEL_WINS==='number'?DUEL_WINS:2;
-  const BAR=(()=>{try{const m=/[?&]bar=([abc])(?:&|$)/.exec(location.search||'');return m?m[1]:'a'}catch(e){return 'a'}})();
-  // the viewer's clock: from the second stage the fight runs faster than the seconds it counts
-  const viewT=t=>{const S=typeof STAGES!=='undefined'?STAGES:[15,30,52.5];return t<=S[1]?t:t<=S[2]?S[1]+(t-S[1])/1.5:45+(t-S[2])/2};
-  const stageNow=()=>{try{return match.stage|0}catch(e){return 0}},stageSecs=()=>{try{return Math.max(0,viewT(match.t))}catch(e){return 0}};
+  // the viewer's clock: from the second stage the fight runs faster than the seconds it counts (stageClock in brawl-sim.js)
+  const stageNow=()=>{try{return match.stage|0}catch(e){return 0}},stageSecs=()=>{try{return Math.max(0,stageClock(match.t))}catch(e){return 0}};
   const stamp=()=>{try{return stageAt&&stageAt[0]>0&&stageAt[0]===stageNow()?stageAt:null}catch(e){return null}};
+  // Chaos deepening: how far it has gone, and [level, seconds since] while its announcement may still show
+  const chaosNow=()=>{try{return match.stage>=3?match.chaos|0:0}catch(e){return 0}};
+  const chaosStamp=()=>{try{return chaosAt&&chaosAt[0]>0&&chaosAt[0]===chaosNow()?chaosAt:null}catch(e){return null}};
   // The drawing itself is StageUI (brawl-stages.js): each stage has a colour, an icon and a moving pattern of its own,
   // and a burst when it begins (the user, 2026-12-24: "make the bars more visually interesting and like themed to the effect").
   const stageUI=()=>typeof StageUI!=='undefined'?StageUI:null;
-  function drawStageBar(){const U=stageUI();if(U&&BAR!=='c')U.top(c,BAR,stageNow(),stageSecs(),stamp(),secs)}
-  // version c: one loading bar under the arena, filling toward the next stage and naming it; nothing is written over the fight
-  function drawStageUnder(){const U=stageUI();if(U&&BAR==='c'&&wins()===1&&state!=='ending')U.under(c,stageNow(),stageSecs(),stamp(),secs,AY+AS)}
-  // what happens when a stage starts: the arena's edge glows, pieces fly off the bar, and (a, b) its name shows
-  function drawStageStamp(force){const U=stageUI();if(U&&wins()===1)U.pop(c,BAR,force?[force,.3]:stamp(),AX,AY,AS)}
+  function drawStageBar(){const U=stageUI();if(U)U.top(c,stageNow(),stageSecs(),stamp(),secs,chaosNow(),chaosStamp())}
+  // what happens when a stage starts or Chaos deepens: the arena's edge glows, pieces fly off the track, a plate names it
+  function drawStageStamp(force){const U=stageUI();if(U&&wins()===1)U.pop(c,force?[Math.min(3,force),.3]:stamp(),force>3?[1,.3]:force?null:chaosStamp(),AX,AY,AS)}
+  // Under the arena, each fighter's upgrades on its own side (PanelUI, brawl-panel.js). Kept to x 60..880: the YouTube
+  // app's buttons run down the right edge from x=898. Gone in the ending, where the winner's name stands there.
+  function drawPanels(u){
+    if(typeof PanelUI==='undefined'||wins()!==1||state==='ending'||!(u>0))return;
+    try{
+      const at=typeof upAt!=='undefined'?upAt:[{},{}],now=typeof upClock==='number'?upClock:0;
+      c.globalAlpha=clamp01(u);
+      for(let i=0;i<2;i++)PanelUI.draw(c,i?485:60,AY+AS+26,395,fighter(i),fighter(1-i),unit(i),at[i],now,!!i);
+    }catch(e){failNote=failNote||String(e&&e.message||e)}
+    c.globalAlpha=1;
+  }
   // One of the fighters, drawn by the game's own art with its centre at (cx,cy) in the frame, k times arena size.
   function drawBig(f,cx,cy,k,alpha){
     const lab=f.label,gone=f.gone;
@@ -269,10 +279,11 @@
   function drawFrame(){
     drawBackground();
     // the rehearsal (cut off afterwards) draws each of this file's screens once, so none is drawn for the first time on camera
-    drawHud(warming()?(frames%3)/2:state==='rec'&&plan?(lead>0?0:(intro-plan.ui)/UI_IN):1);
+    const hudU=warming()?(frames%3)/2:state==='rec'&&plan?(lead>0?0:(intro-plan.ui)/UI_IN):1;
+    drawHud(hudU);
     drawArenaBox();
-    drawStageUnder();
-    if(warming()){const k=frames%6;if(k<2){if(wins()>1)drawBand(['ROUND 2','FINAL ROUND'][k],'',1,AY+AS/2);else drawStageStamp(k+1)}else if(k<4){drawCrownRide(1,k-2);drawOutro(1,k-2)}}
+    drawPanels(hudU);
+    if(warming()){const k=frames%6;if(k<2){if(wins()>1)drawBand(['ROUND 2','FINAL ROUND'][k],'',1,AY+AS/2);else drawStageStamp(frames%8<4?k+1:k+3)}else if(k<4){drawCrownRide(1,k-2);drawOutro(1,k-2)}}
     else if(state==='rec'&&lead<=0)drawStageStamp();
     else if(state==='rec'&&lead<=0&&sting>0)drawBand(stingText,'',Math.min((stingLen-sting)/.14,sting/.12),AY+AS/2);
     if(state==='ending'){drawCrownRide(endT);drawOutro(endT)}

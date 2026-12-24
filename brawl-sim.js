@@ -6,9 +6,20 @@ const AW=260,DT=1/60,R=24,SUDDEN=30,TIMEOUT=70,GP=13,PC=AW/GP;
 // triple damage and 2x speed"). The times are the viewer's: from the second stage the whole fight runs faster (m.pace, which
 // the page obeys by stepping the fight more often; the rules themselves only count steps), so on the fight's own clock the
 // third stage comes at 30 + 15 x 1.5 s. m.hard multiplies every loss of health, once (see hurt). The old sudden death
-// (m.sudden, a hidden 20% a second after 30 s x the rung's length) is gone: m.sudden is never reached. Past a minute on
-// the viewer's clock (LATE on the fight's) the damage goes on rising, a tenth a second, so that no fight can stall.
-const STAGES=[15,30,52.5],LATE=82.5;
+// (m.sudden, a hidden 20% a second after 30 s x the rung's length) is gone: m.sudden is never reached.
+// The third stage is "Chaos" (the user, 2026-12-24: "Call the third stage chaos. And every 10 seconds from there it
+// should speed up +.5x and +.5x damage"): it begins at triple damage and 2x speed, and every CHAOS_EVERY seconds of the
+// viewer's clock after that m.chaos goes up one, the pace by a half and the damage by a half (event {k:'chaos',n}).
+// That took the place of the damage that rose a tenth a second past a minute; it is also what keeps a fight from stalling.
+const STAGES=[15,30,52.5],CHAOS_EVERY=10;
+// the viewer's seconds for a moment t of the fight's own clock (the stages run the fight faster than it counts)
+function stageClock(t){
+  if(t<=STAGES[1])return t;
+  if(t<=STAGES[2])return STAGES[1]+(t-STAGES[1])/1.5;
+  let v=STAGES[1]+(STAGES[2]-STAGES[1])/1.5,a=STAGES[2],p=2;
+  while(t>a+CHAOS_EVERY*p){a+=CHAOS_EVERY*p;v+=CHAOS_EVERY;p+=.5}
+  return v+(t-a)/p;
+}
 // ----- the same answers on every device -----
 // A climb is checked by playing it again somewhere else (brawl-proof.js), so a fight has to come out identical in every
 // browser. Plus, minus, times, divide and square root are exact everywhere; sine, cosine, arctangent, hypot and pow are
@@ -528,7 +539,7 @@ function createMatch(A,B,seed){
   const LEN=lenOf(Math.max(A.lv>1?A.lv:1,B.lv>1?B.lv:1));       // how much longer than a rung-1 fight this one is (see LV_GROW)
   const rnd=mulberry32(seed),bullets=[],minions=[],events=[],paint=new Int8Array(GP*GP).fill(-1);
   const F=[mk(A,0),mk(B,1)];
-  const m={f:F,bullets,minions,events,paint,t:0,len:LEN,stage:0,hard:1,pace:1,sudden:1e9,timeout:TIMEOUT*LEN,over:false,winner:-1,draw:false,step,rnd,hurt,knock,shove,push,renorm,shoot,spawn};
+  const m={f:F,bullets,minions,events,paint,t:0,len:LEN,stage:0,chaos:0,chaosAt:0,hard:1,pace:1,sudden:1e9,timeout:TIMEOUT*LEN,over:false,winner:-1,draw:false,step,rnd,hurt,knock,shove,push,renorm,shoot,spawn};
   let atX=null,atY=0;                                    // where on the victim the hit now being dealt lands (a weapon's or a shot's), for the page
   for(const f of F){const H=BEHAVE[f.key];if(H&&H.init)H.init(f,m);for(const h of f.uh)if(h[0].init)h[0].init(f,h[1],m)}
   for(const f of F)if(f.was){events.push({k:'fx',n:'poof',x:f.x,y:f.y,r:f.r*1.5,i:f.i});events.push({k:'text',x:f.x,y:f.y-f.r,txt:'Copied',col:'#ffce78',i:f.i})}
@@ -681,8 +692,9 @@ function createMatch(A,B,seed){
     if(m.over)return;
     m.t+=DT;
     const st=m.t>=STAGES[2]?3:m.t>=STAGES[1]?2:m.t>=STAGES[0]?1:0;
-    if(st!==m.stage){m.stage=st;m.pace=st>2?2:st>1?1.5:1;events.push({k:'stage',n:st})}
-    m.hard=(st>2?3:st>0?2:1)*(m.t>LATE?1+(m.t-LATE)*.1:1);
+    if(st!==m.stage){m.stage=st;m.pace=st>2?2:st>1?1.5:1;events.push({k:'stage',n:st});if(st>2){m.chaos=0;m.chaosAt=STAGES[2]+CHAOS_EVERY*m.pace}}
+    if(st>2&&m.t>=m.chaosAt){m.chaos++;m.pace=2+.5*m.chaos;m.chaosAt+=CHAOS_EVERY*m.pace;events.push({k:'chaos',n:m.chaos})}     // Chaos deepens
+    m.hard=st>2?3+.5*m.chaos:st>0?2:1;
     const rage=1,a=F[0],b=F[1];
     for(const f of F){
       const D=FIGHTERS[f.key],H=BEHAVE[f.key],e=F[1-f.i];

@@ -329,11 +329,19 @@ function sideShots(ev){
 }
 // the stage a fight has just entered and for how many seconds, for whoever draws its announcement: [stage, seconds]
 let stageAt=[0,9];
+// Chaos (the third stage) deepening: [level, seconds since]. And, for the panels under the arena in the videos
+// (brawl-panel.js), when each side's upgrades last did something: upAt[side][upgrade id] = upClock at that moment.
+let chaosAt=[0,9],upClock=0,upAt=[{},{}];
+const stageReset=()=>{stageAt=[0,9];chaosAt=[0,9];upClock=0;upAt=[{},{}]};
 function onEvents(ev){
   const side=sideShots(ev);
   for(const e of ev){
     const col=e.i>=0&&match?match.f[e.i].col:'#fff4c2';
     FX.on(e,match);
+    if(e.i>=0&&e.i<2){        // (a hit names the one struck: its critical belongs to the other side)
+      if(e.k==='hit'){if(e.crit)upAt[1-e.i].crit=upClock}
+      else{const id=e.k==='proc'?e.id:e.k==='revive'?'revive':e.k==='block'?'shield':'';if(id)upAt[e.i][id]=upClock}
+    }
     if(e.k==='hit'){
       say(e.x,e.y,'-'+Math.max(1,Math.round(e.dmg))+(e.crit?'!':''),e.crit?'#ffd447':'#ff5a4f',e.crit);
       // (no shake for a hit, however heavy: the user approved the hit as the review page showed it, which had none)
@@ -367,7 +375,8 @@ function onEvents(ev){
     else if(e.k==='spawn'){sfx('pop',.6)}
     else if(e.k==='pop'){if(!(match&&e.i>=0&&match.f[e.i].key==='archer'))sfx('tick',.5)}
     else if(e.k==='text'){const MU=match&&e.i>=0&&FX.mute?FX.mute[match.f[e.i].key]:null;if(!(MU&&MU.text)&&wordOk(e))say(e.x,e.y,String(e.txt),e.col||col,e.big)}   // a class's words can be switched off (FX.mute)
-    else if(e.k==='stage'){sfx('stage'+e.n,1);shake=Math.max(shake,e.n===3?6:4);stageAt=[e.n,0]}      // each stage has a sound of its own (tools/sfx-build.js: a drawn sword and a drum, a whoosh, a horn and a boom)
+    else if(e.k==='stage'){sfx('stage'+e.n,1);shake=Math.max(shake,e.n===3?6:4);stageAt=[e.n,0]}
+    else if(e.k==='chaos'){sfx('stage3',.9,1+.1*Math.min(e.n,6));shake=Math.max(shake,5);chaosAt=[e.n,0]}      // Chaos deepens: the same horn, a step higher each time      // each stage has a sound of its own (tools/sfx-build.js: a drawn sword and a drum, a whoosh, a horn and a boom)
     else if(e.k==='ko'){shake=9;if(e.draw)say(AW/2,AW/2+20,'Double knockout','#ffd447',true);else sfx('ko',1)}
   }
   ev.length=0;
@@ -536,13 +545,13 @@ function frame(ts){
   // fast and silent, so that no effect, number or letter is drawn for the first time on camera; then the real round is put back.
   const warm=!!(window.Broadcast&&Broadcast.warming)&&mode==='duel'&&!!duel&&!duel.done&&duel.seed!==undefined;
   if(warm&&!rehearsal&&match){rehearsal=match;match=createMatch(duel.a,duel.b,duel.seed);hush=true;acc=0}
-  else if(!warm&&rehearsal){match=rehearsal;rehearsal=null;hush=false;stageAt=[0,9];floats.length=0;sparks.length=0;rings.length=0;bolts.length=0;shake=0;overFor=0;acc=0}
+  else if(!warm&&rehearsal){match=rehearsal;rehearsal=null;hush=false;stageReset();floats.length=0;sparks.length=0;rings.length=0;bolts.length=0;shake=0;overFor=0;acc=0}
   if(match&&(mode==='make'||playing)){
     acc+=dt*(rehearsal?6:playing?pace:1)*(match.pace||1);      // match.pace: the fight's own stages run it faster (STAGES in brawl-sim.js)
     let n=0;
     while(acc>=DT&&n<10){snap(match);if(match.over)coast(match);else match.step();onEvents(match.events);acc-=DT;n++}
     if(n===10)acc=0;
-    lerpA=acc/DT;stageAt[1]+=dt;
+    lerpA=acc/DT;stageAt[1]+=dt;chaosAt[1]+=dt;upClock+=dt;
     FX.rate=!playing||pace<=1?1:pace===2?.75:.55;       // at higher speeds each moment throws fewer sparks, so the arena stays readable
     if(mode!=='ready')FX.ambient(match,dt);
     if(match.over&&!rehearsal){
@@ -568,7 +577,7 @@ function frame(ts){
 
 // ----- the climb -----
 function begin(m,youSide,label,isLoud){
-  match=m;you=youSide;loud=isLoud;overFor=0;acc=0;stageAt=[0,9];floats.length=0;sparks.length=0;rings.length=0;bolts.length=0;
+  match=m;you=youSide;loud=isLoud;overFor=0;acc=0;stageReset();floats.length=0;sparks.length=0;rings.length=0;bolts.length=0;
   $('round').textContent=label;setNames();
   try{if(typeof warmFighters==='function')warmFighters(m)}catch(e){}      // their pictures are made now, not in the fight's first frame
 }

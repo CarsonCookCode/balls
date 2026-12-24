@@ -54,10 +54,10 @@ function rules() {
   if (S) return S;
   const { load } = require('./loadbrawl');
   S = new Function(load('sim') + '\n;' + fs.readFileSync(path.join(ROOT, 'brawl-boons.js'), 'utf8') + '\n;' + fs.readFileSync(path.join(ROOT, 'brawl-proof.js'), 'utf8') +
-    ';return {Climb,mulberry32,makeBuild,addUpgrade,canTake,createMatch,quickMatch,rival,offers,UPGRADES,lenOf,LV_GROW,RULES,ROSTER,FIGHTERS,STAGES:typeof STAGES==="undefined"?null:STAGES}')();
+    ';return {Climb,mulberry32,makeBuild,addUpgrade,canTake,createMatch,quickMatch,rival,offers,UPGRADES,lenOf,LV_GROW,RULES,ROSTER,FIGHTERS,STAGES:typeof STAGES==="undefined"?null:STAGES,stageClock:typeof stageClock==="undefined"?null:stageClock}')();
   // how many rounds win the duel (one since Build 121), and the viewer's seconds for a fight's own (the stages run it faster)
   S.WINS = +((/DUEL_WINS=(\d+)/.exec(fs.readFileSync(path.join(ROOT, 'brawl-app.js'), 'utf8')) || [])[1] || 2);
-  S.view = t => { const G = S.STAGES; return !G || t <= G[1] ? t : t <= G[2] ? G[1] + (t - G[1]) / 1.5 : G[1] + (G[2] - G[1]) / 1.5 + (t - G[2]) / 2; };
+  S.view = t => S.stageClock ? S.stageClock(t) : t;
   // a duel is fought at this many times its rung's health (brawl-app.js, startDuel)
   S.DUEL_LONG = +((/const DUEL_LONG=([\d.]+)/.exec(fs.readFileSync(path.join(ROOT, 'brawl-app.js'), 'utf8')) || [])[1] || 1);
   S.BOTS = +((/const BOTS=(d+)/.exec(fs.readFileSync(path.join(ROOT, 'brawl-app.js'), 'utf8')) || [])[1] || 14);

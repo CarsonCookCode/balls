@@ -60,9 +60,12 @@
     half(0);half(1);
     c.beginPath();c.moveTo(0,BOT-13);c.lineTo(W,TOP-13);c.lineTo(W,TOP+13);c.lineTo(0,BOT+13);c.closePath();c.fillStyle=EDGE;c.fill();
     c.beginPath();c.moveTo(0,BOT-6);c.lineTo(W,TOP-6);c.lineTo(W,TOP+6);c.lineTo(0,BOT+6);c.closePath();c.fillStyle=GOLD;c.fill();
-    fighter(0,320,610,8.6,.1);fighter(1,760,1310,8.6,3.25);
-    words(nm(0),540,250,170,960,PAPER,22);words(nm(1),540,1690,170,960,PAPER,22);
-    try{Orn.shield(c,540,960,160,'VS')}catch(e){words('VS',540,960,150,400,GOLD,16)}
+    // Everything that matters keeps to the middle of the frame. On the channel's Shorts page the phone app shows the
+    // picture cut by about 60 px top and bottom, lays the view count over its bottom left corner and a menu over its top
+    // right (the user's screenshot, 2026-12-25: the names, then at the very top and bottom, sat under both).
+    fighter(0,320,650,8.2,.1);fighter(1,760,1255,8.2,3.25);
+    words(nm(0),540,345,160,920,PAPER,22);words(nm(1),540,1545,160,920,PAPER,22);
+    try{Orn.shield(c,540,955,150,'VS')}catch(e){words('VS',540,960,150,400,GOLD,16)}
   }
   // the fighters' pictures are made the first time they are asked for: draw once to ask, then again when they are ready
   draw();await new Promise(r=>setTimeout(r,2000));draw();

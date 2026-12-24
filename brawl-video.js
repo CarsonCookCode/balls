@@ -186,7 +186,10 @@
     try{
       const at=typeof upAt!=='undefined'?upAt:[{},{}],now=typeof upClock==='number'?upClock:0;
       c.globalAlpha=clamp01(u);
-      for(let i=0;i<2;i++)PanelUI.draw(c,i?485:60,AY+AS+26,395,fighter(i),fighter(1-i),unit(i),at[i],now,!!i);
+      // Lifted 26 px (2026-12-24): on a phone the Shorts player lays the video's caption, two lines of it, from about
+      // y 1695 of this frame down, and it lay over the lower row of tiles (the user: "it blocks the upgrades"). The lower
+      // row now ends at 1695. The player also crops about 55 px off each side of the frame on a tall phone.
+      for(let i=0;i<2;i++)PanelUI.draw(c,i?485:60,AY+AS+14,395,fighter(i),fighter(1-i),unit(i),at[i],now,!!i,{s:72,top:36});
     }catch(e){failNote=failNote||String(e&&e.message||e)}
     c.globalAlpha=1;
   }

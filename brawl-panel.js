@@ -84,8 +84,11 @@ const PanelUI=(()=>{
   }
   // One fighter's panel, its top left at (x,y), w wide; right = true lays it out from the right edge.
   // f = the fighter in the fight, e = its rival, at = when each of its upgrades last did something, now = that clock.
-  function draw(c,x,y,w,f,e,name,at,now,right){
+  // o (the videos): {s: the largest a tile may be, top: how far under y the tiles start}. The videos draw the tiles a
+  // little smaller and closer under the arena, so the Shorts player's two-line caption does not lie over the lower row.
+  function draw(c,x,y,w,f,e,name,at,now,right,o){
     if(!f)return;
+    const SMAX=o&&o.s||76,TOP=o&&o.top||42;
     const P=f.p||{},ids=Object.keys(P).filter(id=>P[id]>0&&(id==='sig'||(typeof UPGRADES!=='undefined'&&UPGRADES[id])));
     // over the tiles, for a moment, the name of whatever has just triggered (nothing else is written here)
     // (an upgrade that triggers all the time, such as Guard up, would hold the line for the whole fight: a name shows
@@ -102,9 +105,9 @@ const PanelUI=(()=>{
       words(c,nameOf(last,f.key),right?x+w:x,y+18,27,w,ink(f.col||GOLD).on,right?'right':'left',900);c.globalAlpha=g;
     }
     if(!ids.length)return;
-    const n=ids.length,gap=9,cols=n<=4?4:n<=8?4:n<=10?5:n<=12?6:Math.ceil(n/2),s=Math.min(76,(w-(cols-1)*gap)/cols);
+    const n=ids.length,gap=9,cols=n<=4?4:n<=8?4:n<=10?5:n<=12?6:Math.ceil(n/2),s=Math.min(SMAX,(w-(cols-1)*gap)/cols);
     ids.forEach((id,i)=>{
-      const col=i%cols,row=(i/cols)|0,tx=right?x+w-s-col*(s+gap):x+col*(s+gap),ty=y+42+row*(s+gap+2);
+      const col=i%cols,row=(i/cols)|0,tx=right?x+w-s-col*(s+gap):x+col*(s+gap),ty=y+TOP+row*(s+gap+2);
       const a=at&&at[id]!==undefined?now-at[id]:9,fl=a>=0&&a<.5?1-a/.5:0;
       let wait=0,spent=false,hot=false;
       if(id==='shield'&&f.shield>0)wait=cl(f.shieldT/f.shield);

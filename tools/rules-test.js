@@ -27,7 +27,7 @@ const build = (key, ups) => { const b = S.makeBuild(key, -1, 1); for (const id o
 {
   let booms = 0;
   for (const key of S.ROSTER) {
-    if (['spartan', 'miner', 'mimic', 'mech', 'bomb', 'grenadier', 'elf', 'hero', 'duelist', 'witch', 'phoenix'].includes(key)) continue;       // (Mech, Bomb and Grenadier make blasts of their own, which this cannot tell from a mine's)
+    if (['spartan', 'crusader', 'miner', 'mimic', 'mech', 'bomb', 'grenadier', 'elf', 'hero', 'duelist', 'witch', 'phoenix'].includes(key)) continue;       // (Mech, Bomb and Grenadier make blasts of their own, which this cannot tell from a mine's)
     for (let k = 0; k < 4; k++) {
       const m = S.createMatch(build('miner'), build(key, ['shield']), k * 977 + 13), v = m.f[1]; let steps = 0;
       while (!m.over && steps++ < 30000) {

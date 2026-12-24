@@ -1,0 +1,364 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>bake loading</title>
+<!--
+  The bake page: turns a 3D model into one of the game's weapon pictures (art/weapons/<name>-v3.webp).
+  It is driven by bake.js (headless Chrome); see README.md beside it. Opened by hand it does nothing but load.
+
+  What a picture is (brawl-art.js has the reader's side): frames stacked top to bottom, the thing lying along +x with
+  its held end at the left, seen from straight above (no perspective), no outline, edges anti-aliased, nothing behind it.
+  Frame k is lit as the thing would be when the game has turned it k/frames of a full turn (clockwise on screen): the
+  arena's lamp, top left, is turned the other way round the picture, so that once the game has turned the picture the
+  light is top left again.
+
+  THE LOOK. The page that made the pictures in art/weapons was lost, so this was worked out from the pictures
+  themselves (README.md, "How the look was recovered"): the brass round's cylinder shows a slice of what the metal
+  reflects in every frame, and re-bakes of the KayKit sword and axe and the Quaternius hammer were laid over the old
+  sword2, axe2 and hammer until they agreed. Do not change any of it without running --against on those again:
+    - three.js 0.160, MeshStandardMaterial, ACES film tone mapping at exposure 1, sRGB out;
+    - what the metal reflects is three's RoomEnvironment, and it does NOT turn with the lamp: its ceiling is up the
+      picture in every frame (so the upper side of a blade is always bright, as in every old picture);
+    - the lamp is a directional light from K=(-.5,-.6,.62) (screen x, screen y, towards the eye), turned per frame;
+    - a weak cool light comes from nearly the opposite side (the blue on the dark side of the old steel);
+    - light, grey texels and materials are steel (metal 1, roughness .34); everything else is fully rough and keeps
+      the model's own metalness;
+    - a held weapon is shaded dark where it enters the ball (LOOK.join).
+-->
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>html,body{margin:0;background:#55545a;color:#ddd;font:12px sans-serif}canvas{display:block}</style>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
+import { MTLLoader } from 'three/addons/loaders/MTLLoader.js';
+import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const TAU = Math.PI * 2, DEG = Math.PI / 180;
+// the arena's lamp, as in brawl-art.js (K): screen x, screen y (down), towards the eye
+const KL = Math.hypot(.5, .6, .62), K = [-.5 / KL, -.6 / KL, .62 / KL];
+// the look's numbers (see the note at the top). bake.js can override any of them with --look, for experiments only.
+const LOOK = {
+  tone: 'aces', exposure: 1,   // three's ACES film curve (also: none, agx, reinhard, cineon, linear)
+  env: 1.5,            // strength of the room's reflections and soft light
+  key: 4.2,            // the lamp
+  keyCol: '#fff6e8',
+  keyZ: .62,           // how far towards the eye the lamp sits (K's own third number)
+  fill: .62,           // the cool light opposite the lamp
+  fillCol: '#9db8ff',
+  fillZ: .5,           // how far towards the eye the cool light sits
+  fillTurn: -12,       // degrees the cool light is turned from straight opposite the lamp
+  metal: 1,            // how metallic steel is
+  metalRough: .34,     // steel's roughness
+  matteRough: 1,       // wood, leather, paint
+  ownMetal: 1, ownRough: 0,   // 1 = what is not steel keeps the model's own metalness / roughness (the old pictures:
+                       // metalness yes, roughness no; found on the Quaternius hammer, whose file says 0.4 for everything)
+  satLo: .19, satHi: .21,   // a colour is steel when its saturation is under 0.2 (KayKit's steel is under 0.19,
+                            // Quaternius's blue-grey "Steel" at 0.21 was matte in the old hammer) ...
+  valLo: .3, valHi: .4,     // ... and it is light: brighter than about a third (the old pictures only say "under 0.4")
+  over: 1.012,         // the old pictures are this much longer than their stated scale (along the length only: found by
+                       // laying a re-bake of the KayKit sword over sword2); kept, so a re-bake lines up to the pixel
+  join: .38,           // a held weapon is this dark where it enters the ball (the old pictures have it baked in) ...
+  joinTo: .2           // ... easing evenly to full colour this far past the origin, in model units
+};
+const cl = (v, a, b) => v < a ? a : v > b ? b : v, sst = (a, b, x) => { const q = cl((x - a) / (b - a), 0, 1); return q * q * (3 - 2 * q); };
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const b64 = async (cv, type, q) => { const blob = await new Promise(r => cv.toBlob(r, type, q)); const u = new Uint8Array(await blob.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+
+async function load(url, mtl) {
+  const ext = url.split('?')[0].split('.').pop().toLowerCase();
+  if (ext === 'glb' || ext === 'gltf') return (await new GLTFLoader().loadAsync(url)).scene;
+  if (ext === 'obj') { const L = new OBJLoader(); if (mtl) { const M = await new MTLLoader().loadAsync(mtl); M.preload(); L.setMaterials(M); } return await L.loadAsync(url); }
+  if (ext === 'fbx') return await new FBXLoader().loadAsync(url);
+  throw new Error('a model must be .glb, .gltf, .obj or .fbx (this one is .' + ext + ')');
+}
+
+// how much of a colour (sRGB, 0..1) is steel: grey and not dark
+function steel(r, g, b, L) {
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), sat = mx > 1e-4 ? (mx - mn) / mx : 0;
+  return (1 - sst(L.satLo, L.satHi, sat)) * sst(L.valLo, L.valHi, mx);
+}
+// Does one of these words name this thing? A word that is exactly the name of something in the model (a material, a
+// mesh) means that thing only: "Steel" is not also "LightSteel". Any other word matches as a part of a name: "Wood"
+// is both "DarkWood" and "LightWood". Case is ignored.
+const EXACT = new Set();
+const named = (list, ...names) => list.some(w => names.some(n => { if (!n) return false; const s = String(n).toLowerCase(); return EXACT.has(w) ? s === w : s.includes(w); }));
+
+// the model's own material -> the picture's material
+function dress(src, mesh, cfg, L, report) {
+  const names = [src.name, mesh.name, mesh.userData.node];
+  const m = new THREE.MeshStandardMaterial({ side: src.side, vertexColors: !!src.vertexColors, transparent: !!src.transparent, opacity: src.opacity === undefined ? 1 : src.opacity, alphaTest: src.alphaTest || 0, flatShading: !!cfg.flat || !!src.flatShading });
+  if (src.color) m.color.copy(src.color);
+  if (src.map) m.map = src.map;
+  if (src.normalMap) { m.normalMap = src.normalMap; if (src.normalScale) m.normalScale.copy(src.normalScale); }
+  if (src.emissive && (src.emissive.r + src.emissive.g + src.emissive.b) > 0) { m.emissive.copy(src.emissive); m.emissiveIntensity = src.emissiveIntensity === undefined ? 1 : src.emissiveIntensity; if (src.emissiveMap) m.emissiveMap = src.emissiveMap; }
+  // --tint: name=#hex paints that material, a bare #hex multiplies every colour
+  for (const t of cfg.tint || []) if (t.name && named([t.name], ...names)) { m.color.set(t.col); if (t.plain) m.map = null; }
+  for (const t of cfg.tint || []) if (!t.name) m.color.multiply(new THREE.Color(t.col));
+  const srgb = m.color.getRGB({ r: 0, g: 0, b: 0 }, THREE.SRGBColorSpace);      // the colour as a painter would name it
+  let how = 'auto', metal;
+  if (cfg.metal === 'keep' && src.isMeshStandardMaterial) { m.metalness = src.metalness; m.roughness = src.roughness; m.metalnessMap = src.metalnessMap; m.roughnessMap = src.roughnessMap; how = 'kept'; metal = src.metalness; }
+  else {
+    const force = named(cfg.metalNames || [], ...names) ? 1 : named(cfg.matteNames || [], ...names) ? 0 : cfg.metal === 'all' ? 1 : cfg.metal === 'none' ? 0 : -1;
+    if (force >= 0) how = force ? 'forced steel' : 'forced matte';
+    const baseM = L.ownMetal && src.isMeshStandardMaterial ? src.metalness : 0, baseR = L.ownRough && src.isMeshStandardMaterial ? src.roughness : L.matteRough;
+    const img = m.map && m.map.image;
+    if (force < 0 && img && img.width) {
+      // a painted model (KayKit's palette): decide texel by texel, as a metalness (blue) and roughness (green) picture
+      const c = mk(img.width, img.height), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+      const d = g.getImageData(0, 0, c.width, c.height), p = d.data; let sum = 0;
+      for (let i = 0; i < p.length; i += 4) {
+        const s = steel(p[i] / 255 * srgb.r, p[i + 1] / 255 * srgb.g, p[i + 2] / 255 * srgb.b, L); sum += s;
+        p[i] = 0; p[i + 1] = Math.round(255 * (baseR + (L.metalRough - baseR) * s)); p[i + 2] = Math.round(255 * (baseM + (L.metal - baseM) * s)); p[i + 3] = 255;
+      }
+      g.putImageData(d, 0, 0);
+      const t = new THREE.CanvasTexture(c); t.flipY = m.map.flipY; t.wrapS = m.map.wrapS; t.wrapT = m.map.wrapT; t.magFilter = m.map.magFilter; t.minFilter = m.map.minFilter; t.generateMipmaps = m.map.generateMipmaps; t.channel = m.map.channel; t.colorSpace = THREE.NoColorSpace;
+      t.offset.copy(m.map.offset); t.repeat.copy(m.map.repeat); t.rotation = m.map.rotation; t.center.copy(m.map.center); t.needsUpdate = true;
+      m.metalnessMap = t; m.roughnessMap = t; m.metalness = 1; m.roughness = 1; how = 'by texel'; metal = sum / (p.length / 4);
+    } else {
+      metal = force >= 0 ? force : steel(srgb.r, srgb.g, srgb.b, L);
+      m.metalness = baseM + (L.metal - baseM) * metal; m.roughness = baseR + (L.metalRough - baseR) * metal;
+    }
+  }
+  m.envMapIntensity = L.env;
+  report.push({ material: src.name || '(unnamed)', mesh: mesh.userData.node || mesh.name || '', colour: '#' + m.color.getHexString(), map: !!m.map, steel: +(+metal).toFixed(2), how });
+  return m;
+}
+
+// eigenvectors of a symmetric 3x3 (Jacobi), for --pca: a model stored on a slant
+function eig3(A) {
+  const a = A.map(r => r.slice()), V = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+  for (let it = 0; it < 60; it++) {
+    let p = 0, q = 1, big = Math.abs(a[0][1]);
+    if (Math.abs(a[0][2]) > big) { p = 0; q = 2; big = Math.abs(a[0][2]); } if (Math.abs(a[1][2]) > big) { p = 1; q = 2; big = Math.abs(a[1][2]); }
+    if (big < 1e-12) break;
+    const th = .5 * Math.atan2(2 * a[p][q], a[q][q] - a[p][p]), c = Math.cos(th), s = Math.sin(th);
+    for (let k = 0; k < 3; k++) { const x = a[k][p], y = a[k][q]; a[k][p] = c * x - s * y; a[k][q] = s * x + c * y; }
+    for (let k = 0; k < 3; k++) { const x = a[p][k], y = a[q][k]; a[p][k] = c * x - s * y; a[q][k] = s * x + c * y; }
+    for (let k = 0; k < 3; k++) { const x = V[k][p], y = V[k][q]; V[k][p] = c * x - s * y; V[k][q] = s * x + c * y; }
+  }
+  return [0, 1, 2].map(i => ({ val: a[i][i], vec: new THREE.Vector3(V[0][i], V[1][i], V[2][i]) }));
+}
+
+window.bake = async function (cfg) {
+  const L = Object.assign({}, LOOK, cfg.look || {}), notes = [];
+  const scene0 = await load(cfg.model, cfg.mtl);
+  scene0.updateMatrixWorld(true);
+  // ---- every mesh, in the model's own space ----
+  EXACT.clear(); scene0.traverse(o => { if (o.name) EXACT.add(o.name.toLowerCase()); if (o.isMesh) for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m && m.name) EXACT.add(m.name.toLowerCase()); });
+  const parts = [], only = (cfg.only || []).map(s => s.toLowerCase()), hide = (cfg.hide || []).map(s => s.toLowerCase());
+  scene0.traverse(o => {
+    if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return;
+    const node = o.name || (o.parent && o.parent.name) || '', mats = Array.isArray(o.material) ? o.material : [o.material], tags = [node, o.parent && o.parent.name, ...mats.map(m => m && m.name)];
+    if (only.length && !named(only, ...tags)) return; if (hide.length && named(hide, ...tags)) return;
+    const g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld); if (!g.attributes.normal) g.computeVertexNormals();
+    parts.push({ g, mats, node, name: o.name });
+  });
+  if (!parts.length) throw new Error('the model has no meshes' + (only.length || hide.length ? ' left after --only/--hide' : ''));
+  const each = fn => { const v = new THREE.Vector3(); for (const p of parts) { const a = p.g.attributes.position; for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i); fn(v); } } };
+  const apply = M => { for (const p of parts) p.g.applyMatrix4(M); };
+  const box = () => { const b = new THREE.Box3(); each(v => b.expandByPoint(v)); return b; };
+  // where the model's own origin goes (KayKit puts it at the grip): followed through every turn
+  const own = new THREE.Vector3(0, 0, 0), turn = M => { apply(M); own.applyMatrix4(M); };
+
+  // ---- turn it: long side along x, thinnest side towards the eye ----
+  if (cfg.rot) turn(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(cfg.rot[0] * DEG, cfg.rot[1] * DEG, cfg.rot[2] * DEG, 'XYZ')));
+  if (!cfg.rot || cfg.auto) {
+    let ax;
+    if (cfg.pca) {
+      let n = 0; const c = new THREE.Vector3(); each(v => { c.add(v); n++; }); c.multiplyScalar(1 / n);
+      const C = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]; each(v => { const d = [v.x - c.x, v.y - c.y, v.z - c.z]; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) C[i][j] += d[i] * d[j]; });
+      const E = eig3(C).sort((a, b) => b.val - a.val); ax = [E[0].vec, null, E[2].vec];
+    } else {
+      const s = box().getSize(new THREE.Vector3()), e = [s.x, s.y, s.z], unit = i => new THREE.Vector3(+(i === 0), +(i === 1), +(i === 2));
+      const ord = [0, 1, 2].sort((a, b) => e[b] - e[a]); let lo = ord[0], mid = ord[1];
+      // nearly as wide as long (a shield, a mine): keep the model's own up as the picture's up where it can be
+      if (e[mid] > e[lo] * .85 && lo === 1) { lo = ord[1]; mid = ord[0]; }
+      ax = [unit(lo), null, unit(ord[2])];
+    }
+    ax[1] = new THREE.Vector3().crossVectors(ax[2], ax[0]);
+    const B = new THREE.Matrix4().makeBasis(ax[0], ax[1], ax[2]);   // columns = the new axes in old coordinates
+    turn(B.clone().invert());
+  }
+  // which end is held (kind held, or --origin end): the end the model's own origin is nearer to, when it says anything
+  let b = box(), flipped = false;
+  if (cfg.origin !== 'mid' && !cfg.rot) {
+    const t = (own.x - b.min.x) / Math.max(1e-9, b.max.x - b.min.x);
+    if (t > .6 && t < 1.2) { turn(new THREE.Matrix4().makeRotationZ(Math.PI)); flipped = true; notes.push('turned end for end: the model\'s own origin was nearer the far end'); }
+    else if (!(t > -.2 && t < .4)) notes.push('the model\'s own origin does not say which end is held: check the preview, and use --flip if the business end is at the ball');
+  }
+  if (cfg.flip) turn(new THREE.Matrix4().makeRotationZ(Math.PI));
+  if (cfg.turn) turn(new THREE.Matrix4().makeRotationX(Math.PI));
+  if (cfg.roll) turn(new THREE.Matrix4().makeRotationX(cfg.roll * DEG));
+  if (cfg.spin) turn(new THREE.Matrix4().makeRotationZ(cfg.spin * DEG));
+  b = box();
+  const len = b.max.x - b.min.x;
+  if (!(len > 0)) throw new Error('the model has no length');
+
+  // ---- where its origin is, and how big one unit is ----
+  const mid = cfg.origin === 'mid', rp = cfg.len, n = cfg.frames;
+  let x0, y0, unit;
+  if (mid) { x0 = (b.min.x + b.max.x) / 2; y0 = (b.min.y + b.max.y) / 2; unit = len; }
+  else {
+    // the origin sits on the handle: across, at the middle of what lies in the first eighth of the length
+    x0 = cfg.grip === 'origin' ? own.x : b.min.x + len * cfg.grip;
+    if (cfg.grip === 'origin') y0 = own.y;
+    else { let lo = 1e9, hi = -1e9; each(v => { if (v.x <= b.min.x + len * .125) { lo = Math.min(lo, v.y); hi = Math.max(hi, v.y); } }); y0 = (lo + hi) / 2; }
+    unit = b.max.x - x0;
+  }
+  y0 += (cfg.oy || 0) * len;
+  const ox = mid ? rp * .6 : rp * .1;
+  const s = 1 / unit, th = cfg.thicken || 1, dp = cfg.depth || th;
+  apply(new THREE.Matrix4().makeTranslation(-x0, -y0, -(b.min.z + b.max.z) / 2));
+  apply(new THREE.Matrix4().makeScale(s * L.over, s * th, s * dp));
+  // --fatten: every separate piece that is thinner than this many pixels across is widened to it, about its own
+  // middle and by the same amount towards the eye (so a barrel stays round). A piece = triangles of one material
+  // that touch. Only thin things change: a head, a guard or a stock keeps its shape, which --thicken would stretch.
+  if (cfg.fatten > 0) {
+    let count = 0, most = 1;
+    for (const p of parts) {
+      const a = p.g.attributes.position, nv = a.count, idx = p.g.index, par = new Int32Array(nv), key = new Map();
+      const find = i => { while (par[i] !== i) { par[i] = par[par[i]]; i = par[i]; } return i; }, join = (i, j) => { i = find(i); j = find(j); if (i !== j) par[j] = i; };
+      for (let i = 0; i < nv; i++) { par[i] = i; const k = Math.round(a.getX(i) * 2e4) + ',' + Math.round(a.getY(i) * 2e4) + ',' + Math.round(a.getZ(i) * 2e4); if (key.has(k)) par[i] = key.get(k); else key.set(k, i); }
+      const nt = (idx ? idx.count : nv) / 3, at = i => idx ? idx.getX(i) : i;
+      for (let t = 0; t < nt; t++) { join(at(t * 3), at(t * 3 + 1)); join(at(t * 3), at(t * 3 + 2)); }
+      const ext = new Map();
+      for (let i = 0; i < nv; i++) { const r = find(i); let e = ext.get(r); if (!e) ext.set(r, e = [1e9, -1e9, 1e9, -1e9]); const y = a.getY(i), z = a.getZ(i); if (y < e[0]) e[0] = y; if (y > e[1]) e[1] = y; if (z < e[2]) e[2] = z; if (z > e[3]) e[3] = z; }
+      const nrm = p.g.attributes.normal;
+      for (const [r, e] of ext) { const w = (e[1] - e[0]) * rp; e[4] = w > .01 && w < cfg.fatten ? Math.min(cfg.fattenMax || 5, cfg.fatten / w) : 1; if (e[4] > 1) { count++; most = Math.max(most, e[4]); } }
+      for (let i = 0; i < nv; i++) { const e = ext.get(find(i)), f = e[4]; if (f > 1) { a.setY(i, (e[0] + e[1]) / 2 + (a.getY(i) - (e[0] + e[1]) / 2) * f); a.setZ(i, (e[2] + e[3]) / 2 + (a.getZ(i) - (e[2] + e[3]) / 2) * f); if (nrm) { const nx = nrm.getX(i) * f, ny = nrm.getY(i), nz = nrm.getZ(i), l = Math.hypot(nx, ny, nz) || 1; nrm.setXYZ(i, nx / l, ny / l, nz / l); } } }
+      a.needsUpdate = true;
+    }
+    if (count) notes.push('--fatten widened ' + count + ' thin piece' + (count > 1 ? 's' : '') + ' (the thinnest ' + most.toFixed(1) + ' times)');
+    else notes.push('--fatten found no separate piece thinner than ' + cfg.fatten + ' px: use --thicken');
+  }
+  b = box();
+  const fw = cfg.width || Math.round(rp * 8 / 7), half = Math.max(Math.abs(b.min.y), Math.abs(b.max.y)) * rp, fh = cfg.height || 2 * Math.ceil(half + cfg.margin);
+  if (b.max.x * rp + ox > fw + .5) notes.push('the far end is cut off by the frame (' + (b.max.x * rp + ox).toFixed(0) + ' of ' + fw + ' px): use a smaller --len or a wider --width');
+  if (b.min.x * rp + ox < -.5) notes.push((-(b.min.x * rp + ox)).toFixed(0) + ' px of the held end are cut off at the left edge (they would be inside the ball anyway if --grip is small)');
+  if (fw * fh * n > 194 * 2400) notes.push('a large picture (' + fw + 'x' + fh * n + '): consider fewer frames or a smaller --len');
+
+  // ---- the scene ----
+  const SS = cfg.ss || 4, W = fw * SS, H = fh * SS;
+  const ren = new THREE.WebGLRenderer({ antialias: true, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true });
+  ren.setPixelRatio(1); ren.setSize(W, H, false); ren.setClearColor(0x000000, 0);
+  ren.toneMapping = ({ aces: THREE.ACESFilmicToneMapping, agx: THREE.AgXToneMapping, reinhard: THREE.ReinhardToneMapping, cineon: THREE.CineonToneMapping, linear: THREE.LinearToneMapping })[L.tone] || THREE.NoToneMapping;
+  ren.toneMappingExposure = L.exposure; ren.outputColorSpace = THREE.SRGBColorSpace;
+  const scene = new THREE.Scene(), pm = new THREE.PMREMGenerator(ren);
+  scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture;
+  const report = [], root = new THREE.Group();
+  for (const p of parts) { const mats = p.mats.map(m => dress(m || new THREE.MeshStandardMaterial({ color: 0x999999 }), { name: p.name, userData: { node: p.node } }, cfg, L, report)); root.add(new THREE.Mesh(p.g, mats.length > 1 ? mats : mats[0])); }
+  scene.add(root);
+  const key = new THREE.DirectionalLight(L.keyCol, L.key), fill = new THREE.DirectionalLight(L.fillCol, L.fill);
+  scene.add(key, key.target, fill, fill.target);
+  const zr = Math.max(1, Math.abs(b.min.z), Math.abs(b.max.z)) + 1;
+  const cam = new THREE.OrthographicCamera(-ox / rp, (fw - ox) / rp, fh / 2 / rp, -fh / 2 / rp, .01, zr * 4); cam.position.set(0, 0, zr * 2); cam.lookAt(0, 0, 0);
+
+  // ---- the frames ----
+  const strip = mk(fw, fh * n), sg = strip.getContext('2d'), halfc = mk(W / 2, H / 2), hg = halfc.getContext('2d');
+  for (let k = 0; k < n; k++) {
+    const an = k / n * TAU, c = Math.cos(an), sn = Math.sin(an);
+    const lx = K[0] * c + K[1] * sn, ly = -K[0] * sn + K[1] * c;           // the lamp, in the picture's own x and y (y down)
+    key.position.set(lx, -ly, L.keyZ / KL).multiplyScalar(10);
+    const fz = L.fillZ, fl = Math.hypot(lx, ly) || 1, fq = Math.sqrt(Math.max(0, 1 - fz * fz));
+    const ft = L.fillTurn * DEG, fx = -lx / fl, fy = -ly / fl, gx = fx * Math.cos(ft) - fy * Math.sin(ft), gy = fx * Math.sin(ft) + fy * Math.cos(ft);
+    fill.position.set(gx * fq, -gy * fq, fz).multiplyScalar(10);
+    ren.render(scene, cam);
+    // four samples a pixel each way: shrink by halves, so every final pixel is the plain mean of its samples
+    let src = ren.domElement;
+    if (SS >= 4 && SS % 4 === 0) { hg.clearRect(0, 0, W / 2, H / 2); hg.imageSmoothingEnabled = true; hg.drawImage(src, 0, 0, W / 2, H / 2); src = halfc; }
+    sg.imageSmoothingEnabled = true; sg.imageSmoothingQuality = 'high'; sg.drawImage(src, 0, 0, src.width, src.height, 0, k * fh, fw, fh);
+  }
+  // a held weapon is shaded where it joins the ball: darker up to the origin, easing out just past the rim
+  if (cfg.join && L.join < 1) {
+    const sh = mk(fw, fh * n), c = sh.getContext('2d'), gr = c.createLinearGradient(ox, 0, ox + L.joinTo * rp, 0), v = Math.round(255 * L.join);
+    gr.addColorStop(0, 'rgb(' + v + ',' + v + ',' + v + ')'); gr.addColorStop(1, '#fff');
+    c.drawImage(strip, 0, 0); c.globalCompositeOperation = 'multiply'; c.fillStyle = gr; c.fillRect(0, 0, fw, fh * n);
+    c.globalCompositeOperation = 'destination-in'; c.drawImage(strip, 0, 0);
+    sg.clearRect(0, 0, fw, fh * n); sg.drawImage(sh, 0, 0);
+  }
+  const meta = { name: cfg.name, kind: cfg.kind, fw, fh, rp, ox: +ox.toFixed(2), n };
+  const out = { meta, notes, materials: report, flipped, lengthPx: +((b.max.x - b.min.x) * rp).toFixed(1), widthPx: +((b.max.y - b.min.y) * rp).toFixed(1) };
+  if (cfg.against) Object.assign(out, await against(strip, cfg.against, fw, fh, n));
+  out.webp = await b64(strip, 'image/webp', cfg.quality);
+  out.png = await b64(strip, 'image/png');
+  out.preview = await b64(preview(strip, meta, cfg), 'image/png');
+  document.body.appendChild(strip);
+  ren.dispose(); pm.dispose();
+  return out;
+};
+
+// --against: how far this bake is from an existing picture of the same thing (the same frame size), frame by frame,
+// and the two side by side (old left, new right) on the floor's grey
+async function against(strip, url, fw, fh, n) {
+  const im = new Image(); im.src = url; await im.decode();
+  const side = mk((Math.max(im.width, fw) * 2 + 30) * 2, (Math.max(im.height, fh * n) + 20) * 2), g = side.getContext('2d');
+  g.fillStyle = '#5e5b60'; g.fillRect(0, 0, side.width, side.height); g.imageSmoothingEnabled = false;
+  g.drawImage(im, 20, 20, im.width * 2, im.height * 2); g.drawImage(strip, 40 + Math.max(im.width, fw) * 2, 20, fw * 2, fh * n * 2);
+  const res = { againstPng: await b64(side, 'image/png') };
+  if (im.width !== fw || im.height !== fh * n) { res.diff = null; res.againstSize = [im.width, im.height]; return res; }
+  const c = mk(fw, fh * n), q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(im, 0, 0);
+  const A = q.getImageData(0, 0, fw, fh * n).data, B = strip.getContext('2d').getImageData(0, 0, fw, fh * n).data, per = []; let T = 0, TN = 0, edge = 0;
+  for (let k = 0; k < n; k++) {
+    let d = 0, cnt = 0;
+    for (let i = k * fh * fw * 4, e = (k + 1) * fh * fw * 4; i < e; i += 4) { if (Math.abs(A[i + 3] - B[i + 3]) > 64) edge++; if (A[i + 3] > 200 && B[i + 3] > 200) { cnt++; d += Math.abs(A[i] - B[i]) + Math.abs(A[i + 1] - B[i + 1]) + Math.abs(A[i + 2] - B[i + 2]); } }
+    per.push(+(d / Math.max(1, cnt) / 3).toFixed(1)); T += d; TN += cnt * 3;
+  }
+  res.diff = { all: +(T / Math.max(1, TN)).toFixed(2), frames: per, outline: Math.round(edge / n) };
+  return res;
+}
+
+// A check sheet: the frames as baked, and the picture drawn the way the game draws it (ART.drawHeld / ART.drawAt in
+// brawl-art.js), on a floor-coloured ground, turned to every frame's direction, at phone size and twice that.
+function preview(strip, M, cfg) {
+  const { fw, fh, rp, ox, n } = M, held = cfg.kind === 'held', r = cfg.ball || 22, reach = cfg.reach || (held ? 40 : 30), PX = 390 / 400;
+  const sh = mk(strip.width, strip.height), sc = sh.getContext('2d'); sc.drawImage(strip, 0, 0); sc.globalCompositeOperation = 'source-in'; sc.fillStyle = '#000'; sc.fillRect(0, 0, sh.width, sh.height);
+  const KH = Math.hypot(K[0], K[1]), KDX = K[0] / KH, KDY = K[1] / KH;
+  const cell = Math.ceil((r + reach * 1.15) * 2 + 8), cols = 8, z2 = 2, wide = Math.max(cols * cell * PX * z2, fw * 2 * Math.min(n, 4) + 40);
+  const stripZ = 2, stripCols = Math.min(n, 4), stripRows = Math.ceil(n / stripCols);
+  const cv = mk(Math.ceil(wide), Math.ceil(stripRows * (fh * stripZ + 10) + 20 + cell * PX * z2 + cell * PX + 30)), g = cv.getContext('2d');
+  g.fillStyle = '#5e5b60'; g.fillRect(0, 0, cv.width, cv.height);
+  // the frames themselves, twice the size, each with a mark at its origin
+  g.imageSmoothingEnabled = false;
+  for (let k = 0; k < n; k++) {
+    const x = 10 + (k % stripCols) * (fw * stripZ + 10), y = 10 + Math.floor(k / stripCols) * (fh * stripZ + 10);
+    g.fillStyle = '#6a676c'; g.fillRect(x, y, fw * stripZ, fh * stripZ);
+    g.drawImage(strip, 0, k * fh, fw, fh, x, y, fw * stripZ, fh * stripZ);
+    g.fillStyle = '#ff2d6f'; g.fillRect(x + ox * stripZ - 1, y + fh * stripZ / 2 - 5, 2, 10); g.fillRect(x + ox * stripZ - 5, y + fh * stripZ / 2 - 1, 10, 2);
+  }
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  const draw = (cx, cy, an, z) => {
+    g.save(); g.translate(cx, cy); g.scale(z, z);
+    const N = n, fp = N > 1 ? ((an / TAU * N) % N + N) % N : 0, row = Math.floor(fp) % N, row2 = (row + 1) % N, ft = fp - Math.floor(fp);
+    // the ball: a plain painted circle with the lamp's shading, only to show where the picture meets it
+    const ball = () => { const gr = g.createRadialGradient(-r * .35, -r * .4, r * .1, 0, 0, r); gr.addColorStop(0, '#d0584c'); gr.addColorStop(1, '#7c2a26'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill(); };
+    g.fillStyle = 'rgba(0,0,0,.5)'; g.beginPath(); g.ellipse(-KDX * r * .42, -KDY * r * .42, r * 1.1, r, Math.atan2(-KDY, -KDX), 0, TAU); g.fill();
+    if (held) {
+      const c = Math.cos(an), s = Math.sin(an), k = (reach + r * .1) / 170, w = fw * k, h = fh * k, gx = 17 * k, hx = c * r * .9, hy = s * r * .9, lift = r * .5;
+      ball();
+      g.save(); g.beginPath(); g.rect(-400, -400, 800, 800); g.arc(0, 0, r * 1.01, 0, TAU, true); g.clip('evenodd');
+      g.globalAlpha = .4; g.translate(hx - KDX * lift, hy - KDY * lift); g.rotate(an); g.drawImage(sh, 0, row * fh, fw, fh, -gx, -h / 2, w, h); g.restore();
+      g.save(); g.beginPath(); g.rect(-400, -400, 800, 800); g.arc(0, 0, r * .955, 0, TAU, true); g.clip('evenodd');
+      g.translate(hx, hy); g.rotate(an); g.drawImage(strip, 0, row * fh, fw, fh, -gx, -h / 2, w, h);
+      if (ft > .03) { g.globalAlpha = ft; g.drawImage(strip, 0, row2 * fh, fw, fh, -gx, -h / 2, w, h); }
+      g.restore();
+    } else {
+      // a part: its origin a little outside the ball, one model unit drawn `reach` long
+      const k = reach / rp, h = fh * k, gx = ox * k, d = M.ox > rp * .3 ? r + reach * .55 : r * .9, x = Math.cos(an) * d, y = Math.sin(an) * d;
+      ball();
+      g.save(); g.globalAlpha = .4; g.translate(x - KDX * 5, y - KDY * 5); g.rotate(an); g.drawImage(sh, 0, row * fh, fw, fh, -gx, -h / 2, fw * k, h); g.restore();
+      g.save(); g.translate(x, y); g.rotate(an); g.drawImage(strip, 0, row * fh, fw, fh, -gx, -h / 2, fw * k, h);
+      if (ft > .03) { g.globalAlpha = ft; g.drawImage(strip, 0, row2 * fh, fw, fh, -gx, -h / 2, fw * k, h); }
+      g.restore();
+    }
+    g.restore();
+  };
+  const y1 = stripRows * (fh * stripZ + 10) + 20;
+  for (let i = 0; i < cols; i++) draw((i + .5) * cell * PX * z2, y1 + cell * PX * z2 / 2, i / cols * TAU + (i % 2 ? .2 : 0), PX * z2);
+  for (let i = 0; i < cols; i++) draw((i + .5) * cell * PX, y1 + cell * PX * z2 + cell * PX / 2 + 10, i / cols * TAU + .35, PX);
+  return cv;
+}
+document.title = 'bake ready';
+</script>
+<script>addEventListener('error', e => { if (document.title === 'bake loading') document.title = 'bake failed: ' + (e.message || 'a script did not load'); }, true);</script>
+</body></html>

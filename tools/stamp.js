@@ -11,7 +11,7 @@
 // daily reset (midnight UTC).
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), cp = require('child_process');
 const ROOT = path.join(__dirname, '..');
-const FILES = ['brawl-sim.js', 'brawl-pack2.js', 'brawl-pack3.js', 'brawl-pack4.js', 'brawl-pack5.js', 'brawl-pack6.js', 'brawl-pack7.js', 'brawl-pack8.js', 'brawl-pack9.js', 'brawl-pack10.js', 'brawl-pack11.js', 'brawl-pack12.js', 'brawl-pack13.js', 'brawl-boons.js', 'brawl-proof.js'];
+const FILES = ['brawl-sim.js', 'brawl-pack2.js', 'brawl-pack3.js', 'brawl-pack4.js', 'brawl-pack5.js', 'brawl-pack6.js', 'brawl-pack7.js', 'brawl-pack8.js', 'brawl-pack9.js', 'brawl-pack10.js', 'brawl-pack11.js', 'brawl-pack12.js', 'brawl-pack13.js', 'brawl-pack14.js', 'brawl-boons.js', 'brawl-proof.js'];
 const LINE = /const RULES='[0-9a-f]*';/;
 // A class pack may keep its drawing below a line that says `// ---------- art ----------`. Drawing never decides a fight
 // (tools/fx-smoke.js checks that), so only what stands above that line is fingerprinted and checked: a change to how a

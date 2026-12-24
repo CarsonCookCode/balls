@@ -171,7 +171,7 @@ assert(!g.body.children.some(c => c.tagName === 'CANVAS'), 'the recording canvas
 assert(g.report.outside.length === 0, 'text outside the frame: ' + g.report.outside.slice(0, 4).join(' ; '));
 assert(g.report.bad.length === 0, 'non-finite numbers: ' + g.report.bad.slice(0, 3).join(' ; '));
 console.log('recorded duel ok:', rounds, 'rounds,', st.frames, 'frames,', st.seconds.toFixed(1) + 's,', g.report.calls, 'canvas calls, file', save.download);
-assert(Math.abs(endFrames * 0.0167 - 3.4) < 0.25, 'the video runs about 3.4s past the end of the duel: ' + (endFrames * 0.0167).toFixed(2));
+assert(Math.abs(endFrames * 0.0167 - 4.4) < 0.25, 'the video runs about 4.4s past the end of the duel (CROWN in brawl-video.js: a second for the crown, then the plate with the fight\'s numbers): ' + (endFrames * 0.0167).toFixed(2));
 console.log('  held', frozen, 'frames for round calls; the closing screen ends', (endFrames * 0.0167).toFixed(1) + 's after the duel is decided');
 
 // 2. a second recording straight after

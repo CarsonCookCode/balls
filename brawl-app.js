@@ -332,14 +332,17 @@ let stageAt=[0,9];
 // Chaos (the third stage) deepening: [level, seconds since]. And, for the panels under the arena in the videos
 // (brawl-panel.js), when each side's upgrades last did something: upAt[side][upgrade id] = upClock at that moment.
 let chaosAt=[0,9],upClock=0,upAt=[{},{}];
-const stageReset=()=>{stageAt=[0,9];chaosAt=[0,9];upClock=0;upAt=[{},{}]};
+// the fight's own numbers, for the video's ending: per side, the damage it dealt, its heaviest blow, how many blows landed
+const fightNew=()=>[{dmg:0,big:0,hits:0},{dmg:0,big:0,hits:0}];
+let fightStats=fightNew();
+const stageReset=()=>{stageAt=[0,9];chaosAt=[0,9];upClock=0;upAt=[{},{}];fightStats=fightNew()};
 function onEvents(ev){
   const side=sideShots(ev);
   for(const e of ev){
     const col=e.i>=0&&match?match.f[e.i].col:'#fff4c2';
     FX.on(e,match);
     if(e.i>=0&&e.i<2){        // (a hit names the one struck: its critical belongs to the other side)
-      if(e.k==='hit'){if(e.crit)upAt[1-e.i].crit=upClock}
+      if(e.k==='hit'){if(e.crit)upAt[1-e.i].crit=upClock;const S=fightStats[1-e.i],d=+e.dmg||0;S.dmg+=d;S.hits++;if(d>S.big)S.big=d}
       else{const id=e.k==='proc'?e.id:e.k==='revive'?'revive':e.k==='block'?'shield':'';if(id)upAt[e.i][id]=upClock}
     }
     if(e.k==='hit'){

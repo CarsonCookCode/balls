@@ -38,7 +38,7 @@
   // full speed; CROWN is how long the ending stays once the duel is decided (the page waits 1.7 s after the blow before
   // it decides, so the fight is on screen about five seconds after it ends). CLAP_LEAD is the extra hold at the very
   // start, and CLAP_TAIL the one at the very end, that carry the sync marks and are cut off afterwards.
-  const START_HOLD=.45,UI_IN=.45,STING=.8,KO_SLOW=.22,KO_HOLD=.8,CROWN=3.4,CLAP_LEAD=2.6,CLAP_AT=2.1,CLAP_LEN=.13,CLAP_TAIL=1.2,TAIL_AT=.3;
+  const START_HOLD=.45,UI_IN=.45,STING=.8,KO_SLOW=.22,KO_HOLD=.8,CROWN=4.4,CLAP_LEAD=2.6,CLAP_AT=2.1,CLAP_LEN=.13,CLAP_TAIL=1.2,TAIL_AT=.3;
   // the announcer: sfx/voice.mp3 holds every line end to end and sfx/voice.json says where each starts (tools/voice-build.js).
   // Without those files the video is the same, only silent where the voice would be.
   const VOICE_V=3,VOICE_GAIN=.85;
@@ -180,9 +180,9 @@
   // what happens when a stage starts or Chaos deepens: the arena's edge glows, pieces fly off the track, a plate names it
   function drawStageStamp(force){const U=stageUI();if(U&&wins()===1)U.pop(c,force?[Math.min(3,force),.3]:stamp(),force>3?[1,.3]:force?null:chaosStamp(),AX,AY,AS)}
   // Under the arena, each fighter's upgrades on its own side (PanelUI, brawl-panel.js). Kept to x 60..880: the YouTube
-  // app's buttons run down the right edge from x=898. Gone in the ending, where the winner's name stands there.
+  // app's buttons run down the right edge from x=898. They stay through the ending (its words stand over the arena).
   function drawPanels(u){
-    if(typeof PanelUI==='undefined'||wins()!==1||state==='ending'||!(u>0))return;
+    if(typeof PanelUI==='undefined'||wins()!==1||!(u>0))return;
     try{
       const at=typeof upAt!=='undefined'?upAt:[{},{}],now=typeof upClock==='number'?upClock:0;
       c.globalAlpha=clamp01(u);
@@ -229,14 +229,44 @@
       }
     }
   }
+  // The ending. It used to stand under the arena; the user, 2026-12-24: "The skeleton is today's duel king text that's at
+  // the bottom at the end have it be overlayed on the center, and still in the center have some kind of stats from the
+  // fight or whatever you think that might be interesting at the end there". So: a dark plate over the middle of the
+  // arena with the winner's name and that line, then three numbers of the fight for each side in its own colour (damage
+  // dealt, heaviest blow, blows landed: fightStats in brawl-app.js; the larger of each pair stands out), then the site.
+  // (With one round only; a best-of-three video keeps the three lines under the arena.)
+  // (The plate waits a second, so the crown is seen landing on the winner first; CROWN is a second longer for it.)
   function drawOutro(t,who){
-    const w=winnerIs(who),x=480,wd=760,a=clamp01((t-.3)/.25);
+    const w=winnerIs(who),a=clamp01((t-(wins()>1?.3:1))/.25);
     if(a<=0)return;
-    c.globalAlpha=a;
-    text(unit(w),x,AY+AS+78,98,wd,{fill:PAPER,stroke:EDGE_C,lw:14,weight:900,min:44});
-    text((maker(w)?maker(w)+' is':'is')+' today’s Duel King',x,AY+AS+152,48,wd,{text:true,italic:true,fill:SUN,stroke:'rgba(0,0,0,.8)',lw:6});
-    text(siteLine().toUpperCase(),x,AY+AS+214,52,wd,{fill:PAPER,stroke:EDGE_C,lw:8,weight:900,min:28});
-    c.globalAlpha=1;
+    if(wins()>1){
+      const x=480,wd=760;c.globalAlpha=a;
+      text(unit(w),x,AY+AS+78,98,wd,{fill:PAPER,stroke:EDGE_C,lw:14,weight:900,min:44});
+      text((maker(w)?maker(w)+' is':'is')+' today’s Duel King',x,AY+AS+152,48,wd,{text:true,italic:true,fill:SUN,stroke:'rgba(0,0,0,.8)',lw:6});
+      text(siteLine().toUpperCase(),x,AY+AS+214,52,wd,{fill:PAPER,stroke:EDGE_C,lw:8,weight:900,min:28});
+      c.globalAlpha=1;return;
+    }
+    const cx=540,cy=AY+AS/2,pw=820,ph=610,top=cy-ph/2,e=1-(1-a)*(1-a),k=.94+.06*e;
+    const ST=typeof fightStats!=='undefined'&&fightStats?fightStats:[{dmg:0,big:0,hits:0},{dmg:0,big:0,hits:0}];
+    const colOf=i=>{const f=fighter(i),col=f&&f.col?f.col:GOLD_C;try{return typeof PanelUI!=='undefined'?PanelUI.ink(col).on:col}catch(err){return col}};
+    c.save();c.globalAlpha=a;c.translate(cx,cy);c.scale(k,k);c.translate(-cx,-cy);
+    box(cx-pw/2-7,top-5,pw+14,ph+16,32);c.fillStyle='rgba(0,0,0,.5)';c.fill();
+    box(cx-pw/2,top,pw,ph,26);c.fillStyle='rgba(13,17,20,.88)';c.fill();c.strokeStyle=GOLD_C;c.lineWidth=4;c.stroke();
+    box(cx-pw/2+11,top+11,pw-22,ph-22,17);c.strokeStyle=GOLD_LO_C;c.lineWidth=1.5;c.stroke();
+    text(unit(w),cx,top+96,96,pw-100,{fill:PAPER,stroke:EDGE_C,lw:14,weight:900,min:44});
+    text((maker(w)?maker(w)+' is':'is')+' today’s Duel King',cx,top+172,46,pw-100,{text:true,italic:true,fill:SUN,stroke:'rgba(0,0,0,.8)',lw:6});
+    c.fillStyle=GOLD_LO_C;c.fillRect(cx-pw/2+70,top+214,pw-140,2);
+    const lx=cx-262,rx=cx+262;
+    for(let i=0;i<2;i++)text(unit(i),i?rx:lx,top+256,32,250,{fill:colOf(i),stroke:'rgba(0,0,0,.8)',lw:5,weight:700,min:18});
+    const rows=[['DAMAGE',s=>s.dmg],['BIGGEST HIT',s=>s.big],['HITS',s=>s.hits]];
+    rows.forEach((r,n)=>{
+      const y=top+326+n*72,v=[Math.round(r[1](ST[0])||0),Math.round(r[1](ST[1])||0)];
+      spaced(r[0],cx,y+2,25,2,{fill:'#aeb6ba',maxW:230,weight:700});
+      for(let i=0;i<2;i++){c.globalAlpha=a*(v[i]>=v[1-i]?1:.55);text(v[i].toLocaleString('en-US'),i?rx:lx,y,60,250,{fill:colOf(i),stroke:'rgba(0,0,0,.85)',lw:8,weight:900,min:30})}
+      c.globalAlpha=a;
+    });
+    text(siteLine().toUpperCase(),cx,top+ph-56,44,pw-100,{fill:PAPER,stroke:EDGE_C,lw:8,weight:900,min:26});
+    c.restore();c.globalAlpha=1;
   }
   function drawArenaBox(){
     const s=AS/AW,k=(typeof calm!=='undefined'&&calm)?0:(typeof shake==='number'?shake:0);

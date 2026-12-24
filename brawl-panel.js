@@ -11,12 +11,26 @@
 //   empties and refills like a clock while it waits to be ready again (Shield, Sidearm);
 //   goes dark once it is used up (Second life, Ambush);
 //   glows while its condition holds (Last stand).
-// FIRST VERSION, shown to the user as a sample; not yet judged. Not covered yet: a class's own ability coming off
+// The user on the first version (2026-12-24): "the upgrade icons should be the color of the respective character. Also
+// remove that line and the name of the character at the bottom." So an icon is drawn in its fighter's colour (lightened
+// where that colour is too dark to read on the tile) and nothing names the fighter here; the colour is what ties a row
+// of tiles to its fighter. The name of an upgrade that has just triggered still shows over its side for a moment.
+// Still a sample; not yet judged as a whole. Not covered yet: a class's own ability coming off
 // cooldown (each class keeps its timers its own way; that needs a line per class).
 // Everything is drawn in the video's 1080 x 1920 frame. This file only draws; it never changes a fight.
 const PanelUI=(()=>{
   const DISPLAY="Cinzel, 'Times New Roman', serif",PAPER='#f3ead6',GOLD='#c9a45c',GOLD_LO='#7a5d2b',SUN='#f0dca4',EDGE='#090b0d';
   const cl=v=>v<0?0:v>1?1:v,QUIET=7;
+  // a fighter's colour as ink on a dark tile: as it is where it is light enough, otherwise mixed toward white until it reads
+  const inks={};
+  function ink(col){
+    if(inks[col])return inks[col];
+    let r=201,g=164,b=92;
+    try{const h=String(col).replace('#','');if(h.length===6){r=parseInt(h.slice(0,2),16);g=parseInt(h.slice(2,4),16);b=parseInt(h.slice(4,6),16)}else if(h.length===3){r=parseInt(h[0]+h[0],16);g=parseInt(h[1]+h[1],16);b=parseInt(h[2]+h[2],16)}}catch(e){}
+    const L=(.299*r+.587*g+.114*b)/255,t=L>=.58?0:(.58-L)/(1-L);
+    r=Math.round(r+(255-r)*t);g=Math.round(g+(255-g)*t);b=Math.round(b+(255-b)*t);
+    return inks[col]={on:'rgb('+r+','+g+','+b+')',off:'rgba('+r+','+g+','+b+',.2)'};
+  }
   const memo=[{now:0,said:{},id:'',t:-9},{now:0,said:{},id:'',t:-9}];      // what each side's header last named, and when
   const paths={};
   function icon(id,key){
@@ -52,7 +66,7 @@ const PanelUI=(()=>{
     if(I){
       // (a class's emblem keeps its own size and place on its 512 square; an upgrade's icon fills its square)
       const q=s*.7/512;c.save();c.translate(cx,cy);c.scale(q,q);c.translate(-256,-256);
-      c.fillStyle=o.spent?'rgba(243,234,214,.2)':'#f3ead6';c.fill(I);c.restore();
+      const K=ink(o.col);c.fillStyle=o.spent?K.off:K.on;c.fill(I);c.restore();
     }
     if(o.wait>0&&!o.spent){                                  // still waiting: a dark wedge that closes like a clock as it comes ready
       c.save();rr(c,x+3,y+3,s-6,s-6,r-2);c.clip();
@@ -73,7 +87,7 @@ const PanelUI=(()=>{
   function draw(c,x,y,w,f,e,name,at,now,right){
     if(!f)return;
     const P=f.p||{},ids=Object.keys(P).filter(id=>P[id]>0&&(id==='sig'||(typeof UPGRADES!=='undefined'&&UPGRADES[id])));
-    // the header: the fighter's name on its own colour's line, and beside it the name of whatever has just triggered
+    // over the tiles, for a moment, the name of whatever has just triggered (nothing else is written here)
     // (an upgrade that triggers all the time, such as Guard up, would hold the line for the whole fight: a name shows
     // again only once QUIET seconds have passed since it last showed; Second life always shows)
     const M=memo[right?1:0];if(now<M.now)M.said={},M.id='',M.t=-9;M.now=now;
@@ -83,16 +97,14 @@ const PanelUI=(()=>{
       else if(now-t>=0&&now-t<.25&&M.said[id]!==undefined&&M.id!==id)M.said[id]=Math.max(M.said[id],t-QUIET+2);    // still busy: keep it quiet a little longer
     }
     const last=M.id,age=now-M.t;
-    const nw=words(c,name,right?x+w:x,y+16,25,w*.55,PAPER,right?'right':'left');
-    c.fillStyle=EDGE;c.fillRect(x-1,y+34,w+2,7);c.fillStyle=f.col||GOLD;c.fillRect(x,y+35,w,5);
     if(last&&age<1.7){
       const a=cl(age/.12)*cl((1.7-age)/.3),g=c.globalAlpha;c.globalAlpha=g*a;
-      words(c,nameOf(last,f.key),right?x:x+w,y+16,25,w-nw-18,SUN,right?'left':'right',900);c.globalAlpha=g;
+      words(c,nameOf(last,f.key),right?x+w:x,y+18,27,w,ink(f.col||GOLD).on,right?'right':'left',900);c.globalAlpha=g;
     }
     if(!ids.length)return;
     const n=ids.length,gap=9,cols=n<=4?4:n<=8?4:n<=10?5:n<=12?6:Math.ceil(n/2),s=Math.min(76,(w-(cols-1)*gap)/cols);
     ids.forEach((id,i)=>{
-      const col=i%cols,row=(i/cols)|0,tx=right?x+w-s-col*(s+gap):x+col*(s+gap),ty=y+52+row*(s+gap+2);
+      const col=i%cols,row=(i/cols)|0,tx=right?x+w-s-col*(s+gap):x+col*(s+gap),ty=y+42+row*(s+gap+2);
       const a=at&&at[id]!==undefined?now-at[id]:9,fl=a>=0&&a<.5?1-a/.5:0;
       let wait=0,spent=false,hot=false;
       if(id==='shield'&&f.shield>0)wait=cl(f.shieldT/f.shield);
@@ -104,5 +116,5 @@ const PanelUI=(()=>{
       tile(c,tx,ty,s,{id,key:f.key,n:P[id],col:f.col||GOLD,fl,wait,spent,hot,now});
     });
   }
-  return {draw,tile};
+  return {draw,tile,ink};
 })();

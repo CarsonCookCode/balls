@@ -140,32 +140,32 @@ body.sheet #sheet{display:block}
 <p class="credit">Emblems from <a href="https://game-icons.net" rel="noopener">game-icons.net</a>, used under <a href="https://creativecommons.org/licenses/by/3.0/" rel="noopener">CC BY 3.0</a>; every artist, model and picture is named on the game’s <a href="credits.html">credits page</a>. Sounds: the packs listed in <a href="sfx/CREDITS.txt">the sound credits</a>; the whip crack is “Whip sound” by Mike Koenig, <a href="https://creativecommons.org/licenses/by/3.0/" rel="noopener">CC BY 3.0</a>, trimmed.</p>
 <div id="sheet"></div>
 
-<script src="brawl-sim.js?v=132"></script>
-<script src="brawl-looks.js?v=132"></script>
-<script src="brawl-fx.js?v=132"></script>
-<script src="brawl-pack2.js?v=132"></script>
-<script src="brawl-pack3.js?v=132"></script>
-<script src="brawl-pack4.js?v=132"></script>
-<script src="brawl-pack5.js?v=132"></script>
-<script src="brawl-pack6.js?v=132"></script>
-<script src="brawl-pack7.js?v=132"></script>
-<script src="brawl-pack8.js?v=132"></script>
-<script src="brawl-pack9.js?v=132"></script>
-<script src="brawl-pack10.js?v=132"></script>
-<script src="brawl-pack11.js?v=132"></script>
-<script src="brawl-pack12.js?v=132"></script>
-<script src="brawl-pack13.js?v=132"></script>
-<script src="brawl-pack14.js?v=132"></script>
-<script src="brawl-boons.js?v=132"></script>
-<script src="brawl-emblems.js?v=132"></script>
-<script src="brawl-emblems2.js?v=132"></script>
-<script src="brawl-art.js?v=132"></script>
-<script src="brawl-parts.js?v=132"></script>
-<script src="brawl-parts2.js?v=132"></script>
-<script src="brawl-parts3.js?v=132"></script>
-<script src="brawl-parts4.js?v=132"></script>
-<script src="brawl-net.js?v=132"></script>
-<script src="brawl-sfx.js?v=132"></script>
+<script src="brawl-sim.js?v=132.3"></script>
+<script src="brawl-looks.js?v=132.3"></script>
+<script src="brawl-fx.js?v=132.3"></script>
+<script src="brawl-pack2.js?v=132.3"></script>
+<script src="brawl-pack3.js?v=132.3"></script>
+<script src="brawl-pack4.js?v=132.3"></script>
+<script src="brawl-pack5.js?v=132.3"></script>
+<script src="brawl-pack6.js?v=132.3"></script>
+<script src="brawl-pack7.js?v=132.3"></script>
+<script src="brawl-pack8.js?v=132.3"></script>
+<script src="brawl-pack9.js?v=132.3"></script>
+<script src="brawl-pack10.js?v=132.3"></script>
+<script src="brawl-pack11.js?v=132.3"></script>
+<script src="brawl-pack12.js?v=132.3"></script>
+<script src="brawl-pack13.js?v=132.3"></script>
+<script src="brawl-pack14.js?v=132.3"></script>
+<script src="brawl-boons.js?v=132.3"></script>
+<script src="brawl-emblems.js?v=132.3"></script>
+<script src="brawl-emblems2.js?v=132.3"></script>
+<script src="brawl-art.js?v=132.3"></script>
+<script src="brawl-parts.js?v=132.3"></script>
+<script src="brawl-parts2.js?v=132.3"></script>
+<script src="brawl-parts3.js?v=132.3"></script>
+<script src="brawl-parts4.js?v=132.3"></script>
+<script src="brawl-net.js?v=132.3"></script>
+<script src="brawl-sfx.js?v=132.3"></script>
 <script>
 // rework.html?with=brawl-pack14.js loads a pack the game does not list yet (a new fighter being built), as part of "the game"
 (function(){const w=new URLSearchParams(location.search).get('with');if(w)for(const f of w.split(','))if(/^brawl-pack\d+\.js$/.test(f))document.write('<script src="'+f+'?t='+Date.now()+'"><\/script>')})();
@@ -175,20 +175,20 @@ body.sheet #sheet{display:block}
 var RW_WAS={},RW_OLDNAME={},REWORK={};
 for(const k of ROSTER){RW_WAS[k]={F:FIGHTERS[k],B:BEHAVE[k],L:LOOKS[k],E:typeof EMBLEMS!=='undefined'?EMBLEMS[k]:null};RW_OLDNAME[k]=FIGHTERS[k].name}
 </script>
-<script src="brawl-pack21.js?v=132"></script>
-<script src="brawl-pack22.js?v=132"></script>
-<script src="brawl-pack23.js?v=132"></script>
-<script src="brawl-pack24.js?v=132"></script>
-<script src="brawl-pack25.js?v=132"></script>
-<script src="brawl-pack26.js?v=132"></script>
-<script src="brawl-pack27.js?v=132"></script>
-<script src="brawl-pack28.js?v=132"></script>
-<script src="brawl-pack29.js?v=132"></script>
+<script src="brawl-pack21.js?v=132.3"></script>
+<script src="brawl-pack22.js?v=132.3"></script>
+<script src="brawl-pack23.js?v=132.3"></script>
+<script src="brawl-pack24.js?v=132.3"></script>
+<script src="brawl-pack25.js?v=132.3"></script>
+<script src="brawl-pack26.js?v=132.3"></script>
+<script src="brawl-pack27.js?v=132.3"></script>
+<script src="brawl-pack28.js?v=132.3"></script>
+<script src="brawl-pack29.js?v=132.3"></script>
 <script>
 if(new URLSearchParams(location.search).get('old')==='1')for(const k in RW_WAS){const W=RW_WAS[k];FIGHTERS[k]=W.F;BEHAVE[k]=W.B;LOOKS[k]=W.L;if(typeof EMBLEMS!=='undefined'&&W.E)EMBLEMS[k]=W.E}
 </script>
-<script src="rework-data.js?v=132"></script>
-<script src="rework-sfx.js?v=132"></script>
-<script src="rework.js?v=132"></script>
+<script src="rework-data.js?v=132.3"></script>
+<script src="rework-sfx.js?v=132.3"></script>
+<script src="rework.js?v=132.3"></script>
 </body>
 </html>

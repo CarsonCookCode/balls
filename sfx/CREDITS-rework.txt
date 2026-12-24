@@ -1,0 +1,1050 @@
+Sounds offered on the rework review page (rework.html), cut from the project's sound library by tools/rework-sfx.js.
+1219 takes in 170 rows.
+
+== CC BY 3.0 (53) ==
+kladivo in veriga by Gvido (freesound.org), https://freesound.org/s/338398/
+Sword Slash Attack by qubodup (freesound.org), https://freesound.org/s/184422/
+Large Anvil & Steel Hammer 2 by Benboncan (freesound.org), https://freesound.org/s/103630/
+Smith hammer by cylon8472 (freesound.org), https://freesound.org/s/365194/
+brd_hawk by tec studios (freesound.org), https://freesound.org/s/362426/
+Common Buzzard  by Benboncan (freesound.org), https://freesound.org/s/69357/
+CivilWarCannonFire_01 by daveincamas (freesound.org), https://freesound.org/s/368270/
+Toad Thailand single CROAK by rubekolo (freesound.org), https://freesound.org/s/393509/
+aaronsiler_musket 3 by aaronsiler (freesound.org), https://freesound.org/s/128979/
+Whip-sound by Mike Koenig, https://commons.wikimedia.org/wiki/File:Whip-sound.ogg
+whip crack B by cetsoundcrew (freesound.org), https://freesound.org/s/397662/
+Work indoor demolition:destruction impact cement:concrete, 1m perspective, falling remains by gaby7129 (freesound.org), https://freesound.org/s/238764/
+wave  close coast small 001 by klankbeeld (freesound.org), https://freesound.org/s/393584/
+Wave on Shore 1 by rbirdwise (freesound.org), https://freesound.org/s/157183/
+gallop_02 by AntumDeluge, https://opengameart.org/content/horse-gallop-loop
+two thumps by gpenn76 (freesound.org), https://freesound.org/s/235689/
+Stapler_Hands_05 by Simon_Lacelle (freesound.org), https://freesound.org/s/67352/
+qubodupRatPain by qubodup, https://opengameart.org/content/rat-monster-screams
+qubodupRatAttack by qubodup, https://opengameart.org/content/rat-monster-screams
+whistle_1 by dklon, https://opengameart.org/content/whistles
+whistle_3 by dklon, https://opengameart.org/content/whistles
+whistle_4 by dklon, https://opengameart.org/content/whistles
+sw_Fireworks_Mortar_03 by jppi_Stu (freesound.org), https://freesound.org/s/161687/
+Water dripping on hot plate making steam by jorickhoofd (freesound.org), https://freesound.org/s/170736/
+Air Steam Various short 01 by 2imitk (freesound.org), https://freesound.org/s/279044/
+Steam by Aiwha (freesound.org), https://freesound.org/s/250703/
+15_impact_flesh_02 by darkmg, https://opengameart.org/content/impact-flash
+Chopping Wood_01 by CGEffex (freesound.org), https://freesound.org/s/158973/
+choppingtree by kurt, https://opengameart.org/content/chopping-tree
+Smashing head on wall by pfranzen (freesound.org), https://freesound.org/s/377157/
+bodyslam_into_wall by nothayama (freesound.org), https://freesound.org/s/172507/
+sfx_push_boulder by Blender Foundation, https://opengameart.org/content/push-stone-boulder-yo-frankie
+Torch_Swinging_ medium speed 1 by kev_durr (freesound.org), https://freesound.org/s/426207/
+gas_fire_catch by themfish (freesound.org), https://freesound.org/s/45809/
+Gas Stove Turn Off 1  by MWLANDI (freesound.org), https://freesound.org/s/85836/
+Fire Ball Release by CTCollab (freesound.org), https://freesound.org/s/223611/
+Torch_Swinging Quickly 1 by kev_durr (freesound.org), https://freesound.org/s/426206/
+Tikka M65_2 by fastson (freesound.org), https://freesound.org/s/399065/
+ratchet_large06 by soundbytez (freesound.org), https://freesound.org/s/99247/
+Archers-shooting by copyc4t, https://opengameart.org/content/archers-shooting
+horse snort 2 by ERH (freesound.org), https://freesound.org/s/32043/
+BEARBreath_09 by tberger2168 (freesound.org), https://freesound.org/s/416857/
+
+== CC BY 4.0 (1) ==
+11wolf by Data Clock, https://commons.wikimedia.org/wiki/File:11wolf.wav
+
+== CC0 1.0 (1151) ==
+Tascam DR05 Recorder CU Mantel Strikes 12 O' Clock by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+CU Grandfather Clock Third Quarter Chimes by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Church Clock Strikes 1 by JarredGibb (freesound.org), https://freesound.org/s/219047/
+CU Grandfather Clock Chimes Strikes 12 O' Clock by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Bells Bong by freemaster2 (freesound.org), https://freesound.org/s/402382/
+Gong_Center_Clear by Q.K. (freesound.org), https://freesound.org/s/56240/
+impactBell_heavy_000 by Kenney (kenney.nl), https://kenney.nl/assets/impact-sounds
+GhostAaah by Timopy, https://opengameart.org/content/misc-sfx-pack
+qubodup-GhostMoan05 by qubodup, https://opengameart.org/content/ghost-monster-voice-moaning-growling
+ghost by Ogrebane, https://opengameart.org/content/ghost
+GhostOhh by Timopy, https://opengameart.org/content/misc-sfx-pack
+moan2 by Spring Spring, https://opengameart.org/content/cugzilia-ii-prototype-sound-effects
+shade8 by artisticdude, https://opengameart.org/content/rpg-sound-pack
+undead-2 by AntumDeluge, https://opengameart.org/content/undead-moans
+Spirit Shout by pauliuw, https://opengameart.org/content/monster-or-beast-sounds
+qubodup-GhostMoan01 by qubodup, https://opengameart.org/content/ghost-monster-voice-moaning-growling
+Wood_Metal_Chain_Smash_Hall by RutgerMuller (freesound.org), https://freesound.org/s/104003/
+CU Chains Pick Up Drop by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Metallic_Chain_Dropping_Onto_Wood by mickyman5000 (freesound.org), https://freesound.org/s/340534/
+CU Elephant Claw Single Hits Some Quiet Chain Rattle by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+CU Chains Jumping Out of Ceramic Bowl by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+chain_03 by rubberduck, https://opengameart.org/content/80-cc0-rpg-sfx
+chain drop by satanicupsman (freesound.org), https://freesound.org/s/147589/
+CU Chains Rustling On Wood by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+LEGIT_FIR_Fire_Staff 1-Audio by LEGIT Audio, https://opengameart.org/content/fire-staff-sound-effects
+HQ Flamethrower - Burning by Quaker540 (freesound.org), https://freesound.org/s/214456/
+Short-Fireball-Woosh by wjl (freesound.org), https://freesound.org/s/267887/
+LEGIT_FIR_Fire_Staff 16-Audio by LEGIT Audio, https://opengameart.org/content/fire-staff-sound-effects
+105016__julien-matthey__jm-fx-fireball-01 by Julien Matthey, https://opengameart.org/content/fireball-1
+23 FIACCOLA PASS by lollosound (freesound.org), https://freesound.org/s/124372/
+CU Fire by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+LEGIT_FIR_Fire_Staff 8-Audio by LEGIT Audio, https://opengameart.org/content/fire-staff-sound-effects
+Waving Torch by spookymodem (freesound.org), https://freesound.org/s/249809/
+footstep_snow_001 by Kenney (kenney.nl), https://kenney.nl/assets/impact-sounds
+impactSoft_heavy_000 by Kenney (kenney.nl), https://kenney.nl/assets/impact-sounds
+impactcrunch01.mp3 by Independent.nu, https://opengameart.org/content/5-break-crunch-impacts
+footstep_snow_002 by Kenney (kenney.nl), https://kenney.nl/assets/impact-sounds
+CU Skid Snow 02 by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+impactcrunch03.mp3 by Independent.nu, https://opengameart.org/content/5-break-crunch-impacts
+plastic-bag-drop-01 by Vehicle, https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx
+Ice Spell Impact 5_s06 by untamedpixels (a compilation; LICENSES.txt in the pack names each CC0 source), https://opengameart.org/content/150-combat-sound-effects
+VSH-12-fist-thump-metal pipe-short by newagesoup (freesound.org), https://freesound.org/s/369111/
+Thump by Macif (freesound.org), https://freesound.org/s/207824/
+VSH-42-knuckle-thump-metal pipe-med by newagesoup (freesound.org), https://freesound.org/s/369086/
+impactcrunch04.mp3 by Independent.nu, https://opengameart.org/content/5-break-crunch-impacts
+big thud2 by Reitanna (freesound.org), https://freesound.org/s/332668/
+metal_slam_01 by rubberduck, https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+VSH-11-fist-thump-metal pipe-short by newagesoup (freesound.org), https://freesound.org/s/369112/
+BlastImpact_02_s01 by untamedpixels (a compilation; LICENSES.txt in the pack names each CC0 source), https://opengameart.org/content/150-combat-sound-effects
+Metal Object Soft Hits by RutgerMuller (freesound.org), https://freesound.org/s/104364/
+drum_tom_lo_soft by Sonic Pi project (samples from freesound.org uploaders, listed in README-samples.md), https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples
+hamr_BoxTomLo by tec studios (freesound.org), https://freesound.org/s/106862/
+CU Bass Drum Bang Hit by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Darbuka_1_hit_vl2_rr1 by Versilian Studios (VCSL), https://github.com/sgossner/VCSL
+HDrumL_Hit_v3_rr2_Sum by Versilian Studios (VCSL), https://github.com/sgossner/VCSL
+drum_tom_mid_soft by Sonic Pi project (samples from freesound.org uploaders, listed in README-samples.md), https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples
+CU Desktop Drums Big Drum Hits Bangs Soft Hard by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+HDrumL_HitMuted_v3_rr2_Sum by Versilian Studios (VCSL), https://github.com/sgossner/VCSL
+hamr_BoxTom by tec studios (freesound.org), https://freesound.org/s/106861/
+BDrumNew_hit_v7_rr1_Sum by Versilian Studios (VCSL), https://github.com/sgossner/VCSL
+Epic Drum by Terry93D (freesound.org), https://freesound.org/s/328009/
+CU Big Timpani Impact by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Timpani C2 by Terry93D (freesound.org), https://freesound.org/s/369394/
+CRDN_PNDLRGBT_KICK - Marker #13 by crispydinner (freesound.org), https://freesound.org/s/276731/
+Timpani2_Hit_v4_rr2_Sum by Versilian Studios (VCSL), https://github.com/sgossner/VCSL
+BDrumNew_hit_v5_rr1_Sum by Versilian Studios (VCSL), https://github.com/sgossner/VCSL
+CRDN_PNDLRGBT_KICK - Marker #22 by crispydinner (freesound.org), https://freesound.org/s/276810/
+TOONBoing When You Gonna Fix This Old Sofa FUNFX by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+metal_spring_02 by rubberduck, https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+CU Springboard by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+snd_sproing by Spring Spring, https://opengameart.org/content/various-sound-effects-0
+CU Large Springy Bounces by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+door spring - Region #5 by bart, https://opengameart.org/content/spring-sounds
+metal_spring_01 by rubberduck, https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+CU Large String Snaps with a Twang by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+CU Boxing Glove Hits by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Katana Draw Fast by Ben Jaszczak & Brian Nelson, https://opengameart.org/content/medieval-sound-effects-weapon-textures
+sword-unsheathe by artisticdude, https://opengameart.org/content/rpg-sound-pack
+Sabre Draw Fast by Ben Jaszczak & Brian Nelson, https://opengameart.org/content/medieval-sound-effects-weapon-textures
+sword-unsheathe2 by artisticdude, https://opengameart.org/content/rpg-sound-pack
+Sword by hello_flowers (freesound.org), https://freesound.org/s/37596/
+knife-unsheathe-03 by Vehicle, https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library
+sword-unsheathe4 by artisticdude, https://opengameart.org/content/rpg-sound-pack
+Drawing a sword by Denys (freesound.org), https://freesound.org/s/394338/
+knifeSlice2 by Kenney (kenney.nl), https://kenney.nl/assets/rpg-audio
+5_Knife_Slash_E by lmbubec (freesound.org), https://freesound.org/s/118796/
+RippingCloth3 by FrogPrince79 (freesound.org), https://freesound.org/s/172623/
+qubodupImpactMeat02 by qubodup, https://opengameart.org/content/impact
+knifeSlice by Kenney (kenney.nl), https://kenney.nl/assets/rpg-audio
+RippingCloth5 by FrogPrince79 (freesound.org), https://freesound.org/s/172629/
+Cloth Tearing by Yin_Yang_Jake007 (freesound.org), https://freesound.org/s/415202/
+impactsplat07.mp3 by Independent.nu, https://opengameart.org/content/8-wet-squish-slurp-impacts
+Metal Clang Small Thin Brassy Asian Gong Ring by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+impact.7 by StarNinjas, https://opengameart.org/content/10-impactshield-blocks
+gong_01 by rubberduck, https://opengameart.org/content/100-cc0-sfx
+Metal Clang 05 by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Gong_Side_Clear by Q.K. (freesound.org), https://freesound.org/s/56242/
+BULGARIAN GONG by zgump (freesound.org), https://freesound.org/s/82523/
+impact.3 by StarNinjas, https://opengameart.org/content/10-impactshield-blocks
+gong_02 by rubberduck, https://opengameart.org/content/100-cc0-sfx
+Anvil_Hit3_v3_rr1_Mid by Versilian Studios (VCSL), https://github.com/sgossner/VCSL
+metal-hammer-hit-01 by Vehicle (freesound.org), https://freesound.org/s/319529/
+metal-hammer-hit-02 by Vehicle, https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx
+Anvil_Hit2_v3_rr1_Mid by Versilian Studios (VCSL), https://github.com/sgossner/VCSL
+anvil1 by andrescompovigo (freesound.org), https://freesound.org/s/219627/
+Anvil_Hit1_v3_rr1_Mid by Versilian Studios (VCSL), https://github.com/sgossner/VCSL
+metal bang by Link-Boy (freesound.org), https://freesound.org/s/414848/
+Metal Clang 01 by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+120110_15 hot plate, cold water (5) by toiletrolltube (freesound.org), https://freesound.org/s/181490/
+Metallic_Barrel_Hits_Various by mickyman5000 (freesound.org), https://freesound.org/s/340496/
+CU Giant Tub by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+sizzle3-water-into-hot-pan by davidh4976 (freesound.org), https://freesound.org/s/405754/
+Metal Clang 04 by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+pan_hiss by burriss (freesound.org), https://freesound.org/s/45579/
+cast iron clangs - Marker #10 by bart, https://opengameart.org/content/33-metal-clang-sounds-cast-iron-pans
+Door - Creak by JarredGibb (freesound.org), https://freesound.org/s/219499/
+dog-snarl by qubodup, https://opengameart.org/content/dog-snarl-grunt-grumble
+Door Open Close Heavy Wooden Medium Creak Seal Theatre by LampEight (freesound.org), https://freesound.org/s/402464/
+Creaky door closing by lolamadeus (freesound.org), https://freesound.org/s/159729/
+Beast Growl by pauliuw, https://opengameart.org/content/monster-or-beast-sounds
+Old Creaky Door 2 by deleted_user_7146007 (freesound.org), https://freesound.org/s/383816/
+silent_beast_growl_1 by pauliuw, https://opengameart.org/content/silent-beast-growls4
+CU Mario's Italian Door Open Squeak Close by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+CU Floorboard Creak by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+CU Bite Bone Crunch by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+wood_slam_04 by rubberduck, https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+crunch.1 by StarNinjas, https://opengameart.org/content/7-eating-crunches
+wood_slam_02 by rubberduck, https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+Crunch by morganpurkis (freesound.org), https://freesound.org/s/371564/
+Doorslam by CastIronCarousel (freesound.org), https://freesound.org/s/216872/
+CU Breaking Bones Flesh Crunching by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+VSH-48-plastic-crack-bright-slam-short by newagesoup (freesound.org), https://freesound.org/s/369092/
+wood_slam_01 by rubberduck, https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+Steam/hiss by wubitog (freesound.org), https://freesound.org/s/234782/
+Short Rocket Launch Station Standby for RTS Game by qubodup (freesound.org), https://freesound.org/s/170824/
+flame in furnace by jokallset (freesound.org), https://freesound.org/s/395883/
+Air Hiss by josepharaoh99 (freesound.org), https://freesound.org/s/367125/
+steam_burst by pengo_au (freesound.org), https://freesound.org/s/90143/
+CU Aerosol Can by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+gas_steam by joseph.larralde (freesound.org), https://freesound.org/s/405407/
+gas burner by 13F_Panska_Koprivikova_Klara (freesound.org), https://freesound.org/s/378311/
+Chainsaw_Single_Rev_to_Idle by mickyman5000 (freesound.org), https://freesound.org/s/340628/
+Chainsaw_Rev_Up by mickyman5000 (freesound.org), https://freesound.org/s/340623/
+Saw Start Up by astrar (freesound.org), https://freesound.org/s/349491/
+Chainsaw_Pull_Start_3 by mickyman5000 (freesound.org), https://freesound.org/s/340624/
+BOOMING PUNCHY EXPLOSION - close, big SCHOEPS MK41 by misosound (freesound.org), https://freesound.org/s/251759/
+Explosive by qubodup (freesound.org), https://freesound.org/s/189778/
+Explosion by FlashTrauma (freesound.org), https://freesound.org/s/398283/
+Explosion by qubodup (freesound.org), https://freesound.org/s/182429/
+exp_obj_large03 by ggctuk (freesound.org), https://freesound.org/s/80500/
+Deep Explosion by Kodack (freesound.org), https://freesound.org/s/258195/
+Explosion, short [sidohzen 165808] by qubodup (freesound.org), https://freesound.org/s/171971/
+explosion5 by ReadeOnly (freesound.org), https://freesound.org/s/186967/
+Blast by Timopy, https://opengameart.org/content/misc-sfx-pack
+Combust by GrimGrum (freesound.org), https://freesound.org/s/412558/
+LEGIT_FIR_Fire_Staff 6-Audio by LEGIT Audio, https://opengameart.org/content/fire-staff-sound-effects
+Gas Start by HunteR4708 (freesound.org), https://freesound.org/s/256510/
+LEGIT_FIR_Fire_Staff 4-Audio by LEGIT Audio, https://opengameart.org/content/fire-staff-sound-effects
+Fireblast lightly by Cribbler (freesound.org), https://freesound.org/s/381862/
+LEGIT_FIR_Fire_Staff 3-Audio by LEGIT Audio, https://opengameart.org/content/fire-staff-sound-effects
+BELLLrg Big Ben Chiming Striking 12 O' Clock Classic by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Old Church Bell by dsp9000 (freesound.org), https://freesound.org/s/76405/
+Church Clock Strikes 5 by JarredGibb (freesound.org), https://freesound.org/s/219048/
+impactBell_heavy_001 by Kenney (kenney.nl), https://kenney.nl/assets/impact-sounds
+Gong  by qubodup (freesound.org), https://freesound.org/s/157432/
+CU Thunder Sharp Crackle by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Bong by SuperDaveOsbourne (freesound.org), https://freesound.org/s/63643/
+lblast by kovrov (freesound.org), https://freesound.org/s/105301/
+CU Rope Hung Bell Ringing X3 by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Fire Spell Impact 4_s06 by untamedpixels (a compilation; LICENSES.txt in the pack names each CC0 source), https://opengameart.org/content/150-combat-sound-effects
+Fireblast med by Cribbler (freesound.org), https://freesound.org/s/381855/
+Fire Spell Impact 1_s06 by untamedpixels (a compilation; LICENSES.txt in the pack names each CC0 source), https://opengameart.org/content/150-combat-sound-effects
+Fireblast full by Cribbler (freesound.org), https://freesound.org/s/381856/
+LEGIT_FIR_Fire_Staff 19-Audio by LEGIT Audio, https://opengameart.org/content/fire-staff-sound-effects
+Fire Spell Impact 3_s06 by untamedpixels (a compilation; LICENSES.txt in the pack names each CC0 source), https://opengameart.org/content/150-combat-sound-effects
+Chunky Explosion by Joth, https://opengameart.org/content/chunky-explosion
+Explosive 1 v2 [DOD 130303] by qubodup (freesound.org), https://freesound.org/s/182431/
+LEGIT_FIR_Fire_Staff 17-Audio by LEGIT Audio, https://opengameart.org/content/fire-staff-sound-effects
+CREAHmn Werewolf Howl Single by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+MCU Wolf Howls Continuously by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+wolf1 by genel (freesound.org), https://freesound.org/s/399184/
+13-Aullido Lobo by efsdcnveoi (freesound.org), https://freesound.org/s/427694/
+CU Coyote Wolf Howling by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+orc_1z by penetrermind (freesound.org), https://freesound.org/s/405807/
+troll-roars by Darsycho, https://opengameart.org/content/big-scary-troll-sounds
+CU Scream Angry Man by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+orc_2 by penetrermind (freesound.org), https://freesound.org/s/405806/
+3yell1 by HaelDB, https://opengameart.org/content/male-gruntyelling-sounds
+giant2 by artisticdude, https://opengameart.org/content/rpg-sound-pack
+Male_Scream_11 by AlineAudio (freesound.org), https://freesound.org/s/416537/
+effort scream by saraonsins (freesound.org), https://freesound.org/s/219815/
+2yell11 by HaelDB, https://opengameart.org/content/male-gruntyelling-sounds
+cannon_boom1 by ReadeOnly (freesound.org), https://freesound.org/s/186925/
+cannon_fire by Thimras, https://opengameart.org/content/battle-at-sea
+cannon_02 by rubberduck, https://opengameart.org/content/25-cc0-bang-firework-sfx
+cannon_boom5 by ReadeOnly (freesound.org), https://freesound.org/s/186945/
+Howitzer Artillery Gun Shot Sound Effect 02 by qubodup (freesound.org), https://freesound.org/s/161342/
+cannon_boom7 by ReadeOnly (freesound.org), https://freesound.org/s/186951/
+cannon_01 by rubberduck, https://opengameart.org/content/25-cc0-bang-firework-sfx
+Firing Mortar at Shooting Range by qubodup (freesound.org), https://freesound.org/s/161970/
+CU Bullfrogs Croaking Quiet Swamp Twang by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+frog by BinaryMonkFlint (freesound.org), https://freesound.org/s/251938/
+Frogs on a summer night 3 by macdaddyno1 (freesound.org), https://freesound.org/s/396490/
+mutant_frog-2 by AntumDeluge, https://opengameart.org/content/mutant-frog
+Frog croaking sound effect by betterchinese (freesound.org), https://freesound.org/s/354132/
+mutant_frog-1 by AntumDeluge, https://opengameart.org/content/mutant-frog
+CU Heavy Blowing Howling Whistling Horror by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Evil Exhale by Mafon2 (freesound.org), https://freesound.org/s/414693/
+Witch Cackle by AntumDeluge (freesound.org), https://freesound.org/s/417826/
+Wind Spell Impact 5_s07 by untamedpixels (a compilation; LICENSES.txt in the pack names each CC0 source), https://opengameart.org/content/150-combat-sound-effects
+witch_giggles.1 by StarNinjas, https://opengameart.org/content/5-pillager-sounds
+CU Gasp Long by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+sand-spell by qubodup, https://opengameart.org/content/sand-spell
+air_move by Almitory, https://opengameart.org/content/air-woosh-move
+chant22 by OwlishMedia, https://opengameart.org/content/creepy-incoherent-chanting
+chant21 by OwlishMedia, https://opengameart.org/content/creepy-incoherent-chanting
+chant23 by OwlishMedia, https://opengameart.org/content/creepy-incoherent-chanting
+chant12 by OwlishMedia, https://opengameart.org/content/creepy-incoherent-chanting
+ethereal_chant_Subclip 23_23 by OwlishMedia, https://opengameart.org/content/creepy-incoherent-chanting
+chant3 by OwlishMedia, https://opengameart.org/content/creepy-incoherent-chanting
+chant11 by OwlishMedia, https://opengameart.org/content/creepy-incoherent-chanting
+chant20 by OwlishMedia, https://opengameart.org/content/creepy-incoherent-chanting
+CU Large Dog Barking by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Large Dog Barking by rhostik (freesound.org), https://freesound.org/s/220904/
+CU Aggresive Dog Barks and Snarls Distant Wind Chimes by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Throaty dog bark by iccleste (freesound.org), https://freesound.org/s/260773/
+bark02 by KFerentchak (freesound.org), https://freesound.org/s/235913/
+Dog barking in the street (Chile) by felix.blume (freesound.org), https://freesound.org/s/411664/
+dog_barking by Brandon Morris, https://opengameart.org/content/dog-barking-mono
+Dog_Bark_Light_Agressive by ivolipa (freesound.org), https://freesound.org/s/332175/
+Dog 2 by pauliuw, https://opengameart.org/content/dog-sounds
+Guillotine Rec 8 by jameswrowles (freesound.org), https://freesound.org/s/207395/
+Log Split by Veridiansunrise (freesound.org), https://freesound.org/s/177045/
+Chop Hard and Withdraw by editor_adp (freesound.org), https://freesound.org/s/269483/
+Chopping wood by 14FPanskaSilovsky_Petr (freesound.org), https://freesound.org/s/419928/
+fast simple chop 5 by dave.des (freesound.org), https://freesound.org/s/127197/
+SplittingWood by MHockett (freesound.org), https://freesound.org/s/249158/
+musket by fennelliott (freesound.org), https://freesound.org/s/347647/
+Smith & Wesson 686 Plus 4 Inch Barrel .357 Mag by AugustSandberg (freesound.org), https://freesound.org/s/231248/
+Ruger Single Six, handgun, pistol, revolver, single action, .22, gunshot, near distance by Ben Jaszczak, et al., https://opengameart.org/content/the-free-firearm-sound-library
+Black Powder by kurt, https://opengameart.org/content/gunshots
+Shotgun 001 - Single shot by pgi (freesound.org), https://freesound.org/s/257963/
+Unkown by kurt, https://opengameart.org/content/gunshots
+Unknown Gun Firing by AugustSandberg (freesound.org), https://freesound.org/s/231247/
+whip by animationIsaac (freesound.org), https://freesound.org/s/149897/
+Whip Crack Swish by deleted_user_6479820 (freesound.org), https://freesound.org/s/394099/
+CU Slapstick Slap Human Slap Whip Real by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+slapstick_rr1 by Versilian Studios (VCSL), https://github.com/sgossner/VCSL
+whip01 by snowflakes (freesound.org), https://freesound.org/s/72189/
+ballbounce by Spring Spring, https://opengameart.org/content/cugzilia-ii-prototype-sound-effects
+Darbuka_1_hit_vl2_rr2 by Versilian Studios (VCSL), https://github.com/sgossner/VCSL
+Big Round Soft Kick Drum by ani_music (freesound.org), https://freesound.org/s/201161/
+impactSoft_heavy_001 by Kenney (kenney.nl), https://kenney.nl/assets/impact-sounds
+CU Wooden Ruler by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+HDrumL_HitMuted_v3_rr1_Sum by Versilian Studios (VCSL), https://github.com/sgossner/VCSL
+Rubber Metal Wood Impact Collision Bang by qubodup (freesound.org), https://freesound.org/s/54850/
+drum_tom_hi_soft by Sonic Pi project (samples from freesound.org uploaders, listed in README-samples.md), https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples
+chop by Kenney (kenney.nl), https://kenney.nl/assets/rpg-audio
+knife stabs by nicktermer (freesound.org), https://freesound.org/s/259559/
+Chopping by editor_adp (freesound.org), https://freesound.org/s/269484/
+Dagger Axe Blade on Haft by Ben Jaszczak & Brian Nelson, https://opengameart.org/content/medieval-sound-effects-weapon-impacts
+fast simple chop 1 by dave.des (freesound.org), https://freesound.org/s/127196/
+Reed Guillotine by bassoonrckr (freesound.org), https://freesound.org/s/329359/
+qubodupImpactMeat01 by qubodup, https://opengameart.org/content/impact
+hit07.mp3 by Independent.nu, https://opengameart.org/content/37-hitspunches
+impactPunch_heavy_000 by Kenney (kenney.nl), https://kenney.nl/assets/impact-sounds
+hit25.mp3 by Independent.nu, https://opengameart.org/content/37-hitspunches
+PUNCH-BOXING-02 by newagesoup (freesound.org), https://freesound.org/s/348243/
+hit02.mp3 by Independent.nu, https://opengameart.org/content/37-hitspunches
+impactPunch_heavy_001 by Kenney (kenney.nl), https://kenney.nl/assets/impact-sounds
+Punching a Door by Kodack (freesound.org), https://freesound.org/s/256857/
+howitzer_gun_shots_3 by qubodup (freesound.org), https://freesound.org/s/67518/
+howitzer_gun_shots_2 by qubodup (freesound.org), https://freesound.org/s/67517/
+cannon_boom6 by ReadeOnly (freesound.org), https://freesound.org/s/186952/
+Tank fire Mixed by Cyberkineticfilms (freesound.org), https://freesound.org/s/127845/
+cannon_boom2 by ReadeOnly (freesound.org), https://freesound.org/s/186929/
+Cannonball by Kastenfrosch (freesound.org), https://freesound.org/s/162455/
+Heavy Mortar Artillery System and "FIRE!" voice commands by qubodup (freesound.org), https://freesound.org/s/162263/
+cannon_boom10 by ReadeOnly (freesound.org), https://freesound.org/s/186930/
+30. cal burst by Hamp999 (freesound.org), https://freesound.org/s/151620/
+heavy.burst by alienbomb (freesound.org), https://freesound.org/s/39071/
+m240h_machine_gun_burst_8 by qubodup (freesound.org), https://freesound.org/s/67571/
+m240h_machine_gun_burst_recorded_behind_glass_1 by qubodup (freesound.org), https://freesound.org/s/67573/
+Firing 25mm from LAVS during training by qubodup (freesound.org), https://freesound.org/s/162262/
+PPSh, rifle, fully automatic, machine gun, sub machine gun, 7.62x25 Tokarev, gunshot, mid  by Ben Jaszczak, et al., https://opengameart.org/content/the-free-firearm-sound-library
+Machine Gun Shooting by deleted_user_7146007 (freesound.org), https://freesound.org/s/383796/
+M16 gun 3 round burst by lensflare8642 (freesound.org), https://freesound.org/s/145206/
+AK-47, rifle, fully automatic, semi automatic, machine gun, assault rifle, 7.62x39, gunsho by Ben Jaszczak, et al., https://opengameart.org/content/the-free-firearm-sound-library
+paratroopersplane by yd, https://opengameart.org/content/war-on-water-sndfx
+Airplane Flyby by oscaraudiogeek (freesound.org), https://freesound.org/s/431206/
+CU Lightning Strike Booming Thunder Roll by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Thunder (Kraków, Poland, 20.05.2013) by vonz (freesound.org), https://freesound.org/s/188767/
+CU Thunderclap Rippling Booming Rumble by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+temporale by Juunanagou (freesound.org), https://freesound.org/s/243968/
+Theres a thunderstorm coming by Czechcamp, https://commons.wikimedia.org/wiki/File:Theres_a_thunderstorm_coming.wav
+strike 3 sec by Littlebrojay (freesound.org), https://freesound.org/s/195439/
+CU Rolls Rumbles by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+LightningStrike by Timopy, https://opengameart.org/content/misc-sfx-pack
+Lightning Strike by Turrus (freesound.org), https://freesound.org/s/242048/
+sudden_thunder by Heigh-hoo (freesound.org), https://freesound.org/s/21733/
+CU Lightning Big Strike Thunder Boom Rumble by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+massiveamorph by kovrov (freesound.org), https://freesound.org/s/105303/
+temporale4 by Juunanagou (freesound.org), https://freesound.org/s/243965/
+move_boulder by themightyglider, https://opengameart.org/content/moving-boulder
+stone_rock_or_wood_moved by pauliuw, https://opengameart.org/content/stone-rock-or-wood-moved-sound
+grind_stone by laleksic, https://opengameart.org/content/various-sound-effects
+boulder_drop by themightyglider, https://opengameart.org/content/moving-boulder
+break_stone by Spring Spring, https://opengameart.org/content/various-sound-effects-0
+Rock moving under waves by FractalStudios (freesound.org), https://freesound.org/s/363114/
+bfh1_rock_falling_01 by rubberduck, https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+CU Viking War by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+theircoming_0 by StumpyStrust, https://opengameart.org/content/their-coming-generic-horn-sound
+Rhinoceros Trumpet Expressive 1 by benjaminharveydesign (freesound.org), https://freesound.org/s/350417/
+Rhinoceros Trumpet Sudden by benjaminharveydesign (freesound.org), https://freesound.org/s/350419/
+OldTrombone - G2 (Trombone_Short_G2_v2_2.wav) by Samulis (freesound.org), https://freesound.org/s/374938/
+Sniper Rifle Shot [FpR3Ni1LSBg] by qubodup (freesound.org), https://freesound.org/s/182051/
+Single Gunshot 2 by morganpurkis (freesound.org), https://freesound.org/s/370304/
+Tikka Model T3, rifle, bolt action, .30-06, gunshot, mid distance by Ben Jaszczak, et al., https://opengameart.org/content/the-free-firearm-sound-library
+gunshot 1 by Jakesapp23 (freesound.org), https://freesound.org/s/221640/
+Sniper Fire by qubodup (freesound.org), https://freesound.org/s/182790/
+mosin by Tabasco, https://opengameart.org/content/gunshot-sounds
+Springfield 1917, rifle, bolt action, .30-06, gunshot, mid distance by Ben Jaszczak, et al., https://opengameart.org/content/the-free-firearm-sound-library
+carbine single by cognito perceptu (freesound.org), https://freesound.org/s/46655/
+Single Gunshot by morganpurkis (freesound.org), https://freesound.org/s/369782/
+CU Windup by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+kitchen timer ticking by dawidwmika (freesound.org), https://freesound.org/s/372515/
+Ticking by LittleRainySeasons (freesound.org), https://freesound.org/s/335905/
+Small Ticking Clock by Kodack (freesound.org), https://freesound.org/s/256544/
+2X Clock Tick by morganpurkis (freesound.org), https://freesound.org/s/372883/
+Clock Tick-Tock by Lynx_5969 (freesound.org), https://freesound.org/s/418896/
+clock tick tock by rustica (freesound.org), https://freesound.org/s/199066/
+CU Large Alarm Looped by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Clock Tick (Tik Tak) by Skullfire2099 (freesound.org), https://freesound.org/s/403001/
+bfh1_rock_breaking_02 by rubberduck, https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+bfh1_breaking_01 by rubberduck, https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+impactcrunch05.mp3 by Independent.nu, https://opengameart.org/content/5-break-crunch-impacts
+CU Small Stones Kicked X4 by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+CU Pruners Cut No Branch Crab Claws by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Crack and Crunch by Aurelon (freesound.org), https://freesound.org/s/422623/
+GOREBone Snap Crackle Simulated Water Bottle Snap Crush by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+MCU Breaking Bones Simulated Using Celery Sticks by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Small Bones Breaking by ProductionNow (freesound.org), https://freesound.org/s/234235/
+bfh1_wood_breaking_03 by rubberduck, https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+Bone Crunching by Leafs67 (freesound.org), https://freesound.org/s/379342/
+shell crunch - wide 01 by Anthousai (freesound.org), https://freesound.org/s/336619/
+bfh1_wood_breaking_04 by rubberduck, https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+Earth Spell Impact 2_s07 by untamedpixels (a compilation; LICENSES.txt in the pack names each CC0 source), https://opengameart.org/content/150-combat-sound-effects
+VSH-07-fist-slam-concrete wall-long-reverb by newagesoup (freesound.org), https://freesound.org/s/369078/
+Earth Spell Impact 1_s07 by untamedpixels (a compilation; LICENSES.txt in the pack names each CC0 source), https://opengameart.org/content/150-combat-sound-effects
+CU Brick Drop by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+VSH-03-fist-thump-concrete wall-long by newagesoup (freesound.org), https://freesound.org/s/369074/
+ocean_waves by LyricMuse (freesound.org), https://freesound.org/s/123816/
+hilarie - sound of waves splashing against the boat as it moves through the water by soundatADM (freesound.org), https://freesound.org/s/224011/
+swing_blood_splatter by minian89 (freesound.org), https://freesound.org/s/195952/
+CU Swish Impact Fight by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+sword sound by remaxim, https://opengameart.org/content/3-melee-sounds
+VSH-43-fist-kick-short by newagesoup (freesound.org), https://freesound.org/s/369084/
+Dull Decompression Punch Impact Explodes 96kHz by qubodup (freesound.org), https://freesound.org/s/71274/
+Kung Fu punch 2 by peridactyloptrix (freesound.org), https://freesound.org/s/209393/
+hit36.mp3 by Independent.nu, https://opengameart.org/content/37-hitspunches
+qubodupPunch02 by qubodup, https://opengameart.org/content/punch
+VSH-45-fist-kick-short by newagesoup (freesound.org), https://freesound.org/s/369089/
+melee sound by remaxim, https://opengameart.org/content/3-melee-sounds
+hit33.mp3 by Independent.nu, https://opengameart.org/content/37-hitspunches
+CU Footsteps Horse Wood Simulated by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+VSH-44-fist-kick-short by newagesoup (freesound.org), https://freesound.org/s/369104/
+workshop - wood clap by bart, https://opengameart.org/content/68-workshop-sounds
+impactWood_heavy_001 by Kenney (kenney.nl), https://kenney.nl/assets/impact-sounds
+bfh1_wood_hit_02 by rubberduck, https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+wood_slam_03 by rubberduck, https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+bfh1_rock_breaking_01 by rubberduck, https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+CU Bat Wings Flapping by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+bfh1_rock_breaking_03 by rubberduck, https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+Beating wings of a pigeon by gerardcatala (freesound.org), https://freesound.org/s/153277/
+snd_batwings by Spring Spring, https://opengameart.org/content/various-sound-effects-0
+Bird Flap B 05 by Adam_N (freesound.org), https://freesound.org/s/330967/
+dragonflap by VishwaJai, https://opengameart.org/content/dragon-flap-0
+snd_flap by Spring Spring, https://opengameart.org/content/various-sound-effects-0
+wings2 by Godowan (freesound.org), https://freesound.org/s/240469/
+CU Flag Large Flapping by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Bird Flap B 01 by Adam_N (freesound.org), https://freesound.org/s/330966/
+Fabric Flap by akennedybrewer (freesound.org), https://freesound.org/s/389170/
+Wet Sloppy Eating by bbrocer (freesound.org), https://freesound.org/s/382673/
+slime.7 by StarNinjas, https://opengameart.org/content/10-slimewater-monsterwater
+rippingintomeat by Eldritch Grim, https://opengameart.org/content/ripping-into-meat
+mud_14 by rubberduck, https://opengameart.org/content/25-cc0-mud-sfx
+slime.5 by StarNinjas, https://opengameart.org/content/10-slimewater-monsterwater
+slime_04 by rubberduck, https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+mud_18 by rubberduck, https://opengameart.org/content/25-cc0-mud-sfx
+Squelch_4 by Adam_N (freesound.org), https://freesound.org/s/148972/
+slime.3 by StarNinjas, https://opengameart.org/content/10-slimewater-monsterwater
+Spear Spear Blade on Blade by Ben Jaszczak & Brian Nelson, https://opengameart.org/content/medieval-sound-effects-weapon-impacts
+Sword_Clash (50) by JohnBuhr (freesound.org), https://freesound.org/s/326800/
+sword-clash-04 by Vehicle, https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx
+sword_clash.8 by StarNinjas, https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+Sabre Katana Blade on Blade by Ben Jaszczak & Brian Nelson, https://opengameart.org/content/medieval-sound-effects-weapon-impacts
+Norse Sword Katana Blade on Blade by Ben Jaszczak & Brian Nelson, https://opengameart.org/content/medieval-sound-effects-weapon-impacts
+Sword_Clash (2) by JohnBuhr (freesound.org), https://freesound.org/s/326841/
+sword-clash-01 by Vehicle, https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx
+sword_clash.7 by StarNinjas, https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+CU Bull Growls Bellows Twice Then Snorts by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+impactMetal_light_000 by Kenney (kenney.nl), https://kenney.nl/assets/impact-sounds
+metal_hit_01 by rubberduck, https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+workshop - clink thud by bart, https://opengameart.org/content/68-workshop-sounds
+impactMetal_light_003 by Kenney (kenney.nl), https://kenney.nl/assets/impact-sounds
+hammer_01 by rubberduck, https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+Dagger Katana Blade on Blade by Ben Jaszczak & Brian Nelson, https://opengameart.org/content/medieval-sound-effects-weapon-impacts
+impactMetal_medium_000 by Kenney (kenney.nl), https://kenney.nl/assets/impact-sounds
+CU Ink Stamp Stamping by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+CU Ink Stamp Stamping Fast by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+typewriter by BMacZero, https://opengameart.org/content/mechanical-sounds
+bfh1_breaking_02 by rubberduck, https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+bfh1_rock_falling_05 by rubberduck, https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+bfh1_breaking_03 by rubberduck, https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+bfh1_rock_falling_04 by rubberduck, https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+bfh1_rock_falling_02 by rubberduck, https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+CU Mug Ceramic Small Break by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Samung Galaxy Smartphone MCU Broom Sweep by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+bfh1_wood_hit_03 by rubberduck, https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+Clatter wood_01 by Adam_N (freesound.org), https://freesound.org/s/349266/
+wood_cracking_04 by rubberduck, https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+CU Bush Rustle by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+swish twig by blukotek (freesound.org), https://freesound.org/s/254866/
+wood_hit_03 by rubberduck, https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+swish Bamboo pole w insect net 08 by ra_gun (freesound.org), https://freesound.org/s/75540/
+swish Bamboo pole w insect net 09 by ra_gun (freesound.org), https://freesound.org/s/75541/
+swish Bamboo pole w insect net 11 by ra_gun (freesound.org), https://freesound.org/s/75543/
+hiss2 by Reitanna (freesound.org), https://freesound.org/s/343927/
+spit_01 by rubberduck, https://opengameart.org/content/80-cc0-creature-sfx
+spit_03 by rubberduck, https://opengameart.org/content/80-cc0-creature-sfx
+spit_02 by rubberduck, https://opengameart.org/content/80-cc0-creature-sfx
+hiss3 by Reitanna (freesound.org), https://freesound.org/s/343928/
+Spitting by pauliuw, https://opengameart.org/content/action-sounds
+MCU Mouse Squeaking Human Imitation by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+tap_stone by Spring Spring, https://opengameart.org/content/various-sound-effects-0
+wood_hit_05 by rubberduck, https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+Horse walk with shoes by saeho90 (freesound.org), https://freesound.org/s/345656/
+CU Skids Concrete Gravel Pavement by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Paardengetrappel.001(13) by kupper (freesound.org), https://freesound.org/s/23500/
+sfx-horse-steps-1 by davilca (freesound.org), https://freesound.org/s/159498/
+CU Attention Getting by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+CU Crowd Element by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+metal_close_01 by rubberduck, https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+handcuffs-metal-lock-01 by Vehicle, https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx
+clank1 by BMacZero, https://opengameart.org/content/mechanical-sounds
+CU Big Metal Pail Clanks by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+metalLatch by Kenney (kenney.nl), https://kenney.nl/assets/rpg-audio
+metal_hit_03 by rubberduck, https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+crunchybite by fvcalderan, https://opengameart.org/content/crunchy-bite
+eat_02 by rubberduck, https://opengameart.org/content/80-cc0-creature-sfx
+Eating, crunching by mrmunk (freesound.org), https://freesound.org/s/337731/
+nomnom by troutsneeze, https://opengameart.org/content/dog-o-sfx
+crunch.4 by StarNinjas, https://opengameart.org/content/7-eating-crunches
+Swallow Liquid by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+howitzer_gun_impacts_1 by qubodup (freesound.org), https://freesound.org/s/67468/
+CU On Metal by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Bullet Hit Metal by coolguy244e (freesound.org), https://freesound.org/s/267893/
+Bullet hit by coolguy244e (freesound.org), https://freesound.org/s/267341/
+Springfield 1917, rifle, bolt action, .30-06, gunshot, near distance by Ben Jaszczak, et al., https://opengameart.org/content/the-free-firearm-sound-library
+Norinco SKS, rifle, carbine, semi automatic, 7.62x39, gunshot, near distance by Ben Jaszczak, et al., https://opengameart.org/content/the-free-firearm-sound-library
+Arisaka, rifle, bolt action, .30-06, gunshot, near distance by Ben Jaszczak, et al., https://opengameart.org/content/the-free-firearm-sound-library
+sks by Tabasco, https://opengameart.org/content/gunshot-sounds
+M16 Single Shot 2 by qubodup (freesound.org), https://freesound.org/s/162397/
+Single Gunshot 3 by morganpurkis (freesound.org), https://freesound.org/s/371041/
+LHS Gunshots by eCo77 (freesound.org), https://freesound.org/s/257876/
+Silenced shot by awesomemann1234 (freesound.org), https://freesound.org/s/100465/
+Silenced Pistol Layered (Powerful) by Paul368 (freesound.org), https://freesound.org/s/255716/
+silencer by bart, https://opengameart.org/content/hollywood-style-pistol-silencer-sound-effect
+Savage Model 10, rifle, bolt action, .300 AAC Blackout, 7.62x35, gunshot, near distance by Ben Jaszczak, et al., https://opengameart.org/content/the-free-firearm-sound-library
+Cork pop by mfearnley (freesound.org), https://freesound.org/s/434143/
+tinymortar by j1987 (freesound.org), https://freesound.org/s/140727/
+Launching/Shooting Propelled Grenade by qubodup (freesound.org), https://freesound.org/s/162361/
+RippingCloth4 by FrogPrince79 (freesound.org), https://freesound.org/s/172622/
+Ripping Clothing by CraigSnedeker (freesound.org), https://freesound.org/s/221679/
+MCU Electrical Arcs Sparks Zaps by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+quick-rip-tear-cardboard-box by newagesoup (freesound.org), https://freesound.org/s/364739/
+RippingCloth7 by FrogPrince79 (freesound.org), https://freesound.org/s/172627/
+CU Tesla Coil Sparking Bursts by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Rip_01 by TokyoGeisha, https://opengameart.org/content/58-random-sound-effects
+Earth Spell Impact 4_s07 by untamedpixels (a compilation; LICENSES.txt in the pack names each CC0 source), https://opengameart.org/content/150-combat-sound-effects
+creature_roar_02 by rubberduck, https://opengameart.org/content/80-cc0-rpg-sfx
+bfh1_rock_falling_03 by rubberduck, https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+bfh1_falling_04 by rubberduck, https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+wings by Godowan (freesound.org), https://freesound.org/s/240476/
+Bird Flap B 04 by Adam_N (freesound.org), https://freesound.org/s/330963/
+MCU Cloth Swoosh by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Pigeon flying by marcolo91 (freesound.org), https://freesound.org/s/153196/
+CU Sword Hits by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+sword.1 by StarNinjas, https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+snd_enemysword by Spring Spring, https://opengameart.org/content/various-sound-effects-0
+sword.4 by StarNinjas, https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+blade_01 by rubberduck, https://opengameart.org/content/80-cc0-rpg-sfx
+sword.5 by StarNinjas, https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+Knife_02 by TokyoGeisha, https://opengameart.org/content/58-random-sound-effects
+sword.2 by StarNinjas, https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+blade_02 by rubberduck, https://opengameart.org/content/80-cc0-rpg-sfx
+8_Knife_Slash_H by lmbubec (freesound.org), https://freesound.org/s/118799/
+sword.6 by StarNinjas, https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+Sword Hits Scrapes Shings by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+blade_03 by rubberduck, https://opengameart.org/content/80-cc0-rpg-sfx
+sword.7 by StarNinjas, https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+sword.8 by StarNinjas, https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+CU Swords Fighting by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+sword_clash.2 by StarNinjas, https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+snijden_winterpeen by dutchlady (freesound.org), https://freesound.org/s/360794/
+CU Fireworks Crackling Sizzling Long Sequence by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Knife_01 by TokyoGeisha, https://opengameart.org/content/58-random-sound-effects
+Watermelon_Splat3 by lolamadeus (freesound.org), https://freesound.org/s/159663/
+Knife Swish 1 by jawbutch (freesound.org), https://freesound.org/s/344403/
+Spear Spear Blade on Haft by Ben Jaszczak & Brian Nelson, https://opengameart.org/content/medieval-sound-effects-weapon-impacts
+spear by Spring Spring, https://opengameart.org/content/various-sound-effects-0
+Knife throw 1 by kylepyke (freesound.org), https://freesound.org/s/196562/
+Katana Sheath Fast by Ben Jaszczak & Brian Nelson, https://opengameart.org/content/medieval-sound-effects-weapon-textures
+seax-sheathe-01 by Vehicle, https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library
+knife-sheathe-03 by Vehicle, https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library
+Sabre Sheath Fast by Ben Jaszczak & Brian Nelson, https://opengameart.org/content/medieval-sound-effects-weapon-textures
+Dagger Sheath Fast by Ben Jaszczak & Brian Nelson, https://opengameart.org/content/medieval-sound-effects-weapon-textures
+seax-sheathe-04 by Vehicle, https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library
+knife-sheathe-01 by Vehicle, https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx
+Seax Sheath Fast by Ben Jaszczak & Brian Nelson, https://opengameart.org/content/medieval-sound-effects-weapon-textures
+seax-unsheathe-01 by Vehicle, https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library
+Dagger Draw Fast by Ben Jaszczak & Brian Nelson, https://opengameart.org/content/medieval-sound-effects-weapon-textures
+Seax Draw Fast by Ben Jaszczak & Brian Nelson, https://opengameart.org/content/medieval-sound-effects-weapon-textures
+Fast Sword Swing Sound by qubodup (freesound.org), https://freesound.org/s/60004/
+Sword Swipes by Pinball_Wiz (freesound.org), https://freesound.org/s/380488/
+High Pitched Bamboo Swish by deleted_user_6479820 (freesound.org), https://freesound.org/s/394878/
+Katana Swing by Ben Jaszczak & Brian Nelson, https://opengameart.org/content/medieval-sound-effects-weapon-textures
+Swosh Sword Swing by qubodup (freesound.org), https://freesound.org/s/59992/
+Melee Weapon Swings by FolderPax (freesound.org), https://freesound.org/s/215160/
+swosh-01 by qubodup, https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes
+woodcutter by vikend_ratnik (freesound.org), https://freesound.org/s/265035/
+CU Bang by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+2 by adcbicycle (freesound.org), https://freesound.org/s/13854/
+Thud3 by BMacZero (freesound.org), https://freesound.org/s/96138/
+cast iron clangs - Marker #18 by bart, https://opengameart.org/content/33-metal-clang-sounds-cast-iron-pans
+Thump 5 by jameswrowles (freesound.org), https://freesound.org/s/380643/
+crack06.mp3 by Independent.nu, https://opengameart.org/content/35-wooden-crackshitsdestructions
+wood_05 by rubberduck, https://opengameart.org/content/80-cc0-rpg-sfx
+thwack-01 by AntumDeluge, https://opengameart.org/content/thwack-sounds
+CU Board Hits by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Wood crack by Diramus (freesound.org), https://freesound.org/s/351422/
+Desk Thud by JWMalahy (freesound.org), https://freesound.org/s/146977/
+wood_hit_07 by rubberduck, https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+thud_me by opriema (freesound.org), https://freesound.org/s/400188/
+workshop - wood on wood 2 by bart, https://opengameart.org/content/68-workshop-sounds
+wet_towel_on_body-05 by qubodup, https://opengameart.org/content/40-wet-towel-clubpoundhitattack-sounds
+wood_hammer_02 by rubberduck, https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+impactWood_heavy_004 by Kenney (kenney.nl), https://kenney.nl/assets/impact-sounds
+4 by adcbicycle (freesound.org), https://freesound.org/s/13856/
+Thud2 by BMacZero (freesound.org), https://freesound.org/s/96137/
+impact.1 by StarNinjas, https://opengameart.org/content/10-impactshield-blocks
+16 by adcbicycle (freesound.org), https://freesound.org/s/13868/
+big thud3 by Reitanna (freesound.org), https://freesound.org/s/332667/
+VSH-06-fist-slam-concrete wall-dry by newagesoup (freesound.org), https://freesound.org/s/369079/
+Body fall_02 by Adam_N (freesound.org), https://freesound.org/s/346694/
+BodyFall by 000600 (freesound.org), https://freesound.org/s/187136/
+VSH-04-fist-thump-concrete wall-short by newagesoup (freesound.org), https://freesound.org/s/369073/
+woosh by freakinbehemoth (freesound.org), https://freesound.org/s/243400/
+big thud by Reitanna (freesound.org), https://freesound.org/s/332661/
+qubodup-megaswosh2 by qubodup, https://opengameart.org/content/wind-hit-time-morph
+Thud_01 by Artmasterrich (freesound.org), https://freesound.org/s/345440/
+Smoke Bomb by vckhaze (freesound.org), https://freesound.org/s/332602/
+swish Bamboo pole w insect net 04 by ra_gun (freesound.org), https://freesound.org/s/75536/
+Thump_001 by Brokenphono (freesound.org), https://freesound.org/s/344149/
+Boom_01 by Faulkin (freesound.org), https://freesound.org/s/336487/
+PUNCH-BOXING-01 by newagesoup (freesound.org), https://freesound.org/s/348244/
+CU Glove Slap by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+wet_towel_on_body-01 by qubodup, https://opengameart.org/content/40-wet-towel-clubpoundhitattack-sounds
+CU Claps Slaps Multiple by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+SmallImpact_01_s01 by untamedpixels (a compilation; LICENSES.txt in the pack names each CC0 source), https://opengameart.org/content/150-combat-sound-effects
+impactPunch_medium_000 by Kenney (kenney.nl), https://kenney.nl/assets/impact-sounds
+thwack-06 by AntumDeluge, https://opengameart.org/content/thwack-sounds
+impactSoft_medium_001 by Kenney (kenney.nl), https://kenney.nl/assets/impact-sounds
+thwack-03 by AntumDeluge, https://opengameart.org/content/thwack-sounds
+impactPunch_medium_001 by Kenney (kenney.nl), https://kenney.nl/assets/impact-sounds
+thwack-05 by AntumDeluge, https://opengameart.org/content/thwack-sounds
+Impact_01_s01 by untamedpixels (a compilation; LICENSES.txt in the pack names each CC0 source), https://opengameart.org/content/150-combat-sound-effects
+thwack-02 by AntumDeluge, https://opengameart.org/content/thwack-sounds
+Body fall_01 by Adam_N (freesound.org), https://freesound.org/s/346695/
+SmallImpact_02_s01 by untamedpixels (a compilation; LICENSES.txt in the pack names each CC0 source), https://opengameart.org/content/150-combat-sound-effects
+impactwood14.mp3 by Independent.nu, https://opengameart.org/content/35-wooden-crackshitsdestructions
+24 by adcbicycle (freesound.org), https://freesound.org/s/13876/
+wood_breaking_01 by rubberduck, https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+31 by adcbicycle (freesound.org), https://freesound.org/s/13883/
+VSH-18-hand-slam-concrete wall-med by newagesoup (freesound.org), https://freesound.org/s/369114/
+item_stone_01 by rubberduck, https://opengameart.org/content/80-cc0-rpg-sfx
+impactMining_001 by Kenney (kenney.nl), https://kenney.nl/assets/impact-sounds
+stones_01 by rubberduck, https://opengameart.org/content/80-cc0-rpg-sfx
+mining by jordan4ibanez, https://opengameart.org/content/mining-sample
+Deep Break 2 by Zane Little Music, https://opengameart.org/content/deep-bone-crackbreak-sfx
+animal melee sound by remaxim, https://opengameart.org/content/3-melee-sounds
+impactsplat03.mp3 by Independent.nu, https://opengameart.org/content/8-wet-squish-slurp-impacts
+bucket_splash by minian89 (freesound.org), https://freesound.org/s/195955/
+wet_towel_on_body-07 by qubodup, https://opengameart.org/content/40-wet-towel-clubpoundhitattack-sounds
+Slap_003 by jamesabels (freesound.org), https://freesound.org/s/166971/
+Wilhelm Splash by TiredHippo (freesound.org), https://freesound.org/s/318189/
+impactsplat04.mp3 by Independent.nu, https://opengameart.org/content/8-wet-squish-slurp-impacts
+splash_04 by rubberduck, https://opengameart.org/content/40-cc0-water-splash-slime-sfx
+Mug slam and slosh by Gingie (freesound.org), https://freesound.org/s/345599/
+Spear Swing by Ben Jaszczak & Brian Nelson, https://opengameart.org/content/medieval-sound-effects-weapon-textures
+Whoosh by jsbarrett (freesound.org), https://freesound.org/s/393943/
+CU Swishes Big Low by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Strong Melee Swing by SypherZent (freesound.org), https://freesound.org/s/420670/
+Live Swoosh_08 by s-cheremisinov (freesound.org), https://freesound.org/s/402188/
+tube-plastic-whoosh-01 by Vehicle, https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx
+Woosh 4 by ihitokage (freesound.org), https://freesound.org/s/395339/
+swing by artisticdude, https://opengameart.org/content/rpg-sound-pack
+Axe Swing by Ben Jaszczak & Brian Nelson, https://opengameart.org/content/medieval-sound-effects-weapon-textures
+swing by orangesheepdog (freesound.org), https://freesound.org/s/367182/
+Metal pipe Swing-1 by Deathscyp (freesound.org), https://freesound.org/s/421094/
+Woosh (stick swung in the air) by Dalesome (freesound.org), https://freesound.org/s/352719/
+swoosh by PorkMuncher (freesound.org), https://freesound.org/s/263595/
+metal_swing1 by qubodup, https://opengameart.org/content/metal-interactions
+CU Grunts Efforts by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+quiver-leather-squeeze-07 by Vehicle, https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library
+swosh-29 by qubodup, https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes
+Sabre Swing by Ben Jaszczak & Brian Nelson, https://opengameart.org/content/medieval-sound-effects-weapon-textures
+Long, Medium Swish by deleted_user_6479820 (freesound.org), https://freesound.org/s/395019/
+swosh-30 by qubodup, https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes
+Simple Swoosh_22 by s-cheremisinov (freesound.org), https://freesound.org/s/402194/
+Throwing / Whip Effect by denao270 (freesound.org), https://freesound.org/s/346373/
+throwgrenade by yd, https://opengameart.org/content/war-on-water-sndfx
+swish whip by blukotek (freesound.org), https://freesound.org/s/254871/
+swish_2 by artisticdude, https://opengameart.org/content/battle-sound-effects
+swish-7 by artisticdude, https://opengameart.org/content/swishes-sound-pack
+g_whiff_3 by Pinball_Wiz (freesound.org), https://freesound.org/s/353048/
+CU Stick Small Swishes X4 by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+tube-plastic-whoosh-02 by Vehicle, https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx
+Whoosh 01 (Mouth Fx) by Flying_Deer_Fx (freesound.org), https://freesound.org/s/369008/
+Whoosh by Adam_N (freesound.org), https://freesound.org/s/325261/
+MCU Swishes Medium Low by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Swoosh sound 2 by Masgame (freesound.org), https://freesound.org/s/347550/
+tin-whistle-whoosh-01 by Vehicle, https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx
+Live Swoosh_28 by s-cheremisinov (freesound.org), https://freesound.org/s/402262/
+Woosh 9 by ihitokage (freesound.org), https://freesound.org/s/395353/
+swish-10 by artisticdude, https://opengameart.org/content/swishes-sound-pack
+thump- cloth by morganveilleux (freesound.org), https://freesound.org/s/389999/
+FOLYProp Money Bag Drop Pick Up Shaking by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+cloth-heavy by artisticdude, https://opengameart.org/content/rpg-sound-pack
+dropLeather by Kenney (kenney.nl), https://kenney.nl/assets/rpg-audio
+chainmail2 by artisticdude, https://opengameart.org/content/rpg-sound-pack
+impactMining_002 by Kenney (kenney.nl), https://kenney.nl/assets/impact-sounds
+VSH-21-fist-slam-concrete wall-long by newagesoup (freesound.org), https://freesound.org/s/369095/
+stones_02 by rubberduck, https://opengameart.org/content/80-cc0-rpg-sfx
+qubodupImpactStone by qubodup, https://opengameart.org/content/impact
+stones_04 by rubberduck, https://opengameart.org/content/80-cc0-rpg-sfx
+VSH-61-knuckle-slam-short by newagesoup (freesound.org), https://freesound.org/s/369102/
+small_rock_impact by Spring Spring, https://opengameart.org/content/various-sound-effects-0
+bfh1_rock_hit_01 by rubberduck, https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+Three dull thumps with hammer by Mafon2 (freesound.org), https://freesound.org/s/264879/
+item_stone_04 by rubberduck, https://opengameart.org/content/80-cc0-rpg-sfx
+bridge_collapse by troutsneeze, https://opengameart.org/content/dog-o-sfx
+stones_03 by rubberduck, https://opengameart.org/content/80-cc0-rpg-sfx
+sfx100v2_stones_03 by rubberduck, https://opengameart.org/content/100-cc0-sfx-2
+Deep Break 1 by Zane Little Music, https://opengameart.org/content/deep-bone-crackbreak-sfx
+scrape-1 by AntumDeluge, https://opengameart.org/content/scrapes
+stone_door by bonebrah, https://opengameart.org/content/stone-door
+impactMining_000 by Kenney (kenney.nl), https://kenney.nl/assets/impact-sounds
+10 by adcbicycle (freesound.org), https://freesound.org/s/13862/
+impactMining_003 by Kenney (kenney.nl), https://kenney.nl/assets/impact-sounds
+impactMining_004 by Kenney (kenney.nl), https://kenney.nl/assets/impact-sounds
+32 by adcbicycle (freesound.org), https://freesound.org/s/13884/
+Clang metallic 1 by Adam_N (freesound.org), https://freesound.org/s/164562/
+CU Air Conditioner Hit by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+50 by adcbicycle (freesound.org), https://freesound.org/s/13902/
+Steel_Disk_Scraping_Concrete_Fast_2 by mickyman5000 (freesound.org), https://freesound.org/s/340510/
+shovel by themightyglider, https://opengameart.org/content/shovel-sound
+pings and scrapes - Marker #11 by bart, https://opengameart.org/content/31-pings-and-metal-filing-sounds
+Steel_Disk_Scraping_Concrete_Fast_1 by mickyman5000 (freesound.org), https://freesound.org/s/340512/
+workshop - dragging metal by bart, https://opengameart.org/content/68-workshop-sounds
+CU Wrench Drop On Concrete by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+pings and scrapes - Marker #3 by bart, https://opengameart.org/content/31-pings-and-metal-filing-sounds
+Hammer Hammering A Nail Pounding by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+qubodupImpactWood by qubodup, https://opengameart.org/content/impact
+wood_hammer_01 by rubberduck, https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+impactWood_heavy_000 by Kenney (kenney.nl), https://kenney.nl/assets/impact-sounds
+snapping ruler vibration by payattention (freesound.org), https://freesound.org/s/82801/
+single small branch snapping, close up, high frequency, H6 by Bini_trns (freesound.org), https://freesound.org/s/354102/
+Wood_Bones_Break_Quick_Dry - 02 by LamaMakesMusic (freesound.org), https://freesound.org/s/403644/
+Stick Snap 2 by worthahep88 (freesound.org), https://freesound.org/s/319230/
+splitting an old tree trunk, close up, one single crack, H6 by Bini_trns (freesound.org), https://freesound.org/s/354104/
+wood_02 by rubberduck, https://opengameart.org/content/80-cc0-rpg-sfx
+CU Crackles Snaps by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+clang1 by qubodup, https://opengameart.org/content/metal-clang-explosions-zing
+Martillar metalico 1 by mtheodp (freesound.org), https://freesound.org/s/363833/
+metal3 by Ogrebane, https://opengameart.org/content/wood-and-metal-sound-effects-volume-2
+cast iron clangs - Marker #21 by bart, https://opengameart.org/content/33-metal-clang-sounds-cast-iron-pans
+Metal Clang Thin 03 by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+CU Pipe Drop by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+metal_hit_02 by rubberduck, https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+Fizz_01 by TokyoGeisha, https://opengameart.org/content/58-random-sound-effects
+open_bottle_gas_1 by joseph.larralde (freesound.org), https://freesound.org/s/405425/
+LEGIT_FIR_Fire_Staff 23-Audio by LEGIT Audio, https://opengameart.org/content/fire-staff-sound-effects
+Bubbling Mud with Steam by ProductionNow (freesound.org), https://freesound.org/s/352904/
+splat by gprosser (freesound.org), https://freesound.org/s/360942/
+flyswatter by qubodup, https://opengameart.org/content/fly-swatter-squish-sound
+splat2 by gprosser (freesound.org), https://freesound.org/s/361030/
+mud_08 by rubberduck, https://opengameart.org/content/25-cc0-mud-sfx
+Splash-eau-goudron1 by rombart (freesound.org), https://freesound.org/s/186748/
+slime5 by artisticdude, https://opengameart.org/content/rpg-sound-pack
+CU Soda Bottle Open Element Only by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+LEGIT_FIR_Fire_Staff 5-Audio by LEGIT Audio, https://opengameart.org/content/fire-staff-sound-effects
+open_bottle_gas_2 by joseph.larralde (freesound.org), https://freesound.org/s/405432/
+compressed-air-spray-01 by Vehicle, https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx
+CU Fireworks Sizzle Crackle Whistle by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+flame by themightyglider, https://opengameart.org/content/catching-fire
+Gas Stove Ignite by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+zippo2 by 13FPanska_Kolar_Jan (freesound.org), https://freesound.org/s/378646/
+Butane Lighter Turn On by Alexsani (freesound.org), https://freesound.org/s/130787/
+cigarette lighter by joerschsb (freesound.org), https://freesound.org/s/262913/
+Match Box Match Strike and Lighting a Match by bbrocer (freesound.org), https://freesound.org/s/382653/
+Lighter On / Off by vmgraw (freesound.org), https://freesound.org/s/235611/
+fuse by themightyglider, https://opengameart.org/content/simple-fuse-sound
+Striking a match by Henrythetrain (freesound.org), https://freesound.org/s/175627/
+ROAD FLARE by frankelmedico (freesound.org), https://freesound.org/s/348766/
+MatchBox - Strike and Light 03 by JarredGibb (freesound.org), https://freesound.org/s/248241/
+CU Firecracker Sizzling Crackling by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Ignition of matches by Maxyspb (freesound.org), https://freesound.org/s/424383/
+Fizz_02 by TokyoGeisha, https://opengameart.org/content/58-random-sound-effects
+Match strike 01 by scalywhale (freesound.org), https://freesound.org/s/423809/
+MCU X3 by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Match Sizzle 02 by squareal (freesound.org), https://freesound.org/s/237407/
+open_bottle_gas_3 by joseph.larralde (freesound.org), https://freesound.org/s/405431/
+Swoosh Sound 1 by Masgame (freesound.org), https://freesound.org/s/347546/
+cig_extinguish by the_semen_incident (freesound.org), https://freesound.org/s/155660/
+LEGIT_FIR_Fire_Staff 9-Audio by LEGIT Audio, https://opengameart.org/content/fire-staff-sound-effects
+spell_fire_07 by rubberduck, https://opengameart.org/content/80-cc0-rpg-sfx
+fire_stick_shake by 13FPanska_Kolar_Jan (freesound.org), https://freesound.org/s/378636/
+LEGIT_FIR_Fire_Staff 11-Audio by LEGIT Audio, https://opengameart.org/content/fire-staff-sound-effects
+LEGIT_FIR_Fire_Staff 7-Audio by LEGIT Audio, https://opengameart.org/content/fire-staff-sound-effects
+soft_explosion_4 by qubodup (freesound.org), https://freesound.org/s/67480/
+LEGIT_FIR_Fire_Staff 22-Audio by LEGIT Audio, https://opengameart.org/content/fire-staff-sound-effects
+spell_fire_06 by rubberduck, https://opengameart.org/content/80-cc0-rpg-sfx
+BlastImpact_03_s01 by untamedpixels (a compilation; LICENSES.txt in the pack names each CC0 source), https://opengameart.org/content/150-combat-sound-effects
+GLASBrk Coca Cola Bottle Smash by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Bottle Shattering by spookymodem (freesound.org), https://freesound.org/s/202093/
+Breaking a glass bottle by dasebr (freesound.org), https://freesound.org/s/212698/
+bottle break by DeezSoundzTho (freesound.org), https://freesound.org/s/407431/
+glass break 4 by mccormick_iain (freesound.org), https://freesound.org/s/371091/
+Breaking Glass #3 by Agaxly (freesound.org), https://freesound.org/s/233605/
+glass-shattering_04 by C_Rogers (freesound.org), https://freesound.org/s/203372/
+Glass Crash by creapersound (freesound.org), https://freesound.org/s/209996/
+m67_fragmentation_grenade_explosion_3_no_echo by qubodup (freesound.org), https://freesound.org/s/67473/
+soft_explosion_1 by qubodup (freesound.org), https://freesound.org/s/67475/
+Small Explosion by Cyberios (freesound.org), https://freesound.org/s/145788/
+explosion1 by qubodup, https://opengameart.org/content/metal-clang-explosions-zing
+shipexplode by yd, https://opengameart.org/content/war-on-water-sndfx
+siclone_explosion by krial, https://opengameart.org/content/siclone-sound-effects
+explosion6 by ReadeOnly (freesound.org), https://freesound.org/s/186957/
+boatexplode by yd, https://opengameart.org/content/war-on-water-sndfx
+Boom 2 by greenvwbeetle (freesound.org), https://freesound.org/s/343452/
+Explosion and Rubble/Debris by CkSned (freesound.org), https://freesound.org/s/132929/
+BottleRocket08 by kingsrow (freesound.org), https://freesound.org/s/349789/
+rocket-whistle2 by ReadeOnly (freesound.org), https://freesound.org/s/186931/
+BottleRocket09 by kingsrow (freesound.org), https://freesound.org/s/349794/
+torpedo1 by yd, https://opengameart.org/content/war-on-water-sndfx
+Bottle_Rocket_3 by Duesenbert (freesound.org), https://freesound.org/s/404434/
+BottleRocket06 by kingsrow (freesound.org), https://freesound.org/s/349791/
+bfh1_rock_falling_06 by rubberduck, https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+item_stone_02 by rubberduck, https://opengameart.org/content/80-cc0-rpg-sfx
+impactMetal_heavy_001 by Kenney (kenney.nl), https://kenney.nl/assets/impact-sounds
+snd_bullethit by Spring Spring, https://opengameart.org/content/various-sound-effects-0
+bfh1_metal_hit_03 by rubberduck, https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+shotguncock by SpringySpringo, https://opengameart.org/content/gun-reload-sounds
+assaultriflereload1 by SpringySpringo, https://opengameart.org/content/gun-reload-sounds
+Rack by zer0_sol, https://opengameart.org/content/shotgun-reload-sound-effects
+clipload1 by BMacZero, https://opengameart.org/content/gun-reload-sound-effects
+gunreload1 by SpringySpringo, https://opengameart.org/content/gun-reload-sounds
+gun1LightLoad by yd, https://opengameart.org/content/war-on-water-sndfx
+reload by zer0_sol, https://opengameart.org/content/handgun-reload-sound-effect
+gun2HeavyLoad by yd, https://opengameart.org/content/war-on-water-sndfx
+gun3MachinegunLoad by yd, https://opengameart.org/content/war-on-water-sndfx
+caja by suzenako (freesound.org), https://freesound.org/s/388551/
+MECH008 by mitchelk (freesound.org), https://freesound.org/s/136767/
+squeakyclick1 by BMacZero, https://opengameart.org/content/mechanical-sounds
+Rattle1 by BMacZero (freesound.org), https://freesound.org/s/94131/
+CU Robot Servo Motors by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+lock_open_01 by rubberduck, https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+stomp by hc, https://opengameart.org/content/mech-stomp-step-sound
+impactPlate_heavy_001 by Kenney (kenney.nl), https://kenney.nl/assets/impact-sounds
+caja4 by suzenako (freesound.org), https://freesound.org/s/388555/
+VSH-13-fist-thump-metal pipe-short by newagesoup (freesound.org), https://freesound.org/s/369110/
+Metal Rub 2 by pauliuw, https://opengameart.org/content/action-sounds
+impactPlate_heavy_004 by Kenney (kenney.nl), https://kenney.nl/assets/impact-sounds
+8 Chainsaw Pulls by Stefan021 (freesound.org), https://freesound.org/s/431740/
+Chainsaw Start by esperri (freesound.org), https://freesound.org/s/118971/
+Chainsaw choke by coltures (freesound.org), https://freesound.org/s/262326/
+motorcycle won't start by jaava73 (freesound.org), https://freesound.org/s/54512/
+keyhole-lockbox-unlock-01 by Vehicle, https://opengameart.org/content/fantasy-accessory-sfx-library
+CU Box Wooden Boatswain Pipes Open Close by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+wood_close_02 by rubberduck, https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+switch on by CleytonKauffman, https://opengameart.org/content/sfx-circuit-breaker
+Eyeglass Case Open Close by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Wood_Knocks_3 by RutgerMuller (freesound.org), https://freesound.org/s/104000/
+drawer-close-01 by Vehicle, https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx
+wood_falling_05 by rubberduck, https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+Wood_Knocks_2 by RutgerMuller (freesound.org), https://freesound.org/s/103999/
+CU Board Drop 05 by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Wood_Knocks_Muffled_1 by RutgerMuller (freesound.org), https://freesound.org/s/104002/
+drawer_open by laleksic, https://opengameart.org/content/various-sound-effects
+Clatter wood_11 by Adam_N (freesound.org), https://freesound.org/s/349273/
+Arrow  Loose by saturdaysoundguy (freesound.org), https://freesound.org/s/394185/
+Bow by artisticdude, https://opengameart.org/content/battle-sound-effects
+Arrow Loose and Flyby by saturdaysoundguy (freesound.org), https://freesound.org/s/394180/
+Scythian Recurve Shoot by Ben Jaszczak & Brian Nelson, https://opengameart.org/content/medieval-sound-effects-weapon-textures
+Longbow Release 1 by saturdaysoundguy (freesound.org), https://freesound.org/s/394178/
+English Longbow Shoot by Ben Jaszczak & Brian Nelson, https://opengameart.org/content/medieval-sound-effects-weapon-textures
+Crossbow Shoot by Ben Jaszczak & Brian Nelson, https://opengameart.org/content/medieval-sound-effects-weapon-textures
+Multiple Swish by deleted_user_6479820 (freesound.org), https://freesound.org/s/395418/
+Crossbow Bolt Pass by Ben Jaszczak & Brian Nelson, https://opengameart.org/content/medieval-sound-effects-weapon-textures
+CU Straw Whooshes Multiple Takes by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Scythian Recurve Heavy Arrow Pass by Ben Jaszczak & Brian Nelson, https://opengameart.org/content/medieval-sound-effects-weapon-textures
+arrow-feathers-01 by Vehicle, https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx
+Scythian Recurve Arrow Approach by Ben Jaszczak & Brian Nelson, https://opengameart.org/content/medieval-sound-effects-weapon-textures
+wood_hit_09 by rubberduck, https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+impactPlank_medium_000 by Kenney (kenney.nl), https://kenney.nl/assets/impact-sounds
+Thump_005 by Brokenphono (freesound.org), https://freesound.org/s/344150/
+CU Twig Medium Snaps by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+bfh1_wood_breaking_01 by rubberduck, https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+wood breaking by SoundCollectah (freesound.org), https://freesound.org/s/109359/
+bfh1_wood_hit_01 by rubberduck, https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+wood_hit_06 by rubberduck, https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+impactWood_light_000 by Kenney (kenney.nl), https://kenney.nl/assets/impact-sounds
+SeedM4 by menegass (freesound.org), https://freesound.org/s/99723/
+Ratchet1_Crank_rr1_Mid by Versilian Studios (VCSL), https://github.com/sgossner/VCSL
+bone shell by blukotek (freesound.org), https://freesound.org/s/249319/
+chimes-wood-rattle by Vehicle, https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx
+CU Wind Chimes Wooden Bamboo by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+wooden frog slow by arseniiv (freesound.org), https://freesound.org/s/327822/
+floor-creak-01 by Vehicle, https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx
+English Longbow Draw by Ben Jaszczak & Brian Nelson, https://opengameart.org/content/medieval-sound-effects-weapon-textures
+quiver-leather-squeeze-02 by Vehicle, https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library
+creak2 by Kenney (kenney.nl), https://kenney.nl/assets/rpg-audio
+sheath-squeeze-01 by Vehicle, https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx
+Crack of branch 3 by Adam_N (freesound.org), https://freesound.org/s/164472/
+quiver-leather-squeeze-09 by Vehicle, https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library
+Sword_Clash (22) by JohnBuhr (freesound.org), https://freesound.org/s/326838/
+sword-knife-clash-19 by Vehicle, https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library
+Axe Sabre Haft on Blade by Ben Jaszczak & Brian Nelson, https://opengameart.org/content/medieval-sound-effects-weapon-impacts
+Sword_Clash (46) by JohnBuhr (freesound.org), https://freesound.org/s/326795/
+ding.4 by StarNinjas, https://opengameart.org/content/4-metal-dingsrings
+Axe Spear Haft on Haft by Ben Jaszczak & Brian Nelson, https://opengameart.org/content/medieval-sound-effects-weapon-impacts
+beltHandle1 by Kenney (kenney.nl), https://kenney.nl/assets/rpg-audio
+CU Smacks Hand by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+arrow-grab-from-quiver-01 by Vehicle, https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx
+Hand Claps by josepharaoh99 (freesound.org), https://freesound.org/s/362954/
+metalPot2 by Kenney (kenney.nl), https://kenney.nl/assets/rpg-audio
+bfh1_metal_falling_02 by rubberduck, https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+armor-light by artisticdude, https://opengameart.org/content/rpg-sound-pack
+CU Circular Tray Drop by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+CU Metal Wrench Drop by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Metallic_Rattle by mickyman5000 (freesound.org), https://freesound.org/s/340552/
+metal_falling_02 by rubberduck, https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+CU Lunchbox by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+bfh1_metal_falling_01 by rubberduck, https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+metal-ringing by artisticdude, https://opengameart.org/content/rpg-sound-pack
+impactTin_medium_000 by Kenney (kenney.nl), https://kenney.nl/assets/impact-sounds
+CU High Pitched by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Metal Ping Thin by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+vial-glass-small-drop-01 by Vehicle, https://opengameart.org/content/fantasy-accessory-sfx-library
+CU Bolt Drop by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+CU Wrench Drop On Tile by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+MCU Jack Drop by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+CU Penny Drop Spin 02 by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+bfh1_glass_falling_01 by rubberduck, https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+vial-glass-small-drop-03 by Vehicle, https://opengameart.org/content/fantasy-accessory-sfx-library
+wood-bowl-hit-wood-spoon-01 by Vehicle, https://opengameart.org/content/fantasy-accessory-sfx-library
+CU Castanets Spanish Rhythm by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+wood_click_ff by Versilian Studios (VCSL), https://github.com/sgossner/VCSL
+CU Claves Latin Rhythm by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+CU Skeleton Bones Rattling Movement by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+wood-small by artisticdude, https://opengameart.org/content/rpg-sound-pack
+claves_ff by Versilian Studios (VCSL), https://github.com/sgossner/VCSL
+CU Snail Shell Clatter by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+shell crunch - wide 05 by Anthousai (freesound.org), https://freesound.org/s/336625/
+MCU Step On Thing Crunch by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+CU Branch Snaps Crackles by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Chink_04 by Adam_N (freesound.org), https://freesound.org/s/346696/
+CU Thai Gourmet-Glass Mugs Toast Muted by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+bfh1_glass_hit_01 by rubberduck, https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+Glassy bits 01 by cabled_mess (freesound.org), https://freesound.org/s/352069/
+impactGlass_light_001 by Kenney (kenney.nl), https://kenney.nl/assets/impact-sounds
+Chink_05 by Adam_N (freesound.org), https://freesound.org/s/346701/
+CU Vase Dings by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Glass ding by blukotek (freesound.org), https://freesound.org/s/245858/
+ANI - Pint Glass - Hard by ani_music (freesound.org), https://freesound.org/s/198402/
+CU Meditation Chime Ring by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+CU Finger Cymbals Clang Together Ding by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+HB_2 by Versilian Studios (VCSL), https://github.com/sgossner/VCSL
+CU Metal Ringing Various by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+CU Desk Bell Double Rings by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+CU Glass Ringing by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+CU Ding by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+CU Christmas Bell 01 by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+HB_1 by Versilian Studios (VCSL), https://github.com/sgossner/VCSL
+LedasLuzta by IgnasD, https://opengameart.org/content/ice-breakingshattering
+Ice cracking by timbreknight (freesound.org), https://freesound.org/s/342546/
+glass-shattering_03 by C_Rogers (freesound.org), https://freesound.org/s/203373/
+LedasLuzta5 by IgnasD, https://opengameart.org/content/ice-breakingshattering
+coldsnap by bart, https://opengameart.org/content/ice-spells
+glass_shard_bounce_3 by C_Rogers (freesound.org), https://freesound.org/s/203380/
+LedasLuzta2 by IgnasD, https://opengameart.org/content/ice-breakingshattering
+GLASBrk Lightbulb Pop Shatter Simulated by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+bottle-clay-uncork-02 by Vehicle, https://opengameart.org/content/fantasy-accessory-sfx-library
+FOODGware Champagne Cork Pops X5 by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+vial-glass-round-uncork-01 by Vehicle, https://opengameart.org/content/fantasy-accessory-sfx-library
+MCU Cork Pop Champagne by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+bottle-glass-uncork-01 by Vehicle, https://opengameart.org/content/fantasy-accessory-sfx-library
+pop1 by wubitog, https://opengameart.org/content/3-pop-sounds
+CU Shovel Snow by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+footstep_snow_003 by Kenney (kenney.nl), https://kenney.nl/assets/impact-sounds
+mud_02 by rubberduck, https://opengameart.org/content/25-cc0-mud-sfx
+mud-steps-03 by Vehicle, https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx
+slime.6 by StarNinjas, https://opengameart.org/content/10-slimewater-monsterwater
+CU Wire Cutter Cutting by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+ratchet by Nomadyag (freesound.org), https://freesound.org/s/193058/
+CU Wrench by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Ratchet_Triple_Click_Slow by mickyman5000 (freesound.org), https://freesound.org/s/340577/
+Wind-up3 by timgormly (freesound.org), https://freesound.org/s/162807/
+CU Crockpot Ratchet Dial Turning by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+CU Pencil Sharpener Mechanical Hand Crank by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Rattling Bones by spookymodem (freesound.org), https://freesound.org/s/202102/
+CU Sticks Small Dropping by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+CU Sticks Popsicle Drop by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+wood_falling_01 by rubberduck, https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+Wood_Bones_Break_Quick_Dry - 04 by LamaMakesMusic (freesound.org), https://freesound.org/s/403642/
+Clatter wood_07 by Adam_N (freesound.org), https://freesound.org/s/349268/
+bfh1_falling_05 by rubberduck, https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+CU Small Pile of Twigs Drop to Floor by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+shade7 by artisticdude, https://opengameart.org/content/rpg-sound-pack
+MCU Thru Respirator by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Whispers by AnusProductions (freesound.org), https://freesound.org/s/402316/
+Zombie Breathing Groan by xSylviaMoonx (freesound.org), https://freesound.org/s/377337/
+undead-4 by AntumDeluge, https://opengameart.org/content/undead-moans
+Four_Voices_Whispering by geoneo0 (freesound.org), https://freesound.org/s/143902/
+CU Gasps Short Various by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+shade13 by artisticdude, https://opengameart.org/content/rpg-sound-pack
+1yell4 by HaelDB, https://opengameart.org/content/male-gruntyelling-sounds
+attackbig2 by wolfwoot, https://opengameart.org/content/voice-clip-pack-male-adventurer-rpg
+2yell7 by HaelDB, https://opengameart.org/content/male-gruntyelling-sounds
+attack5 by wolfwoot, https://opengameart.org/content/voice-clip-pack-male-adventurer-rpg
+3yell12 by HaelDB, https://opengameart.org/content/male-gruntyelling-sounds
+launch by kfatehi (freesound.org), https://freesound.org/s/363921/
+attackbig0 by wolfwoot, https://opengameart.org/content/voice-clip-pack-male-adventurer-rpg
+Male grunt by SoundsForHim (freesound.org), https://freesound.org/s/399626/
+bumper_growl by troutsneeze, https://opengameart.org/content/dog-o-sfx
+Dino Hiss Dragon Roar by syrvive (freesound.org), https://freesound.org/s/320345/
+Beast Growl 1 by pauliuw, https://opengameart.org/content/monster-or-beast-sounds
+monster-snarl-attack by Darsycho, https://opengameart.org/content/monster-snarls
+dog-growl by qubodup, https://opengameart.org/content/dog-snarl-grunt-grumble
+monster.1 by StarNinjas, https://opengameart.org/content/16-monster-growls
+wolfman by artisticdude, https://opengameart.org/content/rpg-sound-pack
+Pig - Breath 6 - 96kHz by JarredGibb (freesound.org), https://freesound.org/s/233118/
+Pig - Breath 3 - 96kHz by JarredGibb (freesound.org), https://freesound.org/s/233117/
+Sad Dog by pauliuw, https://opengameart.org/content/dog-sounds
+ANMLDog Dog Whimpering Sneeze at End by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Sad Dog 1 by pauliuw, https://opengameart.org/content/dog-sounds
+ANMLDog Jasper Whimper by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+qubodupSqueakyRatPain by qubodup, https://opengameart.org/content/squeaky-rat
+qubodupSqueakyRatDeath by qubodup, https://opengameart.org/content/squeaky-rat
+CU Harpy Cries by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+hurt_02 by rubberduck, https://opengameart.org/content/80-cc0-creature-sfx
+weird screech by Reitanna (freesound.org), https://freesound.org/s/252257/
+hurt_01 by rubberduck, https://opengameart.org/content/80-cc0-creature-sfx
+qubodupSqueakyRatAttack by qubodup, https://opengameart.org/content/squeaky-rat
+CU Neck Snap by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+eat_03 by rubberduck, https://opengameart.org/content/80-cc0-creature-sfx
+eat_04 by rubberduck, https://opengameart.org/content/80-cc0-creature-sfx
+chomp by troutsneeze, https://opengameart.org/content/dog-o-sfx
+bite-small by artisticdude, https://opengameart.org/content/rpg-sound-pack
+bug_01 by rubberduck, https://opengameart.org/content/80-cc0-creature-sfx
+bug_11 by rubberduck, https://opengameart.org/content/80-cc0-creture-sfx-2
+bite-small2 by artisticdude, https://opengameart.org/content/rpg-sound-pack
+scissors-close-01 by Vehicle, https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx
+Bite into Chip Doritos by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+bug_06 by rubberduck, https://opengameart.org/content/80-cc0-creture-sfx-2
+goblin-12 by artisticdude, https://opengameart.org/content/goblins-sound-pack
+die_01 by rubberduck, https://opengameart.org/content/80-cc0-creture-sfx-2
+die_04 by rubberduck, https://opengameart.org/content/80-cc0-creture-sfx-2
+goblin-4 by artisticdude, https://opengameart.org/content/goblins-sound-pack
+CREABeast Roars Demonic by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+creature_die_01 by rubberduck, https://opengameart.org/content/80-cc0-rpg-sfx
+boots-leather-jump-02 by Vehicle, https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library
+footstep03 by Kenney (kenney.nl), https://kenney.nl/assets/rpg-audio
+stomp_01 by rubberduck, https://opengameart.org/content/80-cc0-creture-sfx-2
+clothBelt2 by Kenney (kenney.nl), https://kenney.nl/assets/rpg-audio
+chainmail1 by artisticdude, https://opengameart.org/content/rpg-sound-pack
+sheath-buckle-01 by Vehicle, https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library
+
+== Public domain (14) ==
+Bald Eagle by NPS & MSU Acoustic Atlas / Jennifer Jerrett, https://www.nps.gov/yell/learn/photosmultimedia/sounds-goldeneagle.htm
+Wolves by NPS & MSU Acoustic Atlas/Jennifer Jerrett, https://www.nps.gov/yell/learn/photosmultimedia/sounds-wolves.htm
+Tonitrus by Mysid, https://commons.wikimedia.org/wiki/File:Tonitrus.ogg
+Grand Geyser by NPS/Jennifer Jerrett and Peter Comley, https://www.nps.gov/yell/learn/photosmultimedia/sounds-grandgeyser.htm
+Grand Geyser by NPS/Peter Comley, https://www.nps.gov/yell/learn/photosmultimedia/sounds-grandgeyser.htm
+Anemone Geysers by NPS & MSU Acoustic Atlas / Jennifer Jerrett, https://www.nps.gov/yell/learn/photosmultimedia/sounds-anemone-geysers.htm
+Bison by NPS/Shan Burson, https://www.nps.gov/yell/learn/photosmultimedia/sounds-bison.htm
+Bison by NPS/Jennifer Jerrett, https://www.nps.gov/yell/learn/photosmultimedia/sounds-bison.htm
+The Dragon's Mouth by NPS/David Restivo, https://www.nps.gov/yell/learn/photosmultimedia/sounds-dragonsmouth.htm

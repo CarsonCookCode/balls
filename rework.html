@@ -82,7 +82,7 @@ body.sheet #sheet{display:block}
 #sheet .row{display:flex;gap:6px;align-items:center;margin-bottom:6px}
 #sheet .row b{width:110px;font:700 13px/1.2 Cinzel,serif}
 #sheet canvas{width:260px;height:260px;background:#000}
-#weak{margin:0 0 8px;font-size:12px;color:#b9a27a}#weak:empty{display:none}
+#weakbox{margin:0 0 8px;font-size:12px;color:#98a1a4}#weakbox summary{cursor:pointer;padding:4px 0}#weak{margin:4px 0 0;color:#b9a27a}
 #ver{display:flex;gap:8px;margin:0 0 8px}#ver button{flex:1;min-height:36px;padding:6px 8px}
 .part{padding:8px 0;border-top:1px solid #232b31}.part:first-child{border-top:0;padding-top:2px}
 .part .ph{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 3px}
@@ -116,7 +116,7 @@ body.sheet #sheet{display:block}
 </div>
 <p id="desc"></p>
 <p id="sig"></p>
-<p id="weak"></p>
+<details id="weakbox" hidden><summary>The builder's own doubts</summary><p id="weak"></p></details>
 <div id="ver"><button type="button" id="vNew">Reworked</button><button type="button" id="vOld">Now in the game</button></div>
 <div id="fb">
   <div id="rows"></div>

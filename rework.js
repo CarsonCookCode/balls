@@ -105,6 +105,7 @@
     if(C.asked)return;C.asked=true;
     try{fetch(C.file).then(r=>r&&r.ok?r.arrayBuffer():null).then(b=>{if(b){C.raw=b;bank(C)}else C.asked=false}).catch(()=>{C.asked=false})}catch(err){C.asked=false}
   }
+  const own=name=>{const k=UNITS[index];return SLOT[k]&&SLOT[k][name]?k:''};
   function warm(key){const S=SLOT[key];if(S)for(const n in S)bank(CON[S[n].concept])}
   // the take chosen for this fighter's sound: {C, o} or null (null = what the game plays)
   function pickOf(key,name){
@@ -175,11 +176,11 @@
     const k=e.k,key=e.i>=0&&m&&m.f[e.i]?m.f[e.i].key:'';
     if(k==='hit')hitSound(e);
     else if(k==='snd')sfx(e.n,e.v==null?.8:e.v,e.r||1,key);
-    else if(k==='block')sfx('block',.8);
+    else if(k==='block')sfx('block',.8,1,own('block'));
     else if(k==='wall')sfx('wall',.6);
     else if(k==='revive')sfx('toll',1);
-    else if(k==='parry')sfx('clang',.55,1.12);
-    else if(k==='bump'){let dr=false;for(const f of m.f)if(f.key==='drum'&&f.hp>0&&Math.hypot(e.x-f.x,e.y-f.y)<f.r*.6)dr=true;sfx(dr?'drum':'soft',dr?.8:.4)}
+    else if(k==='parry')sfx('clang',.55,1.12,own('clang'));
+    else if(k==='bump'){let dr=false;for(const f of m.f)if(f.key==='drum'&&f.hp>0&&Math.hypot(e.x-f.x,e.y-f.y)<f.r*.6)dr=true;sfx(dr?'drum':'soft',dr?.8:.4,1,own(dr?'drum':'soft'))}
     else if(k==='shot'){const rs=FIGHTERS[key]&&FIGHTERS[key].sfx&&FIGHTERS[key].sfx.shot,n=(!OLD&&RW[key]&&rs)||SHOT_SFX[key]||rs||'whoosh';const sv=SHOT_VOICE[key];sfx(n,sv?sv[0]:n==='loose'?.8:LOUD_SHOT[n]?.75:.6,sv?sv[1]:n==='loose'?1.2:1,key)}
     else if(k==='mine')sfx('latch',.6,1,key);
     else if(k==='boom')sfx('boom',.9,1,key);
@@ -383,7 +384,7 @@
       else box.append(el('p','same',OLD?'':'No change.'));
       if(txt||(P[0]==='s'&&slotsOf(key).length)){
         const v=el('div','verdict');
-        for(const [val,label] of [['yes','Keep the new'],['no','Keep the old'],['redo','Try again']]){
+        for(const [val,label] of (P[0]==='s'?[['redo','None of these fit']]:[['yes','Keep the new'],['no','Keep the old'],['redo','Try again']])){
           const b=el('button','',label);b.type='button';b.dataset.v=val;b.classList.toggle('on',r[P[0]]===val);
           b.addEventListener('click',()=>{const g=store.r[key]||(store.r[key]={});g[P[0]]=g[P[0]]===val?'':val;keep();later(key);paintPart(key);paintList()});
           v.append(b);
@@ -425,7 +426,7 @@
     const sm=el('small','',(was&&was!==D.name?'was '+was+' · ':'')+(index+1)+' of '+UNITS.length);nameEl.append(sm);
     $('desc').textContent=D.desc;
     $('sig').textContent=D.sig?'Its own upgrade: '+D.sig[0]+'. '+D.sig[1]+'.':'';
-    $('weak').textContent=!OLD&&W.weak?'Weak spots: '+W.weak:'';
+    $('weak').textContent=!OLD&&W.weak?W.weak:'';$('weakbox').hidden=OLD||!W.weak;$('weakbox').open=false;
     paintPart(key);paintList();
     if(!keepHash)try{history.replaceState(null,'','#'+key)}catch(err){}
   }

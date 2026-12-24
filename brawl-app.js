@@ -1,5 +1,5 @@
 // ---------- Page ----------
-const BUILD='Build 120';   // bump on every deploy so the phone shows which version is loaded
+const BUILD='Build 121';   // bump on every deploy so the phone shows which version is loaded
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -14,6 +14,8 @@ let browse=false;          // the fighter picker is showing every fighter instea
 let mode='make',step=0,me={key:'blade',str:-1,size:-1,name:'',color:0,colorSet:false,hex:''},deck=[],deckAt=0;
 let myBest={date:'',f:{}};   // this player's best climb today with each class: {class: the fighter as it finished}
 let run=null,match=null,you=-1,loud=false,choice=[],best=0,speed=1,muted=false,last=0,acc=0,overFor=0,shake=0;
+// A climb the player has stepped out of (the Menu plate): where it stood, to go back to. See leaveClimb.
+let away=null,booted=false;
 let board={date:'',bots:[]},today={date:'',cleared:0},duel=null,backTo='make';
 const fx={floats:[],sparks:[],rings:[],bolts:[],live:true},floats=fx.floats,sparks=fx.sparks,rings=fx.rings,bolts=fx.bolts;   // short-lived effects, shared with the video recorder
 const newSeed=()=>(Math.random()*2147483647)|0;
@@ -371,8 +373,24 @@ function onEvents(ev){
 }
 
 // ----- drawing: the arena itself is drawn by brawl-looks.js -----
+// A phone that cannot keep up draws a smaller picture. (The user watched someone play on a realme Note 70, 2026-12-25:
+// "It was a bit laggy"; the play log had that phone at 31 frames a second, 360 wide at 2x. The effects already thin out
+// on slow frames, FX.quality; what was left was the size of the picture.) While a fight averages under 45 frames a
+// second the arena is drawn a sixth smaller, down to half; the phone remembers it until the next build.
+let rscale=1,slowT=0,slowN=0;
+try{const v=JSON.parse(localStorage.getItem('brawl.rs')||'null');if(v&&v.b===BUILD&&v.s>=.5&&v.s<=1)rscale=v.s}catch(e){}
+function keepUp(dt){
+  if(typeof VIDEO==='string'&&VIDEO)return;
+  slowT+=dt;if(++slowN<90)return;
+  const avg=slowT/slowN;slowT=slowN=0;
+  if(avg>1/45&&rscale>.5){
+    rscale=Math.max(.5,+(rscale-.17).toFixed(2));
+    try{localStorage.setItem('brawl.rs',JSON.stringify({b:BUILD,s:rscale}))}catch(e){}
+    log('rs',{s:rscale,ms:Math.round(avg*1000)});
+  }
+}
 function fit(){
-  const r=cv.getBoundingClientRect(),dpr=Math.min(3,window.devicePixelRatio||1);
+  const r=cv.getBoundingClientRect(),d0=Math.min(3,window.devicePixelRatio||1),dpr=Math.max(Math.min(1,d0),d0*rscale);
   const w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));
   if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
 }
@@ -522,7 +540,7 @@ function coast(m){
 }
 function frame(ts){
   const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
-  if(mode==='fight'&&match&&!match.over){fps.n++;fps.t+=dt;if(dt>.034)fps.slow++;if(dt>.02)fps.drop++}
+  if(mode==='fight'&&match&&!match.over){fps.n++;fps.t+=dt;if(dt>.034)fps.slow++;if(dt>.02)fps.drop++;keepUp(dt)}
   fit();
   const playing=mode==='fight'||mode==='duel'||mode==='replay',pace=mode==='replay'?rspeed:speed;
   if(!boardReady()&&!playing)addBot();
@@ -559,6 +577,7 @@ function frame(ts){
   shake*=.78;if(shake<.3)shake=0;                       // while effects are off (FX.off) only a knockout shakes the arena: see onEvents
   if(mode!=='ready')draw();                             // the arena is hidden behind the matchup
   hud();
+  if(!booted){booted=true;try{document.body.classList.remove('loading');const sp=document.getElementById('splash');if(sp&&sp.parentNode)sp.parentNode.removeChild(sp)}catch(e){}}     // the first picture is drawn: the loading screen goes
   if(window.Broadcast&&Broadcast.onFrame)Broadcast.onFrame(dt);
   requestAnimationFrame(frame);
 }
@@ -570,6 +589,32 @@ function begin(m,youSide,label,isLoud){
   try{if(typeof warmFighters==='function')warmFighters(m)}catch(e){}      // their pictures are made now, not in the fight's first frame
 }
 function practice(){begin(createMatch(myBuild(),rival(1,Math.random),newSeed()),-1,'Practice',false)}
+// Stepping out of a climb (the user, 2026-12-25: "When in a game, you should be able to back out to the main menu/abandon.
+// And just return when you click begin the climb"). The Menu plate puts the climb aside, exactly where it stands (a fight
+// half fought stays half fought), and shows the fighter's own page; its button then reads "Return to the climb". Making
+// a different fighter abandons the climb: a climb that has not ended cannot go on the ladder (its proof must end in a
+// loss, see Climb.checker), so nothing of it is kept.
+const sameAway=()=>!!(away&&run&&away.key===me.key&&away.str===me.str);
+function leaveClimb(){
+  if(!run||!(mode==='ready'||mode==='fight'||mode==='pick'))return;
+  away={mode,match,key:me.key,str:me.str};
+  log('tap',{a:'menu',m:mode,v:run.rung});
+  mode='make';step=3;tip=null;render();practice();
+}
+function backToClimb(){
+  const a=away;away=null;
+  if(!a||!run)return;
+  audioOn();mode=a.mode;
+  begin(a.match,0,'Rung '+run.rung,true);
+  render();
+}
+function dropClimb(){if(!away)return;log('quit',{r:run?run.rung:0,m:away.mode});away=null;run=null}
+// a fighter must be named before it climbs (the user, 2026-12-25: "It should also require a name before they can begin a climb")
+const named=()=>!!String(me.name||'').trim();
+function needName(){
+  const el=$('inName');if(!el)return;
+  try{el.placeholder='Name your fighter';if(el.classList){el.classList.remove('need');void el.offsetWidth;el.classList.add('need')}el.focus()}catch(e){}
+}
 function startClimb(){
   if(!ready())return;
   audioOn();
@@ -652,7 +697,7 @@ function fightDone(){
   run.shield=st.shield;run.life=st.life;
   if(run.last)run.last.res=draw?'a draw':won?'you won':'you lost';
   log('fight',{r:rung,win:won?1:0,dr:draw?1:0,sh:wasArmed?1:0,saved,t:+match.t.toFixed(1),hp:[left(match.f[0]),left(match.f[1])],seed:run.seed,sp:speed,
-    fps:fps.t>0?Math.round(fps.n/fps.t):0,slow:fps.slow,drop:fps.drop,me:logBuild(run.build),vs:Object.assign(logBuild(run.rival),{o:run.rival.owner||''})});
+    fps:fps.t>0?Math.round(fps.n/fps.t):0,slow:fps.slow,drop:fps.drop,rs:rscale,me:logBuild(run.build),vs:Object.assign(logBuild(run.rival),{o:run.rival.owner||''})});
   if(draw){                                               // both fell at once: nobody wins, nothing is spent, a new rival steps up
     sfx('bell',.9,.8,true);
     nextFight('A draw: you both fell at once. A new rival steps up.');
@@ -846,7 +891,7 @@ function makeBody(){
   return `<h2 class="ph">Name your ${typeOf(myBuild())}</h2>`+
     `<input id="inName" type="text" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Fighter name" placeholder="${FIGHTERS[me.key].name}" value="${esc(me.name)}">`+
     `<div class="hue"><canvas id="wheel" width="${WHEEL}" height="${WHEEL}" role="img" aria-label="Colour wheel: touch it to choose your fighter's colour"></canvas><canvas id="wheelFace" width="300" height="300" aria-hidden="true"></canvas></div>`+
-    `<button type="button" id="btnStart" class="go" data-act="start">Begin the climb</button>`+
+    `<button type="button" id="btnStart" class="go${named()||sameAway()?'':' wait'}" data-act="start">${sameAway()?'Return to the climb':'Begin the climb'}</button>`+
     `<button type="button" id="btnNew" class="alt" data-act="new">Make a different fighter</button>`;
 }
 const CROWN='<svg class="crown" viewBox="0 0 20 16" width="19" height="15" role="img" aria-label="1"><path d="M3 14.5h14l1.8-10-5 3.8L10 1.5 6.2 8.3l-5-3.8z" fill="#c9a45c" stroke="#3c280f" stroke-width="1.3" stroke-linejoin="round"/></svg>';
@@ -866,7 +911,8 @@ function boardBody(){
   const wait=!boardReady()?'Setting up today’s ladder…':Net.on()&&!Net.ok?'Connecting to today’s ladder…':'';
   return `<h2 class="ph">Today’s ladder</h2>`+
     `<p class="ps" id="duelNote">${wait||`The top two fight in <a href="${CHANNEL}" target="_blank" rel="noopener">the next video</a>.`}</p>`+
-    (boardReady()?`<ol class="lb">`+rows.slice(0,80).map(row).join('')+`</ol>`:'');
+    (boardReady()?`<ol class="lb">`+rows.slice(0,80).map(row).join('')+`</ol>`:'')+
+    `<p class="credit"><a href="credits.html">Credits</a></p>`;      // the art's licences ask for their makers to be named: this is the way to that page (it was at the foot of every screen until Build 121)
 }
 function duelBody(){
   // kept short so the arena has the screen; the fighters' names are already above the health bars
@@ -886,6 +932,7 @@ function render(){
   $('btnSound').hidden=mode==='pick';                                      // the upgrade screen has no footer but the replay mark
   $('lives').innerHTML=mode==='fight'||mode==='replay'||mode==='over'?hearts():'';      // under the rung, between the two health bars
   $('btnReplay').hidden=!canReplay();                                      // a small round mark in the corner, beside the sound one
+  $('btnMenu').hidden=!(run&&(mode==='ready'||mode==='fight'||mode==='pick'));          // the way out of a climb, back to the fighter's page
   $('btnBoard').textContent=mode==='board'?'Back':'Ladder';          // the same plate opens the ladder and leaves it
   const SH=$('sheet');SH.hidden=mode!=='pick';
   if(mode==='pick'){SH.innerHTML=sheetBody();portraits()}else if(SH.innerHTML)SH.innerHTML='';
@@ -998,15 +1045,19 @@ const onTap=e=>{
   const act=b.dataset.act;
   audioOn();sfx(UI_SFX[act]||'click',1,1,true);
   if(act!=='start'&&act!=='up'&&act!=='fight'&&act!=='tip')log('tap',{a:act,m:mode,v:b.dataset.key||b.dataset.i||''});
-  if(act==='weapon'){if(!FIGHTERS[b.dataset.key])return;me.key=b.dataset.key;if(!me.colorSet)me.color=PALETTE.indexOf(FIGHTERS[me.key].color);step=1;save();render();practice()}
+  if(act==='weapon'){if(!FIGHTERS[b.dataset.key])return;dropClimb();me.key=b.dataset.key;if(!me.colorSet)me.color=PALETTE.indexOf(FIGHTERS[me.key].color);step=1;save();render();practice()}
   else if(act==='others'){deckAt=(deckAt+3)%deck.length;render()}
   else if(act==='all'){browse=true;render()}
   else if(act==='few'){browse=false;render()}
-  else if(act==='str'){me.str=+b.dataset.i;me.size=1;step=3;save();render();practice()}   // no size step: Medium, and on to the name
+  else if(act==='str'){dropClimb();me.str=+b.dataset.i;me.size=1;step=3;save();render();practice()}   // no size step: Medium, and on to the name
   else if(act==='back'){step=Math.max(0,step-1);render()}
   else if(act==='col'){me.color=+b.dataset.i;me.colorSet=true;save();render();practice()}
-  else if(act==='new'){mode='make';step=0;me.str=-1;me.size=-1;deck=shuffled(ROSTER);deckAt=0;save();render();practice()}
-  else if(act==='start')startClimb();
+  else if(act==='new'){dropClimb();mode='make';step=0;me.str=-1;me.size=-1;deck=shuffled(ROSTER);deckAt=0;save();render();practice()}
+  else if(act==='start'){
+    if(mode==='make'&&sameAway()){backToClimb();return}
+    if(mode==='make'&&!named()){needName();return}
+    away=null;startClimb();
+  }
   else if(act==='fight')startFight();
   else if(act==='tip'){const side=+b.dataset.side,id=b.dataset.key;tip=tip&&tip.side===side&&tip.id===id?null:{side,id};if(mode==='ready'||mode==='pick')render()}
   else if(act==='endreplay')endReplay();
@@ -1032,6 +1083,7 @@ $('panel').addEventListener('input',e=>{
   // typing must not rebuild the panel, or the keyboard would close on every letter
   if(e.target.id!=='inName')return;
   me.name=cleanName(e.target.value);
+  try{const bs=$('btnStart');if(bs&&bs.classList)bs.classList.toggle('wait',!named()&&!sameAway());if(e.target.classList)e.target.classList.remove('need')}catch(x){}
   if(match&&mode==='make'){match.f[0].label=shownName();setNames()}
   save();
 });
@@ -1054,6 +1106,7 @@ $('btnBoard').addEventListener('click',()=>{
 $('btnSpeed').addEventListener('click',()=>{sfx('click',1,1,true);
   if(mode==='replay'){rspeed=RSPEEDS[(RSPEEDS.indexOf(rspeed)+1)%RSPEEDS.length];showSpeed();log('tap',{a:'rspeed',v:rspeed});return}
   speed=speed===1?2:speed===2?4:1;$('btnSpeed').textContent='Speed '+speed+'×';try{localStorage.setItem('brawl.speed',String(speed))}catch(e){}log('tap',{a:'speed',v:speed})});
+$('btnMenu').addEventListener('click',()=>{if(!run)return;audioOn();sfx('page',1,1,true);leaveClimb()});
 $('btnReplay').addEventListener('click',()=>{if(!canReplay())return;audioOn();sfx('click',1,1,true);log('tap',{a:'replay',m:mode});startReplay()});
 $('btnSound').addEventListener('click',()=>{muted=!muted;$('btnSound').setAttribute('aria-pressed',String(!muted));if(!muted){audioOn();sfx('click',1,1,true)}log('tap',{a:'sound',v:muted?0:1})});
 
@@ -1155,13 +1208,12 @@ const REF=(()=>{try{const own=String(location.hostname||'').replace(/^www\./,'')
 let FIRST=SRC||REF||'direct';
 try{const was=localStorage.getItem('brawl.src');if(was)FIRST=was;else localStorage.setItem('brawl.src',FIRST)}catch(e){}
 try{if(SRC&&history.replaceState){const q=location.search.replace(/([?&])src=[^&]*(&|$)/i,(m,a,b)=>b?a:'');history.replaceState(null,'',location.pathname+q+location.hash)}}catch(e){}
-log('open',{b:BUILD,ru:RULES,eng:ENGINE,w:window.innerWidth||0,h:window.innerHeight||0,dpr:+(window.devicePixelRatio||1).toFixed(2),touch:'ontouchstart' in window?1:0,back:step===3?1:0,f:me.key,best,today:today.cleared,src:SRC,ref:REF,first:FIRST});
+log('open',{ld:(()=>{try{return Math.round(performance.now())}catch(e){return 0}})(),b:BUILD,ru:RULES,eng:ENGINE,w:window.innerWidth||0,h:window.innerHeight||0,dpr:+(window.devicePixelRatio||1).toFixed(2),touch:'ontouchstart' in window?1:0,back:step===3?1:0,f:me.key,best,today:today.cleared,src:SRC,ref:REF,first:FIRST});
 document.addEventListener('visibilitychange',()=>log(document.hidden?'hide':'show',{m:mode,r:run?run.rung:0,secs:Math.round((Date.now()-openedAt)/1000),fights:fightNo}));
 if(window.addEventListener){
   window.addEventListener('error',ev=>{if(errs++<10)log('err',{m:String(ev.message).slice(0,200),f:String(ev.filename||'').split('/').pop().slice(0,40),l:ev.lineno|0,c:ev.colno|0,mode})});
   window.addEventListener('unhandledrejection',ev=>{if(errs++<10)log('err',{m:String(ev.reason&&ev.reason.message||ev.reason).slice(0,200),mode})});
 }
-$('build').textContent=BUILD;
 sfxFetch();
 render();practice();
 requestAnimationFrame(frame);

@@ -33,6 +33,22 @@ const seg = (lib, name, at, len) => ({ sn: lib, name, at, len });
 // Options (also usable on sn(...) through Object.assign): takes (cut that many single takes), at + len (stretches),
 // best: seconds (the loudest stretch of that length in a long recording), af (an ffmpeg audio filter applied first).
 const lf = (file, o) => Object.assign({ lib: file }, o || {});
+// several recordings laid over one another into one sound of `len` seconds: mix(len, {lib | sn + name, g: its share,
+// at: seconds in at which it starts, best: take the loudest stretch of that many seconds, af: an ffmpeg filter first}, ...)
+const mix = (len, ...layers) => ({ made: () => {
+  const out = new Float32Array(Math.round(len * RATE));
+  for (const L of layers) {
+    let file;
+    if (L.sn) { const hit = SON.filter(x => x.rel.includes(L.sn.toLowerCase()) && x.base.includes(L.name.toLowerCase())); if (!hit.length) throw new Error('not in the library: sonniss / ' + L.sn + ' / ' + L.name); file = hit[0].f; }
+    else { file = path.join(LIB, L.lib); if (!fs.existsSync(file)) throw new Error('not in the library: ' + L.lib); }
+    let x = decode(file, L.af); if (L.best) x = loudest(x, L.best);
+    let a = 0; while (a < x.length && Math.abs(x[a]) < .006) a++;           // start where the sound does
+    let peak = 0; for (let i = a; i < x.length; i++) peak = Math.max(peak, Math.abs(x[i]));
+    const k = (L.g || 1) / (peak || 1), o = Math.round((L.at || 0) * RATE);
+    for (let i = a; i < x.length && o + i - a < out.length; i++) out[o + i - a] += x[i] * k;
+  }
+  return [out];
+} });
 // name: { g: playback gain, cap: longest it may run (seconds), gap: shortest time between two plays, files }
 const GROUPS = {
   // blows, by what is doing the hitting
@@ -146,6 +162,15 @@ const UNIT_GROUPS = {
   wail:    { g: .55, cap: .9,  gap: .4,  files: og('rpg-artisticdude', 'shade1', 'shade5', 'shade9') },
   flap:    { g: .6,  cap: .4,  gap: .2,  files: og('rpg-artisticdude', 'cloth-heavy', 'cloth') },   // heavy cloth snapping: the nearest thing in the library to a wingbeat
   crown:   { g: .5,  cap: .9,  gap: .5,  files: og('rpg-artisticdude', 'metal-ringing') },
+  // The stages of a fight (Build 121). The user, 2026-12-24: "the sound should be better when it's done and themed to
+  // each effect". One sound per stage, each several recordings laid over one another (mix below). Chosen by name and
+  // length, unheard by me; the user judges them.
+  //   double damage: a sword drawn, then a heavy struck drum
+  //   speed:         a fast whoosh with a rising tone under it
+  //   triple damage: a deep horn blast over a boom
+  stage1:  { g: .9,  cap: 1.4, gap: 1,   files: mix(1.4, { lib: 'oga/rpg-artisticdude/RPG Sound Pack/battle/sword-unsheathe.wav', g: .9 }, { sn: 'Modern Cinematic Impact', name: 'impact_percussion_009', g: 1, at: .14 }) },
+  stage2:  { g: .9,  cap: 1.3, gap: 1,   files: mix(1.3, { sn: 'Distinct Whooshes', name: 'Pure SciFi-Whoosh Fast 03', g: 1 }, { lib: 'oga/levelup-13/Rise01.aif', g: .45, at: .1 }) },
+  stage3:  { g: 1,   cap: 1.9, gap: 1,   files: mix(1.9, { sn: 'Cinematic Feel', name: 'Cinematic Horn', g: 1, best: 1.9 }, { sn: 'Modern Cinematic Impact', name: 'impact_boom_003', g: .85, best: 1.6 }) },
 };
 
 // library lookup: 'pack/name' -> file path

@@ -367,7 +367,7 @@ function onEvents(ev){
     else if(e.k==='spawn'){sfx('pop',.6)}
     else if(e.k==='pop'){if(!(match&&e.i>=0&&match.f[e.i].key==='archer'))sfx('tick',.5)}
     else if(e.k==='text'){const MU=match&&e.i>=0&&FX.mute?FX.mute[match.f[e.i].key]:null;if(!(MU&&MU.text)&&wordOk(e))say(e.x,e.y,String(e.txt),e.col||col,e.big)}   // a class's words can be switched off (FX.mute)
-    else if(e.k==='stage'){sfx('bell',.9,.8);sfx('drum',.8);shake=Math.max(shake,4);stageAt=[e.n,0]}
+    else if(e.k==='stage'){sfx('stage'+e.n,1);shake=Math.max(shake,e.n===3?6:4);stageAt=[e.n,0]}      // each stage has a sound of its own (tools/sfx-build.js: a drawn sword and a drum, a whoosh, a horn and a boom)
     else if(e.k==='ko'){shake=9;if(e.draw)say(AW/2,AW/2+20,'Double knockout','#ffd447',true);else sfx('ko',1)}
   }
   ev.length=0;

@@ -168,67 +168,18 @@
   // (asked for when used: brawl-app.js, which says how many rounds win the duel, loads after this file)
   const wins=()=>typeof DUEL_WINS==='number'?DUEL_WINS:2;
   const BAR=(()=>{try{const m=/[?&]bar=([abc])(?:&|$)/.exec(location.search||'');return m?m[1]:'a'}catch(e){return 'a'}})();
-  const STAGE_NAME=['DOUBLE DAMAGE','SPEED UP','TRIPLE DAMAGE'],STAGE_TAG=['2× DAMAGE','1.5× SPEED','3× DAMAGE'],STAGE_COL=['#e9b64a','#ee8a2e','#d8323f'];
   // the viewer's clock: from the second stage the fight runs faster than the seconds it counts
   const viewT=t=>{const S=typeof STAGES!=='undefined'?STAGES:[15,30,52.5];return t<=S[1]?t:t<=S[2]?S[1]+(t-S[1])/1.5:45+(t-S[2])/2};
   const stageNow=()=>{try{return match.stage|0}catch(e){return 0}},stageSecs=()=>{try{return Math.max(0,viewT(match.t))}catch(e){return 0}};
   const stamp=()=>{try{return stageAt&&stageAt[0]>0&&stageAt[0]===stageNow()?stageAt:null}catch(e){return null}};
-  function fillBar(x,y,w,h,p,col,r){
-    box(x-5,y-5,w+10,h+10,r+4);c.fillStyle=EDGE_C;c.fill();
-    box(x-2,y-2,w+4,h+4,r+2);c.fillStyle=GOLD_LO_C;c.fill();
-    box(x,y,w,h,r);c.fillStyle='#1f2428';c.fill();
-    if(p>0){c.save();box(x,y,w,h,r);c.clip();const gr=c.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,'#fff1c4');gr.addColorStop(.18,col);gr.addColorStop(1,col);c.fillStyle=gr;c.fillRect(x,y,w*clamp01(p),h);c.fillStyle='rgba(0,0,0,.22)';c.fillRect(x,y+h*.62,w*clamp01(p),h*.38);c.restore()}
-  }
-  function drawStageBar(){
-    const st=stageNow(),t=stageSecs(),a=c.globalAlpha,sp=stamp(),flash=sp&&sp[1]<.5?1-sp[1]/.5:0;
-    if(BAR==='a'){
-      // one thin track over the arena, a gem at each stage
-      const x=110,w=860,y=468,h=16;
-      fillBar(x,y,w,h,t/45,STAGE_COL[Math.max(0,st-1)],5);
-      for(let k=0;k<3;k++){const gx=x+w*(k+1)/3-(k===2?10:0);gem(gx,y+h/2,st>k&&flash&&sp[0]===k+1?19+7*flash:19,STAGE_COL[k],st>k)}
-    }else if(BAR==='b'){
-      // three lengths, each named, each filling in turn
-      const x=70,w=940,y=452,h=40,gap=14,sw=(w-2*gap)/3;
-      for(let k=0;k<3;k++){
-        const sx=x+k*(sw+gap),p=clamp01((t-15*k)/15);
-        fillBar(sx,y,sw,h,p,STAGE_COL[k],6);
-        if(st>k&&flash&&sp[0]===k+1){c.globalAlpha=a*flash*.7;box(sx,y,sw,h,6);c.fillStyle='#ffffff';c.fill();c.globalAlpha=a}
-        text(STAGE_TAG[k],sx+sw/2,y+h/2+2,25,sw-24,{fill:st>k?'#20140c':PAPER,stroke:st>k?'rgba(255,255,255,.35)':'rgba(0,0,0,.8)',lw:st>k?2:5,weight:900,min:16});
-      }
-    }
-  }
+  // The drawing itself is StageUI (brawl-stages.js): each stage has a colour, an icon and a moving pattern of its own,
+  // and a burst when it begins (the user, 2026-12-24: "make the bars more visually interesting and like themed to the effect").
+  const stageUI=()=>typeof StageUI!=='undefined'?StageUI:null;
+  function drawStageBar(){const U=stageUI();if(U&&BAR!=='c')U.top(c,BAR,stageNow(),stageSecs(),stamp(),secs)}
   // version c: one loading bar under the arena, filling toward the next stage and naming it; nothing is written over the fight
-  function drawStageUnder(){
-    if(BAR!=='c'||wins()>1||state==='ending')return;
-    const st=stageNow(),t=stageSecs(),sp=stamp(),flash=sp&&sp[1]<.7?1-sp[1]/.7:0,held=sp&&sp[1]<1.6;
-    const k=held?st-1:Math.min(2,st),p=held||st>=3?1:clamp01((t-15*k)/15),x=120,w=720,y=AY+AS+62,h=66;
-    fillBar(x,y,w,h,p,STAGE_COL[k],10);
-    if(flash>0){c.globalAlpha=flash*.75;box(x,y,w,h,10);c.fillStyle='#ffffff';c.fill();c.globalAlpha=1}
-    const on=held||st>=3;
-    text(STAGE_NAME[k],x+w/2,y+h/2+3,on?44+8*flash:38,w-40,{fill:on?'#20140c':PAPER,stroke:on?'rgba(255,255,255,.4)':'rgba(0,0,0,.85)',lw:on?3:7,weight:900,min:22});
-  }
-  // what pops up when a stage starts (a and b; c flashes its own bar)
-  function drawStageStamp(force){
-    if(wins()>1||BAR==='c')return;
-    const sp=force?[force,.5]:stamp();
-    if(!sp)return;
-    const t=sp[1],k=sp[0]-1;
-    if(BAR==='a'){
-      // a ribbon dropped from the bar onto the arena's top wall
-      const life=1.5;if(t>life)return;
-      const pin=clamp01(t/.16),e=1-(1-pin)*(1-pin),out=clamp01((life-t)/.25);
-      c.save();c.globalAlpha=out;c.translate(540,AY+86-(1-e)*70);c.scale(.7+.3*e,.7+.3*e);
-      Orn.ribbon(c,0,0,560,84,STAGE_NAME[k],50);
-      c.restore();c.globalAlpha=1;
-    }else{
-      // the words alone, large, across the middle of the arena, gone in a second
-      const life=1.1;if(t>life)return;
-      const pin=clamp01(t/.14),s=1.5-.5*(1-(1-pin)*(1-pin)),out=clamp01((life-t)/.35);
-      c.save();c.globalAlpha=out*.96;c.translate(540,AY+AS/2);c.scale(s,s);
-      text(STAGE_NAME[k],0,0,112,940/s,{fill:STAGE_COL[k],stroke:EDGE_C,lw:18,weight:900,min:40});
-      c.restore();c.globalAlpha=1;
-    }
-  }
+  function drawStageUnder(){const U=stageUI();if(U&&BAR==='c'&&wins()===1&&state!=='ending')U.under(c,stageNow(),stageSecs(),stamp(),secs,AY+AS)}
+  // what happens when a stage starts: the arena's edge glows, pieces fly off the bar, and (a, b) its name shows
+  function drawStageStamp(force){const U=stageUI();if(U&&wins()===1)U.pop(c,BAR,force?[force,.3]:stamp(),AX,AY,AS)}
   // One of the fighters, drawn by the game's own art with its centre at (cx,cy) in the frame, k times arena size.
   function drawBig(f,cx,cy,k,alpha){
     const lab=f.label,gone=f.gone;

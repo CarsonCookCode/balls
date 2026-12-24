@@ -1,5 +1,5 @@
 // ---------- Page ----------
-const BUILD='Build 125';   // bump on every deploy so the phone shows which version is loaded
+const BUILD='Build 126';   // bump on every deploy so the phone shows which version is loaded
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -488,7 +488,7 @@ function hud(){
   }
 }
 function setNames(){
-  $('nameA').textContent=(you===0?'You · ':'')+match.f[0].label;$('nameB').textContent=(you===1?'You · ':'')+match.f[1].label;
+  $('nameA').textContent=match.f[0].label;$('nameB').textContent=match.f[1].label;      // (no "You ·" before your own name: the user, Build 125: "Shouldn't say You in the top left")
 }
 
 // ----- loop -----
@@ -743,7 +743,7 @@ function readyBody(){
     rows(b,false)+`<div class="chips">${chips(b,j+1,true)}</div><button type="button" id="btnFight${j?'2':''}" class="go" data-act="fight" data-i="${j}">Fight</button></div>`;
   return `<h2 class="ph rungh">Rung ${run.rung}</h2><p class="stepn">Choose your rival ${hearts()}</p>`+      // the rung large, as a title (the user: "rung 2 should be more prominent")
     (run.note?`<p class="ps note">${run.note}</p>`:'')+
-    `<div class="mecard"><div class="mewho"><canvas data-face="0" width="${FACE}" height="${FACE}"></canvas><small>You</small><b class="nm">${typeOf(a)}</b></div><div class="mestat">${rows(a,true)}<div class="chips">${chips(a,0,true)}</div></div></div>`+
+    `<div class="mecard"><div class="mewho"><canvas data-face="0" width="${FACE}" height="${FACE}"></canvas><small>${esc(a.name)}</small><b class="nm">${typeOf(a)}</b></div><div class="mestat">${rows(a,true)}<div class="chips">${chips(a,0,true)}</div></div></div>`+
     (run.shield>0?`<button type="button" id="btnArm" class="arm" data-act="arm" aria-pressed="${run.armed}">${run.armed?'Shield raised: lose this fight and keep your lives':'Raise your shield for this fight'}</button>`:'')+
     `<div class="opts">${card(O[0],0)}${card(O[1],1)}</div>`+tipLine(a,O[0],O[1]);
 }

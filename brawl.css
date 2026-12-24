@@ -475,3 +475,11 @@ body[data-mode="fight"],body[data-mode="replay"]{gap:5px}
    so it stays sharp over the fill and over the empty part of the bar alike. */
 .hp b{position:absolute;left:50%;top:50%;transform:translate(-50%,-46%);font:900 10px/1 var(--display);font-variant-numeric:tabular-nums lining-nums;letter-spacing:.03em;color:#fff;
   text-shadow:-1px 0 #090b0d,1px 0 #090b0d,0 -1px #090b0d,0 1px #090b0d,-1px -1px #090b0d,1px 1px #090b0d,-1px 1px #090b0d,1px -1px #090b0d;pointer-events:none}
+/* Build 126, the user: "Health bars should be more prominent." The same bar, larger in every part (it is now about as
+   tall on a phone as the bar in the videos): 19px for 13, the number 14px for 10, the gold end mark and the border to
+   match, and the names over the bars a size up. */
+.hp{height:19px;border-width:2px;border-radius:4px;padding:2px}
+.hp::before{width:12px;height:12px}
+.hp b{font-size:14px}
+.who{gap:6px}
+.who span{font-size:14px}

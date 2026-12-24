@@ -61,7 +61,8 @@ let seenShield = false, armedFights = 0, tips = 0, sheets = 0, replays = 0;
 for (let n = 0; n < 30; n++) {
   g.click('start');
   assert(g.p().mode === 'ready' && g.p().run.rung === 1 && g.els.round.textContent === 'Rung 1' && g.p().you === 0, 'climb starts on the rung 1 matchup');
-  assert(/the matchup/.test(g.els.panel.innerHTML) && g.els.panel.innerHTML.includes('btnFight') && /Health/.test(g.els.panel.innerHTML) && clean(g.els.panel.innerHTML), 'matchup screen drawn');
+  assert(/choose your rival/.test(g.els.panel.innerHTML) && g.els.panel.innerHTML.includes('id="btnFight"') && g.els.panel.innerHTML.includes('id="btnFight2"') && /Health/.test(g.els.panel.innerHTML) && clean(g.els.panel.innerHTML), 'matchup screen drawn, with two rivals to choose from');
+  { const O = g.p().run.opts; assert(O && O.length === 2 && O[0] !== O[1] && O[0].key !== O[1].key, 'the two rivals offered are different fighters'); }
   g.tick(30); assert(g.p().mode === 'ready', 'nothing happens until Fight is tapped');
   g.click('fight'); assert(g.p().mode === 'fight', 'Fight starts the fight');
   assert(g.els.btnBoard.hidden === true, 'Ladder button is hidden during a fight');
@@ -81,7 +82,7 @@ for (let n = 0; n < 30; n++) {
         g.click('tip', { side: '0', key: id }); assert(!g.els.panel.innerHTML.includes('id="tipLine"'), 'tapping it again closes it'); tips++;
       }
       assert(g.els.sheet.hidden === true, 'the sheet shows only on the upgrade screen');
-      g.click('fight');
+      { const j = (guard + n) % 3 === 0 ? 1 : 0, want = g.p().run.opts[j]; g.click('fight', { i: String(j) }); assert(g.p().run.rival === want && g.p().run.st.took === j, 'the rival fought is the one chosen'); }
     } else if (p.mode === 'pick') {
       assert(count(g.els.panel.innerHTML, 'data-act="up"') === p.choice.length && count(g.els.panel.innerHTML, 'class="ic"') === p.choice.length && /Choose an upgrade/.test(g.els.panel.innerHTML) && clean(g.els.panel.innerHTML), 'upgrade screen drawn');
       {                                                // your fighter is shown above the choices: name, numbers, upgrades

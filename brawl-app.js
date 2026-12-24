@@ -1,5 +1,5 @@
 // ---------- Page ----------
-const BUILD='Build 122';   // bump on every deploy so the phone shows which version is loaded
+const BUILD='Build 123';   // bump on every deploy so the phone shows which version is loaded
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -57,9 +57,11 @@ function chips(b,side,compact){
 }
 // the line under the tags: what the tapped upgrade does
 // One line under the tags: what the rival's class does, or, after a tap on a tag, what that upgrade does.
-function tipLine(a,b){
-  const o=tip&&(tip.side?b:a);
-  if(!o||!allUps(o).includes(tip.id))return `<p class="ps what"><b>${FIGHTERS[b.key].name}.</b> ${FIGHTERS[b.key].desc}</p>`;
+// (Since Build 123 the matchup offers two rivals: sides 1 and 2. A tap on a rival's picture asks for what its class does.)
+function tipLine(a,b,b2){
+  const o=tip&&(tip.side===2?b2:tip.side?b:a);
+  if(o&&tip.id==='desc')return `<p class="ps what"><b>${FIGHTERS[o.key].name}.</b> ${FIGHTERS[o.key].desc}</p>`;
+  if(!o||!allUps(o).includes(tip.id))return b2?`<p class="ps what hint">Tap a picture or an upgrade to read about it</p>`:`<p class="ps what"><b>${FIGHTERS[b.key].name}.</b> ${FIGHTERS[b.key].desc}</p>`;
   const K=kindOf(tip.id),n=allUps(o).filter(x=>x===tip.id).length;
   return `<p class="ps tipline" id="tipLine" style="--k:${K.col}"><b>${upName(o,tip.id)}${n>1?' ×'+n:''}</b><em>${K.label}</em>${upLine(o,tip.id,false,!tip.side)}${n>1&&tip.id!=='momentum'?' (each)':''}</p>`;
 }
@@ -137,7 +139,7 @@ function pickRival(st){
   const near=can.filter((p,i)=>i<NEAR||p.cleared<=can[0].cleared+1),fresh=near.filter(p=>!st.met.includes(p.key)),from=fresh.length?fresh:near;
   const p=from.length?from[(Math.random()*from.length)|0]:null;
   const b=Climb.next(st,p?{i:p.id,k:p.key,s:p.str,z:p.size,u:p.ups.slice(0,n),n:p.name,c:p.color}:null);
-  if(st.friend&&p)b.owner=p.name;
+  if(st.offer&&p)st.opts[0].owner=p.name;                 // the first of the two offered is the other player's fighter, when there is one
   return b;
 }
 const whose=b=>(b.owner?esc(b.owner)+'\u2019s ':'')+typeOf(b);
@@ -638,7 +640,7 @@ function hearts(){
 }
 function nextFight(note){
   const st=run.st;
-  run.rival=pickRival(st);run.seed=st.fseed;run.armed=false;run.note=note||'';tip=null;
+  run.rival=pickRival(st);run.opts=st.opts.slice();run.faces=null;run.seed=st.fseed;run.armed=false;run.note=note||'';tip=null;
   run.rung=st.rung;run.shield=st.shield;run.life=st.life;
   if(st.rung>1)run.note+=(run.note?' ':'')+'Rung '+st.rung+': both fighters have +'+Math.round((lenOf(st.rung)-1)*100)+'% health.';
   if(st.earned==='shield'||st.earned==='both')run.note+=(run.note?' ':'')+'You have earned a shield.';
@@ -647,8 +649,13 @@ function nextFight(note){
   begin(createMatch(run.build,run.rival,run.seed),0,'Rung '+run.rung,true);
   render();
 }
-function startFight(){
+// j = which of the two rivals offered is fought (0 or 1): the choice goes into the climb (Climb.choose) and so into its proof
+function startFight(j){
   if(mode!=='ready')return;
+  if(run.st&&run.st.opts){
+    run.rival=Climb.choose(run.st,j===1?1:0);
+    begin(createMatch(run.build,run.rival,run.seed),0,'Rung '+run.rung,true);
+  }
   fps.n=fps.t=fps.slow=fps.drop=0;overFor=0;acc=0;
   run.last={a:copyOf(run.build),b:copyOf(run.rival),seed:run.seed,rung:run.rung,res:''};
   mode='fight';
@@ -666,28 +673,33 @@ function picture(el,m,i){
   drawPortrait(c,m,i);
   c.setTransform(1,0,0,1,0,0);
 }
+// The matchup's three pictures: you (0) and the two rivals offered (1, 2), each drawn from a fighter standing in a match
+// of its own, made once a matchup and kept (run.faces).
 function faces(){
   const P=$('panel');
-  if(!P.querySelectorAll||!match)return;
+  if(!P.querySelectorAll||!run||!run.opts)return;
+  if(!run.faces)run.faces=[run.build,run.opts[0],run.opts[1]].map(b=>{try{const m=createMatch(b,makeBuild(b.key,-1,1),7),f=m.f[0];f.x=AW/2;f.y=AW/2;f.ang=-.6;return m}catch(e){return null}});
   for(const el of P.querySelectorAll('canvas[data-face]')){
-    const f=match.f[+el.dataset.face];
-    if(!f)continue;
-    try{picture(el,match,+el.dataset.face)}catch(e){}
+    const m=run.faces[+el.dataset.face];
+    if(!m)continue;
+    try{picture(el,m,0)}catch(e){}
   }
 }
+// Since Build 123 the matchup offers two rivals and the player chooses (the user, 2026-12-24: "the choice between two
+// enemy fighters each round"; of the layouts shown they took this one). Your own card across the top: picture and name
+// at the left, health, damage and speed and your upgrades at the right. Under it a card for each rival, laid out the
+// same way down the page, each number marked against your own (crimson and an up arrow where the rival is ahead of
+// you, green and a down arrow where it is behind), its upgrades, and its own Fight button: one tap chooses and fights.
 function readyBody(){
-  const a=run.build,b=run.rival,compact=new Set(allUps(a)).size>4||new Set(allUps(b)).size>4;
-  const row=(label,x,y,num)=>`<b class="${num&&x>y?'hi':''}">${num?Math.round(x):x}${num===2?'%':''}</b><i>${label}</i><b class="${num&&y>x?'hi':''}">${num?Math.round(y):y}${num===2?'%':''}</b>`;
-  return `<p class="stepn">Rung ${run.rung} · the matchup ${hearts()}</p>`+
+  const a=run.build,O=run.opts||[run.rival,run.rival],st=b=>[Math.round(effHp(b)),Math.round(effDmg(b)*100),Math.round(effSpd(b)*100)],s0=st(a),U=['','%','%'],L=['Health','Damage','Speed'];
+  const rows=(b,mine)=>st(b).map((v,k)=>`<div class="cmp"><i>${L[k]}</i><b class="${mine?'':v>s0[k]?'up':v<s0[k]?'dn':''}">${v}${U[k]}${mine?'':v>s0[k]?' ▲':v<s0[k]?' ▼':''}</b></div>`).join('');
+  const card=(b,j)=>`<div class="optc"><div class="pic" data-act="tip" data-side="${j+1}" data-key="desc"><canvas data-face="${j+1}" width="${FACE}" height="${FACE}"></canvas></div><small>${b.owner?esc(b.owner):'House'}</small><b class="nm">${typeOf(b)}</b>`+
+    rows(b,false)+`<div class="chips">${chips(b,j+1,true)}</div><button type="button" id="btnFight${j?'2':''}" class="go" data-act="fight" data-i="${j}">Fight</button></div>`;
+  return `<p class="stepn">Rung ${run.rung} · choose your rival ${hearts()}</p>`+
     (run.note?`<p class="ps note">${run.note}</p>`:'')+
-    `<div class="duo"><div class="side"><canvas data-face="0" width="${FACE}" height="${FACE}"></canvas><small>You</small><b>${typeOf(a)}</b></div><span class="vs">vs</span>`+
-      `<div class="side"><canvas data-face="1" width="${FACE}" height="${FACE}"></canvas><small>${b.owner?esc(b.owner):'House'}</small><b>${typeOf(b)}</b></div></div>`+
-    `<div class="mu">`+
-      row('Health',effHp(a),effHp(b),1)+row('Damage',effDmg(a)*100,effDmg(b)*100,2)+row('Speed',effSpd(a)*100,effSpd(b)*100,2)+
-    `</div>`+   // no heading over the upgrade tags: the user asked for "Upgrades · tap one to read it" to go (Build 75)
-    `<div class="mu2"><div class="chips">${chips(a,0,compact)}</div><div class="chips">${chips(b,1,compact)}</div></div>`+tipLine(a,b)+
+    `<div class="mecard"><div class="mewho"><canvas data-face="0" width="${FACE}" height="${FACE}"></canvas><small>You</small><b class="nm">${typeOf(a)}</b></div><div class="mestat">${rows(a,true)}<div class="chips">${chips(a,0,true)}</div></div></div>`+
     (run.shield>0?`<button type="button" id="btnArm" class="arm" data-act="arm" aria-pressed="${run.armed}">${run.armed?'Shield raised: lose this fight and keep your lives':'Raise your shield for this fight'}</button>`:'')+
-    `<button type="button" id="btnFight" class="go" data-act="fight">Fight</button>`;
+    `<div class="opts">${card(O[0],0)}${card(O[1],1)}</div>`+tipLine(a,O[0],O[1]);
 }
 function fightDone(){
   const left=f=>+Math.max(0,f.hp/f.max).toFixed(2);
@@ -696,7 +708,7 @@ function fightDone(){
   const saved=st.last==='shield'||st.last==='life'?st.last:'';
   run.shield=st.shield;run.life=st.life;
   if(run.last)run.last.res=draw?'a draw':won?'you won':'you lost';
-  log('fight',{r:rung,win:won?1:0,dr:draw?1:0,sh:wasArmed?1:0,saved,t:+match.t.toFixed(1),hp:[left(match.f[0]),left(match.f[1])],seed:run.seed,sp:speed,
+  log('fight',{pk:st.log.length?st.log[st.log.length-1][3]|0:0,r:rung,win:won?1:0,dr:draw?1:0,sh:wasArmed?1:0,saved,t:+match.t.toFixed(1),hp:[left(match.f[0]),left(match.f[1])],seed:run.seed,sp:speed,
     fps:fps.t>0?Math.round(fps.n/fps.t):0,slow:fps.slow,drop:fps.drop,rs:rscale,me:logBuild(run.build),vs:Object.assign(logBuild(run.rival),{o:run.rival.owner||''})});
   if(draw){                                               // both fell at once: nobody wins, nothing is spent, a new rival steps up
     sfx('bell',.9,.8,true);
@@ -1058,7 +1070,7 @@ const onTap=e=>{
     if(mode==='make'&&!named()){needName();return}
     away=null;startClimb();
   }
-  else if(act==='fight')startFight();
+  else if(act==='fight')startFight(+b.dataset.i||0);
   else if(act==='tip'){const side=+b.dataset.side,id=b.dataset.key;tip=tip&&tip.side===side&&tip.id===id?null:{side,id};if(mode==='ready'||mode==='pick')render()}
   else if(act==='endreplay')endReplay();
   else if(act==='arm'){if(mode==='ready'&&run.shield>0){run.armed=!run.armed;render()}}

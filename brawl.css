@@ -257,6 +257,28 @@ button.chip.on{background:var(--k);color:#fff6df}
 body[data-mode="ready"] #stage,body[data-mode="ready"] header.top{display:none}
 body[data-mode="ready"] #panel{flex:1 1 auto;max-height:none;gap:6px;padding:10px 14px 12px;margin-top:10px}
 body[data-mode="ready"] #btnFight{margin-top:auto}
+/* the matchup since Build 123: your own card across the top, then a card for each of the two rivals to choose from */
+.mecard,.optc{border:1.5px solid rgba(60,40,15,.35);border-radius:6px;background:rgba(60,40,15,.06);min-width:0}
+.mecard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;padding:7px 6px;margin-bottom:8px}
+.mewho,.optc,.mestat{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;min-width:0}
+.mecard canvas{width:min(19vw,9.5vh,72px);aspect-ratio:1;display:block}
+.opts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.optc{padding:7px 4px 6px;gap:3px}
+.optc canvas{width:min(23vw,11.5vh,88px);aspect-ratio:1;display:block}
+.optc .pic{cursor:pointer}
+.mecard small,.optc small{font:italic 500 13px/1 var(--text);color:var(--ink-2)}
+.mecard b.nm,.optc b.nm{font:700 13.5px/1.1 var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--ink);text-wrap:balance}
+.optc b.nm{min-height:30px;display:flex;align-items:center}
+.cmp{display:flex;justify-content:space-between;align-items:baseline;gap:6px;width:100%;padding:2px 8px}
+.cmp i{font:700 9.5px/1 var(--display);font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
+.cmp b{font:700 15px/1 var(--display);font-variant-numeric:tabular-nums lining-nums;color:var(--ink-2)}
+.mecard .cmp b{color:var(--ink)}
+.cmp b.up{color:var(--crimson)}
+.cmp b.dn{color:#2f6b3a}
+.mecard .chips,.optc .chips{justify-content:center;margin-top:3px}
+.optc .chips{margin-bottom:5px}
+.optc button.go{margin-top:auto;min-height:38px;width:100%}      /* at the foot of its card, so the two Fight buttons stand level */
+.ps.hint{text-align:center;opacity:.7}
 .duo{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center}
 .duo .side{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;text-align:center}
 .duo canvas{width:min(26vw,14vh,112px);aspect-ratio:1;margin-bottom:1px}

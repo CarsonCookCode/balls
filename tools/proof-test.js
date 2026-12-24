@@ -14,6 +14,8 @@ function climb(seed, key, friends) {
     const can = friends.filter(f => f.cleared >= st.rung - 1 && f.u.length >= st.rung - 1 && !st.seen.includes(f.i + ':' + f.k)), f = can.length ? can[(rnd() * can.length) | 0] : null;
     Climb.next(st, f ? { i: f.i, k: f.k, s: f.s, z: f.z, u: f.u.slice(0, st.rung - 1) } : null);
     if (f && !st.friend) throw new Error('a fighter that reached the rung was not accepted as the rival');
+    if (st.opts.length !== 2 || st.opts[0].key === st.opts[1].key && !f) throw new Error('a rung must offer two rivals, of different classes when both are the house\'s');
+    if (rnd() < .4) Climb.choose(st, 1);                  // since Build 123 the player takes either of the two offered
     rungs.push(st.rung);
     const armed = st.shield > 0 && rnd() < .4;
     const r = Climb.settle(st, Climb.play(st.build, st.rival, st.fseed), armed);

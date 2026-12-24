@@ -16,7 +16,7 @@
 // RULES names the exact rules a climb was played under: it is a fingerprint of every simulation file, written by
 // `node tools/stamp.js` (and `node tools/stamp.js --check` fails when it is stale). Climbs made under other rules cannot be
 // replayed here, so the ladder shows only climbs made under these rules: a change to the fights starts a fresh ladder.
-const RULES='3fe1e09573';
+const RULES='1c921e6baf';
 // A climb starts with LIVES lives (the page shows them as hearts): a lost fight costs one, and the climb ends with the
 // last. One more is earned after clearing rung LIFE_RUNG. A shield is earned on reaching rung SHIELD_RUNG, which the
 // player may raise before one fight of their choosing: lose that fight and no life is lost. A loss that does not end
@@ -25,6 +25,9 @@ const RULES='3fe1e09573';
 // A class met in the last CLASS_GAP fights is not picked again for a house rival.
 // One fighter of another player's (that player's fighter of that class) is met at most once in a climb, on whatever
 // rung: st.seen lists the ones met. When none is left that reached the rung, the house sends a fighter.
+// Since Build 123 a rung offers TWO rivals and the player fights the one they choose (the user, 2026-12-24: "the choice
+// between two enemy fighters each round"). The two: another player's fighter, when one is offered, and a house fighter;
+// otherwise two house fighters of different classes. Which was taken is part of the proof (the fourth number of a fight).
 const LIVES=2,SHIELD_RUNG=5,LIFE_RUNG=10,CLASS_GAP=5,PROOF_FIGHTS=400,PROOF_CHARS=24000;
 function mix32(a,b,c){
   let h=(a>>>0)^0x9e3779b9;
@@ -35,7 +38,7 @@ function mix32(a,b,c){
 const Climb={
   start(seed,key,str,size,name,color){
     return {seed:seed>>>0,key,str,size,build:makeBuild(key,str,size,name,color),rung:1,n:0,shield:0,gotShield:false,life:LIVES-1,gotLife:false,
-      met:[],seen:[],log:[],rival:null,friend:null,fseed:0,choice:null,last:'',earned:'',over:false,cleared:0};
+      met:[],seen:[],log:[],rival:null,friend:null,opts:null,offer:null,took:0,fseed:0,choice:null,last:'',earned:'',over:false,cleared:0};
   },
   // Another player's fighter as the rival on this rung: exactly as its owner had it there, which is its class, strength
   // and size with the first rung-1 upgrades it took, in the order it took them. Only the first rungs' easing is applied.
@@ -54,26 +57,39 @@ const Climb={
     const sc=easeScale(rung);b.hp*=sc;b.dmg*=sc;b.lv=rung;      // lv: fights are longer on higher rungs (LV_GROW in brawl-sim.js)
     return {b,spec:{i:p.i,k:p.k,s:p.s,z:p.z,u:b.ups.slice()}};
   },
-  // Step 1 of a fight: who stands on this rung. `friend` is another player's fighter that reached this rung and has not
-  // been met in this climb, or null when there is none: then the house sends one. Sets st.rival and st.fseed (the seed
-  // of the fight itself).
+  // Step 1 of a fight: who stands on this rung. Two are offered (st.opts). `friend` is another player's fighter that
+  // reached this rung and has not been met in this climb, or null when there is none. The house's first fighter comes
+  // from one stream of the climb's luck and its second from another, so neither depends on who else was offered:
+  //   with a friend:    [the friend, the house's first]
+  //   without:          [the house's first, the house's second (another class)]
+  // st.offer is the friend's spec when one is among the two. The first of the two is taken unless Climb.choose says
+  // otherwise. Sets st.rival and st.fseed (the seed of the fight itself, the same whichever is fought).
   next(st,friend,strict){
     st.earned='';
     if(st.rung>=SHIELD_RUNG&&!st.gotShield){st.gotShield=true;st.shield=1;st.earned='shield'}
     if(st.rung>LIFE_RUNG&&!st.gotLife){st.gotLife=true;st.life++;st.earned=st.earned?'both':'life'}
     const R=mulberry32(mix32(st.seed,st.n,1));
-    let b=null;st.friend=null;
-    if(friend&&!st.seen.includes(Climb.unit(friend))){const x=Climb.friend(friend,st.rung,strict);if(x){b=x.b;st.friend=x.spec;st.seen.push(Climb.unit(x.spec))}}
-    if(!b){b=rival(st.rung,R);for(let k=0;k<12&&st.met.includes(b.key);k++)b=rival(st.rung,R)}
-    st.met.push(b.key);if(st.met.length>CLASS_GAP)st.met.shift();
-    st.rival=b;st.fseed=mix32(st.seed,st.n,2)&0x7fffffff;
-    return b;
+    let h=rival(st.rung,R);for(let k=0;k<12&&st.met.includes(h.key);k++)h=rival(st.rung,R);
+    let fb=null;st.offer=null;
+    if(friend&&!st.seen.includes(Climb.unit(friend))){const x=Climb.friend(friend,st.rung,strict);if(x){fb=x.b;st.offer=x.spec}}
+    let o=h;
+    if(!fb){const R2=mulberry32(mix32(st.seed,st.n,4));o=rival(st.rung,R2);for(let k=0;k<12&&(o.key===h.key||st.met.includes(o.key));k++)o=rival(st.rung,R2)}
+    st.opts=[fb||h,o];
+    st.fseed=mix32(st.seed,st.n,2)&0x7fffffff;
+    return Climb.choose(st,0);
+  },
+  // Step 1b: which of the two the player fights: 0 or 1. May be called again until the fight is settled.
+  choose(st,j){
+    st.took=j===1?1:0;st.rival=st.opts[st.took];st.friend=st.took===0?st.offer:null;
+    return st.rival;
   },
   // Step 2: the fight m is over. armed = the shield was raised for it. Returns 'pick' (a boon is owed: st.choice),
   // 'next' (another fight on st.rung) or 'over'. st.last says what happened: won, draw, shield, life or lost.
   settle(st,m,armed){
     armed=!!armed&&st.shield>0;
-    st.log.push([st.friend||0,armed?1:0,-1]);
+    st.log.push([st.offer||0,armed?1:0,-1,st.took|0]);       // who was offered beside the house, the shield, the boon (set by pick), which of the two was fought
+    st.met.push(st.rival.key);if(st.met.length>CLASS_GAP)st.met.shift();
+    if(st.friend)st.seen.push(Climb.unit(st.friend));        // only a fighter that was fought counts as met
     if(armed)st.shield=0;                                  // raised for this fight, win or lose
     const n=st.n;st.n++;st.choice=null;
     if(m.draw){if(armed)st.shield=1;st.last='draw';return 'next'}
@@ -117,12 +133,13 @@ const Climb={
       if(C.done)return C;
       try{
         const x=P.f[i++];
-        if(!Array.isArray(x)||x.length!==3)return end(false,'a fight that cannot be read');
+        if(!Array.isArray(x)||x.length!==4||(x[3]!==0&&x[3]!==1))return end(false,'a fight that cannot be read');
         const fr=x[0]&&typeof x[0]==='object'?x[0]:null;
         if(x[0]&&!fr)return end(false,'a fight that cannot be read');
         Climb.next(st,fr,true);
-        if(fr&&!st.friend)return end(false,typeof fr.i==='string'&&st.seen.includes(Climb.unit(fr))?'a rival met twice in one climb':'a rival the rules do not allow');
-        if(fr&&known&&!known(st.friend,st.rung))return end(false,'a rival who is not on the ladder');
+        if(fr&&!st.offer)return end(false,typeof fr.i==='string'&&st.seen.includes(Climb.unit(fr))?'a rival met twice in one climb':'a rival the rules do not allow');
+        if(fr&&known&&!known(st.offer,st.rung))return end(false,'a rival who is not on the ladder');
+        Climb.choose(st,x[3]);
         if(x[1]&&!(st.shield>0))return end(false,'a shield that was not held');
         const m=Climb.play(st.build,st.rival,st.fseed);
         if(!m.over)return end(false,'a fight that does not end');

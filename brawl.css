@@ -86,6 +86,11 @@ button[aria-pressed="false"].tog{color:var(--ash);text-decoration:line-through}
 #btnReplay:active{box-shadow:none}
 #btnReplay svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #btnReplay:not([hidden])+#btnSound{margin-left:0}
+/* the way out of a climb: a small round home mark at the left end of the foot (the user, 2026-12-24: "The menu button
+   should be a small home button in the bottom left"; it was a wide plate reading Menu for a day) */
+#btnMenu{flex:0 0 38px;width:38px;height:38px;min-height:38px;padding:0;margin-right:auto;border-radius:50%;background:none;border:1px solid rgba(201,162,77,.4);box-shadow:none;color:var(--ash)}
+#btnMenu:active{box-shadow:none}
+#btnMenu svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #btnSound svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 #btnSound .off,#btnSound[aria-pressed="false"] .on{display:none}
 #btnSound[aria-pressed="false"] .off{display:inline}
@@ -387,7 +392,7 @@ button.go::before,button.go::after{display:none}
 }
 button.opt:active{background:linear-gradient(#45494b,#45494b) center/calc(100% - 10px) calc(100% - 10px) no-repeat border-box}
 /* the two small round buttons are rough stone discs */
-#btnSound,#btnReplay{background:url(art/ui/knob-v4.png) center/100% 100% no-repeat;border:0;border-image:none;color:#f1e8ce;filter:drop-shadow(0 3px 2px rgba(0,0,0,.65))}
+#btnSound,#btnReplay,#btnMenu{background:url(art/ui/knob-v4.png) center/100% 100% no-repeat;border:0;border-image:none;color:#f1e8ce;filter:drop-shadow(0 3px 2px rgba(0,0,0,.65))}
 @media (prefers-reduced-motion:reduce){.foot button:active,.foot .btn:active,button.alt:active,button.opt:active,button.go:active{transform:none}}
 
 /* Build 64. During a fight the arena runs from one edge of the screen to the other (the user: "I want the battlefield

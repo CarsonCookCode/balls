@@ -16,7 +16,8 @@ let a = arg('a', ''), b = arg('b', ''), ca = arg('ca', ''), cb = arg('cb', ''), 
 if (take) {
   // each player's best climb, the two highest, in the order the video names them
   const ladder = JSON.parse(fs.readFileSync(path.join(take, 'ladder.json'), 'utf8')), meta = JSON.parse(fs.readFileSync(path.join(take, 'meta.json'), 'utf8'));
-  const best = Object.values(ladder).map(cl => Object.values(cl).sort((x, y) => y.r - x.r || x.t - y.t)[0]).filter(Boolean).sort((x, y) => y.r - x.r || x.t - y.t).slice(0, 2);
+  // only climbs made under the rules the video was recorded with count (a day can hold two sets of rules)
+  const best = Object.values(ladder).map(cl => Object.values(cl).filter(e => !meta.rules || !e.v || e.v === meta.rules).sort((x, y) => y.r - x.r || x.t - y.t)[0]).filter(Boolean).sort((x, y) => y.r - x.r || x.t - y.t).slice(0, 2);
   if (best.length < 2) throw new Error('that take has fewer than two fighters');
   const who = meta.duel && meta.duel.who || [];
   if (who.length === 2 && best[0].n !== who[0] && best[1].n === who[0]) best.reverse();

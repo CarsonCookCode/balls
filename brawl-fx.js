@@ -155,7 +155,7 @@ const FX=(()=>{
     }
     return T;
   }
-  // One frame of the film for a class's own drawing (the Comet's trail and tail): ph 0 = just lit, 1 = burnt out.
+  // One frame of the film for a class's own drawing: ph 0 = just lit, 1 = burnt out.
   // It works in the game too, not only where FX.all is set. It answers false until the film has been made.
   let fireWant=false;
   function flame(g,x,y,r,ph,rot,tint){
@@ -1080,12 +1080,6 @@ if(typeof LOOKS!=='undefined'){
   const amb=(key,fn)=>{if(LOOKS[key]&&!LOOKS[key].amb)LOOKS[key].amb=fn};
   // Berserker: the closer to death, the more it burns
   amb('fury',(f,e,m,dt)=>{const k=1-Math.max(0,f.hp)/f.max;if(k<.15||f.gone)return;for(let n=FX.due(f.i,'fury',16*k,dt);n>0;n--){const c=ring(f,.9);FX.embers(c[0],c[1],1,k>.6?'#ff5a3a':'#ff9a4a')}});
-  // Comet: embers shed along its burning trail
-  amb('comet',(f,e,m,dt)=>{
-    const T=f.s&&f.s.trail;if(f.gone)return;
-    for(let n=FX.due(f.i,'comet',14,dt);n>0;n--)FX.embers(f.x+(R()-.5)*f.r,f.y+(R()-.5)*f.r,1,R()<.4?'#ffe27a':f.col,{life:.5});
-    if(T&&T.length)for(let n=FX.due(f.i,'comet2',9,dt);n>0;n--){const p=T[(R()*T.length)|0];FX.embers(p.x+(R()-.5)*6,p.y+(R()-.5)*6,1,'#ff8a3a',{life:.6,lo:2,hi:14})}
-  });
   // Ghost: mist while it is away, streaks as it strikes
   amb('ghost',(f,e,m,dt)=>{
     if(f.gone)for(let n=FX.due(f.i,'ghost',9,dt);n>0;n--){const c=ring(f,R()*1.1);FX.wisps(c[0],c[1],1,f.col,{life:.7})}

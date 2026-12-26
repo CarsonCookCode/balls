@@ -85,7 +85,7 @@ const GROUPS = {
   knock:   { g: .6,  cap: .3,  gap: .09, files: og('rpg-rubberduck', 'wood_0*') },                              // Yo-yo (my guess, unheard: wood on wood)
   thunder: { g: .7,  cap: 1.1, gap: .3,  files: [lf('oga/sfx100-v2/sfx100v2_thunder_01.ogg', { best: 1.1 })] },   // Storm Cloud's bolts, Zeus: a recorded clap of thunder (2026-12-11: the user called the electric sounds weird; chosen unheard)
   spark:   { g: .5,  cap: .3,  gap: .09, files: sn('Battle Droid', 'Droid-UI') },                // Netrunner, Glitch, Drone Pilot, Battery
-  touch:   { g: .4,  cap: .2,  gap: .09, files: sn('User Interaction', 'Select Middle') },       // Duck, Firefly, Candle, Painter, Pharaoh, Comet, Lighthouse
+  touch:   { g: .4,  cap: .2,  gap: .09, files: sn('User Interaction', 'Select Middle') },       // Duck, Firefly, Candle, Painter, Pharaoh, Lighthouse
   wave:    { g: .55, cap: .8,  gap: .2,  files: og('combat-150', 'Water Spell Impact*') },       // Tide's wave
   block:   { g: .7,  cap: .7,  gap: .25, files: sn('Melee Weapons', 'Shield Block', 5) },        // a shield stops a hit
   wall:    { g: .4,  cap: .16, gap: .1,  files: ['impact-sounds/footstep_concrete_000', 'impact-sounds/footstep_concrete_001', 'impact-sounds/footstep_concrete_002', 'impact-sounds/footstep_concrete_003', 'impact-sounds/footstep_concrete_004'] },   // a fighter bounces off a wall: a soft, short thud (my choice, unheard)

@@ -113,7 +113,7 @@
   const HIT_KINDS={slash:'blade leech pirate',katana:'samurai',dagger:'twin',axe:'fury viking mimic',heavy:'mace jugger',punch:'spikes jester blaster',
     slam:'ghost snow drum medusa tornado tide fisher',metal:'spartan smith railgun',clunk:'clock engineer emperor gladiator',
     thorn:'bramble cactus archer',goo:'spider plague',buzz:'chainsaw',sting:'bees',
-    touch:'painter pharaoh comet beacon',glass:'wizard',soft:'mirror',wood:'necro','':'miner volcano tesla magnet'};
+    touch:'painter pharaoh beacon',glass:'wizard',soft:'mirror',wood:'necro','':'miner volcano tesla magnet'};
   const HIT_SFX={};for(const snd in HIT_KINDS)for(const k of HIT_KINDS[snd].split(' '))HIT_SFX[k]=snd;
   const HIT_VOL={archer:.7,blaster:.8},SHOT_SFX={blaster:'gun',cowboy:'revolver',railgun:'rail',archer:'loose',wizard:'cast',pirate:'whoosh',tide:'wave',engineer:'gun'},SHOT_VOICE={engineer:[.6,1.15]};
   const LOUD_SHOT={gun:1,revolver:1,rail:1,rifle:1,cannon:1,mg:1,launch:1};

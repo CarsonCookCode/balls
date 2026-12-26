@@ -128,7 +128,6 @@ const FIGHTERS={
   miner:  {name:'Sapper',     color:'#ffd447',hp:100,speed:175,spin:0,  dmg:19.03,long:-0.124,long3:-0.124,cd:2,  arms:[],desc:'Leaves mines behind for rivals to hit.',sig:['Minefield','More mines, bigger blasts']},
   twin:   {name:'Ninja',      color:'#ff6ac1',hp:100,speed:170,spin:6.0,dmg:15.73,long:0.016,long3:0.03,cd:.22,arms:[{a:0,l:24},{a:Math.PI,l:24}],desc:'Two short blades, twice the spin.',sig:['Another blade','One more blade in the whirl']},
   fury:   {name:'Berserker',  color:'#2fd6b5',hp:100,speed:170,spin:4.5,dmg:17.69,long:0.03,long3:-0.009,  cd:.35,arms:[{a:0,l:30,head:5.8,hs:[.8,-.31,.8,.31]}],rage:17,desc:'Hits harder the closer it is to losing.',sig:['Blood rage','Its rage builds 40% higher']},
-  comet:  {name:'Comet',      color:'#ff9d2e',hp:100,speed:215,spin:0,  dmg:6.46,long:0.017,long3:0.012,   cd:.3, arms:[],desc:'Leaves a burning trail that hurts to cross.',sig:['Long tail','The trail burns for longer']},
   bramble:{name:'Bramble',    color:'#4fbf5b',hp:100,speed:185,spin:0,  dmg:10.08,long:-0.111,long3:-0.151,  cd:.7, arms:[],desc:'Every wall it touches grows thorns.',sig:['Overgrowth','More thorns, and longer ones']},
   bees:   {name:'Beekeeper',  color:'#f2c230',hp:100,speed:160,spin:0,  dmg:7.14,long:-0.009,long3:-0.024,   cd:1.0,arms:[],desc:'Releases bees that chase the rival.',sig:['Angry swarm','Faster bees that each sting once more']},
   ghost:  {name:'Ghost',      color:'#cfd6ff',hp:100,speed:165,spin:0,  dmg:35.81,long:0.039,long3:0.076,  cd:.5, arms:[],desc:'Fades out of reach, then strikes as it returns.',sig:['Haunting','Fades out more often']},
@@ -154,9 +153,10 @@ const STARTERS=['blade','poison','frost','sidearm','shield','vampire','thorns','
 // Octopus, Penguin, Dice, Firefly, Sandstorm, Balloon, Yo-yo, Bowler, Candle), and Build 118 three (Frog, Moth, Mushroom:
 // the user, 2026-12-15, "Remove moth, mushroom, frog, from the game"), and Build 131 fourteen (Snail, Netrunner, Drone Pilot,
 // Battery, Void, Gravity, Storm Cloud, Glacier, Quake, Crystal, Chef, Mime, Hydra, Blue Guy: the fourteen the user marked
-// lowest when rating every fighter, "Remove all 14 from bottom group"). Their places are still counted here, so
+// lowest when rating every fighter, "Remove all 14 from bottom group"), and Build 133 one (Comet: the user, 2026-12-26,
+// "remove comet from the game"). Their places are still counted here, so
 // every other class keeps the first upgrades it had.
-const GONE=[21,27,30,32,35,36,37,38,49,50,55,57,58,59,61,64,65,66,69,70,71,72,73,76,77,78,79,81,82,93,119];
+const GONE=[8,21,27,30,32,35,36,37,38,49,50,55,57,58,59,61,64,65,66,69,70,71,72,73,76,77,78,79,81,82,93,119];
 function starts(key){
   let i=Math.max(0,ROSTER.indexOf(key));for(const q of GONE)if(i>=q)i++;
   const n=STARTERS.length,a=STARTERS[i%n];
@@ -354,16 +354,6 @@ const BEHAVE={
           m.hurt(e,D.dmg*(1+.25*f.sig)*f.dmgMul*rage,f);m.knock(e,q);M.splice(i,1);
         }
       }
-    }},
-  comet:{
-    init(f){f.s.trail=[];f.s.acc=0},
-    tick(f,e,m,rage){
-      const D=FIGHTERS.comet,T=f.s.trail,life=2.2+.9*f.sig;
-      f.s.acc+=DT;
-      if(f.s.acc>=.05){f.s.acc=0;T.push({x:f.x,y:f.y,t:m.t})}
-      while(T.length&&m.t-T[0].t>life)T.shift();
-      f.s.life=life;
-      if(f.cd<=0&&!e.gone)for(const p of T)if(m.t-p.t>.25&&dhyp(e.x-p.x,e.y-p.y)<e.r+3){f.cd=D.cd;m.events.push({k:'fx',n:'fire',x:p.x,y:p.y,num:6,col:f.col,i:f.i});m.hurt(e,D.dmg*f.dmgMul*rage,f);break}
     }},
   bramble:{
     init(f){f.s.thorns=[]},

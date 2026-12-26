@@ -384,31 +384,6 @@ Object.assign(LOOKS,{
       g.fillStyle=GOLD;g.fillRect(tx-1.2,-1.7,2.2,3.4);g.strokeRect(tx-1.2,-1.7,2.2,3.4);
       g.restore();
     }},
-  // Comet: a comet; a flame streams behind it and embers mark where it has been
-  comet:{
-    crest(fg,bg){
-      g.beginPath();g.moveTo(.5,.16);g.quadraticCurveTo(.12,-.5,-.7,-.66);g.quadraticCurveTo(-.12,-.18,.16,.5);g.closePath();g.fill();
-      disc(.3,.3,.24);g.fill();
-      g.strokeStyle=bg;g.lineWidth=.05;g.beginPath();g.moveTo(.06,.02);g.lineTo(-.4,-.46);g.stroke();
-    },
-    under(f,m){
-      const T=f.s.trail,life=f.s.life||2.2;
-      for(let k=0;k<T.length;k++){
-        const p=T[k],age=(m.t-p.t)/life,a=Math.max(0,1-age);
-        g.globalAlpha=a*.3;g.fillStyle='#ff6a2a';disc(p.x,p.y,3.5+6*a);g.fill();
-        g.globalAlpha=a*.9;g.fillStyle=age<.3?'#ffe9a8':age<.65?'#ffb347':'#e0522c';disc(p.x,p.y,1.4+3.2*a);g.fill();
-      }
-      g.globalAlpha=1;
-    },
-    back(f){
-      const sp=Math.hypot(f.vx,f.vy)||1,ux=-f.vx/sp,uy=-f.vy/sp,r=f.r,fl=1+.1*Math.sin(NOW*31);
-      for(let k=0;k<3;k++){
-        const w=r*(1.02-k*.24),l=r*(2-k*.38)*fl;
-        g.fillStyle=k===0?'#d8452c':k===1?'#ffa13a':'#ffe9a8';g.globalAlpha=k===0?.6:.8;
-        g.beginPath();g.moveTo(f.x-uy*w,f.y+ux*w);g.quadraticCurveTo(f.x+ux*l*.55-uy*w*.75,f.y+uy*l*.55+ux*w*.75,f.x+ux*l,f.y+uy*l);
-        g.quadraticCurveTo(f.x+ux*l*.55+uy*w*.75,f.y+uy*l*.55-ux*w*.75,f.x+uy*w,f.y-ux*w);g.closePath();g.fill();
-      }
-    }},
   // Bramble: a thorned rose; thorns of dark wood and green grow from the walls it has touched
   bramble:{
     crest(fg,bg){
@@ -634,14 +609,6 @@ LOOKS.miner.rest=function(f,m,won,t){
   let n=REST_N.get(f);if(n===undefined){n=M.length;REST_N.set(f,n)}
   const keep=Math.ceil(n*(1-t/.4));
   while(M.length>keep)M.shift();
-};
-// Comet: the fire it left on the floor burns out (its trail ages as the rules age it, only faster); the flame behind the ball is its own
-LOOKS.comet.rest=function(f,m,won,t){
-  const T=f.s.trail;if(!T||!T.length)return;
-  if(!won){T.length=0;return}
-  const life=f.s.life||2.2,k=life/.5*DT;
-  for(const p of T)p.t-=k;
-  while(T.length&&m.t-T[0].t>life)T.shift();
 };
 // Bramble: the thorns draw back into the walls (a thorn is drawn growing for a quarter second from `born`: that is run backwards)
 LOOKS.bramble.rest=function(f,m,won,t){

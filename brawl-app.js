@@ -1,5 +1,5 @@
 // ---------- Page ----------
-const BUILD='Build 132';   // bump on every deploy so the phone shows which version is loaded
+const BUILD='Build 133';   // bump on every deploy so the phone shows which version is loaded
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -245,7 +245,7 @@ const HIT_KINDS={
   metal:'spartan smith railgun',                                    // armour and shells
   clunk:'clock engineer emperor gladiator',                           // clockwork and machines
   thorn:'bramble cactus archer',goo:'spider plague',buzz:'chainsaw',sting:'bees',
-  touch:'painter pharaoh comet beacon',
+  touch:'painter pharaoh beacon',
   glass:'wizard',soft:'mirror',wood:'necro','':'miner volcano tesla magnet',
 };
 const HIT_SFX={};

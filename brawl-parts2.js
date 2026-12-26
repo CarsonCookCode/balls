@@ -15,9 +15,6 @@
 //   "Remove the circle and glowing thing on top of the sapper mines"
 //       A mine is its picture and nothing else: no ring in the fighter's colour, no blinking light, and no ring where
 //       it is set down (FX.mute).
-//   "Comets trail should look like actual fire. Not orange circles."
-//       The trail is a line of flame standing on the scorched floor: tongues of fire (dark red, orange, yellow) that
-//       lick and lean and burn lower as they age. The flame behind the ball is the same fire, in several tongues.
 //   "Make brambles spikes more realistic and fitting for our art style."
 //       The thorns it grows from the walls are a model: woody at the root, green, a hard pale point, prickles down the
 //       sides (a spent one is the same thorn, withered grey). The thorns on its own rim are hooked rose thorns.
@@ -94,74 +91,6 @@
   set('miner','under',was=>function(f,m){
     if(!ready('mine'))return was?was.call(this,f,m):undefined;
     for(const q of f.s.mines)loose('mine',q.x,q.y,0,17,{lift:1.5});
-  });
-
-  // ----- Comet: real fire -----
-  // One tongue of flame, in three flat layers drawn in three passes (so a row of tongues joins into one fire with a
-  // yellow heart): L = 0 the dark red outside, 1 orange, 2 yellow. It stands on (x,y) and reaches h along (ux,uy),
-  // w each side at its foot; ph makes its tip sway.
-  const FIRE=['#cf3a16','#f6862a','#ffdc5a'],FH=[1,.78,.52],FW=[1,.72,.44];
-  function tongue(x,y,ux,uy,h,w,L,ph){
-    const hh=h*FH[L],ww=w*FW[L],px=-uy,py=ux,sw=S_(ph+L*.9)*ww*.6,tx=x+ux*hh+px*sw,ty=y+uy*hh+py*sw;
-    g.beginPath();g.moveTo(x-px*ww,y-py*ww);
-    g.bezierCurveTo(x-px*ww*1.2+ux*hh*.36,y-py*ww*1.2+uy*hh*.36,tx-px*ww*.3-ux*hh*.32,ty-py*ww*.3-uy*hh*.32,tx,ty);
-    g.bezierCurveTo(tx+px*ww*.3-ux*hh*.32,ty+py*ww*.3-uy*hh*.32,x+px*ww*1.2+ux*hh*.36,y+py*ww*1.2+uy*hh*.36,x+px*ww,y+py*ww);
-    g.quadraticCurveTo(x-ux*ww*.8,y-uy*ww*.8,x-px*ww,y-py*ww);
-    g.fill();
-  }
-  set('comet','under',()=>function(f,m){                  // the burning trail
-    const T=f.s.trail,life=f.s.life||2.2,t=m.t,n=T.length,al=g.globalAlpha;if(!n)return;
-    g.lineCap='round';g.lineJoin='round';g.strokeStyle='#1b1310';g.globalAlpha=al*.5;g.lineWidth=3.4;g.beginPath();      // the floor it has scorched
-    for(let k=0;k<n;k++){const p=T[k],q=T[k-1];if(k&&Math.hypot(p.x-q.x,p.y-q.y)<34)g.lineTo(p.x,p.y);else g.moveTo(p.x,p.y)}
-    g.stroke();g.globalAlpha=al;
-    // The user: "Comets trail should look like actual fire. Not orange circles." So the trail is the same real-looking
-    // fire as an explosion (the film brawl-fx.js makes): a bead of it on every stretch of the trail, fresh and bright
-    // where the Comet has just been, burning out to dark tatters where the trail is old. The drawn tongues below are
-    // only what shows for the first third of a second, until the film is ready.
-    if(typeof FX!=='undefined'&&FX.flame&&FX.flame(g,-9999,-9999,1,.5)){
-      for(let k=0;k<n;k++){
-        const p=T[k],q=T[k+1],gap=q?Math.hypot(q.x-p.x,q.y-p.y):0,steps=q&&gap<34?Math.max(1,Math.ceil(gap/3.2)):1;
-        for(let j=0;j<steps;j++){
-          const u=j/steps,x=q?p.x+(q.x-p.x)*u:p.x,y=q?p.y+(q.y-p.y)*u:p.y,pt=q?p.t+(q.t-p.t)*u:p.t,a=Math.max(0,1-(t-pt)/life);if(a<=.03)continue;
-          const sd=p.t*53+j*2.7,hz=S_(sd*12.9898)*43758.5453,big=hz-Math.floor(hz);
-          FX.flame(g,x+S_(sd*3.1)*1.6,y-1.2+C(sd*2.3)*1.6,(4.4+6*a)*(.75+.5*big),Math.min(.9,.24+.5*(1-a)+.1*big+S_(t*7+sd)*.05),sd);
-        }
-      }
-      return;
-    }
-    for(let L=0;L<3;L++){
-      g.fillStyle=FIRE[L];
-      for(let k=0;k<n;k++){
-        // a tongue on each point of the trail and enough between two points that the fire is one unbroken line
-        const p=T[k],q=T[k+1],gap=q?Math.hypot(q.x-p.x,q.y-p.y):0,steps=q&&gap<34?Math.max(1,Math.ceil(gap/4.2)):1;
-        for(let j=0;j<steps;j++){
-          const u=j/steps,x=q?p.x+(q.x-p.x)*u:p.x,y=q?p.y+(q.y-p.y)*u:p.y,pt=q?p.t+(q.t-p.t)*u:p.t,a=Math.max(0,1-(t-pt)/life);if(a<=.03)continue;
-          const sd=p.t*53+j*2.7,hz=S_(sd*12.9898)*43758.5453,big=.5+.85*(hz-Math.floor(hz)),fl=.75+.17*S_(t*11+sd)+.1*S_(t*23+sd*.6),h=(2.6+9.5*a)*fl*big,w=(1.5+2.3*a)*(.8+.3*big),lean=S_(t*4.3+sd*.3)*.4;
-          tongue(x,y+w*.35,S_(lean),-C(lean),h,w,L,t*9+sd);
-        }
-      }
-    }
-  });
-  set('comet','back',()=>function(f){                     // the fire it trails behind the ball as it flies
-    const sp=Math.hypot(f.vx,f.vy)||1,ux=-f.vx/sp,uy=-f.vy/sp,r=f.r,t=now(),px=-uy,py=ux,base=Math.atan2(uy,ux);
-    // each: where across the ball it starts, half-width, length (all as shares of the ball), lean
-    if(typeof FX!=='undefined'&&FX.flame&&FX.flame(g,-9999,-9999,1,.5)){      // the same real fire, streaming behind it
-      for(let k=4;k>=0;k--){const d=r*(.3+k*.44),ph=.3+.11*k+.1*((t*2.6+k*.37)%1);FX.flame(g,f.x+ux*d,f.y+uy*d,r*(1.12-.14*k),ph,k*1.3+Math.floor(t*7+k)*2.1)}
-      return;
-    }
-    const TG=[[-.62,.4,1.5,-.24],[.62,.4,1.45,.24],[-.36,.44,1.95,-.1],[.36,.44,1.9,.1],[0,.8,2.4,0]];
-    for(let L=0;L<3;L++){
-      g.fillStyle=FIRE[L];
-      for(let k=0;k<TG.length;k++){
-        const q=TG[k],fl=.82+.18*S_(t*(13+k*3.1)+k*1.9)+.08*S_(t*29+k),an=base+q[3]+S_(t*7+k*2.3)*.07;
-        tongue(f.x+px*q[0]*r+ux*r*.2,f.y+py*q[0]*r+uy*r*.2,C(an),S_(an),q[2]*r*fl,q[1]*r,L,t*10+k*1.7);
-      }
-    }
-  });
-  // sparks off the trail, a few (the engine's embers; they were shed from the ball too, as round orange lights)
-  set('comet','amb',()=>function(f,e,m,dt){
-    const T=f.s&&f.s.trail;if(f.gone||!T||!T.length||typeof FX==='undefined')return;
-    for(let n=FX.due(f.i,'comet2',6,dt);n>0;n--){const p=T[(Math.random()*T.length)|0];FX.embers(p.x+(Math.random()-.5)*5,p.y-2,1,Math.random()<.5?'#ffd54a':'#f0762a',{life:.5,lo:4,hi:18})}
   });
 
   // ----- Bramble: thorns that look grown -----

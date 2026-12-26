@@ -435,7 +435,10 @@ REWORK.magnet={
 // second: the wind-up) and brings it down: a wall of flame runs along the floor from him along that line, as far as
 // the spot he aimed at and a little beyond (430 a second), and burns there for three seconds. A rival in the flames
 // is burned twice a second. At most three walls burn at once. His own fire does nothing to him.
-FIGHTERS.comet={...FIGHTERS.comet,name:'Pyromancer',speed:170,dmg:14.29,long:-0.017,long3:0.021,cd:.5,arms:[],
+// The Comet left the game in Build 133 (the user: "remove comet from the game"), so on the review page the Pyromancer
+// stands on its own, still under the key 'comet' (the marks and sound rows are kept under it).
+if(!FIGHTERS.comet){ROSTER.push('comet');if(typeof RW_OLDNAME!=='undefined')RW_OLDNAME.comet='Comet'}
+FIGHTERS.comet={color:'#ff9d2e',hp:100,spin:0,...FIGHTERS.comet,name:'Pyromancer',speed:170,dmg:14.29,long:-0.017,long3:0.021,cd:.5,arms:[],
   desc:'Every few seconds he sweeps his staff and a wall of flame runs along the floor to where his rival is heading, and burns there.',
   sig:['Wildfire','His walls of flame burn longer and reach further'],sfx:{hit:'rw_burn',shot:''}};
 BEHAVE.comet={

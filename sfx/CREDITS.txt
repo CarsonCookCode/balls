@@ -25,6 +25,12 @@ From Wikimedia Commons:
   Wolf howls (public domain): https://commons.wikimedia.org/wiki/File:Wolf_howls.ogg
   Whip sound, by Mike Koenig, used under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), trimmed and levelled: https://commons.wikimedia.org/wiki/File:Whip-sound.ogg
 
+Other public-domain (CC0) recordings, added 2026-12-30 for the War Drummer and the Bomb:
+  drum_tom_lo_soft, from the Sonic Pi project's samples: https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples
+  Bass Drum 1, from the Versilian Community Sample Library (VCSL): https://github.com/sgossner/VCSL
+  woosh, by freakinbehemoth: https://freesound.org/s/243400/
+  BOOMING PUNCHY EXPLOSION, by misosound: https://freesound.org/s/251759/
+
 From the Sonniss #GameAudioGDC bundle (sonniss.com/gameaudiogdc), used under its licence: some sounds inside brawl.mp3 only. They are licensed for use in this game and are not offered for reuse.
 
 From Kenney (www.kenney.nl):

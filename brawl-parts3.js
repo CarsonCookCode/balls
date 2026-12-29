@@ -86,48 +86,29 @@
   mute('jugger',{ring:1,'fx:wave':1,'fx:dust':1});
 
   // ================= Drummer =================
-  const DR=typeof WeakMap!=='undefined'?new WeakMap():null;
-  set('drum','over',function(f,m){                        // the sticks, over the ball, beating its skin in turn
-    const S=f.s,r=f.r,cd=FIGHTERS.drum.cd/(f.spdMul||1),al=g.globalAlpha;
-    let st=DR&&DR.get(f);if(!st){st={t:S.t,n:0};if(DR)DR.set(f,st)}
-    if(S.t>st.t+.2)st.n++;                                // the countdown has started again: a beat has just sounded
-    st.t=S.t;
-    const since=Math.max(0,cd-S.t),next=st.n%2;           // which hand strikes the next beat
+  set('drum','over',function(f,m){                        // the sticks, over the ball, beating its skin in turn; before the big fourth beat both are drawn back, and both come down
+    const S=f.s,r=f.r,cd=S.cd||FIGHTERS.drum.cd/(f.spdMul||1),since=Math.max(0,cd-S.t),al=g.globalAlpha;
+    const big=(S.n+1)%4===0,wasBig=S.n>0&&S.n%4===0;
     for(let k=0;k<2;k++){
-      const s=k?1:-1;
+      const s=k?1:-1,next=big||k===S.n%2,last=S.n>0&&(wasBig||k!==S.n%2);
       // how high the stick's head is: 1 raised, 0 on the skin
       let u=1;
-      if(k===next)u=S.t<.13?1-(1-Math.max(0,S.t)/.13)*(1-Math.max(0,S.t)/.13):1;
-      else if(st.n>0){const q=Math.max(0,Math.min(1,(since-.05)/.28));u=1-(1-q)*(1-q)}       // it rests on the skin for a moment, then springs back
+      if(next&&S.t<.13){const q=1-Math.max(0,S.t)/.13;u=1-q*q}
+      else if(last&&since<.33){const q=Math.max(0,Math.min(1,(since-.05)/.28));u=1-(1-q)*(1-q)}       // it rests on the skin for a moment, then springs back
+      if(big&&S.t>=.13){const q=Math.max(0,Math.min(1,1-(S.t-.13)/.4));u=1+.3*q*q*(3-2*q)}
       const gx=f.x+s*r*.8,gy=f.y+r*.66;                  // the hand that holds it, low on the ball's side
       const dx=f.x+s*r*.12,dy=f.y+r*.02,ux=f.x+s*r*.5,uy=f.y-r*.72;       // its head on the skin; its head raised
       const aD=Math.atan2(dy-gy,dx-gx),aU=Math.atan2(uy-gy,ux-gx),lD=Math.hypot(dx-gx,dy-gy),lU=Math.hypot(ux-gx,uy-gy);
-      const an=aD+(aU-aD)*u,len=lD+(lU-lD)*u,hx=gx+C(an)*len,hy=gy+S_(an)*len;
-      if(!span('stick',gx,gy,hx,hy,{wide:1.5,lift:1.2+11*u},1.08)){p2seg(gx,gy,hx,hy,P2.ASH,1.5);p2disc(hx,hy,2.3);g.fillStyle=P2.IVORY;g.fill()}
-      if(k!==next&&st.n>0&&since<.09){                    // the tap: short ivory ticks round where it struck
+      const an=aD+(aU-aD)*u,len=lD+(lU-lD)*Math.min(1,u),hx=gx+C(an)*len,hy=gy+S_(an)*len;
+      if(!span('stick',gx,gy,hx,hy,{wide:1.5,lift:1.2+11*Math.min(1,u)},1.08)){p2seg(gx,gy,hx,hy,P2.ASH,1.5);p2disc(hx,hy,2.3);g.fillStyle=P2.IVORY;g.fill()}
+      if(last&&since<.09){                                // the tap: short ivory ticks round where it struck
         g.globalAlpha=al*(1-since/.09);g.strokeStyle='#f3ead6';g.lineWidth=.9;g.lineCap='round';g.beginPath();
         for(let j=0;j<5;j++){const a=-2.4+j*.5-s*.5,d0=3.4+since*30,d1=d0+2.6;g.moveTo(dx+C(a)*d0,dy+S_(a)*d0);g.lineTo(dx+C(a)*d1,dy+S_(a)*d1)}
         g.stroke();g.globalAlpha=al;
       }
     }
   });
-  set('drum','under',function(f){                         // the shockwave as a sound wave: a jagged waveform on the ring the rules use
-    const al=g.globalAlpha;
-    g.lineJoin='round';g.lineCap='round';
-    for(const q of f.s.rings){
-      const k=Math.max(0,1-q.r/q.max),N=Math.max(24,Math.round(q.r*TAU/3.1/2)*2),amp=1+4.6*k,seed=q.x*.13+q.y*.29;
-      g.beginPath();
-      for(let i=0;i<=N;i++){
-        const a=i/N*TAU,e0=Math.abs(S_(a*4+seed)*C(a*1.5-seed*1.7)),env=.12+.95*e0*e0,rr=q.r+(i%2?1:-1)*amp*env;
-        if(i)g.lineTo(q.x+C(a)*rr,q.y+S_(a)*rr);else g.moveTo(q.x+C(a)*rr,q.y+S_(a)*rr);
-      }
-      g.closePath();
-      g.globalAlpha=al*(.14+.76*k);g.strokeStyle='#f0dca4';g.lineWidth=.7+.9*k;g.stroke();
-    }
-    g.globalAlpha=al;
-  });
-  set('drum','amb',function(){});
-  mute('drum',{'fx:wave':1,'fx:stars':1});
+  // (its wave is drawn by the pack itself: brawl-pack2.js, LOOKS.drum.under)
 
   // ================= Volcano =================
   const COOL=[122,31,16],WARM=[217,84,28],HOT=[255,138,46];

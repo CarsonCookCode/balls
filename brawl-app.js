@@ -1,5 +1,5 @@
 // ---------- Page ----------
-const BUILD='Build 133';   // bump on every deploy so the phone shows which version is loaded
+const BUILD='Build 134';   // bump on every deploy so the phone shows which version is loaded
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -241,7 +241,7 @@ const HIT_KINDS={
   slash:'blade leech pirate',                                              // swords (and, for now, the Vampire)
   katana:'samurai',dagger:'twin',axe:'fury viking mimic',
   heavy:'mace jugger',punch:'spikes jester blaster',
-  slam:'ghost snow drum medusa tornado tide fisher',   // body slams
+  slam:'ghost snow medusa tornado tide fisher',   // body slams
   metal:'spartan smith railgun',                                    // armour and shells
   clunk:'clock engineer emperor gladiator',                           // clockwork and machines
   thorn:'bramble cactus archer',goo:'spider plague',buzz:'chainsaw',sting:'bees',
@@ -359,11 +359,7 @@ function onEvents(ev){
     else if(e.k==='wall'){sfx('wall',.6)}
     else if(e.k==='revive'){say(e.x,e.y,'Second life','#ffd447',true);sfx('toll',1)}
     else if(e.k==='parry'){sfx('clang',.55,1.12)}
-    else if(e.k==='bump'){
-      // The Drummer's beat borrows this event (at its own middle, not where two balls meet): that is its drum.
-      let dr=false;if(match)for(const f of match.f)if(f.key==='drum'&&f.hp>0&&Math.hypot(e.x-f.x,e.y-f.y)<f.r*.6)dr=true;
-      if(dr)sfx('drum',.8);else sfx('soft',.4);
-    }
+    else if(e.k==='bump'){sfx('soft',.4)}                          // (the War Drummer's beats are its own sounds since Build 134)
     else if(e.k==='shot'&&side&&side.has(e)){sfx('gun',.65,1.08)}
     else if(e.k==='shot'){const sk=match&&e.i>=0?match.f[e.i].key:'',n=SHOT_SFX[sk]||(FIGHTERS[sk]&&FIGHTERS[sk].sfx&&FIGHTERS[sk].sfx.shot)||'whoosh';const sv=SHOT_VOICE[sk];sfx(n,sv?sv[0]:n==='loose'?.8:LOUD_SHOT[n]?.75:.6,sv?sv[1]:n==='loose'?1.2:1)}
     else if(e.k==='mine'){sfx('latch',.6)}

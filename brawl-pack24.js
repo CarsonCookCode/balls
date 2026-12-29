@@ -9,7 +9,7 @@
 //   cactus    Manticore    4/4/3/4  was Cactus. Spikes bristle, then fly at the rival in a fan; struck hard, it sheds spikes all round
 //   laser     Laser        6/5/3/4  the charge is seen filling on the gun, then ONE beam swings across the arena like a blade
 //   chainsaw  Chainsaw     5/5/4/4  each cut revs it one step higher (seen and heard); a hard hit stalls it and it pulls the cord to start
-//   bomb      Bomb         6/3/3/6  rules as before; a real fuse that burns shorter and a blast that fills its reach with fire
+//   bomb      Bomb         6/3/3/6  in the game since Build 134 (brawl-pack8.js); no longer here
 //   fisher    Fisher       5/6/5/5  the line and the hook read as a line and a hook; the catch is hauled in by three tugs, not one slide
 //   mech      Mech         8/8/4/6  idea, look and rules untouched: only its sound moments have new names
 // Every top-level name here starts with rg4 / RG4. The first half is pure simulation (it loads in Node with only the
@@ -483,47 +483,6 @@ BEHAVE.chainsaw={
     m.knock(f,src,.6);
   }};
 
-// ===== Bomb =====
-// Rules as they were (the owner marked them 6: "polish at most"): the fuse burns down, it blows up, it lights the fuse
-// again; every hit it takes shakes the fuse shorter. What is new is in the drawing half (a real fuse that burns
-// shorter, fire that fills the blast's reach) and in the sound moments, which have their own names. The only event
-// changes: the blast asks for one fireball as wide as its reach (it was a small one inside a ring that is no longer
-// drawn), and the sparks a hit shakes off come from the fuse's end.
-// The owner, 2026-12-30: "have its fuse be variable length and the longer the wider the blast and stronger the damage".
-// Each time it lights a fuse it cuts one of its own length, anything from about half the middle one to half as long
-// again. The blast is as big as the fuse it was lit with was long: a short fuse is a quick small bang, a long one a
-// slow, wide, heavy one. A hit still shakes the fuse shorter, but the charge stays what it was.
-const RG4_FUSE_A=-.82,RG4_FUSE_L=9.5;                      // the fuse: where on the rim it stands, and how long a second of it is
-const RG4_FUSE_LO=.55,RG4_FUSE_HI=1.5;                     // the shortest and the longest fuse, against the middle one
-FIGHTERS.bomb={...FIGHTERS.bomb,dmg:48.36,long:0.152,long3:0.279,desc:'A fuse burns down, then it blows up. Every fuse is a different length: the longer the fuse, the wider and harder the blast.',sfx:{hit:'',shot:''}};
-BEHAVE.bomb={
-  init(f,m){const S=f.s;S.mid=2.4-.12*f.sig;S.hs='';S.lit=0;S.boom=0;BEHAVE.bomb.cut(f,m)},
-  cut(f,m){                                               // a new fuse: its length, and with it how wide and how hard the blast will be
-    const S=f.s,k=RG4_FUSE_LO+(RG4_FUSE_HI-RG4_FUSE_LO)*m.rnd();
-    S.k=k;S.full=S.fuse=S.mid*k;S.rad=(92+8*f.sig)*(.4+.6*k);S.pow=k*(.7+.3*k);
-  },
-  tick(f,e,m,rage){
-    const D=FIGHTERS.bomb,S=f.s;
-    if(S.boom>0)S.boom-=DT;
-    if(S.lit>0)S.lit-=DT;                                  // (the new fuse catches without a sound: the owner, 2026-12-30, "Remove that horrible fuse sound from the bomb")
-    S.fuse-=DT*f.spdMul;
-    if(S.fuse>0)return;
-    rg4snd(m,f,'rw_blast',.75+.35*S.k,1.25-.25*S.k);
-    m.events.push({k:'fx',n:'explode',x:f.x,y:f.y,r:S.rad*.74,i:f.i});
-    m.events.push({k:'fx',n:'shards',x:f.x,y:f.y,num:5+Math.round(4*S.k),col:'#3a3d42',lo:140,hi:260+120*S.k,life:.7,size:3,i:f.i});   // bits of casing
-    if(S.k>1.15)m.events.push({k:'fx',n:'shake',r:2+3*(S.k-1),i:f.i});
-    const d=gap(e,f)-e.r;
-    if(!e.gone&&d<S.rad){m.hurt(e,D.dmg*S.pow*(1-.6*Math.max(0,d)/S.rad)*(1+.08*f.sig)*f.dmgMul*rage,f);m.knock(e,f)}
-    f.hp=Math.max(1,f.hp-f.max*.03);
-    BEHAVE.bomb.cut(f,m);S.lit=.35;S.boom=.5;
-  },
-  hurt(f,src,dmg,m){
-    const S=f.s;
-    S.fuse=Math.max(.12,S.fuse-.4);
-    const L=f.r+2+RG4_FUSE_L*Math.max(0,S.fuse);
-    m.events.push({k:'fx',n:'sparks',x:f.x+dcos(RG4_FUSE_A)*L,y:f.y+dsin(RG4_FUSE_A)*L,num:7,col:'#ffe2a0',lo:50,hi:170,life:.25,i:f.i});
-  }};
-
 // ===== Fisher =====
 // Polish (5/6/5/5). The cast is as it was: a float thrown out on a line, which lies across the floor for four seconds;
 // a rival that crosses the line is hooked. What follows is new. Until now the catch was reeled in along the line in
@@ -745,15 +704,6 @@ REWORK.chainsaw={
     {name:'rw_start',when:'The engine catches again',want:'a chainsaw engine catching and settling to idle, under a second'}],
   needs:['A proper pull handle: the handle on the cord is the drumstick picture, very small.'],
   weak:'Against a heavy hitter (the Ogre) it is stalled by nearly every blow and never gets past the second step. Against a rival that keeps away it idles. In 200 fights its longest stretch without cutting or pulling was 13 seconds.'};
-REWORK.bomb={
-  idea:'',
-  mech:'The fuse burns down, it blows up (worse the nearer you are, and it costs the Bomb a little), and it lights a new fuse. New: every fuse is a different length, from about a second and a third to three and a half. The longer the fuse, the wider the blast and the harder it hits: a short fuse is a quick small bang, a long one a slow, wide, heavy one. Every hit it takes still shakes the fuse shorter, and the charge stays what it was. Taken out: the hiss when a new fuse is lit.',
-  look:'A real bomb: a cord fuse stands out of its side from a brass collar, burning at its end with real fire. The cord is as long as the time that is left, so a long fuse is plainly long and curls over. The blast is one ball of real fire as wide as that blast reaches. Taken out: the fuse drawn as an arc round the rim and the number badge.',
-  sound:'',
-  sounds:[
-    {name:'rw_blast',when:'It blows up',want:'a black-powder bomb going off close by: a deep boom with a crack on the front of it'}],
-  needs:[],
-  weak:'The fuse stands out at one fixed place on the rim, so near the top-right wall its end is cut off by the wall. How big the next blast will be is told only by how long the fuse is. Fuse lengths are random, so two fights with the same builds differ more than before.'};
 REWORK.fisher={
   idea:'Still the Fisher. Sharpened: the line is a line, the hook is a hook, and the catch is hauled, not slid.',
   mech:'The cast is as before: a lure is thrown out on a line that lies across the floor for four seconds, and a rival that crosses the line is hooked. What is new is the haul: three hard tugs, four tenths of a second apart, each a real pull on the catch towards the Fisher. If the two touch while the hook is in, the Fisher lands its heavy blow. After the third tug the hook tears free. Taken out: the long steady reel that slid the rival across the arena.',
@@ -1186,44 +1136,6 @@ LOOKS.chainsaw={
     for(let n=FX.due(f.i,'rg4cd',1+5*k,dt);n>0;n--)FX.shards(bx,by,1,'#a8a59c',{lo:40,hi:130,size:1.6});
   },
   rest(f){const S=f.s;if(!S)return;if(S.on>0)S.on-=DT;if(S.pull>0)S.pull-=DT;if(S.stall>0)S.stall-=DT;if(S.rev>0){S.idle=(S.idle||0)+DT;if(S.idle>.35){S.rev--;S.idle=0}}}};
-
-// ----- Bomb -----
-// The ball is the bomb. Its fuse is a real cord standing out of its side from a brass collar: it is as long as the
-// time that is left, and it burns at its end with the engine's fire and a spit of sparks. The blast is one ball of
-// that same fire as wide as the blast reaches (asked for by the rules half). No number, no ring.
-// The cord is as long as the time left on it (RG4_FUSE_L to a second), so a long fuse is plainly a long one. It leaves
-// the collar straight and then curls over, the way a length of cord does, so a long one stays near the ball.
-function rg4fuse(f){
-  const S=f.s,p=Math.max(0,Math.min(1,S.fuse/S.full)),c=Math.cos(RG4_FUSE_A),s=Math.sin(RG4_FUSE_A),r=f.r,L=2.5+RG4_FUSE_L*Math.max(0,S.fuse);
-  const x0=f.x+c*(r-1),y0=f.y+s*(r-1),n=Math.max(2,Math.ceil(L/3)),ds=L/n,pts=[[x0,y0]];
-  let x=x0,y=y0,an=RG4_FUSE_A;
-  for(let i=0;i<n;i++){const u=(i+.5)*ds;an=RG4_FUSE_A+(u<5?0:(u-5)/18);x+=Math.cos(an)*ds;y+=Math.sin(an)*ds;pts.push([x,y])}
-  return {p,x0,y0,pts,x1:x,y1:y,c,s};
-}
-LOOKS.bomb={
-  crest:(LOOKS.bomb||{}).crest,
-  over(f){
-    const S=f.s;if(S.fuse===undefined)return;
-    const F=rg4fuse(f),t=rg4now(),lit=!(S.lit>0);
-    rg4cord(()=>{g.beginPath();for(const q of F.pts)g.lineTo(q[0],q[1])},'#d8c49a',2.7);
-    g.lineCap='butt';g.strokeStyle='#090b0d';g.lineWidth=6.4;g.beginPath();g.moveTo(F.x0-F.c*1.2,F.y0-F.s*1.2);g.lineTo(F.x0+F.c*3.2,F.y0+F.s*3.2);g.stroke();      // the collar the fuse stands in
-    g.strokeStyle='#c9a45c';g.lineWidth=5;g.beginPath();g.moveTo(F.x0-F.c*.6,F.y0-F.s*.6);g.lineTo(F.x0+F.c*2.6,F.y0+F.s*2.6);g.stroke();
-    g.strokeStyle='#f0dca4';g.lineWidth=1.2;g.beginPath();g.moveTo(F.x0+F.c*.4-F.s*1.6,F.y0+F.s*.4+F.c*1.6);g.lineTo(F.x0+F.c*2-F.s*1.6,F.y0+F.s*2+F.c*1.6);g.stroke();
-    g.lineCap='round';
-    if(!lit)return;
-    const hot=F.p<.3?1.35:1,ok=typeof FX!=='undefined'&&FX.flame&&FX.flame(g,F.x1,F.y1-1.5,6.5*hot,.14+.3*((t*2.6)%1),t*1.3);
-    if(typeof FX!=='undefined'&&FX.flame)FX.flame(g,F.x1,F.y1-1,4.6*hot,.14+.3*((t*2.6+.5)%1),-t*1.9);
-    if(!ok){g.fillStyle='#ff9a3a';g.beginPath();g.arc(F.x1,F.y1,3.2,0,RG4_T2);g.fill()}
-    g.fillStyle='#fff6dc';g.beginPath();g.arc(F.x1,F.y1,1.5,0,RG4_T2);g.fill();
-  },
-  amb(f,e,m,dt){
-    const S=f.s;
-    if(m.over||f.gone||S.lit>0||typeof FX==='undefined')return;
-    const F=rg4fuse(f);
-    for(let n=FX.due(f.i,'rg4bf',12+22*(1-F.p),dt);n>0;n--)FX.sparks(F.x1,F.y1,1,Math.random()<.4?'#ffffff':'#ffd27a',{lo:20,hi:100,life:.22,size:1,grav:90});
-    if(S.fuse<.7)for(let n=FX.due(f.i,'rg4bs',14,dt);n>0;n--){const b=Math.random()*RG4_T2;FX.embers(f.x+Math.cos(b)*f.r,f.y+Math.sin(b)*f.r,1,'#ff5a2a',{life:.45})}
-  },
-  rest(f){const S=f.s;S.lit=0;if(S.fuse<S.full)S.fuse=Math.min(S.full,S.fuse+S.full*DT/.45)}};
 
 // ----- Fisher -----
 // The rod is the game's; the thing on the end of the line is a real lure with its hooks (g4lure). The line is a cord

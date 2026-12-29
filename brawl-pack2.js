@@ -7,7 +7,7 @@
 FIGHTERS.archer ={name:'Archer',    color:'#a3b86c',hp:100,speed:165,spin:0,  dmg:5.17,long:-0.15,long3:-0.277,cd:1.1,arms:[],desc:'Shoots faster the longer the fight lasts. Arrows that miss stick in the wall as spikes.',sig:['Full quiver','Speeds up sooner; stuck arrows last longer']};
 FIGHTERS.beacon ={name:'Lighthouse',color:'#ffe08a',hp:100,speed:150,spin:1.9,dmg:6.44,long:0.028,long3:0.04,  cd:.2, arms:[],desc:'Sweeps beams of light around the arena.',sig:['Brighter lamp','One more beam']};
 FIGHTERS.jugger ={name:'Juggernaut',color:'#b5453c',hp:100,speed:150,spin:0,  dmg:37.45,long:0.021,long3:0.03, cd:.5, arms:[],desc:'Winds up, then charges in a straight line. Walls stop it cold.',sig:['Unstoppable','Charges again sooner, and hits harder']};
-FIGHTERS.drum   ={name:'Drummer',   color:'#9a8cff',hp:100,speed:160,spin:0,  dmg:9.19,long:0.063,long3:0.08, cd:1,  arms:[],desc:'Beats out shockwaves that hurt as the ring passes.',sig:['Bass drum','Shockwaves travel further']};
+FIGHTERS.drum   ={name:'War Drummer',color:'#c0392b',hp:100,speed:160,spin:0,  dmg:4.52,long:-0.262,long3:-0.341,cd:1,  arms:[],desc:'Beats its drum faster and faster. Each beat sends a wave of force across the floor towards the rival; every fourth beat is a big one.',sig:['Bass drum','Its waves travel further and hit harder'],sfx:{hit:'',shot:''}};
 FIGHTERS.volcano={name:'Volcano',   color:'#e8703a',hp:100,speed:155,spin:0,  dmg:9.54,long:0.028,long3:0.032, cd:.9, arms:[],desc:'The floor rumbles, then erupts under the rival.',sig:['Bigger eruptions','Wider craters']};
 FIGHTERS.jester ={name:'Jester',    color:'#f04f9a',hp:100,speed:185,spin:5.5,dmg:10.29,long:0.021,long3:0.036, cd:.4, arms:[{a:0,l:15,head:5,d:.6},{a:Math.PI,l:15,head:5,d:.6}],desc:'Tosses caskets that bounce round the arena and burst on the rival.',sig:['More tricks','Tosses caskets more often']};
 FIGHTERS.pirate ={name:'Pirate',    color:'#4a7fd1',hp:100,speed:165,spin:5.2,dmg:18.64,long:0.058,long3:0.07, cd:.4, arms:[{a:0,l:24,d:.6}],desc:'Hooks the rival from across the arena and reels itself in.',sig:['Longer chain','The hook reaches further and comes round sooner']};
@@ -123,20 +123,44 @@ BEHAVE.jugger={
   dealt(f,v,dmg,m){if(f.s.mode===2){f.s.mode=0;f.s.t=p2rest(f);m.knock(v,f);
     m.events.push({k:'fx',n:'wave',x:v.x,y:v.y,r0:v.r*.5,r:v.r+32,life:.34,w:4,fill:.3,i:f.i});m.events.push({k:'fx',n:'sparks',x:(f.x+v.x)/2,y:(f.y+v.y)/2,num:14,col:'#ffe2a0',lo:120,hi:330,life:.36,i:f.i});m.events.push({k:'fx',n:'dust',x:(f.x+v.x)/2,y:(f.y+v.y)/2,num:5,lo:30,hi:100,i:f.i});m.events.push({k:'fx',n:'shake',r:4,i:f.i})}}};
 
-// Drummer: every beat sends out a ring. It hurts once, at the moment its edge crosses the rival.
+// War Drummer (Build 134; it was the Drummer, whose every beat sent a ring out all round it). Its beat goes out one way:
+// towards the rival, a direction that comes round at its own pace (it is not snapped there). Every beat sends an arc of
+// force across the floor that way; it hurts once, as it crosses the rival, and pushes it on. Beats are counted: every
+// fourth is a big one, wider, further and harder. The tempo quickens: each beat comes sooner than the last, from a slow
+// march to a roll. Made on the rework page; the owner, 2026-12-30: "its tempo should speed up over the course of the
+// fight", and of the result: "These versions of drummer and bomb should be in the live game".
+const DRUM_SLOW=1.3,DRUM_FAST=.42,DRUM_QUICK=.96;         // the first gap between beats and the shortest (times its cd); each gap's share of the one before
+const DRUM_TAU=6.283185307179586;
+const drumWrap=d=>{d=d%DRUM_TAU;return d>D_PI?d-DRUM_TAU:d<-D_PI?d+DRUM_TAU:d};      // an angle as the short way round
+const drumTurn=(d,k)=>{d=drumWrap(d);return d>k?k:d<-k?-k:d};                     // the way round to an angle, and no further than k of it
 BEHAVE.drum={
-  init(f){f.s.rings=[];f.s.t=.8},
+  init(f){const S=f.s;S.waves=[];S.t=.8;S.n=0;S.face=datan2(AW/2-f.y,AW/2-f.x);S.iv=DRUM_SLOW;S.cd=FIGHTERS.drum.cd*DRUM_SLOW/f.spdMul},
   tick(f,e,m,rage){
-    const D=FIGHTERS.drum,S=f.s,Q=S.rings;
+    const D=FIGHTERS.drum,S=f.s,Q=S.waves;
+    if(!e.gone)S.face+=drumTurn(f.aim-S.face,2.6*DT*f.spdMul);
     S.t-=DT;
-    if(S.t<=0){S.t=D.cd/f.spdMul;Q.push({x:f.x,y:f.y,r:f.r,hit:0,max:115+20*f.sig});m.events.push({k:'bump',x:f.x,y:f.y});m.events.push({k:'fx',n:'wave',x:f.x,y:f.y,r0:f.r*.6,r:f.r+16,life:.22,col:'#f0dca4',w:2.6,fill:.3,i:f.i});m.events.push({k:'fx',n:'stars',x:f.x,y:f.y-f.r,num:2,col:'#f0dca4',dir:-1.57,spread:1.4,lo:40,hi:90,i:f.i})}
+    if(S.t<=0){
+      S.cd=S.t=D.cd*S.iv/f.spdMul;S.n++;S.iv=Math.max(DRUM_FAST,S.iv*DRUM_QUICK);
+      const big=S.n%4===0,c=dcos(S.face),s=dsin(S.face);
+      Q.push({x:f.x+c*f.r*.5,y:f.y+s*f.r*.5,an:S.face,d:f.r*.6,half:big?1:.5,max:(big?210:135)+25*f.sig,big:big?1:0,hit:0});
+      m.events.push({k:'snd',n:big?'drumboom':'drumbeat',x:f.x,y:f.y,i:f.i,v:big?1.1:.8});
+      if(big)m.events.push({k:'fx',n:'shake',r:3,i:f.i});
+    }
     for(let i=Q.length-1;i>=0;i--){
       const q=Q[i];
-      q.r+=165*DT;
-      if(!q.hit&&!e.gone&&Math.abs(dhyp(e.x-q.x,e.y-q.y)-q.r)<e.r*.7){q.hit=1;m.events.push({k:'fx',n:'sparks',x:e.x,y:e.y,num:8,col:'#f0dca4',dir:datan2(e.y-q.y,e.x-q.x),spread:2,lo:80,hi:220,life:.3,i:f.i});m.events.push({k:'fx',n:'wave',x:e.x,y:e.y,r0:e.r,r:e.r+14,life:.22,col:'#f0dca4',w:2,i:f.i});m.hurt(e,D.dmg*f.dmgMul*rage,f);m.knock(e,q)}
-      if(q.r>q.max)Q.splice(i,1);
+      q.d+=(q.big?235:205)*DT;
+      if(!q.hit&&!e.gone){
+        const dx=e.x-q.x,dy=e.y-q.y,d=dhyp(dx,dy)||1;
+        if(Math.abs(d-q.d)<e.r*.8&&Math.abs(drumWrap(datan2(dy,dx)-q.an))<q.half+e.r*.5/d){
+          q.hit=1;
+          m.events.push({k:'fx',n:'sparks',x:e.x-dx/d*e.r,y:e.y-dy/d*e.r,num:q.big?12:6,col:'#f0dca4',dir:datan2(dy,dx),spread:2,lo:80,hi:220,life:.3,i:f.i});
+          S.own='drumwave';m.hurt(e,D.dmg*(q.big?2.2:1)*(1+.11*f.sig)*f.dmgMul*rage,f);S.own='';m.knock(e,q,q.big?1.25:.55);
+        }
+      }
+      if(q.d>q.max)Q.splice(i,1);
     }
-  }};
+  },
+  dealt(f,v,dmg,m){m.events.push({k:'snd',n:f.s.own||'punch',x:v.x,y:v.y,i:f.i,v:.5+Math.min(.5,dmg/45)})}};      // (dealt: its own sound for a blow, a wave's, or a plain knock when the two collide)
 
 // Volcano: marks the floor where the rival is heading; the mark erupts a moment later and leaves lava for a while.
 BEHAVE.volcano={
@@ -460,30 +484,35 @@ LOOKS.drum={
     g.beginPath();g.ellipse(0,0,.37,.105,0,0,P2_TAU);g.stroke();
     g.beginPath();g.moveTo(-.39,.2);g.lineTo(-.2,.5);g.lineTo(0,.25);g.lineTo(.2,.5);g.lineTo(.39,.2);g.stroke();
   },
-  under(f){                                               // the shockwaves: fine gold rings
-    for(const q of f.s.rings){
-      g.globalAlpha=.25+.75*Math.max(0,1-q.r/q.max);
-      p2disc(q.x,q.y,q.r);g.strokeStyle=P2.EDGE;g.lineWidth=3.4;g.stroke();g.strokeStyle=P2.GOLD_HI;g.lineWidth=1.6;g.stroke();
-      if(q.r>8){p2disc(q.x,q.y,q.r-4.5);g.strokeStyle=P2.GOLD;g.lineWidth=.7;g.stroke()}
-    }
-    g.globalAlpha=1;
-  },
-  over(f){                                                // drumsticks that come down on the beat
+  under(f){for(const q of f.s.waves||[])drumWave(q,1)},    // the wave of each beat
+  over(f){                                                // plain drumsticks that come down on the beat (brawl-parts3.js draws the real ones)
     const beat=Math.max(0,1-Math.max(0,f.s.t)*3);
     for(let k=-1;k<=1;k+=2){
       const tx=f.x+k*f.r*(1.36-.25*beat),ty=f.y-f.r*(.55-.6*beat);
       p2seg(f.x+k*f.r*1.02,f.y+f.r*.2,tx,ty,P2.ASH,1.5);
       p2disc(tx,ty,2.3);p2solid(P2.IVORY);
     }
-    if(beat>0)p2lite(f.x,f.y,f.r*(1.6+.5*beat),'#f0dca4',.4*beat);     // the skin flashes on the beat
   },
-  amb(f,e,m,dt){
-    if(!p2on(m))return;
-    for(const q of f.s.rings){
-      const live=Math.max(0,1-q.r/q.max);
-      for(let n=FX.due(f.i,'dr',3+9*live,dt);n>0;n--){const a=Math.random()*P2_TAU;FX.sparks(p2clamp(q.x+dcos(a)*q.r,1),p2clamp(q.y+dsin(a)*q.r,1),1,'#f0dca4',{dir:a,spread:.7,lo:15,hi:60,life:.24,size:1})}
-    }
+  rest(f,m,won){                                          // the fight is over: the winner's last waves run out, the loser's are gone
+    const S=f.s,Q=S.waves;if(!Q)return;
+    if(!won){Q.length=0;return}
+    for(let i=Q.length-1;i>=0;i--){Q[i].d+=205*DT;if(Q[i].d>Q[i].max)Q.splice(i,1)}
+    if(S.t<.3)S.t=.3;
   }};
+// The wave of a beat: a pale crescent that travels the way it was sent and fades; the big fourth one is gold and doubled.
+// (The owner, 2026-12-30: "keep the original rework pulse"; a train of ripples that bent the floor was tried and turned down.)
+function drumWave(q,al){
+  const k=Math.max(0,1-q.d/q.max),N=18,th=(q.big?6.5:3.6)*(.45+.55*k),a=g.globalAlpha;
+  for(let pass=q.big?1:0;pass>=0;pass--){
+    const R=q.d-pass*8;if(R<4)continue;
+    g.beginPath();
+    for(let i=0;i<=N;i++){const an=q.an-q.half+2*q.half*i/N,w=th*Math.sin(Math.PI*i/N)*(pass?.6:1);g.lineTo(q.x+Math.cos(an)*(R+w*.6),q.y+Math.sin(an)*(R+w*.6))}
+    for(let i=N;i>=0;i--){const an=q.an-q.half+2*q.half*i/N,w=th*Math.sin(Math.PI*i/N)*(pass?.6:1);g.lineTo(q.x+Math.cos(an)*(R-w*.4),q.y+Math.sin(an)*(R-w*.4))}
+    g.closePath();
+    g.globalAlpha=a*al*(.2+.7*k)*(pass?.55:1);g.fillStyle=q.big?'#ffe9a6':'#f3ead6';g.fill();
+  }
+  g.globalAlpha=a;
+}
 
 LOOKS.volcano={
   crest(fg){                                              // a mountain with fire in its mouth

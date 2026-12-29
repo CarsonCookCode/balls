@@ -301,8 +301,6 @@
     }
     g.globalAlpha=al;
   });
-  // ----- Bomb: nothing circles where the blast will reach (the fuse and the count say when) -----
-  swap('bomb','under',was=>function(){});
   // ----- Mime: since Build 117 its panes are drawn by the pack itself (brawl-pack8.js, LOOKS.mime.under): glass that
   // stands on the floor and catches the light as the rival comes at it. No dotted line there either. -----
 })();

@@ -6,7 +6,7 @@
 // As in brawl-sim.js, dmg is each class's single damage dial and f.sig (0-3) is the level of its signature upgrade.
 FIGHTERS.smith  ={name:'Blacksmith',color:'#5c6770',hp:100,speed:155,spin:4.1,dmg:27.13,long:0.027,long3:0.026,cd:.6, arms:[{a:0,l:30,head:3.8,hs:[.873,-.327,.873,.327]}],desc:'Every hammer blow forges a plate of armour onto itself.',sig:['Thicker plate','One more plate, worn from the start, and each stops more'],sfx:{hit:'iron'}};
 FIGHTERS.fisher ={name:'Fisher',    color:'#1f7a8c',hp:100,speed:165,spin:0,  dmg:25.65,long:0.023,long3:0.036,cd:.4,arms:[],desc:'Casts a line across the arena. Cross it and you are hooked and reeled in for a heavy blow.',sig:['Heavy tackle','A longer line, a longer tangle and a harder hit'],sfx:{hit:'thump',shot:'loose'}};
-FIGHTERS.bomb   ={name:'Bomb',      color:'#26282c',hp:100,speed:180,spin:0,  dmg:53.71,long:0.173,long3:0.265,cd:1,  arms:[],desc:'A fuse burns down, then it blows up. Then it lights the fuse again.',sig:['Bigger charge','A wider blast and a shorter fuse'],sfx:{hit:''}};
+FIGHTERS.bomb   ={name:'Bomb',      color:'#26282c',hp:100,speed:180,spin:0,  dmg:48.36,long:0.152,long3:0.279,cd:1,  arms:[],desc:'A fuse burns down, then it blows up. Every fuse is a different length: the longer the fuse, the wider and harder the blast.',sig:['Bigger charge','A wider blast and a shorter fuse'],sfx:{hit:'',shot:''}};
 ROSTER.push('smith','fisher','bomb');
 
 const p8clamp=(v,r)=>Math.min(AW-r,Math.max(r,v));
@@ -109,29 +109,40 @@ BEHAVE.fisher={
 
 // Bomb: the fuse burns down and it explodes, hurting a rival more the nearer it is and costing itself a little. Every hit it
 // takes shakes the fuse shorter, so whoever is beating on it is usually standing right there when it goes.
+// Build 134 (made on the rework page; the owner, 2026-12-30: "have its fuse be variable length and the longer the wider
+// the blast and stronger the damage", and of the result: "These versions of drummer and bomb should be in the live
+// game"): each time it lights a fuse it cuts one of its own length, anything from about half the middle one to half as
+// long again. The blast is as big as the fuse it was lit with was long: a short fuse is a quick small bang, a long one
+// a slow, wide, heavy one. A hit still shakes the fuse shorter, but the charge stays what it was.
+const BOMB_FUSE_A=-.82,BOMB_FUSE_L=9.5;                    // the fuse: where on the rim it stands, and how long a second of it is
+const BOMB_FUSE_LO=.55,BOMB_FUSE_HI=1.5;                   // the shortest and the longest fuse, against the middle one
 BEHAVE.bomb={
-  init(f){f.s.full=f.s.fuse=2.4-.12*f.sig;f.s.rad=92+8*f.sig},
+  init(f,m){const S=f.s;S.mid=2.4-.12*f.sig;S.hs='';S.lit=0;S.boom=0;BEHAVE.bomb.cut(f,m)},
+  cut(f,m){                                               // a new fuse: its length, and with it how wide and how hard the blast will be
+    const S=f.s,k=BOMB_FUSE_LO+(BOMB_FUSE_HI-BOMB_FUSE_LO)*m.rnd();
+    S.k=k;S.full=S.fuse=S.mid*k;S.rad=(92+8*f.sig)*(.4+.6*k);S.pow=k*(.7+.3*k);
+  },
   tick(f,e,m,rage){
     const D=FIGHTERS.bomb,S=f.s;
+    if(S.boom>0)S.boom-=DT;
+    if(S.lit>0)S.lit-=DT;                                  // (the new fuse catches without a sound: the owner, 2026-12-30, "Remove that horrible fuse sound from the bomb")
     S.fuse-=DT*f.spdMul;
     if(S.fuse>0)return;
-    m.events.push({k:'boom',x:f.x,y:f.y,i:f.i});
-    m.events.push({k:'ring',x:f.x,y:f.y,r0:f.r,r:S.rad,life:.35,col:'#ffb347',w:4,i:f.i});
-    m.events.push({k:'fx',n:'explode',x:f.x,y:f.y,r:S.rad*.5,col:'#ff8a3a',i:f.i});
-    m.events.push({k:'fx',n:'shards',x:f.x,y:f.y,num:8,col:'#3a3d42',lo:140,hi:380,life:.7,size:3,i:f.i});   // bits of casing
-    m.events.push({k:'fx',n:'smoke',x:f.x,y:f.y,num:5,jit:S.rad*.5,i:f.i});
+    m.events.push({k:'snd',n:'bombblast',x:f.x,y:f.y,i:f.i,v:.75+.35*S.k,r:1.25-.25*S.k});
+    m.events.push({k:'fx',n:'explode',x:f.x,y:f.y,r:S.rad*.74,i:f.i});
+    m.events.push({k:'fx',n:'shards',x:f.x,y:f.y,num:5+Math.round(4*S.k),col:'#3a3d42',lo:140,hi:260+120*S.k,life:.7,size:3,i:f.i});   // bits of casing
+    if(S.k>1.15)m.events.push({k:'fx',n:'shake',r:2+3*(S.k-1),i:f.i});
     const d=gap(e,f)-e.r;
-    if(!e.gone&&d<S.rad){m.hurt(e,D.dmg*(1-.6*Math.max(0,d)/S.rad)*(1+.08*f.sig)*f.dmgMul*rage,f);m.knock(e,f)}
+    if(!e.gone&&d<S.rad){m.hurt(e,D.dmg*S.pow*(1-.6*Math.max(0,d)/S.rad)*(1+.08*f.sig)*f.dmgMul*rage,f);m.knock(e,f)}
     f.hp=Math.max(1,f.hp-f.max*.03);
-    S.fuse=S.full;
+    BEHAVE.bomb.cut(f,m);S.lit=.35;S.boom=.5;
   },
   hurt(f,src,dmg,m){
-    f.s.fuse=Math.max(.12,f.s.fuse-.4);
-    const a=-1.5708+6.2832*Math.max(0,Math.min(1,f.s.fuse/f.s.full));   // where the spark sits on the rim (as LOOKS.bomb draws it)
-    m.events.push({k:'fx',n:'sparks',x:f.x+dcos(a)*(f.r+3),y:f.y+dsin(a)*(f.r+3),num:7,col:'#ffe2a0',lo:50,hi:170,life:.25,i:f.i});
+    const S=f.s;
+    S.fuse=Math.max(.12,S.fuse-.4);
+    const L=f.r+2+BOMB_FUSE_L*Math.max(0,S.fuse);
+    m.events.push({k:'fx',n:'sparks',x:f.x+dcos(BOMB_FUSE_A)*L,y:f.y+dsin(BOMB_FUSE_A)*L,num:7,col:'#ffe2a0',lo:50,hi:170,life:.25,i:f.i});
   }};
-
-
 
 // ---------- art ----------
 // "Gilded": every fighter is a medallion drawn by the shared drawFighter in brawl-looks.js. These blocks add what makes
@@ -259,15 +270,21 @@ function p8now(){return typeof NOW!=='undefined'&&Number.isFinite(NOW)?NOW:0}
 
 
 
+function p8cord(path,col,w){g.lineCap='round';g.lineJoin='round';g.save();g.translate(.5,.9);g.strokeStyle='rgba(0,0,0,.4)';g.lineWidth=w+.5;path();g.stroke();g.restore();g.strokeStyle=col;g.lineWidth=w;path();g.stroke()}      // a cord with its shadow
+// ----- Bomb -----
+// Bomb (Build 134). The ball is the bomb. Its fuse is a real cord standing out of its side from a brass collar: it is as long as the
+// time that is left, and it burns at its end with the engine's fire and a spit of sparks. The blast is one ball of
+// that same fire as wide as the blast reaches (asked for by the rules half). No number, no ring.
+// The cord is as long as the time left on it (BOMB_FUSE_L to a second), so a long fuse is plainly a long one. It leaves
+// the collar straight and then curls over, the way a length of cord does, so a long one stays near the ball.
+function p8fuse(f){
+  const S=f.s,p=Math.max(0,Math.min(1,S.fuse/S.full)),c=Math.cos(BOMB_FUSE_A),s=Math.sin(BOMB_FUSE_A),r=f.r,L=2.5+BOMB_FUSE_L*Math.max(0,S.fuse);
+  const x0=f.x+c*(r-1),y0=f.y+s*(r-1),n=Math.max(2,Math.ceil(L/3)),ds=L/n,pts=[[x0,y0]];
+  let x=x0,y=y0,an=BOMB_FUSE_A;
+  for(let i=0;i<n;i++){const u=(i+.5)*ds;an=BOMB_FUSE_A+(u<5?0:(u-5)/18);x+=Math.cos(an)*ds;y+=Math.sin(an)*ds;pts.push([x,y])}
+  return {p,x0,y0,pts,x1:x,y1:y,c,s};
+}
 LOOKS.bomb={
-  amb(f,e,m,dt){                                          // the fuse spits and smokes; near the end the whole thing seethes
-    const S=f.s;
-    if(m.over||f.gone)return;
-    const p=Math.max(0,Math.min(1,S.fuse/S.full)),a=-1.5708+P8_TAU*p,x=f.x+dcos(a)*(f.r+3),y=f.y+dsin(a)*(f.r+3);
-    for(let n=FX.due(f.i,'fuse',14+16*(1-p),dt);n>0;n--)FX.sparks(x,y,1,Math.random()<.4?'#ffffff':'#ffd27a',{lo:20,hi:95,life:.22,size:1,grav:90});
-    for(let n=FX.due(f.i,'fsmoke',2.5,dt);n>0;n--)FX.smoke(x,y,1,'#5a544c',{lo:4,hi:14,life:.6,size:2.6});
-    if(S.fuse<.8)for(let n=FX.due(f.i,'seethe',14,dt);n>0;n--){const b=Math.random()*P8_TAU;FX.embers(f.x+dcos(b)*f.r,f.y+dsin(b)*f.r,1,'#ff5a2a',{life:.45})}
-  },
   crest(fg,bg){                                           // a round bomb, fuse lit
     g.fillStyle=fg;g.strokeStyle=fg;g.lineCap='round';
     g.beginPath();g.arc(-.06,.14,.46,0,P8_TAU);g.fill();
@@ -278,26 +295,28 @@ LOOKS.bomb={
     g.closePath();g.fill();
     g.strokeStyle=bg;g.lineWidth=.06;g.beginPath();g.arc(-.06,.14,.3,3.4,4.3);g.stroke();
   },
-  under(f){                                               // how far the blast will reach
-    const S=f.s,p=1-Math.max(0,Math.min(1,S.fuse/S.full));
-    if(p<.55)return;
-    p8light(f.x,f.y,f.r*(1.7+.3*dsin(p8now()*30)),'#ff4a2a',.7*(p-.55)/.45);          // it glows hotter as the fuse runs out
-    g.strokeStyle='rgba(255,179,71,'+(.15+.5*(p-.55)/.45).toFixed(3)+')';g.lineWidth=1;g.setLineDash([4,5]);p8disc(f.x,f.y,S.rad);g.stroke();g.setLineDash([]);
+  over(f){
+    const S=f.s;if(S.fuse===undefined)return;
+    const F=p8fuse(f),t=p8now(),lit=!(S.lit>0);
+    p8cord(()=>{g.beginPath();for(const q of F.pts)g.lineTo(q[0],q[1])},'#d8c49a',2.7);
+    g.lineCap='butt';g.strokeStyle='#090b0d';g.lineWidth=6.4;g.beginPath();g.moveTo(F.x0-F.c*1.2,F.y0-F.s*1.2);g.lineTo(F.x0+F.c*3.2,F.y0+F.s*3.2);g.stroke();      // the collar the fuse stands in
+    g.strokeStyle='#c9a45c';g.lineWidth=5;g.beginPath();g.moveTo(F.x0-F.c*.6,F.y0-F.s*.6);g.lineTo(F.x0+F.c*2.6,F.y0+F.s*2.6);g.stroke();
+    g.strokeStyle='#f0dca4';g.lineWidth=1.2;g.beginPath();g.moveTo(F.x0+F.c*.4-F.s*1.6,F.y0+F.s*.4+F.c*1.6);g.lineTo(F.x0+F.c*2-F.s*1.6,F.y0+F.s*2+F.c*1.6);g.stroke();
+    g.lineCap='round';
+    if(!lit)return;
+    const hot=F.p<.3?1.35:1,ok=typeof FX!=='undefined'&&FX.flame&&FX.flame(g,F.x1,F.y1-1.5,6.5*hot,.14+.3*((t*2.6)%1),t*1.3);
+    if(typeof FX!=='undefined'&&FX.flame)FX.flame(g,F.x1,F.y1-1,4.6*hot,.14+.3*((t*2.6+.5)%1),-t*1.9);
+    if(!ok){g.fillStyle='#ff9a3a';g.beginPath();g.arc(F.x1,F.y1,3.2,0,P8_TAU);g.fill()}
+    g.fillStyle='#fff6dc';g.beginPath();g.arc(F.x1,F.y1,1.5,0,P8_TAU);g.fill();
   },
-  over(f){                                                // the fuse burning round the rim, and the count
-    const S=f.s,p=Math.max(0,Math.min(1,S.fuse/S.full)),R=f.r+3,a0=-1.5708,a1=a0+P8_TAU*p;
-    if(p>.01){
-      g.lineCap='round';g.beginPath();g.arc(f.x,f.y,R,a0,a1);g.strokeStyle=P8.EDGE;g.lineWidth=3;g.stroke();g.strokeStyle='#d8c49a';g.lineWidth=1.4;g.stroke();
-    }
-    const sx=f.x+dcos(a1)*R,sy=f.y+dsin(a1)*R,k=3.2+dsin(p8now()*40)*1.2;
-    p8glow(sx,sy,9,P8.FLAME,.7);p8star(sx,sy,k,'#ffe2a0',8);
-    const nx=f.x+f.r*.78,ny=f.y-f.r*.78;
-    p8disc(nx,ny,5.4);p8solid(S.fuse<1?'#b3313f':'#1c1e21');
-    g.strokeStyle=P8.GOLD;g.lineWidth=.8;p8disc(nx,ny,5.4);g.stroke();
-    g.fillStyle=P8.IVORY;g.textAlign='center';g.textBaseline='middle';g.font='700 7px '+P8.FONT;
-    g.fillText(String(Math.max(1,Math.ceil(S.fuse))),nx,ny+.4);
-  }};
-
+  amb(f,e,m,dt){
+    const S=f.s;
+    if(m.over||f.gone||S.lit>0||typeof FX==='undefined')return;
+    const F=p8fuse(f);
+    for(let n=FX.due(f.i,'fuse',12+22*(1-F.p),dt);n>0;n--)FX.sparks(F.x1,F.y1,1,Math.random()<.4?'#ffffff':'#ffd27a',{lo:20,hi:100,life:.22,size:1,grav:90});
+    if(S.fuse<.7)for(let n=FX.due(f.i,'seethe',14,dt);n>0;n--){const b=Math.random()*P8_TAU;FX.embers(f.x+Math.cos(b)*f.r,f.y+Math.sin(b)*f.r,1,'#ff5a2a',{life:.45})}
+  },
+  rest(f){const S=f.s;S.lit=0;if(S.fuse<S.full)S.fuse=Math.min(S.full,S.fuse+S.full*DT/.45)}};
 
 
 // ---------- standing down (Build 117) ----------

@@ -9,7 +9,8 @@
 //
 // Anyone may write an entry, so nothing read back is trusted:
 //   - its shape is checked and its name goes through the name filter (brawl-names.js);
-//   - only climbs made under the rules this page runs (RULES, brawl-proof.js) are read at all;
+//   - only climbs made under the rules this page runs (RULES, brawl-proof.js), or under earlier rules it can still play
+//     again (brawl-legacy.js), are read at all;
 //   - its proof is played again (Climb.checker), a fight at a time between frames. NET.proof says what a failed check
 //     means: 'enforce' shows only climbs that pass; 'check' keeps showing the entry and only records the verdict in the
 //     play log. It ran on 'check' until Build 52: 1,209 honest climbs from iPhones, Android, Chrome and Firefox all passed.
@@ -42,7 +43,7 @@ const Net={
   // one stored entry -> a row the game can use, or null
   clean(id,cid,x,day){
     if(!/^[a-z0-9]{16}$/.test(id)||!/^[a-z0-9]{1,8}$/.test(cid)||!x||typeof x!=='object')return null;
-    if(x.v!==RULES)return null;                                        // played under other rules: cannot be compared or replayed
+    if(x.v!==RULES&&!(typeof Legacy!=='undefined'&&Legacy.has(x.v)))return null;      // played under rules that cannot be replayed here (brawl-legacy.js lists the earlier ones that can)
     if(!FIGHTERS[x.k]||![0,1,2].includes(x.s)||x.z!==1)return null;   // every fighter is Medium (no size choice since Build 77): an entry claiming Small or Big did not come from the game
     if(!Number.isInteger(x.r)||x.r<1||x.r>200)return null;
     const t=Number.isFinite(x.t)?x.t:0,d0=Net.dayStart(day);
@@ -51,9 +52,10 @@ const Net={
     const name=Names.safe(x.n,FIGHTERS[x.k].name);
     const color=/^#[0-9a-fA-F]{6}$/.test(x.c||'')?x.c:FIGHTERS[x.k].color;
     const text=typeof x.p==='string'?x.p:'';
-    return {id,cid,name,key:x.k,str:x.s,size:x.z,color,ups,cleared:x.r,t,text,proof:Climb.parse(text)};
+    return {id,cid,name,key:x.k,str:x.s,size:x.z,color,ups,cleared:x.r,t,text,proof:Climb.parse(text),v:x.v};
   },
   vkey:e=>e.id+'/'+e.cid,
+  asThen:(e,fn)=>typeof Legacy!=='undefined'&&e.v!==RULES?Legacy.run(e.v,fn):fn(),
   // resolves true when what the ladder shows has changed
   async pull(day){
     if(!Net.on()||Net.busy)return false;
@@ -108,9 +110,10 @@ const Net={
   verifyStep(ms,onVerdict){
     const t0=Date.now();let changed=false;
     while(Net.pending()&&Date.now()-t0<ms){
-      if(!Net.now){const e=Net.queue.shift();Net.now={e,c:Climb.checker(e,(spec,rung)=>Net.knows(e,spec,rung))}}
+      // (a climb made under earlier rules is played again with the classes as they were then: Net.asThen)
+      if(!Net.now){const e=Net.queue.shift();Net.now={e,c:Net.asThen(e,()=>Climb.checker(e,(spec,rung)=>Net.knows(e,spec,rung)))}}
       const N=Net.now;
-      N.c.step();
+      Net.asThen(N.e,()=>N.c.step());
       if(N.c.done){
         Net.now=null;
         Net.verdict.set(Net.vkey(N.e),{ok:N.c.ok,why:N.c.why,fights:N.c.fights});

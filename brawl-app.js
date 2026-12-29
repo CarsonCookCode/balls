@@ -1,5 +1,5 @@
 // ---------- Page ----------
-const BUILD='Build 134';   // bump on every deploy so the phone shows which version is loaded
+const BUILD='Build 135';   // bump on every deploy so the phone shows which version is loaded
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1184,8 +1184,11 @@ $('btnSound').addEventListener('click',()=>{muted=!muted;$('btnSound').setAttrib
 board.date=today.date=myBest.date=dayKey();
 // Raise LADDER_RESET to wipe the ladder, today's climb and the best record on every device, once, the next time it loads.
 // The player's fighter and speed setting are kept.
+// (Not when the rules it last ran are ones this page still reads, brawl-legacy.js: then today's climbs still count.)
 const LADDER_RESET='1:'+RULES;
 try{
+  const was=localStorage.getItem('brawl.reset')||'';
+  if(was!==LADDER_RESET&&typeof Legacy!=='undefined'&&Legacy.has(was.slice(2))&&was.slice(0,2)==='1:')localStorage.setItem('brawl.reset',LADDER_RESET);
   if(localStorage.getItem('brawl.reset')!==LADDER_RESET){
     ['brawl.board2','brawl.today2','brawl.best','brawl.mine'].forEach(k=>localStorage.removeItem(k));
     localStorage.setItem('brawl.reset',LADDER_RESET);

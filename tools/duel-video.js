@@ -136,7 +136,10 @@ function words(day, d) {
   if (dayData && typeof dayData === 'object') for (const pid of Object.keys(dayData)) { const m = dayData[pid]; if (m && typeof m === 'object') for (const cid of Object.keys(m)) { const e = m[cid]; if (e && typeof e.v === 'string' && Number.isFinite(e.t)) { count++; if (!latest || e.t > latest.t) latest = e; } } }
   meta.entries = count;
   if (!latest && MIN > 0) { meta.reason = 'nobody climbed that day'; return done(0); }
-  const rules = latest ? latest.v : stamp.written(stamp.fromDisk);
+  // Climbs made under earlier rules that today's page still reads (brawl-legacy.js) are recorded with today's page: it
+  // counts them, and climbs made under its own rules, together. Any other earlier rules: the page as it was then.
+  const nowRules = stamp.written(stamp.fromDisk), kept = (() => { try { return [...fs.readFileSync(path.join(ROOT, 'brawl-legacy.js'), 'utf8').matchAll(/^  ([0-9a-f]{10}):\{/gm)].map(m => m[1]); } catch (e) { return []; } })();
+  const rules = latest ? (kept.includes(latest.v) ? nowRules : latest.v) : nowRules;
   meta.rules = rules;
   let dir = ROOT, tree = '';
   const commit = /^[0-9a-f]{6,16}$/.test(rules) ? commitFor(rules) : undefined;

@@ -143,24 +143,21 @@ BEHAVE.jugger={
   }};
 
 // ===== War Drummer =====
-// The drum is carried on the side that faces the rival, and it has weight: it swings round after the rival, falls
-// behind a quick one and carries a little past (it is never snapped there and does not follow exactly: the owner,
-// 2026-12-30, "Drummer shouldn't just perfectly lock"). Every beat sends a wave of sound across the floor the way the
-// drum faces at that moment; it hurts once, as it crosses the rival, and pushes it on. Beats are counted: every fourth
-// is a big one, wider, further and harder. The tempo quickens: each beat comes sooner than the last, from a slow march
-// to a roll (the owner: "its tempo should speed up over the course of the fight").
+// The ball is the drum, as in the game (the owner, 2026-12-30: "Change the drummer back to the original appearance").
+// Its beat goes out one way: towards the rival, a direction that comes round at its own pace (it is not snapped there;
+// the owner: "make the drummer aim how it did in the rework"). Every beat sends an arc of force across the floor that
+// way; it hurts once, as it crosses the rival, and pushes it on. Beats are counted: every fourth is a big one, wider,
+// further and harder. The tempo quickens: each beat comes sooner than the last, from a slow march to a roll (the
+// owner: "its tempo should speed up over the course of the fight").
 const RG2_DRUM_SLOW=1.3,RG2_DRUM_FAST=.42,RG2_DRUM_QUICK=.96;      // the first gap between beats and the shortest (times its cd); each gap's share of the one before
-const RG2_DRUM_PULL=9,RG2_DRUM_DRAG=3.2,RG2_DRUM_TURN=2.4;         // the drum's swing: how hard it is pulled round, what slows it, its top speed (radians a second)
-FIGHTERS.drum={...FIGHTERS.drum,name:'War Drummer',dmg:6.33,long:-0.252,long3:-0.338,
-  desc:'Beats a war drum, faster and faster. Each beat sends a wave of sound across the floor the way the drum faces; every fourth beat is a big one.',
+FIGHTERS.drum={...FIGHTERS.drum,name:'War Drummer',color:'#c0392b',dmg:4.52,long:-0.262,long3:-0.341,
+  desc:'Beats its drum faster and faster. Each beat sends a wave of force across the floor towards the rival; every fourth beat is a big one.',
   sig:['Bass drum','Its waves travel further and hit harder'],sfx:{hit:'',shot:''}};
 BEHAVE.drum={
-  init(f){const S=f.s;S.waves=[];S.t=.8;S.n=0;S.face=datan2(AW/2-f.y,AW/2-f.x);S.fv=0;S.iv=RG2_DRUM_SLOW;S.cd=FIGHTERS.drum.cd*RG2_DRUM_SLOW/f.spdMul},
+  init(f){const S=f.s;S.waves=[];S.t=.8;S.n=0;S.face=datan2(AW/2-f.y,AW/2-f.x);S.iv=RG2_DRUM_SLOW;S.cd=FIGHTERS.drum.cd*RG2_DRUM_SLOW/f.spdMul},
   tick(f,e,m,rage){
     const D=FIGHTERS.drum,S=f.s,Q=S.waves;
-    if(!e.gone)S.fv=rg2lim(S.fv+(RG2_DRUM_PULL*rg2wrap(f.aim-S.face)-RG2_DRUM_DRAG*S.fv)*DT,RG2_DRUM_TURN);
-    else S.fv-=S.fv*RG2_DRUM_DRAG*DT;
-    S.face=rg2wrap(S.face+S.fv*DT);
+    if(!e.gone)S.face+=rg2lim(rg2wrap(f.aim-S.face),2.6*DT*f.spdMul);
     S.t-=DT;
     if(S.t<=0){
       S.cd=S.t=D.cd*S.iv/f.spdMul;S.n++;S.iv=Math.max(RG2_DRUM_FAST,S.iv*RG2_DRUM_QUICK);
@@ -598,16 +595,16 @@ REWORK.jugger={
   weak:'About two charges in three hit and one in three ends in the wall. It does nothing between charges, so a fight can go five or six seconds without a blow. Its armour is two pictures borrowed from other fighters.'
 };
 REWORK.drum={
-  idea:'Now the War Drummer: it carries a real drum on the side that faces the rival, and the drum is its weapon.',
-  mech:'Every beat sends one wave of sound across the floor the way the drum is facing (an arc, not a ring round it). The wave hurts once as it crosses the rival and pushes it on. Beats are counted: tap, tap, tap, then both sticks are drawn back and the fourth beat is a big one, twice as wide, further and more than twice as hard. The drum has weight: it swings round after the rival, falls behind a quick one and carries a little past, so it does not lock on. The tempo quickens: it starts at a slow march and each beat comes sooner than the last, down to a roll of more than two beats a second. Taken out: the ring that spread all round it.',
-  look:'A red war drum with a pale skin and gold hoops, and two sticks that strike it in turn. The wave is a train of ripples that bend the floor as they pass, lit on the side that faces the lamp and dark on the other; the big one is gold, wider and five ripples deep.',
+  idea:'Now the War Drummer. It looks as it does in the game (the ball is the drum, two sticks beat its skin), in red.',
+  mech:'Every beat sends one wave of force across the floor towards the rival (an arc, not a ring round it). The wave hurts once as it crosses the rival and pushes it on. Beats are counted: tap, tap, tap, then both sticks are drawn back and the fourth beat is a big one, twice as wide, further and more than twice as hard. Its aim comes round to the rival at its own pace, so a quick rival can get out of the way. The tempo quickens: it starts at a slow march and each beat comes sooner than the last, down to a roll of more than two beats a second. Taken out: the ring that spread all round it.',
+  look:'The game\'s own Drummer, now red: two sticks over the ball strike its skin in turn, and both come down for the big beat. The wave is a pale crescent that travels and fades; the big one is gold and doubled. Taken out again: the war drum carried on its side.',
   sound:'Every moment below has a new sound to choose.',
   sounds:[
     {name:'rw_drum_beat',when:'An ordinary beat (three in every four)',want:'one stroke on a big war drum (a low tom or taiko), deep and short'},
     {name:'rw_drum_boom',when:'The big fourth beat',want:'both sticks on a huge bass war drum: a very deep boom that rings for about a second'},
     {name:'rw_drum_hit',when:'A wave strikes the rival',want:'a wall of air hitting a body: a dull heavy whump, no metal'}],
   needs:[],
-  weak:'Fewer waves hit than before, because the drum now swings after the rival instead of following it; it makes up for that by beating faster as the fight goes on, so it is weak early and strong late. Each blow is lighter in long fights (high rungs) to pay for the quicker tempo. The wave is the one thing here drawn in code, since a wave has no model.'
+  weak:'Nothing on the ball shows which way the next wave will go: only the wave itself does. It is weak early and strong late, because it beats faster as the fight goes on; each blow is lighter in long fights (high rungs) to pay for that. The wave is drawn in code (a flat crescent), since a wave has no model.'
 };
 REWORK.volcano={
   idea:'Now the Cyclops (was the Volcano): a one-eyed giant that throws boulders. New name, colour and emblem.',
@@ -715,7 +712,7 @@ function rg2setup(){
   const P={rg2keg:[110,82,96,57.6,8],rg2rock:[110,86,96,57.6,8],rg2spring:[110,128,96,9.6,8],rg2bglove:[110,66,96,57.6,8],rg2drum:[110,112,96,57.6,8],
     rg2bow:[110,90,96,57.6,8],rg2arrow:[110,34,96,9.6,8],rg2wing:[110,38,96,57.6,8]};
   for(const k in P)ART.register(k,P[k]);
-  ART.use('archer',['rg2bow','rg2arrow']);ART.use('jugger',['plate','spike']);ART.use('drum',['rg2drum','stick']);ART.use('volcano',['rg2rock']);
+  ART.use('archer',['rg2bow','rg2arrow']);ART.use('jugger',['plate','spike']);ART.use('drum',['stick']);ART.use('volcano',['rg2rock']);
   ART.use('jester',['casket','rg2spring','rg2bglove']);ART.use('pirate',['rg2keg']);ART.use('cat',['spike','rg2wing']);ART.use('bull',['horn']);
   return true;
 }
@@ -805,58 +802,43 @@ LOOKS.jugger={
     S.mode=0;S.t=9;try{rg2pace(f,m,1)}catch(err){}
   }};
 
-// ===== War Drummer: a real drum carried on the side that faces the rival, two sticks that beat it, and the wave of each beat =====
-// The wave of a beat (the owner, 2026-12-30: "a cooler more impressive kind of 3d sound wave that pulses"): a short train
-// of ripples running across the floor, like rings on water seen from above. It is drawn in thin strips from its front
-// to its tail. Each strip knows which way the surface slopes there: the floor's own bricks are drawn again inside it,
-// shifted the way that slope would bend them, so the stones are seen to swell and bend as the wave passes; a slope
-// that faces the lamp (top left) is lit and one that faces away is in shadow. The first ripple is the tallest and the
-// ones behind it die away; the whole train sinks as it nears the end of its reach.
+// ===== War Drummer: the game's own look (the ball is the drum, two sticks held over it beat its skin), and the wave of each beat =====
+// The wave is the rework's first one, a pale crescent that travels and fades (the owner, 2026-12-30: "keep the original
+// rework pulse"; a train of ripples that bent the floor was tried that day and turned down).
 function rg2wave(q,al){
-  const a0=g.globalAlpha,k=Math.max(0,1-q.d/q.max),amp=(q.big?1.35:1.15)*(.3+.7*k)*al;
-  if(amp<=.02)return;
-  const N=q.big?20:12,FL=typeof FLOOR!=='undefined'?FLOOR:null,gap=q.big?15:12.5,crests=q.big?4:3,PER=6,M=crests*PER;
-  const front=q.d+gap*.5,tail=Math.max(6,front-crests*gap);
-  const ring=(r,i)=>{const an=q.an-q.half+2*q.half*i/N;return [q.x+Math.cos(an)*r,q.y+Math.sin(an)*r]};
-  for(let j=0;j<M;j++){
-    const u0=j/PER,u1=(j+1)/PER,r0=front-u0*gap,r1=front-u1*gap;if(r1<tail)break;
-    const um=(u0+u1)/2,env=amp*Math.pow(.66,Math.floor(um))*Math.min(1,um*3,(crests-um)*2),sl=Math.sin(6.2832*um)*env;      // sl>0: this strip slopes down towards the front
-    if(FL&&Math.abs(sl)>.04){
-      g.save();g.beginPath();for(let i=1;i<N;i++){const p=ring(r0+.3,i);g.lineTo(p[0],p[1])}for(let i=N-1;i>=1;i--){const p=ring(r1-.3,i);g.lineTo(p[0],p[1])}g.closePath();g.clip();      // (not its two ends, where it thins away)
-      const sc=1-Math.max(-.16,Math.min(.16,.13*sl));
-      g.translate(q.x,q.y);g.scale(sc,sc);g.translate(-q.x,-q.y);g.globalAlpha=a0*Math.min(1,env*2.2);g.drawImage(FL,0,0,AW,AW);g.restore();
-    }
-    for(let i=0;i<N;i++){
-      const an=q.an-q.half+2*q.half*(i+.5)/N,ends=Math.min(1,Math.sin(Math.PI*(i+.5)/N)*2.2),L=-(Math.cos(an)*RG2_KX+Math.sin(an)*RG2_KY)*sl*ends;
-      if(Math.abs(L)<.03)continue;
-      const p1=ring(r0+.25,i),p2=ring(r0+.25,i+1),p3=ring(r1-.25,i+1),p4=ring(r1-.25,i);
-      g.beginPath();g.moveTo(p1[0],p1[1]);g.lineTo(p2[0],p2[1]);g.lineTo(p3[0],p3[1]);g.lineTo(p4[0],p4[1]);g.closePath();
-      g.fillStyle=L>0?(q.big?'#ffe7a2':'#fff6e2'):'#030509';g.globalAlpha=a0*Math.min(.8,Math.abs(L)*(L>0?.62:.7));g.fill();
-    }
+  const k=Math.max(0,1-q.d/q.max),N=18,th=(q.big?6.5:3.6)*(.45+.55*k),a=g.globalAlpha;
+  for(let pass=q.big?1:0;pass>=0;pass--){
+    const R=q.d-pass*8;if(R<4)continue;
+    g.beginPath();
+    for(let i=0;i<=N;i++){const an=q.an-q.half+2*q.half*i/N,w=th*Math.sin(Math.PI*i/N)*(pass?.6:1);g.lineTo(q.x+Math.cos(an)*(R+w*.6),q.y+Math.sin(an)*(R+w*.6))}
+    for(let i=N;i>=0;i--){const an=q.an-q.half+2*q.half*i/N,w=th*Math.sin(Math.PI*i/N)*(pass?.6:1);g.lineTo(q.x+Math.cos(an)*(R-w*.4),q.y+Math.sin(an)*(R-w*.4))}
+    g.closePath();
+    g.globalAlpha=a*al*(.2+.7*k)*(pass?.55:1);g.fillStyle=q.big?'#ffe9a6':'#f3ead6';g.fill();
   }
-  g.globalAlpha=a0;
+  g.globalAlpha=a;
 }
 LOOKS.drum={
   crest:LOOKS.drum.crest,
   under(f){for(const q of f.s.waves||[])rg2wave(q,1)},
-  back(f){                                                // the drum: before the ball, which covers its near edge
-    const S=f.s,a=S.face,r=f.r;
-    rg2at('rg2drum',f.x+Math.cos(a)*(r+9.5),f.y+Math.sin(a)*(r+9.5),a-1.5708,25,{lift:4});
-  },
-  over(f,m){                                              // the sticks: they strike the skin in turn; before a big beat both are raised, and both come down
-    const S=f.s,a=S.face,r=f.r,cd=S.cd||FIGHTERS.drum.cd/(f.spdMul||1),since=Math.max(0,cd-S.t),al=g.globalAlpha;
-    const big=(S.n+1)%4===0,wasBig=S.n>0&&S.n%4===0,hx=f.x+Math.cos(a)*(r+8),hy=f.y+Math.sin(a)*(r+8);
+  over(f,m){                                              // the sticks, over the ball, beating its skin in turn (the game's own pose); before a big beat both are raised, and both come down
+    const S=f.s,r=f.r,cd=S.cd||FIGHTERS.drum.cd/(f.spdMul||1),since=Math.max(0,cd-S.t),al=g.globalAlpha;
+    const big=(S.n+1)%4===0,wasBig=S.n>0&&S.n%4===0;
     for(let k=0;k<2;k++){
-      const sd=k?1:-1,next=big||k===S.n%2,last=wasBig||k!==S.n%2;
+      const sd=k?1:-1,next=big||k===S.n%2,last=S.n>0&&(wasBig||k!==S.n%2);
       let u=1;                                            // how high the stick's head is: 1 raised, 0 on the skin
-      if(next&&S.t<.12)u=Math.max(0,S.t)/.12;
-      else if(last&&S.n>0&&since<.3){const q=Math.max(0,(since-.05)/.25);u=1-(1-q)*(1-q)}
-      if(big&&S.t>=.12)u=1+.5*rg2ease(1-(S.t-.12)/.4);    // both drawn right back before the big one
-      const ga=a+sd*.95,gx=f.x+Math.cos(ga)*r*.9,gy=f.y+Math.sin(ga)*r*.9;      // the hand, on its rim
-      const dx=hx-Math.sin(a)*sd*2.2,dy=hy+Math.cos(a)*sd*2.2;                  // its head on the skin
-      const ua=a+sd*(1.15+.25*(u-1)),ux=gx+Math.cos(ua)*13,uy=gy+Math.sin(ua)*13;      // its head raised: swung out to the side
-      const tx=dx+(ux-dx)*Math.min(1.5,u),ty=dy+(uy-dy)*Math.min(1.5,u);
-      if(!rg2at('stick',gx,gy,Math.atan2(ty-gy,tx-gx),Math.hypot(tx-gx,ty-gy)*1.08,{wide:1.6,lift:1.5+7*Math.min(1,u)})){g.strokeStyle='#c9a877';g.lineWidth=1.5;g.beginPath();g.moveTo(gx,gy);g.lineTo(tx,ty);g.stroke()}
+      if(next&&S.t<.13){const q=1-Math.max(0,S.t)/.13;u=1-q*q}
+      else if(last&&since<.33){const q=Math.max(0,Math.min(1,(since-.05)/.28));u=1-(1-q)*(1-q)}      // it rests on the skin for a moment, then springs back
+      if(big&&S.t>=.13)u=1+.3*rg2ease(1-(S.t-.13)/.4);    // both drawn right back before the big one
+      const gx=f.x+sd*r*.8,gy=f.y+r*.66;                  // the hand that holds it, low on the ball's side
+      const dx=f.x+sd*r*.12,dy=f.y+r*.02,ux=f.x+sd*r*.5,uy=f.y-r*.72;      // its head on the skin; its head raised
+      const aD=Math.atan2(dy-gy,dx-gx),aU=Math.atan2(uy-gy,ux-gx),lD=Math.hypot(dx-gx,dy-gy),lU=Math.hypot(ux-gx,uy-gy);
+      const an=aD+(aU-aD)*u,len=lD+(lU-lD)*Math.min(1,u),hx=gx+Math.cos(an)*len,hy=gy+Math.sin(an)*len;
+      if(!rg2at('stick',gx,gy,an,len*1.08,{wide:1.5,lift:1.2+11*Math.min(1,u)})){g.strokeStyle='#c9a877';g.lineWidth=1.5;g.lineCap='round';g.beginPath();g.moveTo(gx,gy);g.lineTo(hx,hy);g.stroke()}
+      if(last&&since<.09){                                // the tap: short ivory ticks round where it struck
+        g.globalAlpha=al*(1-since/.09);g.strokeStyle='#f3ead6';g.lineWidth=.9;g.lineCap='round';g.beginPath();
+        for(let j=0;j<5;j++){const a=-2.4+j*.5-sd*.5,d0=3.4+since*30,d1=d0+2.6;g.moveTo(dx+Math.cos(a)*d0,dy+Math.sin(a)*d0);g.lineTo(dx+Math.cos(a)*d1,dy+Math.sin(a)*d1)}
+        g.stroke();g.globalAlpha=al;
+      }
     }
     g.globalAlpha=al;
   },

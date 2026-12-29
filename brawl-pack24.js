@@ -505,7 +505,7 @@ BEHAVE.bomb={
   tick(f,e,m,rage){
     const D=FIGHTERS.bomb,S=f.s;
     if(S.boom>0)S.boom-=DT;
-    if(S.lit>0){S.lit-=DT;if(S.lit<=0)rg4snd(m,f,'rw_light',.5)}
+    if(S.lit>0)S.lit-=DT;                                  // (the new fuse catches without a sound: the owner, 2026-12-30, "Remove that horrible fuse sound from the bomb")
     S.fuse-=DT*f.spdMul;
     if(S.fuse>0)return;
     rg4snd(m,f,'rw_blast',.75+.35*S.k,1.25-.25*S.k);
@@ -747,12 +747,11 @@ REWORK.chainsaw={
   weak:'Against a heavy hitter (the Ogre) it is stalled by nearly every blow and never gets past the second step. Against a rival that keeps away it idles. In 200 fights its longest stretch without cutting or pulling was 13 seconds.'};
 REWORK.bomb={
   idea:'',
-  mech:'The fuse burns down, it blows up (worse the nearer you are, and it costs the Bomb a little), and it lights a new fuse. New: every fuse is a different length, from about a second and a third to three and a half. The longer the fuse, the wider the blast and the harder it hits: a short fuse is a quick small bang, a long one a slow, wide, heavy one. Every hit it takes still shakes the fuse shorter, and the charge stays what it was.',
+  mech:'The fuse burns down, it blows up (worse the nearer you are, and it costs the Bomb a little), and it lights a new fuse. New: every fuse is a different length, from about a second and a third to three and a half. The longer the fuse, the wider the blast and the harder it hits: a short fuse is a quick small bang, a long one a slow, wide, heavy one. Every hit it takes still shakes the fuse shorter, and the charge stays what it was. Taken out: the hiss when a new fuse is lit.',
   look:'A real bomb: a cord fuse stands out of its side from a brass collar, burning at its end with real fire. The cord is as long as the time that is left, so a long fuse is plainly long and curls over. The blast is one ball of real fire as wide as that blast reaches. Taken out: the fuse drawn as an arc round the rim and the number badge.',
   sound:'',
   sounds:[
-    {name:'rw_blast',when:'It blows up',want:'a black-powder bomb going off close by: a deep boom with a crack on the front of it'},
-    {name:'rw_light',when:'The fuse is lit again',want:'a match struck and a fuse catching: a short fizzing hiss'}],
+    {name:'rw_blast',when:'It blows up',want:'a black-powder bomb going off close by: a deep boom with a crack on the front of it'}],
   needs:[],
   weak:'The fuse stands out at one fixed place on the rim, so near the top-right wall its end is cut off by the wall. How big the next blast will be is told only by how long the fuse is. Fuse lengths are random, so two fights with the same builds differ more than before.'};
 REWORK.fisher={

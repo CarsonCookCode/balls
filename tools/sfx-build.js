@@ -85,7 +85,7 @@ const GROUPS = {
   knock:   { g: .6,  cap: .3,  gap: .09, files: og('rpg-rubberduck', 'wood_0*') },                              // Yo-yo (my guess, unheard: wood on wood)
   thunder: { g: .7,  cap: 1.1, gap: .3,  files: [lf('oga/sfx100-v2/sfx100v2_thunder_01.ogg', { best: 1.1 })] },   // Storm Cloud's bolts, Zeus: a recorded clap of thunder (2026-12-11: the user called the electric sounds weird; chosen unheard)
   spark:   { g: .5,  cap: .3,  gap: .09, files: sn('Battle Droid', 'Droid-UI') },                // Netrunner, Glitch, Drone Pilot, Battery
-  touch:   { g: .4,  cap: .2,  gap: .09, files: sn('User Interaction', 'Select Middle') },       // Duck, Firefly, Candle, Painter, Pharaoh, Lighthouse
+  touch:   { g: 0.95, cap: 0.227, gap: .09, files: [lf("kenney/impact-sounds/Audio/footstep_snow_001.ogg", { at: [0], len: 0.21 })] },   // Painter, Pharaoh, Lighthouse, the Priest's rays. Since Build 137 the recording the owner chose for the Lich's bolt landing (li_bolthit), which this sound used to be
   wave:    { g: .55, cap: .8,  gap: .2,  files: og('combat-150', 'Water Spell Impact*') },       // Tide's wave
   block:   { g: .7,  cap: .7,  gap: .25, files: sn('Melee Weapons', 'Shield Block', 5) },        // a shield stops a hit
   wall:    { g: .4,  cap: .16, gap: .1,  files: ['impact-sounds/footstep_concrete_000', 'impact-sounds/footstep_concrete_001', 'impact-sounds/footstep_concrete_002', 'impact-sounds/footstep_concrete_003', 'impact-sounds/footstep_concrete_004'] },   // a fighter bounces off a wall: a soft, short thud (my choice, unheard)
@@ -95,7 +95,7 @@ const GROUPS = {
   rail:    { g: .5,  cap: .7,  gap: .12, files: sn('Sci-Fi Energy Weapons', 'Shot Pulse') },   // the Railgun: a charged energy pulse
   loose:   { g: .45, cap: .35, gap: .12, files: og('rpg-artisticdude', 'swing', 'swing2', 'swing3') },   // the bow, the Frog's tongue, the Cactus's spines, the Fisher's line
   whoosh:  { g: .45, cap: .45, gap: .15, files: og('rpg-artisticdude', 'swing', 'swing2', 'swing3') },   // thrown things
-  cast:    { g: .5,  cap: .75, gap: .15, files: [lf('oga/magic-spell-jaggedstone/magical_1_0.ogg'), lf('oga/magic-spell-jaggedstone/magical_2.ogg'), lf('oga/magic-spell-jaggedstone/magical_5.ogg')] },   // Wizard, Netrunner, Storm Cloud (2026-12-11: replaced, the user called the old one "that weird sound"; chosen unheard)
+  cast:    { g: 0.93, cap: 0.269, gap: .15, files: [lf("oga/fantasy-sound-effects-tinysized-sfx/tinysized/sfx-cc0/tube-plastic-whoosh-02.wav", { at: [0.03], len: 0.249 })] },   // Wizard, Witch, Zeus. Since Build 137 the recording the owner chose for the Lich's bolt (li_bolt), which this sound used to be (they had called the old one "that weird sound")
   zap:     { g: .55, cap: .4,  gap: .1,  files: [lf('oga/electricity-bmaczero/spark.wav'), lf('oga/electricity-bmaczero/continuousspark.wav'), lf('oga/electricity-faxcorp/groundhit.wav')] },   // lightning: recordings of a real spark from a small Tesla coil (2026-12-11: replaced; chosen unheard)
   boom:    { g: .9,  cap: 1.1, gap: .15, files: sn('Explosion SFX', 'Medium Realistic Explosion') },
   rumble:  { g: .9,  cap: 1.0, gap: .4,  files: ['sci-fi-sounds/lowFrequency_explosion_001'] },
@@ -130,13 +130,12 @@ const UNIT_GROUPS = {
   growl:   { g: .75, cap: 1.0, gap: .35, files: [lf('oga/wolf-monster/wolf_monster_6.mp3', { best: 1.0 }), Object.assign(sn('Robotic Creatures', 'Long Growl'), { best: 1.0 })] },   // the Werewolf
   bite:    { g: .8,  cap: .35, gap: .08, files: ['bite-small', 'bite-small2', 'bite-small3'].map(n => lf('oga/rpg-artisticdude/RPG Sound Pack/NPC/beetle/' + n + '.wav', { af: 'asetrate=33000,aresample=44100' })) },   // jaws: the Hydra's heads (a small creature's bite slowed by a third)
   branch:  { g: .95, cap: .45, gap: .08, files: [lf('oga/sfx100-v2/sfx100v2_wood_hit_01.ogg'), lf('oga/sfx100-v2/sfx100v2_wood_hit_02.ogg'), lf('oga/sfx100-v2/sfx100v2_wood_hit_03.ogg')] },   // the Treant's blows
-  banish:  { g: .5,  cap: .7,  gap: .15, files: [lf('oga/creature-80/scream_01.ogg'), lf('oga/creature-80/scream_02.ogg'), lf('oga/creature-80/hurt_03.ogg')] },   // a summoned creature destroyed
+  banish:  { g: 0.97, cap: 0.564, gap: .15, files: [lf("freesound/fsd50k/clips/403642.wav", { at: [0.035], len: 0.544 })] },   // the Cultist's fiend destroyed. Since Build 137 the recording the owner chose for the Lich's dead struck down (li_break; its ghost's, li_fade, is the other that replaced this sound: my choice between the two)
   gem:     { g: .5,  cap: .4,  gap: .08, files: og('rpg-rubberduck', 'item_gem_0*') },   // an experience pip picked up
   swish:   { g: .55, cap: .35, gap: .1,  files: [1, 2, 3, 4, 5, 6].map(k => lf('oga/swishes/swishes/swish-' + k + '.wav')) },
   grunt:   { g: .6,  cap: .6,  gap: .25, files: [lf('oga/creature-80/grunt_02.ogg'), lf('oga/creature-80/grunt_04.ogg'), lf('oga/creature-80/grunt_05.ogg')] },
   bonk:    { g: .75, cap: .5,  gap: .2,  files: [lf('oga/sfx100/pot_01.ogg'), lf('oga/sfx100/pot_02.ogg')] },   // a struck pot: the Blue Guy meeting a wall
   ooh:     { g: .6,  cap: .75, gap: .5,  files: [lf('oga/creature-80/ooh.ogg')] },
-  raise:   { g: .8,  cap: .55, gap: .2,  files: [lf('oga/sfx100-v2/sfx100v2_stones_01.ogg'), lf('oga/sfx100-v2/sfx100v2_stones_02.ogg'), lf('oga/sfx100-v2/sfx100v2_stones_03.ogg')] },   // the dead coming up through the floor
   flagsnap:{ g: .6,  cap: .4,  gap: .3,  files: og('rpg-artisticdude', 'cloth-heavy', 'cloth') },
   whip:    { g: .8,  cap: .5,  gap: .15, files: [lf('commons/whip-koenig/Whip-sound.ogg')] },
   slap:    { g: .8,  cap: .35, gap: .1,  files: [lf('oga/thwack/PCM/thwack-01.wav'), lf('oga/thwack/PCM/thwack-03.wav'), lf('oga/thwack/PCM/thwack-05.wav'), lf('oga/thwack/PCM/thwack-07.wav')] },
@@ -144,7 +143,7 @@ const UNIT_GROUPS = {
   levelup: { g: .5,  cap: 1.0, gap: .5,  files: [lf('oga/levelup-13/Rise01.aif'), lf('oga/levelup-13/Rise02.aif')] },
   chant:   { g: .6,  cap: 1.8, gap: 1.2, files: [lf('oga/creepy-chanting/chant1.wav', { best: 1.8 }), lf('oga/creepy-chanting/chant7.wav', { best: 1.8 })] },
   dark:    { g: .6,  cap: 1.1, gap: .5,  files: og('combat-150', 'GravityBomb_01_s*', 'GravityBomb_02_s*', 'GravityBomb_03_s*') },
-  bones:   { g: .6,  cap: .5,  gap: .15, files: ['casino-audio/dice-shake-1', 'casino-audio/dice-shake-2', 'casino-audio/dice-shake-3'] },
+  bones:   { g: 0.94, cap: 0.544, gap: .15, files: [lf("archive/designers-choice/WOOD/IMPACT/WOODImpt-Blue Snowball Microphone, CU_Small Pile of Twigs, Drop to Floor_Nicholas Judy_TDC.flac", { at: [0], len: 0.524 })] },   // the Skeleton falls apart and gathers again. Since Build 137 the recording the owner chose for the Lich's dead falling apart (li_spent; of the three that replaced this sound, the one that is bones dropping: my choice)
   stone:   { g: .7,  cap: .6,  gap: .12, files: og('rpg-rubberduck', 'stones_0*') },
   saber:   { g: .45, cap: .6,  gap: .12, files: [sn('Distinct Whooshes', 'Pure SciFi-Whoosh'), sn('Essential Scifi', 'WHOOSH PASS')] },
   saberhit:{ g: .6,  cap: .6,  gap: .1,  files: sn('Anime Studio', 'Energy Sword Cut', 3) },
@@ -159,7 +158,7 @@ const UNIT_GROUPS = {
   croak:   { g: .65, cap: .5,  gap: .2,  files: [lf('oga/frog-croaks/croak_01_0.mp3'), lf('oga/frog-croaks/croak_03.mp3'), lf('oga/frog-croaks/croak_04.mp3')] },
   gulp:    { g: .65, cap: .5,  gap: .2,  files: [lf('oga/creature-80/eat_01.ogg'), lf('oga/creature-80/eat_02.ogg'), lf('oga/creature-80/eat_03.ogg')] },
   timber:  { g: .75, cap: 1.5, gap: .6,  files: [Object.assign(sn('Lumberjack', 'Tree Crack and Fall'), { best: 1.5 })] },
-  wail:    { g: .55, cap: .9,  gap: .4,  files: og('rpg-artisticdude', 'shade1', 'shade5', 'shade9') },
+  wail:    { g: 0.96, cap: 0.853, gap: .4, files: [lf("oga/rpg-artisticdude/RPG Sound Pack/NPC/shade/shade13.wav", { at: [0.02], len: 0.833 })] },   // the Spirit takes a body. Since Build 137 the recording the owner chose for the Lich's ghost (li_chill), which this sound used to be
   flap:    { g: .6,  cap: .4,  gap: .2,  files: og('rpg-artisticdude', 'cloth-heavy', 'cloth') },   // heavy cloth snapping: the nearest thing in the library to a wingbeat
   crown:   { g: .5,  cap: .9,  gap: .5,  files: og('rpg-artisticdude', 'metal-ringing') },
   // The stages of a fight (Build 121). The user, 2026-12-24: "the sound should be better when it's done and themed to

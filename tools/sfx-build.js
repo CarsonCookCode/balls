@@ -143,7 +143,7 @@ const UNIT_GROUPS = {
   levelup: { g: .5,  cap: 1.0, gap: .5,  files: [lf('oga/levelup-13/Rise01.aif'), lf('oga/levelup-13/Rise02.aif')] },
   chant:   { g: .6,  cap: 1.8, gap: 1.2, files: [lf('oga/creepy-chanting/chant1.wav', { best: 1.8 }), lf('oga/creepy-chanting/chant7.wav', { best: 1.8 })] },
   dark:    { g: .6,  cap: 1.1, gap: .5,  files: og('combat-150', 'GravityBomb_01_s*', 'GravityBomb_02_s*', 'GravityBomb_03_s*') },
-  bones:   { g: 0.94, cap: 0.544, gap: .15, files: [lf("archive/designers-choice/WOOD/IMPACT/WOODImpt-Blue Snowball Microphone, CU_Small Pile of Twigs, Drop to Floor_Nicholas Judy_TDC.flac", { at: [0], len: 0.524 })] },   // the Skeleton falls apart and gathers again. Since Build 137 the recording the owner chose for the Lich's dead falling apart (li_spent; of the three that replaced this sound, the one that is bones dropping: my choice)
+  bones:   { g: .6,  cap: .5,  gap: .15, files: ['casino-audio/dice-shake-1', 'casino-audio/dice-shake-2', 'casino-audio/dice-shake-3'] },   // the Skeleton falls apart and gathers again. (Build 137 gave it the Lich's twigs-dropping recording; the owner the same day: "revert the skeleton falling appart and gathering sound". The Lich no longer uses this sound.)
   stone:   { g: .7,  cap: .6,  gap: .12, files: og('rpg-rubberduck', 'stones_0*') },
   saber:   { g: .45, cap: .6,  gap: .12, files: [sn('Distinct Whooshes', 'Pure SciFi-Whoosh'), sn('Essential Scifi', 'WHOOSH PASS')] },
   saberhit:{ g: .6,  cap: .6,  gap: .1,  files: sn('Anime Studio', 'Energy Sword Cut', 3) },

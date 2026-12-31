@@ -1,11 +1,8 @@
-// Only soundpick.html loads this file (the game does not): the Lich exactly as brawl-pack9.js has it, except that each
-// of its sound moments is announced under a name of its own (li_rise0, li_break, ...), so that the page can offer a
-// choice of sound for every moment. Nothing else differs: the same fights, blow for blow (checked against the game's).
-// Written by a script from brawl-pack9.js (Build 135); if the Lich's rules change there, write this file again.
-// Names and what the game plays for each today: li_bolt (the bolt thrown; the page maps the Lich's 'shot') = cast,
-// li_bolthit = touch, li_rise0/1/2 (skeleton, bone thrower, ghost climbs out) = raise, li_cut = bones, li_throw = swish,
-// li_bone = bones (higher), li_chill = wail, li_break / li_fade (a skeleton or thrower / a ghost struck down) = banish,
-// li_spent = bones (quiet).
+// Only soundpick.html loads this file (the game does not): the Lich exactly as brawl-pack9.js has it, with each of its
+// sound moments announced under a name of its own, so that the page can offer a choice of sound for every moment.
+// Since Build 136 the game's own Lich uses these names too (all but li_throw, which the game still calls swish), so
+// this file now differs from brawl-pack9.js only in that one name. Its fights are the game's, blow for blow.
+// If the Lich's rules change in brawl-pack9.js, make the same change here.
 function p9raise(f,e,m){
   const S=f.s,k=S.k;
   S.k=(k+1)%3;

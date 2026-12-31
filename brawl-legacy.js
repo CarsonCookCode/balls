@@ -16,6 +16,9 @@
 // every class that changes (and of nothing else), and check it by playing that day's real climbs again
 // (the proof of each must still pass). A change to brawl-sim.js itself cannot be kept this way.
 const RULES_OLD={
+  // Build 135 (to 2026-12-31): the Lich's sound events were renamed in Build 136. No class fights differently, so
+  // nothing is put back while one of these climbs is checked.
+  f7edc665f5:{},
   // Build 133 (to 2026-12-29): the Drummer and the Bomb before they were reworked
   f6f1dc3ee6:{
     drum:{F:{name:'Drummer',   color:'#9a8cff',hp:100,speed:160,spin:0,  dmg:9.19,long:0.063,long3:0.08, cd:1,  arms:[],desc:'Beats out shockwaves that hurt as the ring passes.',sig:['Bass drum','Shockwaves travel further']},

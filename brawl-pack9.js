@@ -33,7 +33,7 @@ FIGHTERS.demon     ={name:'Demon',     color:'#b3202e',hp:70,speed:170,spin:4.2,
 FIGHTERS.zeus      ={name:'Zeus',      color:'#5d7de8',hp:100,speed:165,spin:0,  dmg:4.93, long:-0.018,long3:-0.014,cd:1.1,arms:[],desc:'Hurls thunderbolts, each bigger than the last. Hit Zeus and he starts over.',sig:['Thunderhead','Builds one more level of charge, and throws faster'],sfx:{hit:'',shot:'cast'}};
 FIGHTERS.prometheus={name:'Prometheus',color:'#e8742c',hp:100,speed:165,spin:0,  dmg:16.62,long:0.057,long3:0.063,cd:2.4,arms:[],desc:'Throws a ball of fire that splits in two at every wall.',sig:['Wildfire','Fires burn hotter, and split once more'],sfx:{hit:'',shot:'fire'}};
 FIGHTERS.reaper    ={name:'Reaper',    color:'#5a5f73',hp:100,speed:165,spin:3.6,dmg:27.79, long:0.105,long3:0.165,cd:.45,arms:[{a:0,l:30,head:2.6,hs:[.96,-.47,.96,.61]}],desc:'Its clock is running. When it reaches zero, the rival dies. Hitting the Reaper wins back time.',sig:['Final hour','The clock starts shorter'],sfx:{hit:'slash'}};
-FIGHTERS.lich      ={name:'Lich',      color:'#4f7f8f',hp:100,speed:160,spin:0,  dmg:12.18, long:-0.042,long3:-0.038,cd:2.4,arms:[],desc:'Raises the dead out of the floor: skeletons that cut, bone throwers, and ghosts whose touch chills. One good blow destroys each.',sig:['Legion','Raises its dead sooner, more may stand at once, and they strike harder'],sfx:{hit:'',shot:'cast'}};
+FIGHTERS.lich      ={name:'Lich',      color:'#4f7f8f',hp:100,speed:160,spin:0,  dmg:12.18, long:-0.042,long3:-0.038,cd:2.4,arms:[],desc:'Raises the dead out of the floor: skeletons that cut, bone throwers, and ghosts whose touch chills. One good blow destroys each.',sig:['Legion','Raises its dead sooner, more may stand at once, and they strike harder'],sfx:{hit:'',shot:'li_bolt'}};
 FIGHTERS.phoenix   ={name:'Phoenix',   color:'#ff5a1f',hp:75,speed:205,spin:0,  dmg:13.82,long:0.04,long3:0.068,cd:.5, arms:[],desc:'Rushes ahead on wings of fire, burning a rival in its way and leaving flames on the floor. Falls to ashes when it dies and rises again, unless the rival scatters the ashes first.',sig:['Eternal flame','Rises sooner and stronger'],sfx:{hit:'fire'}};
 ROSTER.push('paladin','priest','angel','demon','zeus','prometheus','reaper','lich','phoenix');
 
@@ -452,7 +452,7 @@ function p9raise(f,e,m){
   S.sv.push({k,x,y,vx:0,vy:0,r:P9_SV_R[k],born:m.t,rise:P9_RISE,st:0,tt:.3+m.rnd()*.5,ha:m.rnd()*6.2832,ang:m.rnd()*6.2832,dir:m.rnd()<.5?1:-1,
     cd:k===1?.9:0,n:P9_SV_N[k],life:P9_SV_LIFE[k],pre:0,aim:datan2(e.y-y,e.x-x),on:0,vis:0,thrown:-9,struck:-9,id:S.ids++});
   S.cast=m.t;
-  m.events.push({k:'snd',n:'raise',x,y,v:.9,i:f.i});
+  m.events.push({k:'snd',n:'li_rise'+k,x,y,v:.9,i:f.i});
   if(k!==2)m.events.push({k:'fx',n:'shards',x,y:y+5,num:7,col:['#33373c','#4c5055','#6a665e'],dir:-1.5708,spread:2.4,lo:30,hi:110,size:2,life:.5,grav:260,i:f.i});
 }
 // a servant's end: struck (by the rival) or spent. Where it was and which way its pieces go are kept for the drawing.
@@ -461,8 +461,8 @@ function p9gone(f,q,m,struck,e){
   let dx=q.x-e.x,dy=q.y-e.y;const d=dhyp(dx,dy)||1;dx/=d;dy/=d;
   if(G.length>=8)G.shift();
   G.push({k:q.k,x:q.x,y:q.y,t:m.t,hit:struck?1:0,dx,dy,id:q.id,ang:q.ang});
-  if(struck){m.events.push({k:'snd',n:'banish',x:q.x,y:q.y,v:.85,i:f.i});if(S.t>P9_AGAIN)S.t=P9_AGAIN}      // and the Lich answers: the next one rises soon
-  else if(q.k!==2)m.events.push({k:'snd',n:'bones',x:q.x,y:q.y,v:.35,r:1.2,i:f.i});
+  if(struck){m.events.push({k:'snd',n:q.k===2?'li_fade':'li_break',x:q.x,y:q.y,v:.85,i:f.i});if(S.t>P9_AGAIN)S.t=P9_AGAIN}      // and the Lich answers: the next one rises soon
+  else if(q.k!==2)m.events.push({k:'snd',n:'li_spent',x:q.x,y:q.y,v:.35,i:f.i});
   if(q.k!==2)m.events.push({k:'fx',n:'shards',x:q.x,y:q.y,num:struck?8:4,col:P9_BONES,dir:datan2(dy,dx),spread:struck?2.2:6.2,lo:struck?50:15,hi:struck?170:60,size:1.8,life:.5,i:f.i});
 }
 // what a servant that is up and about does in one step: its will, its move, and its work
@@ -504,7 +504,7 @@ function p9will(f,e,m,q,rage){
   if(k===2){                                              // the ghost passes through everything; while it is on the rival, the rival is chilled
     if(see&&d<e.r+q.r-1){
       e.slowT=Math.max(e.slowT,.3);q.n-=DT;q.vis+=DT;
-      if(!q.on){q.on=1;q.vis=0;if(m.t-S.wl>1.6){S.wl=m.t;m.events.push({k:'snd',n:'wail',x:q.x,y:q.y,v:.7,i:f.i})}}
+      if(!q.on){q.on=1;q.vis=0;if(m.t-S.wl>1.6){S.wl=m.t;m.events.push({k:'snd',n:'li_chill',x:q.x,y:q.y,v:.7,i:f.i})}}
       if(q.vis>1.1&&q.st===1){q.st=0;q.tt=1.3;q.ha=datan2(q.vy,q.vx)}       // it has had its fill for now, and drifts on
       if(q.n<=0&&q.life>.5)q.life=.5;
     }else q.on=0;
@@ -604,8 +604,9 @@ BEHAVE.lich={
       if(end===3)m.hurt(e,D.dmg*P9_BOLT*f.dmgMul*rage,f);
     }
   },
-  // what landed says what is heard: a blade, a bone, or the Lich's own bolt
-  dealt(f,v,dmg,m){const S=f.s;if(S.by===0)p9snd(m,f,'bones',.85);else if(S.by===1)p9snd(m,f,'bones',.6,1.3);else p9snd(m,f,'touch',.8,.7)}};
+  // what landed says what is heard: a blade, a bone, or the Lich's own bolt. (Build 136: every moment of the Lich and its
+  // dead has a sound of its own, li_..., each chosen by the owner by ear: tools/sfx-build.js.)
+  dealt(f,v,dmg,m){const S=f.s;if(S.by===0)p9snd(m,f,'li_cut',.85);else if(S.by===1)p9snd(m,f,'li_bone',.6);else p9snd(m,f,'li_bolthit',.8)}};
 
 // Phoenix: fast, and its touch burns. Once a fight, the blow that would kill it leaves a heap of ashes instead. If the
 // rival's body reaches the heap in time the ashes are scattered and it is over; if not, the Phoenix rises from them in

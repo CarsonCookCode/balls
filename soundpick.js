@@ -311,7 +311,7 @@
   function frame(now){
     const dt=Math.min(.05,Math.max(0,(now-last)/1000))||0;last=now;
     if(!paused&&m){
-      try{advance(dt*(slow?.25:1));fit(cv);draw(cv,ctx,m,shake);hud()}
+      try{advance(dt*(slow?.25:1));fit(cv);draw(cv,ctx,m,shake);hud();for(const P of previews)try{P[1].preview(P[0],now/1000,choice(P[2],P[1].id))}catch(e3){}}
       catch(err){if(frameErr!==err.message){frameErr=err.message;$('saved').textContent='This fighter hit an error: '+err.message;try{start()}catch(e2){paused=true}}}
     }
     requestAnimationFrame(frame);
@@ -345,12 +345,29 @@
   const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
   const letter=i=>String.fromCharCode(65+i);
   const said=(R,c)=>{if(c==='off')return 'No sound';const i=R.opts.findIndex(o=>o.id===c);return i<0?'What the game plays now':letter(i)+': '+R.opts[i].label};
+  // rows for how the fighter looks (a page-only script fills SP_LOOKS: id, when, now, opts, set(id), preview(canvas,t,id))
+  const LOOKSP=typeof SP_LOOKS!=='undefined'&&SP_LOOKS?SP_LOOKS:{};
+  let previews=[];
+  for(const k in LOOKSP)for(const L of LOOKSP[k])try{L.set(choice(k,L.id))}catch(err){}
   function tally(key){
-    const p=(store.r[key]||{}).p||{},rows=SP[key].rows,n=rows.filter(R=>p[R.id]).length;
+    const p=(store.r[key]||{}).p||{},rows=(LOOKSP[key]||[]).concat(SP[key].rows),n=rows.filter(R=>p[R.id]).length;
     tallyEl.textContent=n+' of '+rows.length+' changed';
   }
   function paintRows(key){
-    rowsEl.innerHTML='';
+    rowsEl.innerHTML='';previews=[];
+    for(const L of LOOKSP[key]||[]){
+      const row=el('div','slot'),btns=[],line=el('p','pick','');
+      row.append(el('p','when',L.when));
+      if(L.preview){const pv=document.createElement('canvas');pv.className='look';row.append(pv);previews.push([pv,L,key])}
+      const opts=el('div','opts');
+      const mark=()=>{const c=choice(key,L.id),i=L.opts.findIndex(o=>o.id===c);for(const [id,b] of btns)b.classList.toggle('on',c===id||(i<0&&!id));line.textContent=i<0?(L.now||'As the game is now'):letter(i)+': '+L.opts[i].label};
+      const mk=(id,label,title,cls)=>{const b=el('button',cls||'',label);b.type='button';if(title)b.title=title;btns.push([id,b]);
+        b.addEventListener('click',()=>{const g=store.r[key]||(store.r[key]={});g.p=g.p||{};if(id)g.p[L.id]=id;else delete g.p[L.id];keep();later(key);mark();tally(key);try{L.set(id)}catch(err){}});return b};
+      opts.append(mk('','Now',L.now||'As the game is now','wide'));
+      L.opts.forEach((o,i)=>opts.append(mk(o.id,letter(i),o.label)));
+      row.append(opts,line);mark();
+      rowsEl.append(row);
+    }
     for(const R of SP[key].rows){
       const row=el('div','slot'),btns=[],line=el('p','pick','');
       row.append(el('p','when',R.when));
@@ -372,7 +389,7 @@
   $('copy').addEventListener('click',()=>{
     const lines=[];
     for(const k of UNITS){const r=store.r[k]||{},p=r.p||{};
-      const bits=SP[k].rows.map(R=>R.id+'='+(p[R.id]?(p[R.id]==='off'?'none':letter(R.opts.findIndex(o=>o.id===p[R.id]))+'/'+p[R.id]):'now'));
+      const bits=(LOOKSP[k]||[]).concat(SP[k].rows).map(R=>R.id+'='+(p[R.id]?(p[R.id]==='off'?'none':letter(R.opts.findIndex(o=>o.id===p[R.id]))+'/'+p[R.id]):'now'));
       lines.push(FIGHTERS[k].name+' sounds 1: '+bits.join(' ')+(r.n?' | '+r.n.replace(/\s+/g,' '):''))}
     const txt=lines.join('\n');
     const ok=()=>{$('copy').textContent='Copied';setTimeout(()=>{$('copy').textContent='Copy my choices'},1500)};
@@ -387,7 +404,7 @@
     const key=UNITS[index],D=FIGHTERS[key];
     wins=[0,0];score();frameErr='';paused=false;savedEl.textContent='';
     start();
-    nameEl.textContent=D.name+' sounds';
+    nameEl.textContent=D.name+(LOOKSP[key]?' looks and sounds':' sounds');
     $('desc').textContent=D.desc;
     paintRows(key);
     chips.forEach((b,j)=>b.classList.toggle('on',j===index));

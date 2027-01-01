@@ -21,7 +21,7 @@ if (take) {
   // the day closed is still filed under that day, but the video does not count it
   const d0 = Date.parse((meta.day || '') + 'T00:00:00Z'), inDay = e => !Number.isFinite(d0) || !Number.isFinite(e.t) || (e.t >= d0 - 60000 && e.t <= d0 + 86400000 + 600000);
   // (and climbs made under earlier rules that the page of this video still read: brawl-legacy.js)
-  const KEPT = (() => { try { return [...fs.readFileSync(path.join(__dirname, '..', 'brawl-legacy.js'), 'utf8').matchAll(/^  ([0-9a-f]{10}):\{/gm)].map(m => m[1]); } catch (e) { return []; } })();
+  const KEPT = (() => { try { return [...fs.readFileSync(path.join(__dirname, '..', 'brawl-legacy.js'), 'utf8').matchAll(/^  '?([0-9a-f]{10})'?:\{/gm)].map(m => m[1]); } catch (e) { return []; } })();
   const best = Object.values(ladder).map(cl => Object.values(cl).filter(e => (!meta.rules || !e.v || e.v === meta.rules || (KEPT.includes(e.v) && !KEPT.includes(meta.rules))) && inDay(e)).sort((x, y) => y.r - x.r || x.t - y.t)[0]).filter(Boolean).sort((x, y) => y.r - x.r || x.t - y.t).slice(0, 2);
   if (best.length < 2) throw new Error('that take has fewer than two fighters');
   const who = meta.duel && meta.duel.who || [];

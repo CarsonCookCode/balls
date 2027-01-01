@@ -282,6 +282,13 @@ function tidy(x, cap) {
   for (let i = 0; i < y.length; i++) { let g = k; if (i < fin) g *= i / fin; const e = y.length - 1 - i; if (e < fout) g *= e / fout; y[i] *= g; }
   return y;
 }
+// Names that for now play another name's recordings (no sound is added to the file). Build 139 gave every sound moment
+// of Zeus and Prometheus a name of its own, so the owner's choices on the sound-picking page can replace them one by one
+// without touching the rules: a chosen recording becomes a group of that name in UNIT_GROUPS and leaves this list.
+const SAME = {
+  zs_bolt: ['cast', .06], zs_hit: ['zap', .1], zs_thunder: ['thunder', .3], zs_lost: ['spark', .09], zs_sword: ['slash', .07],
+  pm_throw: ['fire', .2], pm_hit: ['fire', .1], pm_split: ['spark', .06], pm_dagger: ['dagger', .07],
+};
 const parts = [new Float32Array(Math.round(.25 * RATE))], map = {};
 let pos = parts[0].length, takes = 0;
 for (const n in UNIT_GROUPS) { if (GROUPS[n]) throw new Error('two sounds are called ' + n); GROUPS[n] = UNIT_GROUPS[n]; }
@@ -294,6 +301,7 @@ for (const [name, G] of Object.entries(TABLE)) {
     pos += y.length + Math.round(GAP * RATE); takes++;
   }
 }
+for (const [name, [of, gap]] of Object.entries(SAME)) { if (map[name] || !map[of]) throw new Error('SAME: ' + name + ' -> ' + of); map[name] = { g: map[of].g, gap, v: map[of].v }; }
 // write a WAV, then let ffmpeg make the MP3
 const total = pos, pcm = Buffer.alloc(total * 2);
 let o = 0; for (const p of parts) for (const v of p) { pcm.writeInt16LE(Math.max(-32767, Math.min(32767, Math.round(v * 32767))), o); o += 2; }

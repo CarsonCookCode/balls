@@ -1,14 +1,45 @@
 Sounds offered on the sound-picking page (soundpick.html), cut from the project's sound library by tools/soundpick-sfx.js.
-144 takes in 12 rows.
+252 takes in 21 rows.
 
-== CC BY 3.0 (5) ==
+== CC BY 3.0 (28) ==
 necro-windFsh by ludist (freesound.org), https://freesound.org/s/204449/
 Digging, Ice, Hammer, C by InspectorJ (freesound.org), https://freesound.org/s/420876/
 Breath_Scared_09 by Little Robot Sound Factory, https://opengameart.org/content/horror-sound-effects-library
 bonessoundfx by Nerdzmasterz, https://opengameart.org/content/a-lotta-bones-sound-fx
 SWIECA by STUDIO BADA (freesound.org), https://freesound.org/s/235792/
+Torch_Swinging Quickly 1 by kev_durr (freesound.org), https://freesound.org/s/426206/
+Fire Ball Release by CTCollab (freesound.org), https://freesound.org/s/223611/
+Ignite Road Flare Cars Echo Sewer by captainvince (freesound.org), https://freesound.org/s/223550/
+Torch_Swinging_ medium speed 1 by kev_durr (freesound.org), https://freesound.org/s/426207/
+gas_fire_catch by themfish (freesound.org), https://freesound.org/s/45809/
+foom_0 by Bart K., https://opengameart.org/content/spell-4-fire
+sw_Fireworks_Mortar_03 by jppi_Stu (freesound.org), https://freesound.org/s/161687/
+Spell1 by artisticdude, https://opengameart.org/content/fire-evil-spell
+Road flare - lighting1 by theshaggyfreak (freesound.org), https://freesound.org/s/317833/
+Stab_Knife_00 by Little Robot Sound Factory, https://opengameart.org/content/horror-sound-effects-library
+Stab_Knife_01 by Little Robot Sound Factory, https://opengameart.org/content/horror-sound-effects-library
+Cutting_onion1 by Taira Komori (freesound.org), https://freesound.org/s/211700/
+Whip-sound by Mike Koenig, https://commons.wikimedia.org/wiki/File:Whip-sound.ogg
+electricFX by digitl, https://opengameart.org/content/electricity-sound-effects
+Balloon Pop by qubodup (freesound.org), https://freesound.org/s/222373/
+Water dripping on hot plate making steam by jorickhoofd (freesound.org), https://freesound.org/s/170736/
+Air Steam Various short 01 by 2imitk (freesound.org), https://freesound.org/s/279044/
+Steam by Aiwha (freesound.org), https://freesound.org/s/250703/
+Sword Slash Attack by qubodup (freesound.org), https://freesound.org/s/184422/
+knifesharpener1 by The Berklee College of Music, https://opengameart.org/content/knife-sharpening-slice-1
 
-== CC0 1.0 (139) ==
+== CC BY 4.0 (9) ==
+Fireball by Alexandr Zhelanov, https://opengameart.org/content/freeeasyrpgstrategysounds
+Single_Fantasy SFX Pack Vol 1_Fireball Impact_02 by JC Sounds, https://opengameart.org/content/jc-sounds-fantasy-sfx-pack-vol-1
+Single_Fantasy SFX Pack Vol 1_Bow_Arrow_Hit_01 by JC Sounds, https://opengameart.org/content/jc-sounds-fantasy-sfx-pack-vol-1
+Single_Fantasy SFX Pack Vol 1_Dagger_Swing_01 by JC Sounds, https://opengameart.org/content/jc-sounds-fantasy-sfx-pack-vol-1
+Single_Fantasy SFX Pack Vol 1_Dagger_Hit_Metal_01 by JC Sounds, https://opengameart.org/content/jc-sounds-fantasy-sfx-pack-vol-1
+DailySounds_Taser_Zap by DailySounds, https://opengameart.org/content/real-foley-sfx-20-recorded-sounds
+gregor_quendel_-_free_thunder_ambience_-_mp3 by Gregor Quendel, https://opengameart.org/content/thunder-lightning-ambience-field-recording
+Single_Fantasy SFX Pack Vol 1_Sword_Swing_01 by JC Sounds, https://opengameart.org/content/jc-sounds-fantasy-sfx-pack-vol-1
+Single_Fantasy SFX Pack Vol 1_Sword_Hit_Metal_01 by JC Sounds, https://opengameart.org/content/jc-sounds-fantasy-sfx-pack-vol-1
+
+== CC0 1.0 (215) ==
 tube-plastic-whoosh-02 by Vehicle, https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx
 CU Bottle by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
 Whoosh 01 (Mouth Fx) by Flying_Deer_Fx (freesound.org), https://freesound.org/s/369008/
@@ -140,3 +171,60 @@ bfh1_wood_falling_02 by rubberduck, https://opengameart.org/content/75-cc0-break
 wood_falling_04 by rubberduck, https://opengameart.org/content/100-cc0-metal-and-wood-sfx
 Holzwürfel_auf_Holztisch_2 by Wuzzy, https://opengameart.org/content/wooden-dice-on-wodden-table-roll
 bfh1_rock_falling_07 by rubberduck, https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx
+flame by themightyglider, https://opengameart.org/content/catching-fire
+LEGIT_FIR_Fire_Staff 9-Audio by LEGIT Audio, https://opengameart.org/content/fire-staff-sound-effects
+Gas Stove Ignite by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Waving Torch by spookymodem (freesound.org), https://freesound.org/s/249809/
+LEGIT_FIR_Fire_Staff 11-Audio by LEGIT Audio, https://opengameart.org/content/fire-staff-sound-effects
+Ignition of matches by Maxyspb (freesound.org), https://freesound.org/s/424383/
+gas burner by 13F_Panska_Koprivikova_Klara (freesound.org), https://freesound.org/s/378311/
+CU Fire by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+soft_explosion_3 by qubodup (freesound.org), https://freesound.org/s/67479/
+LEGIT_FIR_Fire_Staff 5-Audio by LEGIT Audio, https://opengameart.org/content/fire-staff-sound-effects
+BlastImpact_01_s01 by untamedpixels (a compilation; LICENSES.txt in the pack names each CC0 source), https://opengameart.org/content/150-combat-sound-effects
+Fire Place by olliehahn12 (freesound.org), https://freesound.org/s/264312/
+CU Snappers Snapping by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Fire Burning by mlsulli (freesound.org), https://freesound.org/s/234856/
+explosion7 by ReadeOnly (freesound.org), https://freesound.org/s/186958/
+fire burning by SoundCollectah (freesound.org), https://freesound.org/s/158476/
+fire_stick_shake by 13FPanska_Kolar_Jan (freesound.org), https://freesound.org/s/378636/
+CU Branch Snaps Crackles by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+fire_match_multiple by 13FPanska_Kolar_Jan (freesound.org), https://freesound.org/s/378632/
+CU Fireworks Crackling Sizzling Long Sequence by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Bottle_Rocket_2 by Duesenbert (freesound.org), https://freesound.org/s/404435/
+rippingintomeat by Eldritch Grim, https://opengameart.org/content/ripping-into-meat
+knifeSlice by Kenney (kenney.nl), https://kenney.nl/assets/rpg-audio
+squishsplat_impact by EZduzziteh, https://opengameart.org/content/squish-sounds-effects
+impactsplat07.mp3 by Independent.nu, https://opengameart.org/content/8-wet-squish-slurp-impacts
+MCU Electrical Arcs Sparks Zaps by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+whip by animationIsaac (freesound.org), https://freesound.org/s/149897/
+CU Tesla Coil Sparking Bursts by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+CU Cap Gun or Generic by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Various Lighter by BuddyGuyTrask (freesound.org), https://freesound.org/s/326947/
+slapstick_rr1 by Versilian Studios (VCSL), https://github.com/sgossner/VCSL
+wood_cracking_04 by rubberduck, https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+paper rip by atzikas (freesound.org), https://freesound.org/s/148447/
+whip01 by snowflakes (freesound.org), https://freesound.org/s/72189/
+GOREBone Snap Crackle Simulated Water Bottle Snap Crush by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+GLASBrk Lightbulb Pop Shatter Simulated by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+CU Fireworks Sizzle Crackle Whistle by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+sudden_thunder by Heigh-hoo (freesound.org), https://freesound.org/s/21733/
+Sharp Explosion 2 (of 5) by Rudmer_Rotteveel (freesound.org), https://freesound.org/s/336005/
+Nail Gun Burst 02 by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+CU Firecracker Sizzling Crackling by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+CU Thunder Crash Loud Distant Rain by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+LightningStrike by Timopy, https://opengameart.org/content/misc-sfx-pack
+CU Thunderclap Boomer Rumble Heavy Staticish Rain by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+CU Lightning Strike Booming Thunder Roll by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+Lightning Strike by Turrus (freesound.org), https://freesound.org/s/242048/
+CU Thunder Sharp Crackle by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+CU Thunderclap Rippling Booming Rumble by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete
+shieldhit by faxcorp, https://opengameart.org/content/electricity-game-sound-pack
+Sammy's Best - Single Shot 4 by sloppyjoe24 (freesound.org), https://freesound.org/s/325663/
+fizzy water bottle open 001 by uwesoundboiz (freesound.org), https://freesound.org/s/60385/
+compressed-air-spray-01 by Vehicle, https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx
+sword.1 by StarNinjas, https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+5_Knife_Slash_E by lmbubec (freesound.org), https://freesound.org/s/118796/
+sword-unsheathe by artisticdude, https://opengameart.org/content/rpg-sound-pack
+sword.2 by StarNinjas, https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+Sword Hits Scrapes Shings by Nicholas A. Judy (The Designer's Choice), https://archive.org/details/designers-choice-complete

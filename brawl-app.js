@@ -1,5 +1,5 @@
 // ---------- Page ----------
-const BUILD='Build 138';   // bump on every deploy so the phone shows which version is loaded
+const BUILD='Build 139';   // bump on every deploy so the phone shows which version is loaded
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -251,6 +251,9 @@ const HIT_KINDS={
 const HIT_SFX={};
 for(const [snd,who] of Object.entries(HIT_KINDS))for(const k of who.split(' '))HIT_SFX[k]=snd;
 const HIT_VOL={archer:.7,blaster:.8};
+// A fighter whose own blows are voiced by its class (sfx.hit '') but which also carries a weapon: what the weapon's
+// strike sounds like (a hit that has a place on the rival's body, cx, is a weapon's). Build 139: Zeus's sword, Prometheus's dagger.
+const ARM_SFX={zeus:'zs_sword',prometheus:'pm_dagger'};
 // each ranged weapon has a voice of its own (these come before a class's own sfx.shot): a pistol for the Gunner, a revolver for
 // the Cowboy, an energy pulse for the Railgun, a soft release for the bow
 const SHOT_SFX={blaster:'gun',cowboy:'revolver',railgun:'rail',archer:'loose',wizard:'cast',pirate:'whoosh',tide:'wave',engineer:'gun'};
@@ -262,6 +265,7 @@ const LOUD_SHOT={gun:1,revolver:1,rail:1,rifle:1,cannon:1,mg:1,launch:1};   // g
 const UI_SFX={weapon:'place',str:'place',size:'place',others:'page',back:'page',col:'click',new:'page',start:'page',up:'coins',fight:'draw',arm:'latch',tip:'page',duel:'draw',recduel:'draw',board:'open',closeboard:'page'};
 function hitSound(e){
   if(e.ind){sfx('tick',.6);return}
+  if(e.cx!=null&&ARM_SFX[e.by]){sfx(ARM_SFX[e.by],.5+Math.min(.5,e.dmg/45),e.crit?.9:1);if(e.crit)sfx('clang',.7,1.15);return}
   const own=FIGHTERS[e.by]&&FIGHTERS[e.by].sfx,n=e.by in HIT_SFX?HIT_SFX[e.by]:own?own.hit:undefined;
   if(n===''){return}
   sfx(n||'punch',(.5+Math.min(.5,e.dmg/45))*(HIT_VOL[e.by]||1),e.crit?.9:1);
@@ -368,7 +372,7 @@ function onEvents(ev){
       // a main stroke and a thinner fork that peels off it
       const pts=bolt(e.x,e.y,e.x2,e.y2,6,18,.14),mid=pts[2+((Math.random()*2)|0)],a=Math.atan2(e.y2-e.y,e.x2-e.x)+(Math.random()<.5?.9:-.9),l=14+Math.random()*18;
       bolt(mid[0],mid[1],mid[0]+Math.cos(a)*l,mid[1]+Math.sin(a)*l,3,8,.1);
-      sfx('zap',.55);
+      sfx(e.s||'zap',.55);                                    // a class may name its own strike (Zeus: zs_hit)
     }
     else if(e.k==='fade'){sfx('fall',.6)}
     else if(e.k==='appear'){sfx('rise',.7)}

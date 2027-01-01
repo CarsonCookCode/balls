@@ -138,7 +138,7 @@ function words(day, d) {
   if (!latest && MIN > 0) { meta.reason = 'nobody climbed that day'; return done(0); }
   // Climbs made under earlier rules that today's page still reads (brawl-legacy.js) are recorded with today's page: it
   // counts them, and climbs made under its own rules, together. Any other earlier rules: the page as it was then.
-  const nowRules = stamp.written(stamp.fromDisk), kept = (() => { try { return [...fs.readFileSync(path.join(ROOT, 'brawl-legacy.js'), 'utf8').matchAll(/^  ([0-9a-f]{10}):\{/gm)].map(m => m[1]); } catch (e) { return []; } })();
+  const nowRules = stamp.written(stamp.fromDisk), kept = (() => { try { return [...fs.readFileSync(path.join(ROOT, 'brawl-legacy.js'), 'utf8').matchAll(/^  '?([0-9a-f]{10})'?:\{/gm)].map(m => m[1]); } catch (e) { return []; } })();
   const rules = latest ? (kept.includes(latest.v) ? nowRules : latest.v) : nowRules;
   meta.rules = rules;
   let dir = ROOT, tree = '';

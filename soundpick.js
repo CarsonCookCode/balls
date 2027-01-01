@@ -1,6 +1,6 @@
 // The sound-picking page (soundpick.html). The owner, 2026-12-31: "We need new sounds for all of the lich sounds. Give me
 // a page with a bunch of options where I can decide each sound what to switch to."
-// So: one fighter of the game at a time (today only the Lich), in a real fight with sound, and a row for each of its sound
+// So: one fighter of the game at a time (the Lich first; Zeus and Prometheus since 2027-01-01), in a real fight with sound, and a row for each of its sound
 // moments: what the game plays now, about a dozen recordings to choose from, or no sound at all. A tap plays the choice
 // and the fight uses it from then on. The rows and their takes are soundpick-sfx.js (SP_UNITS, built by
 // tools/soundpick-sfx.js); soundpick-lich.js gives each of the Lich's moments a name of its own (its fights are the game's).
@@ -158,9 +158,11 @@
   const HIT_SFX={};for(const snd in HIT_KINDS)for(const k of HIT_KINDS[snd].split(' '))HIT_SFX[k]=snd;
   const HIT_VOL={archer:.7,blaster:.8},SHOT_SFX={blaster:'gun',cowboy:'revolver',railgun:'rail',archer:'loose',wizard:'cast',pirate:'whoosh',tide:'wave',engineer:'gun'},SHOT_VOICE={engineer:[.6,1.15]};
   const SHOT_ROW={lich:'li_bolt'};                         // the row that stands for a fighter's 'shot'
+  const ARM_SFX={zeus:'zs_sword',prometheus:'pm_dagger'};  // a carried weapon's own sound (as in brawl-app.js, Build 139)
   const LOUD_SHOT={gun:1,revolver:1,rail:1,rifle:1,cannon:1,mg:1,launch:1};
   function hitSound(e){
     if(e.ind){sfx('tick',.6);return}
+    if(e.cx!=null&&ARM_SFX[e.by]){sfx(ARM_SFX[e.by],.5+Math.min(.5,e.dmg/45),e.crit?.9:1,e.by);if(e.crit)sfx('clang',.7,1.15);return}
     const own=FIGHTERS[e.by]&&FIGHTERS[e.by].sfx,n=!OLD&&RW[e.by]&&own&&own.hit!==undefined?own.hit:e.by in HIT_SFX?HIT_SFX[e.by]:own?own.hit:undefined;
     if(n==='')return;
     sfx(n||'punch',(.5+Math.min(.5,e.dmg/45))*(HIT_VOL[e.by]||1),e.crit?.9:1,e.by);
@@ -168,7 +170,7 @@
   }
   function sound(e){
     const k=e.k,key=e.i>=0&&m&&m.f[e.i]?m.f[e.i].key:'';
-    if(store.solo&&!(e.i===0&&(k==='snd'||k==='shot')))return;
+    if(store.solo&&!(e.i===0&&(k==='snd'||k==='shot'||k==='zap'))&&!(k==='hit'&&e.i===1&&!e.ind&&e.cx!=null&&ARM_SFX[e.by]))return;
     if(k==='hit')hitSound(e);
     else if(k==='snd')sfx(e.n,e.v==null?.8:e.v,e.r||1,key);
     else if(k==='block')sfx('block',.8,1,own('block'));
@@ -179,7 +181,7 @@
     else if(k==='shot'){const rs=FIGHTERS[key]&&FIGHTERS[key].sfx&&FIGHTERS[key].sfx.shot,n=(SHOT_ROW[key]&&ROWS[key]&&ROWS[key][SHOT_ROW[key]]&&SHOT_ROW[key])||SHOT_SFX[key]||rs||'whoosh';const sv=SHOT_VOICE[key];sfx(n,sv?sv[0]:n==='loose'?.8:LOUD_SHOT[n]?.75:.6,sv?sv[1]:n==='loose'?1.2:1,key)}
     else if(k==='mine')sfx('latch',.6,1,key);
     else if(k==='boom')sfx('boom',.9,1,key);
-    else if(k==='zap')sfx('zap',.55,1,key);
+    else if(k==='zap')sfx(e.s||'zap',.55,1,key);
     else if(k==='fade')sfx('fall',.6,1,key);
     else if(k==='appear')sfx('rise',.7,1,key);
     else if(k==='pull')sfx('hum',.7,1,key);

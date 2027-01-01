@@ -66,7 +66,7 @@ must('a different seed', E({}, Object.assign(P(), { s: P().s + 1 })));
   if (weak) { const s = P(); s.f[at][0] = { i: weak.i, k: weak.k, s: weak.s, z: weak.z, u: weak.u.slice(0, 2) }; must('a rival placed on a rung it never reached', E({}, s)); }
   // a fighter met early in the climb, named again on a later rung it also reached
   let twice = null;
-  for (let a = 0; a < p.f.length && !twice; a++) { const A = p.f[a][0]; if (!A) continue; const F = friends.find(f => f.i === A.i && f.k === A.k); for (let b = a + 1; b < p.f.length && F; b++) if (F.cleared >= long.rungs[b] - 1) { twice = [b, { i: F.i, k: F.k, s: F.s, z: F.z, u: F.u.slice(0, long.rungs[b] - 1) }]; break; } }
+  for (let a = 0; a < p.f.length && !twice; a++) { const A = p.f[a][0]; if (!A || !long.seen.includes(A.i + ':' + A.k)) continue;   /* offered but not fought (the player took the other rival) does not count as met */ const F = friends.find(f => f.i === A.i && f.k === A.k); for (let b = a + 1; b < p.f.length && F; b++) if (F.cleared >= long.rungs[b] - 1) { twice = [b, { i: F.i, k: F.k, s: F.s, z: F.z, u: F.u.slice(0, long.rungs[b] - 1) }]; break; } }
   if (twice) { const s = P(); s.f[twice[0]][0] = twice[1]; const v = Climb.check(E({}, s), knownIn(friends)); if (v.ok || v.why !== 'a rival met twice in one climb') { fails++; console.log('WRONG: the same rival on two rungs -> ' + (v.ok ? 'accepted' : 'refused for another reason: ' + v.why)); } else cheats.push('the same rival on two rungs (' + v.why + ')'); }
   else { fails++; console.log('no pair of fights to try the same rival twice on'); }
 }

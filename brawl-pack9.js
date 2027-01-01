@@ -30,8 +30,8 @@ FIGHTERS.paladin   ={name:'Paladin',   color:'#e3b548',hp:100,speed:175,spin:5, 
 FIGHTERS.priest    ={name:'Priest',    color:'#e9e2c8',hp:82,speed:165,spin:4.2,dmg:9.95,long:0.002,long3:0.04,cd:.5,arms:[{a:0,l:30,head:5,hs:[.7,0,.84,0]}],desc:'Its staff heals it with every blow. Its rays of light bounce off the walls, burning the rival and mending the Priest.',sig:['Devotion','Its rays bounce once more, and all its healing is stronger'],sfx:{hit:''}};
 FIGHTERS.angel     ={name:'Angel',     color:'#8ecff5',hp:85,speed:170,spin:4.5,dmg:12.88,long:0.016,long3:0.05,cd:.4, arms:[{a:0,l:30}],desc:'Takes to the air where nothing can reach it, then dives on a rival in its path.',sig:['Ascension','Flies more often and dives harder'],sfx:{hit:'slash'}};
 FIGHTERS.demon     ={name:'Demon',     color:'#b3202e',hp:70,speed:170,spin:4.2,dmg:9.57,long:-0.021,long3:0.073,cd:.45,arms:[{a:0,l:32,head:4.5,hs:[.8,-.26,.8,.26]}],desc:'Its trident leaves wounds that bleed. When it is losing badly, it trades health with its rival. Once.',sig:['Fine print','Its trident hits and bleeds harder, and the deal burns the rival'],sfx:{hit:'metal'}};
-FIGHTERS.zeus      ={name:'Zeus',      color:'#5d7de8',hp:100,speed:165,spin:0,  dmg:4.93, long:-0.018,long3:-0.014,cd:1.1,arms:[],desc:'Hurls thunderbolts, each bigger than the last. Hit Zeus and he starts over.',sig:['Thunderhead','Builds one more level of charge, and throws faster'],sfx:{hit:'',shot:'cast'}};
-FIGHTERS.prometheus={name:'Prometheus',color:'#e8742c',hp:100,speed:165,spin:0,  dmg:16.62,long:0.057,long3:0.063,cd:2.4,arms:[],desc:'Throws a ball of fire that splits in two at every wall.',sig:['Wildfire','Fires burn hotter, and split once more'],sfx:{hit:'',shot:'fire'}};
+FIGHTERS.zeus      ={name:'Zeus',      color:'#5d7de8',hp:100,speed:165,spin:0,  dmg:3.45, long:0.011,long3:0.006,cd:1.1,arms:[{a:0,l:30,d:1.8}],desc:'Hurls thunderbolts, each bigger than the last, and carries a sword. Hit Zeus and he starts over.',sig:['Thunderhead','Builds one more level of charge, and throws faster'],sfx:{hit:'',shot:'zs_bolt'}};
+FIGHTERS.prometheus={name:'Prometheus',color:'#e8742c',hp:100,speed:165,spin:0,  dmg:14.28,long:0.037,long3:0.069,cd:2.4,arms:[{a:0,l:20,d:.45}],desc:'Throws a ball of fire that splits in two at every wall, and carries a dagger.',sig:['Wildfire','Fires burn hotter, and split once more'],sfx:{hit:'',shot:'pm_throw'}};
 FIGHTERS.reaper    ={name:'Reaper',    color:'#5a5f73',hp:100,speed:165,spin:3.6,dmg:27.79, long:0.105,long3:0.165,cd:.45,arms:[{a:0,l:30,head:2.6,hs:[.96,-.47,.96,.61]}],desc:'Its clock is running. When it reaches zero, the rival dies. Hitting the Reaper wins back time.',sig:['Final hour','The clock starts shorter'],sfx:{hit:'slash'}};
 FIGHTERS.lich      ={name:'Lich',      color:'#4f7f8f',hp:100,speed:160,spin:0,  dmg:12.18, long:-0.042,long3:-0.038,cd:2.4,arms:[],desc:'Raises the dead out of the floor: skeletons that cut, bone throwers, and ghosts whose touch chills. One good blow destroys each.',sig:['Legion','Raises its dead sooner, more may stand at once, and they strike harder'],sfx:{hit:'',shot:'li_bolt'}};
 FIGHTERS.phoenix   ={name:'Phoenix',   color:'#ff5a1f',hp:75,speed:205,spin:0,  dmg:13.82,long:0.04,long3:0.068,cd:.5, arms:[],desc:'Rushes ahead on wings of fire, burning a rival in its way and leaving flames on the floor. Falls to ashes when it dies and rises again, unless the rival scatters the ashes first.',sig:['Eternal flame','Rises sooner and stronger'],sfx:{hit:'fire'}};
@@ -333,9 +333,9 @@ BEHAVE.zeus={
       const q=B[i];
       q.x+=q.vx*DT;q.y+=q.vy*DT;
       if(!e.gone&&dhyp(q.x-e.x,q.y-e.y)<e.r+3+.6*q.c){
-        m.events.push({k:'zap',x:q.x-dcos(q.an)*(14+4*q.c),y:q.y-dsin(q.an)*(14+4*q.c),x2:e.x,y2:e.y,i:f.i});
+        m.events.push({k:'zap',x:q.x-dcos(q.an)*(14+4*q.c),y:q.y-dsin(q.an)*(14+4*q.c),x2:e.x,y2:e.y,i:f.i,s:'zs_hit'});
         m.events.push({k:'fx',n:'sparks',x:q.x,y:q.y,num:5+2*q.c,col:'#fff3a0',dir:q.an,spread:2.4,lo:90,hi:220+30*q.c,i:f.i});
-        if(q.c>=3){m.events.push({k:'fx',n:'shake',r:1.5+.5*q.c});p9snd(m,f,'thunder',Math.min(1.2,.5+.12*q.c),Math.max(.75,1.2-.07*q.c))}      // the charged strikes thunder, deeper the bigger
+        if(q.c>=3){m.events.push({k:'fx',n:'shake',r:1.5+.5*q.c});p9snd(m,f,'zs_thunder',Math.min(1.2,.5+.12*q.c),Math.max(.75,1.2-.07*q.c))}      // the charged strikes thunder, deeper the bigger
         B.splice(i,1);
         m.hurt(e,D.dmg*(1+.45*q.c)*f.dmgMul*rage,f);
         if(q.c>=2)m.knock(e,q,.12*q.c);
@@ -350,14 +350,15 @@ BEHAVE.zeus={
   hurt(f,src,dmg,m){
     const S=f.s;
     if(!(S.c>0))return;
-    if(S.c>=2){m.events.push({k:'fx',n:'sparks',x:f.x,y:f.y,num:4+2*S.c,col:'#fff3a0',jit:f.r,lo:60,hi:170,i:f.i});p9snd(m,f,'spark',.6,.7)}
+    if(S.c>=2){m.events.push({k:'fx',n:'sparks',x:f.x,y:f.y,num:4+2*S.c,col:'#fff3a0',jit:f.r,lo:60,hi:170,i:f.i});p9snd(m,f,'zs_lost',.6,.7)}
     S.c=0;S.lost=m.t;
   }};
 
-// Prometheus: a ball of fire thrown from the head of its torch at the rival. A fire that reaches a wall splits into two
+// Prometheus: a ball of fire thrown from its own body at the rival (Build 139: it had a torch, and the fire left the
+// torch's head; the owner: "it should come straight from his body"). A fire that reaches a wall splits into two
 // smaller ones that come back into the arena either side of its bounce; the smallest die at the wall. A fire that
 // touches the rival bursts and is spent. Where a fire has met a wall is kept for a moment (S.fl) for the flare drawn there.
-const P9_FIRE_POW=[1,.6,.4,.3],P9_FIRE_R=[8,6.2,4.8,3.8],P9_TORCH=15;
+const P9_FIRE_POW=[1,.6,.4,.3],P9_FIRE_R=[8,6.2,4.8,3.8];
 BEHAVE.prometheus={
   init(f){const S=f.s;S.f=[];S.fl=[];S.t=1.1;S.last=2+(f.sig>=2?1:0)},
   tick(f,e,m,rage){
@@ -366,7 +367,7 @@ BEHAVE.prometheus={
     S.t-=DT;
     if(S.t<=0&&!e.gone){
       S.t=D.cd/f.spdMul;
-      const hx=p9clamp(f.x+dcos(f.aim)*(f.r+P9_TORCH),9,AW-9),hy=p9clamp(f.y+dsin(f.aim)*(f.r+P9_TORCH),9,AW-9);
+      const hx=p9clamp(f.x+dcos(f.aim)*f.r,9,AW-9),hy=p9clamp(f.y+dsin(f.aim)*f.r,9,AW-9);
       const d=dhyp(e.x-hx,e.y-hy)||1,lead=d/230*.5,an=datan2(e.y+e.vy*lead-hy,e.x+e.vx*lead-hx)+(m.rnd()-.5)*.12;
       if(F.length>=10)F.shift();
       F.push({x:hx,y:hy,vx:dcos(an)*230,vy:dsin(an)*230,g:0,t:0,id:m.t});
@@ -378,7 +379,7 @@ BEHAVE.prometheus={
       if(!e.gone&&dhyp(q.x-e.x,q.y-e.y)<e.r+r){
         F.splice(i,1);
         m.events.push({k:'fx',n:'explode',x:q.x,y:q.y,r:9+r*1.9,i:f.i});
-        p9snd(m,f,'fire',.5+.05*r,1.5-.06*r);
+        p9snd(m,f,'pm_hit',.5+.05*r,1.5-.06*r);
         m.hurt(e,D.dmg*P9_FIRE_POW[q.g]*(1+.15*f.sig)*f.dmgMul*rage,f);
         continue;
       }
@@ -392,7 +393,7 @@ BEHAVE.prometheus={
       m.events.push({k:'fx',n:'embers',x:q.x,y:q.y,num:4+r*.6,col:'#ff8a3a',i:f.i});
       m.events.push({k:'fx',n:'scorch',x:q.x-nx*r*.5,y:q.y-ny*r*.5,r:5+r*1.6,life:3.5,i:f.i});
       if(q.g>=S.last)continue;                            // the smallest burn out on the wall
-      p9snd(m,f,'spark',.3+.04*r,.9);
+      p9snd(m,f,'pm_split',.3+.04*r,.9);
       const base=datan2(ny?Math.abs(q.vy)*ny:q.vy,nx?Math.abs(q.vx)*nx:q.vx);
       for(let s=-1;s<2;s+=2){
         if(F.length>=10)break;
@@ -745,10 +746,10 @@ function p9art(){
   try{if(typeof ART==='undefined'||!ART||!ART.ok)return false}catch(err){return false}       // not loaded yet, or no real canvas (the tests)
   p9set=true;
   try{
-    if(ART.register)ART.register('trident2',[194,126]);
-    if(ART.HELD){ART.HELD.paladin='hammer';ART.HELD.angel='sword4';ART.HELD.demon='trident2';ART.HELD.reaper='scythe'}
+    if(ART.register){ART.register('trident2',[194,126]);ART.register('rg9gladius',[194,64])}
+    if(ART.HELD){ART.HELD.paladin='hammer';ART.HELD.angel='sword4';ART.HELD.demon='trident2';ART.HELD.reaper='scythe';ART.HELD.zeus='rg9gladius';ART.HELD.prometheus='dagger'}
     if(ART.register)ART.register('wstaff',[206,82,150,9,8]);      // the Witch's staff (pack 11 registers it the same way; whichever runs first counts)
-    if(ART.use){ART.use('priest',['wstaff']);ART.use('angel',['horn','sword4']);ART.use('prometheus',['bat']);ART.use('lich',['sword1']);ART.use('phoenix',['horn'])}
+    if(ART.use){ART.use('priest',['wstaff']);ART.use('angel',['horn','sword4']);ART.use('zeus',['rg9gladius']);ART.use('prometheus',['dagger']);ART.use('lich',['sword1']);ART.use('phoenix',['horn'])}
   }catch(err){}
   return true;
 }
@@ -1131,8 +1132,8 @@ LOOKS.zeus={
     for(const q of f.s.b)p9bolt(q.x,q.y,q.an,Math.min(24+8*q.c,(m.t-q.id)*420+f.r*.6),1.6+.6*q.c,1.4+.55*q.c,Math.floor(t*18)+q.id*50);
   }};
 
-// ----- Prometheus: a torch set in its side (the game's club, short), pointed at the rival, burning with the engine's
-// real fire; the fire swells on it before each throw. A thrown fire is the same fire, bigger: a white-hot heart, a
+// ----- Prometheus: its dagger is the game's. The fire comes straight from its body (Build 139; it had a torch): the
+// next ball of it gathers on the side of the body that faces the rival, then flies. A thrown fire is the engine's real fire: a white-hot heart, a
 // boiling body, tongues that stand up off it. Where one meets a wall it flares; what it burns stays scorched for a
 // while (the engine's soot). -----
 LOOKS.prometheus={
@@ -1140,10 +1141,9 @@ LOOKS.prometheus={
   over(f){
     const S=f.s;
     if(f.gone)return;
-    p9held(f.x,f.y,f.r,'bat',f.aim,P9_TORCH,0);
-    // its fire, and the next ball of it gathering there
-    const p=S.t<.7?p9ease(1-Math.max(0,S.t)/.7):0,a=f.aim,d=f.r+P9_TORCH-1;
-    p9fire(f.x+Math.cos(a)*d,f.y+Math.sin(a)*d-1.5,4.6+3.6*p,f.i*3.7+1,1.25-.25*p);
+    // the next ball of fire gathering on its body, on the side the rival is
+    const p=S.t<.7?p9ease(1-Math.max(0,S.t)/.7):0,a=f.aim,d=f.r-1;
+    if(p>.02)p9fire(f.x+Math.cos(a)*d,f.y+Math.sin(a)*d-1,8.2*p,f.i*3.7+1,1.1);
   },
   top(f,m){
     const t=m.t,al=g.globalAlpha;
@@ -1523,7 +1523,7 @@ LOOKS.zeus.rest=function(f,m,won){                          // the charge runs o
     m.events.push({k:'fx',n:'sparks',x:p9clamp(q.x,0,AW),y:p9clamp(q.y,0,AW),num:4+q.c,col:'#fff3a0',dir:q.an+3.1416,spread:2,lo:50,hi:160,i:f.i});
   }
 };
-LOOKS.prometheus.rest=function(f,m,won){                    // the fire swelling on the torch settles; fires in the air fly on and die on the wall, without splitting
+LOOKS.prometheus.rest=function(f,m,won){                    // the fire gathering on its body settles; fires in the air fly on and die on the wall, without splitting
   const S=f.s,F=S.f,L=S.fl;
   if(S.t<.7)S.t=Math.min(.7,S.t+DT*2);
   for(let i=L.length-1;i>=0;i--){L[i].t-=DT;if(m.t-L[i].t>.6)L.splice(i,1)}

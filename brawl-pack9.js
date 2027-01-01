@@ -746,10 +746,10 @@ function p9art(){
   try{if(typeof ART==='undefined'||!ART||!ART.ok)return false}catch(err){return false}       // not loaded yet, or no real canvas (the tests)
   p9set=true;
   try{
-    if(ART.register){ART.register('trident2',[194,126]);ART.register('rg9gladius',[194,64])}
+    if(ART.register){ART.register('trident2',[194,126]);ART.register('rg9gladius',[194,64]);ART.register('pmfire',[128,128,128,64,64]);ART.register('pmburst',[128,128,128,64,16])}
     if(ART.HELD){ART.HELD.paladin='hammer';ART.HELD.angel='sword4';ART.HELD.demon='trident2';ART.HELD.reaper='scythe';ART.HELD.zeus='rg9gladius';ART.HELD.prometheus='dagger'}
     if(ART.register)ART.register('wstaff',[206,82,150,9,8]);      // the Witch's staff (pack 11 registers it the same way; whichever runs first counts)
-    if(ART.use){ART.use('priest',['wstaff']);ART.use('angel',['horn','sword4']);ART.use('zeus',['rg9gladius']);ART.use('prometheus',['dagger']);ART.use('lich',['sword1']);ART.use('phoenix',['horn'])}
+    if(ART.use){ART.use('priest',['wstaff']);ART.use('angel',['horn','sword4']);ART.use('zeus',['rg9gladius']);ART.use('prometheus',['dagger','pmfire','pmburst']);ART.use('lich',['sword1']);ART.use('phoenix',['horn'])}
   }catch(err){}
   return true;
 }
@@ -1132,6 +1132,37 @@ LOOKS.zeus={
     for(const q of f.s.b)p9bolt(q.x,q.y,q.an,Math.min(24+8*q.c,(m.t-q.id)*420+f.r*.6),1.6+.6*q.c,1.4+.55*q.c,Math.floor(t*18)+q.id*50);
   }};
 
+// Prometheus's fire since Build 140. The owner, 2027-01-01: "use a better style like 3d animation fire that looks nicer.
+// Give me some options in the browser", and from the six offered chose the rolling white-hot fireball and a warm light
+// on the floor under it. The fireball is a sheet of 64 frames (8 across, 128 each) of a ball of fire made with a 3D
+// fire simulation, from Unity's free VFX flipbooks (CC0); the burst where a fire lands is 16 frames (4 across) by
+// Soluna Software (CC0), its first two (a star flash and a spark) left out. Both are fetched like a weapon's picture
+// (art/weapons/pmfire, pmburst) before a fight with a Prometheus in it. Until they have arrived, and wherever there is
+// no picture (the tests), the fire is the engine's own film, as before.
+const P9_PB=typeof WeakMap!=='undefined'?new WeakMap():null;       // fires bursting on the rival, kept by the Prometheus that threw them
+function p9sheet(name,cols,k,x,y,half,rot,alpha){
+  const T=p9pic(name);if(!T||!T.img)return false;
+  const a=g.globalAlpha;
+  g.save();g.translate(x,y);if(rot)g.rotate(rot);if(alpha!=null)g.globalAlpha=a*alpha;
+  g.drawImage(T.img,(k%cols)*T.fw,Math.floor(k/cols)*T.fh,T.fw,T.fh,-half,-half,half*2,half*2);
+  g.restore();g.globalAlpha=a;
+  return true;
+}
+const p9sheets=()=>{const A=p9pic('pmfire'),B=p9pic('pmburst');return !!(A&&A.img&&B&&B.img)};
+// a warm light on the floor under a fire: the one thing here that glows, as the owner chose
+function p9warm(x,y,r){
+  if(!(r>1))return;
+  const G=g.createRadialGradient(x,y,0,x,y,r);G.addColorStop(0,'rgba(255,150,50,.34)');G.addColorStop(.45,'rgba(255,110,30,.14)');G.addColorStop(1,'rgba(255,90,20,0)');
+  g.save();g.globalCompositeOperation='lighter';g.fillStyle=G;g.beginPath();g.arc(x,y,r,0,P9_TAU);g.fill();g.restore();
+}
+// the ball of fire whose body reaches r from (x,y); seed (0 to 1) sets where in its film it is and how it is turned
+function p9orb(x,y,r,seed){
+  const half=r/.6;
+  p9warm(x,y,half*1.9);
+  return p9sheet('pmfire',8,(((Math.floor(p9now()*30+seed*64)%64)+64)%64),x,y,half,seed*P9_TAU);
+}
+// the burst, u of the way through (0 to 1), half reaching that far either side
+function p9burst(x,y,half,u,rot){return p9sheet('pmburst',4,2+Math.min(13,Math.floor(u*14)),x,y,half,rot,u>.6?(1-u)/.4:1)}
 // ----- Prometheus: its dagger is the game's. The fire comes straight from its body (Build 139; it had a torch): the
 // next ball of it gathers on the side of the body that faces the rival, then flies. A thrown fire is the engine's real fire: a white-hot heart, a
 // boiling body, tongues that stand up off it. Where one meets a wall it flares; what it burns stays scorched for a
@@ -1143,10 +1174,30 @@ LOOKS.prometheus={
     if(f.gone)return;
     // the next ball of fire gathering on its body, on the side the rival is
     const p=S.t<.7?p9ease(1-Math.max(0,S.t)/.7):0,a=f.aim,d=f.r-1;
-    if(p>.02)p9fire(f.x+Math.cos(a)*d,f.y+Math.sin(a)*d-1,8.2*p,f.i*3.7+1,1.1);
+    if(!(p>.02))return;
+    if(p9sheets())p9orb(f.x+Math.cos(a)*d,f.y+Math.sin(a)*d,8.2*p,f.i*.37+.11);
+    else p9fire(f.x+Math.cos(a)*d,f.y+Math.sin(a)*d-1,8.2*p,f.i*3.7+1,1.1);
   },
   top(f,m){
     const t=m.t,al=g.globalAlpha;
+    if(p9sheets()){
+      for(const q of f.s.f)p9orb(q.x,q.y,P9_FIRE_R[q.g]*1.9*Math.min(1,q.t/.1+.5),((q.id*17+q.g*3.1)%1+1)%1);
+      for(const L of f.s.fl){                               // where a fire has just met a wall: the burst, played once
+        const u=(t-L.t)/.42;if(!(u>=0&&u<1))continue;
+        const r=P9_FIRE_R[L.g];
+        p9warm(L.x,L.y,r*5*(1-u));
+        p9burst(L.x+L.nx*r*.4,L.y+L.ny*r*.4,r*(2.4+1.6*u),u,(L.id*13+L.g)%P9_TAU);
+      }
+      const B=P9_PB&&P9_PB.get(f),tn=p9now();
+      if(B)for(let i=B.length-1;i>=0;i--){                  // a fire bursting on the rival
+        const b=B[i],u=(tn-b.t)/.4;
+        if(!(u>=0&&u<1)){B.splice(i,1);continue}
+        p9warm(b.x,b.y,b.r*3.4*(1-u));
+        p9burst(b.x,b.y,b.r*(1.5+.9*u),u,b.rot);
+      }
+      g.globalAlpha=al;
+      return;
+    }
     for(const q of f.s.f){
       const r=P9_FIRE_R[q.g],sd=q.id*17+q.g*3.1,grow=Math.min(1,q.t/.1+.5);
       if(!p9fire(q.x,q.y,r*1.55*grow,sd,1.1)){                // until the film is ready: a ragged flat fire, never a disc
@@ -1161,6 +1212,15 @@ LOOKS.prometheus={
       p9flame(L.x+L.nx*r*.4,L.y+L.ny*r*.4,r*(2.2+1.8*u),.1+.8*u,sd);
     }
     g.globalAlpha=al;
+  },
+  // the burst of a fire on the rival (the rules ask the engine for its explosion): drawn here with the picture, over the
+  // engine's scorch and embers. Left to the engine while the pictures have not arrived.
+  fx(e,m,F){
+    if(e.n!=='explode'||!P9_PB||!p9sheets())return false;
+    const f=m.f[e.i],r=e.r||12;let B=P9_PB.get(f);if(!B){B=[];P9_PB.set(f,B)}
+    if(B.length<12)B.push({x:e.x,y:e.y,r,t:m.t+(m.afterT||0),rot:Math.random()*P9_TAU});
+    if(F&&F.on){F.on({k:'fx',n:'scorch',x:e.x,y:e.y,r:r*.8,life:5,i:e.i},m);F.on({k:'fx',n:'embers',x:e.x,y:e.y,num:5+r*.3,col:'#ff8a3a',i:e.i},m)}
+    return true;
   },
   amb(f,e,m,dt){                                           // burning bits shed by the fires in flight (the engine's embers)
     const F=f.s&&f.s.f;if(!F||!F.length||typeof FX==='undefined'||!FX.due||!FX.embers)return;

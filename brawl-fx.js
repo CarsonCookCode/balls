@@ -266,6 +266,9 @@ const FX=(()=>{
     if(!m)return;
     if(m!==lastM){lastM=m;reset(false)}
     const k=e.k,own=e.i>=0?m.f[e.i]:null,col=own?own.col:'#fff4c2';
+    // A class's own drawing may take one of its effects over: LOOKS[key].fx(e,m,FX) answers true when it has
+    // (Build 140: Prometheus draws the burst of his fire with a picture of his own).
+    if(k==='fx'&&own&&typeof LOOKS!=='undefined'){const LK=LOOKS[own.key];if(LK&&LK.fx&&LK.fx(e,m,api)===true)return}
     // A class can have one of its effects left out: FX.mute.jugger={ring:1,'fx:wave':1}. Set by the drawing files
     // (brawl-parts2.js and later) when the user asks for an effect of a class to go; text:1 also hides its words.
     const MU=own&&api.mute[own.key];

@@ -1,5 +1,5 @@
 // ---------- Page ----------
-const BUILD='Build 139';   // bump on every deploy so the phone shows which version is loaded
+const BUILD='Build 140';   // bump on every deploy so the phone shows which version is loaded
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -226,7 +226,7 @@ function sfx(name,vol,rate,ui){
   const v=S.v[k];
   try{
     const src=actx.createBufferSource(),g=actx.createGain();
-    src.buffer=sfxBuf;src.playbackRate.value=(rate||1)*(1+(Math.random()-.5)*(ui?.05:.14));
+    src.buffer=sfxBuf;src.playbackRate.value=(S.flat?1:rate||1)*(1+(Math.random()-.5)*(ui?.05:.14));     // flat: a recording chosen as it sounds keeps its own pitch
     g.gain.value=Math.min(1.2,(vol==null?1:vol)*S.g);
     src.connect(g);g.connect(audioOut());
     voices++;src.onended=()=>{voices=Math.max(0,voices-1)};

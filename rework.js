@@ -149,7 +149,7 @@
     const v=S.v[k];
     try{
       const src=actx.createBufferSource(),gn=actx.createGain();
-      src.buffer=B.buf;src.playbackRate.value=Math.max(.4,Math.min(2.5,(rate||1)*(1+(Math.random()-.5)*.12)*(slow?.8:1)));
+      src.buffer=B.buf;src.playbackRate.value=Math.max(.4,Math.min(2.5,(S.flat?1:rate||1)*(1+(Math.random()-.5)*.12)*(slow?.8:1)));
       gn.gain.value=Math.min(1.3,(vol==null?1:vol)*S.g);
       src.connect(gn);gn.connect(out());
       voices++;src.onended=()=>{voices=Math.max(0,voices-1)};

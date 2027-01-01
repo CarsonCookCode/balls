@@ -2,7 +2,9 @@
 // The owner, 2027-01-01: "Let's change Prometheus's fire, it should come straight from his body, and use a better style
 // like 3d animation fire that looks nicer. Give me some options in the browser."
 //
-// The game draws his fire with its own film of a fireball made in code (brawl-fx.js). Each choice here draws it instead
+// Since Build 140 the game itself draws his fire as the owner chose here that day ("pm_fire=A pm_glow=A": the rolling
+// white-hot fireball, with a warm light on the floor under each fire), so "Now" is that, and choice A looks the same.
+// Before, the game drew his fire with its own film of a fireball made in code (brawl-fx.js). Each choice here draws it
 // with a sheet of animation frames made by other people: fireballs and a flame rendered from 3D fire simulations
 // (Unity's free flipbook set), a flame rendered in Blender, and a fireball with a tail made for games. All CC0. The sheets are art/pick/fire/*.webp, built by tools/fire-sheets.js; who made
 // each is in the page's credit line and credits.html. Only the drawing changes: the fight is the game's own either way.
@@ -30,7 +32,7 @@
     if(!P){P=pics[n]={ok:false,im:new Image()};P.im.onload=()=>{P.ok=true};P.im.src=DIR+n+'.webp'+V}
     return P.ok?P.im:null;
   }
-  let cur=null,glow=false;
+  let cur=null;const glow=true;                           // the light on the floor was a choice; the owner took it (Build 140)
   const now=()=>typeof NOW==='number'?NOW:0;
   // frame k of a sheet, drawn half wide either side of (x,y), turned by rot
   function frame(c,S,k,x,y,half,rot,alpha){
@@ -69,10 +71,7 @@
     else ball(g,cur,x,y,8.2*p,now(),f.i*.37+.11,a);
   };
   O.top=function(f,m){
-    if(!cur||!pic(cur)||!pic(BURST)){
-      if(glow)for(const q of f.s.f)light(g,q.x,q.y,P9_FIRE_R[q.g]*4.6);       // the light alone, under the game's own fire
-      return top0.apply(this,arguments);
-    }
+    if(!cur||!pic(cur)||!pic(BURST))return top0.apply(this,arguments);
     const t=m.t,tn=now(),al=g.globalAlpha;
     for(const q of f.s.f){
       const r=P9_FIRE_R[q.g]*1.9*Math.min(1,q.t/.1+.5),sd=((q.id*17+q.g*3.1)%1+1)%1;
@@ -116,7 +115,7 @@
     c.font='700 11px system-ui,sans-serif';c.textAlign='center';c.textBaseline='alphabetic';
     for(let k=0;k<n;k++){c.fillStyle=k===sel?'#e6c98a':'#98a1a4';c.fillText(k?String.fromCharCode(64+k):'Now',cx(k),h-5)}
     // Now: the game's own fire
-    try{if(typeof p9fire==='function'){const g0=g;g=c;try{p9fire(cx(0),fy+R*.25,R*.5,1.7,1.1)}finally{g=g0}}}catch(err){}
+    try{const g0=g;g=c;try{if(!(typeof p9sheets==='function'&&p9sheets()&&p9orb(cx(0),fy,R*.6,.3)))p9fire(cx(0),fy+R*.25,R*.5,1.7,1.1)}finally{g=g0}}catch(err){}
     order.forEach((id,i)=>{const S=STYLES[id],x=cx(i+1);
       if(S.up)frame(c,S,at(S,t,.13*i),x,fy+R*.75,R*(S.sheet[0]==='flame-d'?.5:.8),0);
       else if(S.dir)frame(c,S,at(S,t,.13*i),x+R*.75,fy,R*1.05/(1-2*(S.ox||0)+.7),0);
@@ -124,12 +123,10 @@
   }
   const SP_LOOKS=window.SP_LOOKS||(window.SP_LOOKS={});
   SP_LOOKS.prometheus=[
-    {id:'pm_fire',when:'The look of his fire',now:'The game\u2019s fire as it is now',opts:order.map(id=>({id,label:STYLES[id].label})),
+    {id:'pm_fire',when:'The look of his fire',now:'The game\u2019s fire as it is now (A, chosen 2027-01-01)',opts:order.map(id=>({id,label:STYLES[id].label})),
       set(id){cur=STYLES[id]||null;if(cur){pic(cur);pic(BURST)}},preview},
-    {id:'pm_glow',when:'Light on the floor around his fire',now:'No light, as now',opts:[{id:'on',label:'A soft warm light under each fire'}],
-      set(id){glow=id==='on'}},
   ];
   for(const id of order)pic(STYLES[id]);                    // fetched at once: the strip shows them all
   pic(BURST);
-  window.SP_FIRE={STYLES,get cur(){return cur},get glow(){return glow},pics};   // for checking the page by script
+  window.SP_FIRE={STYLES,get cur(){return cur},glow,pics};   // for checking the page by script
 })();

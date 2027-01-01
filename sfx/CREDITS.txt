@@ -44,6 +44,13 @@ Public-domain (CC0) recordings added 2026-12-31 for the Lich, chosen by the owne
   Match Sizzle 02, by squareal (freesound.org): https://freesound.org/s/237407/
   CU Small Pile of Twigs Drop to Floor, by Nicholas A. Judy (The Designer's Choice): https://archive.org/details/designers-choice-complete
 
+Recordings added 2027-01-01 for Zeus and Prometheus, chosen by the owner:
+  flame, by themightyglider (CC0 1.0): https://opengameart.org/content/catching-fire
+  fire_stick_shake, by 13FPanska_Kolar_Jan (freesound.org) (CC0 1.0): https://freesound.org/s/378636/
+  CU Tesla Coil Sparking Bursts, by Nicholas A. Judy (The Designer's Choice) (CC0 1.0): https://archive.org/details/designers-choice-complete
+  CU Firecracker Sizzling Crackling, by Nicholas A. Judy (The Designer's Choice) (CC0 1.0): https://archive.org/details/designers-choice-complete
+  Match Sizzle 02, by squareal (freesound.org) (CC0 1.0): https://freesound.org/s/237407/
+
 From the Sonniss #GameAudioGDC bundle (sonniss.com/gameaudiogdc), used under its licence: some sounds inside brawl.mp3 only. They are licensed for use in this game and are not offered for reuse.
 
 From Kenney (www.kenney.nl):
